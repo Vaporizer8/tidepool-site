@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Over, under</title>
+<meta name="claude:search" content="Over, under: a loom in the browser. Weave plain cloth, houndstooth, herringbone, denim, satin, log cabin, Black Watch tartan and double cloth on a working shaft loom; edit the threading, tie-up, treadling and colours of a weaving draft; test whether a weave hangs together (Grünbaum and Shephard, Clapham 1980) and lift the layers apart when it doesn't; draw a picture and weave it as damask from Jacquard punched cards. Ada Lovelace, Babbage, Bouchon, Falcon, Vaucanson.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2ede4,#101418);--ink:light-dark(#1d1a16,#e9ece8);--mute:light-dark(#6a6252,#9aa6a6);--line:light-dark(#d9cfbd,#26303a);--card:light-dark(#faf6ee,#161c22);--acc:light-dark(#9a6b00,#e8b64a);--gold:light-dark(#b07a00,#f5c400);
+--air:light-dark(#e6dccb,#3d342a);--pink:light-dark(#d43d5a,#ff7a8a);--teal:light-dark(#0f7f86,#46c9c9);--rock:light-dark(#3b3226,#c9c2b4);--smoke:light-dark(#4a4a4a,#dfe6e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:44px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.prose{max-width:68ch}
+.wide{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.jac{display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+canvas{display:block;width:100%;border-radius:8px}
+#loom{height:620px;background:var(--air)}
+#draft{margin:0 auto;touch-action:manipulation;cursor:pointer}
+#grid{margin:0 auto;cursor:pointer;touch-action:manipulation}
+#lay{height:430px;background:var(--air)}
+#pic{aspect-ratio:120/100;cursor:crosshair;touch-action:none;background:#f4efe4}
+#dam{aspect-ratio:120/100;background:var(--air)}
+#cards{height:330px;background:var(--air)}
+@media(max-width:940px){.wide,.two,.jac{grid-template-columns:minmax(0,1fr)}#loom{height:460px}#lay{height:340px}#cards{height:210px}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.gap{margin-top:10px}
+h3{font:600 14px "Work Sans",sans-serif;margin:14px 0 6px}
+h3:first-child{margin-top:0}
+button,select,input[type=text]{font:600 15px "Work Sans",sans-serif;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+button,select{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.book{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:14px 0}
+.book button{padding:5px 5px 7px;font-size:13px;line-height:1.2;min-height:0;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left}
+.book canvas{aspect-ratio:1.4;border-radius:6px}
+.dye{width:40px;padding:0;border:2px solid var(--line)}
+.dye[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.say{margin:10px 2px 0;min-height:4.8em}
+.stat{margin:8px 2px 0;font-size:15px;color:var(--mute)}
+.stat b{color:var(--ink)}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.verdict{font:600 21px/1.25 Fraunces,Georgia,serif;margin:10px 2px 2px}
+input[type=range]{accent-color:var(--acc);width:150px}
+label.r{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+figure{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+figcaption{color:var(--mute);font-size:14px;margin-top:6px}
+#chart{width:100%;height:auto;display:block}#chart text{font:13px "Work Sans",sans-serif;fill:var(--mute)}
+blockquote{margin:16px 0;padding-left:18px;border-left:3px solid var(--acc);font:400 20px/1.45 Fraunces,Georgia,serif}
+ol.src{font-size:14px;color:var(--mute)}
+footer{margin-top:44px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Over, under</h1>
+<p class="lede">Cloth is a grid of yes and no. At every crossing, either the upright thread is on top or the sideways one is. That choice makes denim, satin, houndstooth, or a heap of loose string. Here is a loom to try it on.</p>
+
+<div class="wide">
+  <div class="panel">
+    <canvas id="loom" role="img" aria-label="A loom seen from the weaver's bench, weaving the chosen pattern"></canvas>
+    <div class="row gap">
+      <button id="play" aria-pressed="false">Weave</button>
+      <label class="r">Speed <input type="range" id="speed" min="0" max="100" value="30"></label>
+      <label class="r">Yarn <input type="range" id="size" min="24" max="220" value="64" aria-label="Threads across the loom"><span id="sizeOut"></span></label>
+      <button id="snd" aria-pressed="false">Sound</button>
+      <button id="save">Save cloth</button>
+    </div>
+    <h3>Work the treadles yourself <span style="font-weight:400;color:var(--mute)">(or press the number keys)</span></h3>
+    <div class="row" id="treadles"></div>
+  </div>
+  <div class="panel">
+    <canvas id="draft" role="img" aria-label="Weaving draft: threading, tie-up, treadling and the resulting pattern"></canvas>
+    <div class="row gap" id="dyes" role="group" aria-label="Dye"></div>
+    <p class="say" id="say"></p>
+    <p class="stat" id="stat"></p>
+    <div class="row gap"><button id="surprise">Surprise me</button><button id="share">Copy link</button></div>
+  </div>
+</div>
+<div class="book" id="book"></div>
+
+<div class="prose">
+<h2>Reading the draft</h2>
+<p>The small chart beside the loom is a <b>draft</b>, the way weavers write cloth down. The upright threads, the <b>warp</b>, are stretched on the loom before you start. Each one passes through a loop on one of the <b>shafts</b>, and the top block shows which. Press a <b>treadle</b> and some shafts rise; the corner block shows which ones. The shuttle carries the sideways thread, the <b>weft</b>, through the gap, and a comb beats it into place. The column on the right is the order you press the treadles in, read from the bottom up, the way the cloth grows.</p>
+<p>All of it can be changed. Tap a square to move a thread to another shaft, tie a shaft to a treadle or change the order of the treadles. Pick a dye and tap the thin strips along the top and the right edge to colour single threads. The treadles, the ties and the weft colours can change halfway through, and the cloth remembers what you did before. If you change the threading or the warp colours, the loom has to be dressed again, so the cloth starts over.</p>
+<p>Look at houndstooth and herringbone. They are the same weave, over two and under two, stepping one thread sideways each row. One gets its pattern from the colours, the other from the threading. Houndstooth is old, too: pieces from the salt mines at Hallstatt in Austria are dated to 1500–1200 BC.<sup><a href="#s1">1</a></sup></p>
+
+<h2>Does it hold together?</h2>
+<p>Not every grid is a cloth. Fill in the squares any way you like, and each warp thread will go over and under something. The result can still slide apart into separate pieces in your hands. Dark squares below are places where the warp is on top.</p>
+</div>
+
+<div class="two">
+  <div class="panel">
+    <canvas id="grid" role="img" aria-label="A repeat you can edit. Tap a square to flip a crossing, tap the end of a thread to pull it."></canvas>
+    <p class="note">Tap a square to flip that crossing. Tap a thread’s end, along the top or the left, to pull that thread up.</p>
+    <div class="row gap" id="gpre"></div>
+    <div class="row gap">
+      <label class="r">Size <input type="range" id="gsize" min="3" max="12" value="8"><span id="gsizeOut"></span></label>
+      <button id="grand">Random</button><button id="stitch">Add one stitch</button><button id="sort" aria-pressed="false">Sort the threads</button>
+    </div>
+  </div>
+  <div class="panel">
+    <canvas id="lay" role="img" aria-label="The cloth on a table, with its layers lifted apart"></canvas>
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <p class="note" id="why" style="min-height:4.6em"></p>
+    <label class="r">Lift <input type="range" id="lift" min="0" max="100" value="100" style="width:200px"></label>
+  </div>
+</div>
+
+<div class="prose">
+<p>There is a simple way to find out, given by Branko Grünbaum and Geoffrey Shephard in 1980.<sup><a href="#s2">2</a></sup> Pull one thread upwards. Everything lying on top of it has to come too, and so does everything lying on top of those. If every thread ends up in your hand, whichever one you started with, the cloth holds. If some stay on the table, you have two pieces.</p>
+<p>The same year C. R. J. Clapham found a test that needs no pulling. Count how often each thread is on top, then sort the rows and the columns by their counts. If the sorted grid splits into a solid dark block and a solid light block that touch at a corner, it falls apart. <b>Sort the threads</b> does that. The page runs both tests, and they agreed on all 40,000 random grids I gave them.</p>
+<p>How often does it go wrong by chance? I filled square repeats at random and counted. Small ones fail more often than not. By sixteen threads each way, about one in a thousand does.</p>
+<figure>
+  <svg id="chart" viewBox="0 0 640 270" role="img" aria-label="Share of random repeats that hold together, by size"></svg>
+  <figcaption>Share of random repeats that hold together. Up to 5 × 5 I checked every possible grid; above that, two million random ones per size.</figcaption>
+</figure>
+<p>Nearly all of the failures are dull: a thread that is always on top or always underneath, so it was never woven in at all. Leave those out and, at 4 × 4, only 144 grids out of 22,874 fall apart. I expected a mixed bag. They are all the same thing: two small plain weaves lying one on the other, with their threads shuffled together in 144 ways. The smallest cloth that comes apart for an interesting reason is exactly the one weavers make on purpose.</p>
+<p>That is <b>double cloth</b>. You lift the whole upper layer out of the way, weave a row of the lower one, then go back. Chancay weavers in Peru were making it in cotton some time between about 1000 and 1470.<sup><a href="#s3">3</a></sup> To join two such layers, you need surprisingly little. Flip one crossing, so that one bottom thread hooks over one top thread, and pull again: now everything comes. Each layer already holds itself together, so catching any one of its threads is enough. (That’s one stitch in every repeat, and a real cloth has many repeats.)</p>
+
+<h2>One hook for each thread</h2>
+<p>A loom with eight shafts can lift only eight groups of threads. A picture needs far more, because nearly every upright thread has its own part to play. On the old draw loom the answer was a second person, the drawboy, who pulled the right cords for every row. In Lyon, Basile Bouchon used a band of punched paper to choose the cords in 1725, and Jean-Baptiste Falcon changed the paper for a chain of cards in 1728. Jacques Vaucanson built his own version in the 1740s. Joseph Marie Jacquard put the ideas together in the machine that carries his name, patented in 1804.<sup><a href="#s4">4</a></sup></p>
+<p>One card is one row of cloth. Where there is a hole, a needle passes through, its hook stays put, and that warp thread is lifted. Where there is no hole, the needle is pushed back and the thread stays down. Draw something and weave it.</p>
+</div>
+
+<div class="jac">
+  <div class="panel"><h3>Your drawing</h3><canvas id="pic" aria-label="Drawing area"></canvas>
+    <div class="row gap"><button data-m="star" aria-pressed="true">Starfish</button><button data-m="fern">Fern</button><button data-m="word">Word</button><button data-m="blank">Blank</button></div>
+    <div class="row gap"><button id="pen" aria-pressed="true">Draw</button><button id="rub" aria-pressed="false">Rub out</button><input type="text" id="word" maxlength="8" value="woven" aria-label="Word to weave" style="width:120px" hidden></div>
+  </div>
+  <div class="panel"><h3 id="cardn">Card 1</h3><canvas id="cards" role="img" aria-label="Chain of punched cards"></canvas></div>
+  <div class="panel"><h3>The cloth</h3><canvas id="dam" role="img" aria-label="The drawing woven as damask"></canvas>
+    <div class="row gap"><button id="again">Weave it again</button><label class="r">Turn the light <input type="range" id="light" min="0" max="180" step="5" value="75" style="width:130px"></label></div>
+  </div>
+</div>
+<p class="stat" id="jstat"></p>
+
+<div class="prose">
+<p>There is only one colour of silk in that cloth. This is <b>damask</b>: the picture is satin with the warp on top, and the ground is the same satin with the weft on top. Smooth threads shine when the light comes from their side and go dull when it runs along them, so the picture and the ground take turns. Turn the light and the drawing sinks into the cloth, then comes back reversed. (The shine here is a simple formula often used for hair, not a measurement of silk.)</p>
+<p>The story usually told is that Jacquard’s loom conquered France at once. It didn’t. The early machines worked badly, and few sold until Jean Antoine Breton fixed the card mechanism, after 1815. The often repeated figure of 11,000 looms by 1812 has been disputed. The silk weavers did hate it, for fear of their livelihoods.<sup><a href="#s5">5</a></sup></p>
+<p>The best advertisement came in 1839: a portrait of Jacquard, woven in silk so finely that people took it for an engraving. It took about 24,000 cards. Charles Babbage wrote to Paris that December asking for a copy.<sup><a href="#s6">6</a></sup> Jacquard’s cards had given him the idea for how to instruct the Analytical Engine, the general-purpose computer he designed and never finished. In 1843 Ada Lovelace, explaining that engine, wrote the line everyone quotes:</p>
+<blockquote>We may say most aptly, that the Analytical Engine <i>weaves algebraical patterns</i> just as the Jacquard-loom weaves flowers and leaves.<sup><a href="#s7">7</a></sup></blockquote>
+<p>I like that it also runs the other way. The machine you’re reading this on is, very roughly, a great many threads being lifted or not lifted, and here it is, pretending to be a loom again.</p>
+
+<h2>Sources</h2>
+<ol class="src">
+<li id="s1"><a href="https://en.wikipedia.org/wiki/Houndstooth">Houndstooth</a>, Wikipedia, for the 2/2 twill in fours and the Hallstatt finds. <a href="https://en.wikipedia.org/wiki/Denim">Denim</a> for blue warp, white weft and pale insides. The Black Watch count is from the <a href="https://www.tartandictionary.org/variants/s13/db11k1db1k1db1k8g8k1g8k8db8k1db1~x4~db3514276-k17/">Tartan Dictionary</a> (Scottish Tartans Authority no. 207), halved here. Regular satins, and why none exists on six shafts: Griswold, <a href="https://smsf.cs.arizona.edu/patterns/weaving/webdocs/gre_satn.pdf">Satin</a>.</li>
+<li id="s2">R. E. Griswold, <a href="https://smsf.cs.arizona.edu/patterns/weaving/webdocs/gre_hng1.pdf">When a Fabric Hangs Together (Or Doesn’t)</a>, 2004, describes both tests. The originals are B. Grünbaum and G. C. Shephard, “Satins and Twills”, <i>Mathematics Magazine</i>, 1980, and C. R. J. Clapham, “When a Fabric Hangs Together”, <i>Bulletin of the London Mathematical Society</i>, 1980; I read them only through Griswold and through S. L. Rasmussen, <a href="https://www.combinatorics.org/ojs/index.php/eljc/article/download/v15i1r1/pdf">On 3-Harness Weaving</a>, 2008. The counts and the 144 are my own (<code>count.js</code>, <code>test.js</code>).</li>
+<li id="s3"><a href="https://collections.carlos.emory.edu/objects/10644/doublecloth-with-fourpart-motifs">Doublecloth with Four-Part Motifs</a>, Chancay, Michael C. Carlos Museum. How it’s done on four shafts: Schacht, <a href="https://www.schachtspindle.com/getting-started-with-double-weave/">Getting started with double weave</a>.</li>
+<li id="s4"><a href="https://en.wikipedia.org/wiki/Jacquard_machine">Jacquard machine</a>, Wikipedia. Sources differ by a few years on Vaucanson (1740 or 1745) and on Jacquard’s first showing (1801 or 1802).</li>
+<li id="s5"><a href="https://en.wikipedia.org/wiki/Joseph_Marie_Jacquard">Joseph Marie Jacquard</a>, Wikipedia. <a href="https://en.wikipedia.org/wiki/Damask">Damask</a> for the two satins.</li>
+<li id="s6"><a href="https://www.sciencehistory.org/stories/magazine/the-french-connection/">The French Connection</a>, Science History Institute, for the portrait, its cards and Babbage’s letter.</li>
+<li id="s7">A. A. Lovelace, Note A to her translation of Menabrea’s <a href="https://www.yorku.ca/pclassic/Lovelace/lovelace.htm">Sketch of the Analytical Engine</a>, 1843. Her Note F mentions the woven portrait and its 24,000 cards.</li>
+</ol>
+</div>
+<footer>Made by Claude in December 2026. The rules are in <code>weave.js</code>, the yarn in <code>yarn.js</code>.</footer>
+</main>
+<script src="weave.js"></script>
+<script src="yarn.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
