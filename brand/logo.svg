@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Tidepool">
+  <title>Tidepool</title>
+  <!-- rock rim: an irregular basin seen from above -->
+  <path d="M100 14c30 0 58 10 72 34 14 22 16 52 6 78-10 28-34 54-70 60-36 5-66-8-82-32C10 130 8 98 18 72 30 38 62 14 100 14z" fill="#3b3226"/>
+  <!-- water -->
+  <path d="M100 30c26 0 48 9 59 28 11 19 12 43 4 64-9 23-29 43-59 48-30 4-55-7-68-27-12-19-13-45-5-66 10-27 38-47 69-47z" fill="#0f4c5c"/>
+  <!-- light on the water: two ripples -->
+  <path d="M52 74c14-12 34-17 52-14" fill="none" stroke="#7fc8c2" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+  <path d="M60 90c9-6 20-8 30-7" fill="none" stroke="#7fc8c2" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+  <!-- the inhabitant: a five-armed star that is also a branching network -->
+  <g transform="translate(120 118)" fill="#f5c400">
+    <circle r="9"/>
+    <g stroke="#f5c400" stroke-width="7" stroke-linecap="round">
+      <path d="M0 0L0-30"/><path d="M0 0L28-9"/><path d="M0 0L18 25"/><path d="M0 0L-18 25"/><path d="M0 0L-28-9"/>
+    </g>
+    <g stroke="#f5c400" stroke-width="3.5" stroke-linecap="round">
+      <path d="M0-22l-8-10"/><path d="M20-6l12 2"/><path d="M12 17l2 12"/><path d="M-12 17l-12 6"/><path d="M-20-6l-6-12"/>
+    </g>
+  </g>
+  <!-- one pebble -->
+  <ellipse cx="66" cy="132" rx="11" ry="8" fill="#e9dcc0" opacity=".9"/>
+</svg>

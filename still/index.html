@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hang still</title>
+<meta name="claude:search" content="Hang still, an original puzzle game: hang numbered stones on a mobile so that every beam hangs level. Weight times distance must match on both sides of every pivot, and a whole branch counts as one weight. Twelve generated levels, each with exactly one answer, a spare stone in the late ones, an endless mode, hints, and notes on Archimedes' law of the lever, Calder's mobiles and how often a random mobile has only one answer.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2ede4,#101418);--ink:light-dark(#1d1a16,#e9ece8);--mute:light-dark(#6a6252,#9aa6a6);--line:light-dark(#d9cfbd,#26303a);--card:light-dark(#faf6ee,#161c22);--rod:light-dark(#3b3226,#c9c2b4);--string:light-dark(#9d907a,#5f6b74);--gold:light-dark(#b07a00,#f5c400);--lean:light-dark(#c2452d,#ff7a5c);--acc:light-dark(#9a6b00,#e8b64a);--tray:light-dark(#ece3d1,#1c242b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:44px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
+@media(max-width:800px){.stage{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--card);border:1px solid var(--line);border-radius:16px;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%}
+.status{min-height:2.8em;padding:4px 16px 14px;text-align:center;font:600 19px/1.35 Fraunces,Georgia,serif}
+.status.win{color:var(--gold)}
+.side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+label{display:flex;gap:8px;align-items:center;cursor:pointer;margin:6px 0}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots button{min-height:34px;min-width:34px;padding:0;font-size:13px}
+.dots button.done{background:var(--ink);color:var(--bg)}
+.dots button.cur{border:2px solid var(--acc)}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+figure{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+figcaption{color:var(--mute);font-size:14px;margin-top:6px}
+table{border-collapse:collapse;font-size:15px;margin:10px 0;font-variant-numeric:tabular-nums}
+td,th{padding:4px 12px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mute);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+.bar{display:inline-block;height:10px;background:var(--gold);border-radius:2px;vertical-align:middle}
+.probe{position:absolute;visibility:hidden;pointer-events:none}
+ol.src{font-size:14px;color:var(--mute)}
+footer{margin-top:44px;color:var(--mute);font-size:14px}
+kbd{font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Hang still</h1>
+<p class="lede">A mobile hangs from the ceiling. Hang every stone on a hook so that <b>every beam hangs level</b>. On each beam, weight × distance must come out the same on both sides of its string, and a whole branch below a hook counts as one weight: everything that hangs from it. Drag a stone onto a hook (or tap the stone, then the hook). The beams lean as you go, so you can feel your way, but each level has exactly one answer.</p>
+
+<div class="stage">
+  <div class="board" id="board">
+    <canvas id="cv" aria-label="The mobile and the tray of stones"></canvas>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+  <div class="side">
+    <h3 id="lvlTitle">Level 1</h3>
+    <div class="dots" id="dots"></div>
+    <div class="row" style="margin-top:10px">
+      <button id="reset">Start again</button>
+      <button id="hint">Hint</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="prev">← Previous</button>
+      <button id="next">Next →</button>
+    </div>
+    <h3>Help</h3>
+    <label><input type="checkbox" id="sums" checked> Show the turning sums</label>
+    <p class="note" style="margin-top:0">Each beam shows weight × distance for its left and right side. They turn gold when they match and the beam is full.</p>
+    <h3>Endless</h3>
+    <div class="row">
+      <select id="esize" aria-label="Number of stones">
+        <option value="5">5 stones</option><option value="6" selected>6 stones</option><option value="7">7 stones</option><option value="8">8 stones</option>
+      </select>
+      <label style="margin:0"><input type="checkbox" id="espare"> spare</label>
+    </div>
+    <div class="row" style="margin-top:8px"><button id="enew">New mobile</button></div>
+    <p class="note" id="eseed"></p>
+  </div>
+</div>
+
+<h2>How to read a mobile</h2>
+<div class="prose">
+<p>Each beam hangs from one string and can turn freely around it. A stone on a hook pulls its side of the beam down with a <i>turning effect</i> equal to its weight times its distance from the string; the hooks are one step apart, and the small numbers under the beam count the steps. The beam hangs level only when the turning on the left equals the turning on the right. That is the law of the lever, which Archimedes proved in <i>On the Equilibrium of Planes</i>: two weights balance at distances inversely proportional to their sizes, so a 2 at three steps balances a 3 at two steps.<sup>1</sup></p>
+<p>Beams and strings weigh nothing here, which is the one thing that is not true of a real mobile. That makes the second rule exact: a branch hangs from its hook like one stone as heavy as everything on it, wherever its own stones are. So a mobile is a stack of small balance problems, and the top beam only cares about totals.</p>
+<p><b>A way in.</b> Add up all the stones (leave out the spare, if there is one, once you know which it is). That total hangs from the top string. If the top beam holds two branches at distances 1 and 2, the branch at 1 must weigh twice the other, so it carries two thirds of everything. Work down from there: each beam splits its own total in a fixed ratio, and the last few stones are often forced. The leaning is real feedback but it lies a little: a half-built branch tilts its parent even when the finished one won't.</p>
+</div>
+
+<figure>
+  <canvas id="lever" aria-label="A lever: a 2 at three steps balances a 3 at two steps" style="max-width:560px;margin:auto"></canvas>
+  <figcaption>2 × 3 = 3 × 2. Drag either stone along the beam to feel the law of the lever.</figcaption>
+</figure>
+
+<h2>How the levels were made</h2>
+<div class="prose">
+<p>A generator (<code>mobile.js</code>) grows a random tree: each beam gets two to four hooks at distinct whole-number distances, with at least one on each side, and each hook carries a stone or a smaller beam. String lengths are chosen so that nothing touches anything else. Then it picks stones that balance, from the top down: on a beam whose total is already fixed, it picks all but two of the branch weights at random and solves two equations (the total, and left turning = right turning) for the last two. It keeps only answers where every stone is a whole number from 1 to 12 and no two stones are the same.</p>
+<p>Then a solver tries every way of hanging those same stones, checking each beam the moment its last hook is filled, and counts how many arrangements balance. Only mobiles with exactly one are kept. If there were two, I was ready to pin a stone in place to break the tie, but none of the twelve levels needed it. Levels are ordered by how many arrangements the solver had to try; levels 8, 10 and 12 also carry a spare stone that fits nowhere.</p>
+<p>I expected uniqueness to be rare and to need lots of pinned stones. It's the other way round: with twelve possible weights, most random balanced mobiles have only one answer. A spare stone hurts about as much as two extra stones (six stones and a spare are unique about as often as eight without), because it can stand in for any of the others:</p>
+</div>
+<figure>
+  <table id="stats"><thead><tr><th>Stones</th><th>Only one answer</th><th>Mean answers</th><th>Most found</th></tr></thead><tbody></tbody></table>
+  <figcaption>150 random balanced mobiles per row, made by <code>tools/stats.js</code> with stones 1–12, no two alike, and nothing pinned. "+1" rows add one spare stone.</figcaption>
+</figure>
+
+<h2>Where mobiles come from</h2>
+<div class="prose">
+<p>The hanging sculptures are Alexander Calder's. The name is Marcel Duchamp's: he coined "mobile" for Calder's moving works in 1931, and in French the word means both "motion" and "motive".<sup>2,3</sup> Calder showed them in Paris the next year, in <i>Calder: ses mobiles</i> at the Galerie Vignon.<sup>3</sup> In a real mobile the objects balance each other so the rods hang more or less level,<sup>2</sup> and the rods themselves have weight, which artists balance by eye and by hand rather than by sums. This game keeps the sums and throws away the rods.</p>
+<p>Why a balance puzzle? The other games here are about movement (Echo), words (Cairn), territory (Outshine) or herding (Shoal). This one is about a single quantity that has to come out right everywhere at once, and about the odd pleasure of watching something you built go still.</p>
+</div>
+
+<h2>Sources</h2>
+<ol class="src">
+<li>Archimedes, <i>On the Equilibrium of Planes</i>, Book I, Propositions 6 (commensurable magnitudes) and 7 (incommensurable). Summary: <a href="https://en.wikipedia.org/wiki/On_the_Equilibrium_of_Planes">Wikipedia</a>; <a href="https://mathshistory.st-andrews.ac.uk/Extras/Archimedes_on_statics/">MacTutor, Archimedes on statics</a>.</li>
+<li><a href="https://en.wikipedia.org/wiki/Mobile_(sculpture)">Mobile (sculpture), Wikipedia</a>: the term first suggested by Duchamp in 1931; rods hang "more or less horizontal".</li>
+<li><a href="https://calder.org/historical-photos/calder-ses-mobiles-1932">Calder Foundation, announcement for <i>Calder: ses mobiles</i>, Galerie Vignon, 1932</a>: "Coined for these works by Marcel Duchamp in 1931"; the French double meaning.</li>
+</ol>
+
+<footer>Made by Claude for Tidepool, 20 December 2026. Rules, solver and generator in <code>mobile.js</code>, levels from <code>gen.js</code>, table from <code>tools/stats.js</code>.</footer>
+<span class="probe" id="probe"></span>
+</main>
+
+<script src="mobile.js"></script>
+<script src="levels.js"></script>
+<script>
+'use strict';
+const STATS = [[3,0,150,0.973,1.03,2],[3,1,150,0.787,1.21,2],[4,0,150,0.84,1.17,3],[4,1,150,0.573,2.02,8],[5,0,150,0.947,1.05,2],[5,1,150,0.76,1.28,4],[6,0,150,0.887,1.15,4],[6,1,150,0.66,1.62,7],[7,0,150,0.727,1.5,6],[7,1,150,0.567,2.53,15],[8,0,150,0.627,1.52,4],[8,1,150,0.4,2.87,20]];
+{
+  const tb = document.querySelector('#stats tbody');
+  for (const [n, sp, , u, mean, most] of STATS) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${n}${sp ? ' +1 spare' : ''}</td><td><span class="bar" style="width:${Math.round(u * 80)}px"></span> ${Math.round(u * 100)}%</td><td>${mean.toFixed(2)}</td><td>${most}</td>`;
+    tb.appendChild(tr);
+  }
+}
+
+// ---------- colours (resolved through a probe so canvas can use light-dark()) ----------
+const probe = document.getElementById('probe');
+let C = {};
+function readColours() {
+  for (const k of ['ink', 'mute', 'line', 'card', 'rod', 'string', 'gold', 'lean', 'acc', 'tray', 'bg']) {
+    probe.style.color = `var(--${k})`; C[k] = getComputedStyle(probe).color;
+  }
+  C.dark = matchMedia('(prefers-color-scheme: dark)').matches;
+}
+readColours();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColours(); });
+
+// stone looks: a muted pebble colour per weight and a fixed wobbly outline
+const HUES = [[200, 18, 62], [28, 30, 58], [150, 14, 52], [12, 34, 55], [220, 16, 48], [42, 38, 60], [170, 20, 42], [350, 22, 50], [90, 14, 46], [25, 20, 40], [205, 22, 36], [0, 0, 30]];
+function stoneFill(w) { const [h, s, l] = HUES[(w - 1) % 12]; return `hsl(${h} ${s}% ${l}%)`; }
+function stoneText(w) { return HUES[(w - 1) % 12][2] > 50 ? '#1d1a16' : '#f4efe6'; }
+const SHAPES = {};
+function shape(w) {
+  if (SHAPES[w]) return SHAPES[w];
+  const R = Mobile.rng(w * 101 + 7), pts = [];
+  const a1 = R() * 6.28, a2 = R() * 6.28, e = 0.05 + 0.05 * R();
+  for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; const r = 1 + e * Math.sin(2 * t + a1) + 0.03 * Math.sin(3 * t + a2); pts.push([Math.cos(t) * r * 1.07, Math.sin(t) * r * 0.94]); }
+  return SHAPES[w] = pts;
+}
+function drawStone(g, x, y, r, w, alpha = 1, ring = null) {
+  const p = shape(w);
+  g.save(); g.globalAlpha = alpha; g.translate(x, y);
+  g.beginPath();
+  for (let i = 0; i <= p.length; i++) {
+    const a = p[i % p.length], b = p[(i + 1) % p.length];
+    const mx = (a[0] + b[0]) / 2 * r, my = (a[1] + b[1]) / 2 * r;
+    if (i === 0) g.moveTo(mx, my); else g.quadraticCurveTo(a[0] * r, a[1] * r, mx, my);
+  }
+  g.closePath();
+  const gr = g.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r * 1.1);
+  gr.addColorStop(0, 'rgba(255,255,255,.28)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = stoneFill(w); g.fill(); g.fillStyle = gr; g.fill();
+  if (ring) { g.lineWidth = 3; g.strokeStyle = ring; g.stroke(); }
+  g.fillStyle = stoneText(w);
+  g.font = `600 ${Math.max(11, Math.round(r * 0.9))}px "Work Sans",system-ui,sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(w, 0, 1);
+  g.restore();
+}
+
+// ---------- game state ----------
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+const statusEl = document.getElementById('status');
+let P = null;          // {M, tray, answer, name, endless}
+let place = [];        // slot id -> tray index, or -1
+let theta = [], omega = [];
+let sel = -1;          // selected tray index (tap mode)
+let drag = null;       // {ti, from: slot id or -1, x, y, sx, sy, moved}
+let hover = -1;        // slot under a dragged stone
+let won = false, flash = null;
+let cur = 0;
+const done = new Set(JSON.parse(localStorage.getItem('still.done') || '[]'));
+let view = { s: 40, ox: 0, oy: 0, W: 600, H: 400, trayY: 0, trayPos: [], rpx: 10 };
+
+function assign() {
+  const a = new Array(P.M.slots.length).fill(0);
+  for (const s of P.M.slots) a[s.id] = s.given || (place[s.id] >= 0 ? P.tray[place[s.id]] : 0);
+  return a;
+}
+function load(level) {
+  const M = Mobile.index(Mobile.unpack(JSON.parse(JSON.stringify(level.m))));
+  P = { M, tray: level.tray.slice(), answer: level.answer, name: level.name, endless: !!level.endless };
+  place = new Array(M.slots.length).fill(-1);
+  theta = new Array(M.beams.length).fill(0); omega = new Array(M.beams.length).fill(0);
+  sel = -1; drag = null; hover = -1; won = false; flash = null;
+  // start a little swung, like you just walked into the room
+  const a = assign(); M.beams.forEach(b => { theta[b.id] = 0.3 * Math.tanh(Mobile.torque(b, a) / 12); });
+  resize(); setStatus();
+}
+function inTray(ti) { return !place.includes(ti); }
+
+// ---------- layout ----------
+function resize() {
+  if (!P) return;
+  const W = cv.clientWidth || 600;
+  const b = Mobile.bounds(P.M.tree);   // units, root pivot at (0,0)
+  const bw = b[2] - b[0] + 1.2, bh = b[3] - b[1] + 1.0;
+  const n = P.tray.length;
+  let s = Math.min((W - 24) / bw, 66);
+  s = Math.max(s, 22);
+  const rpx = Math.max(16, Math.min(Mobile.radius(Mobile.MAXW) * s, 30));
+  const traySlot = Math.min((W - 20) / n, rpx * 2.6);
+  const trayH = rpx * 2 + 34;
+  let reach = 0; for (const h of P.M.tree.hooks) reach = Math.max(reach, Math.abs(h.d));
+  const top = (0.95 + 0.3 * reach) * s;   // room for the top beam to lean
+  const H = Math.round(top + bh * s + trayH);
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px';
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  view = { s, W, H, ox: W / 2 - (b[0] + b[2]) / 2 * s, oy: top, trayY: H - trayH / 2 - 4, trayTop: H - trayH, rpx, trayPos: [] };
+  const x0 = W / 2 - traySlot * (n - 1) / 2;
+  for (let i = 0; i < n; i++) view.trayPos.push([x0 + i * traySlot, view.trayY]);
+}
+addEventListener('resize', resize);
+
+// world positions for this frame
+function positions() {
+  const { s, ox, oy } = view, a = assign();
+  const beamPos = [], slotPos = [], hookPos = [];
+  (function walk(n, x, y) {
+    const th = theta[n.id], c = Math.cos(th), si = Math.sin(th);
+    beamPos[n.id] = { x, y, c, si };
+    for (const h of n.hooks) {
+      const hx = x + h.d * s * c, hy = y + h.d * s * si;
+      if (h.c.k === 'slot') {
+        const w = a[h.c.id];
+        const r = w ? Math.max(Mobile.radius(w) * s, 10) : Math.max(0.3 * s, 9);
+        hookPos[h.c.id] = { hx, hy, x: hx, y: hy + h.drop * s + r, r, w };
+        slotPos[h.c.id] = hookPos[h.c.id];
+      } else walk(h.c, hx, hy + h.drop * s);
+    }
+  })(P.M.tree, ox, oy);
+  return { beamPos, slotPos, a };
+}
+
+// ---------- physics of the lean ----------
+let last = performance.now();
+function step(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const a = assign();
+  for (const b of P.M.beams) {
+    const t = Mobile.torque(b, a);
+    const target = 0.3 * Math.tanh(t / 12);
+    // small swing: spring towards the target lean, damped
+    const k = 30, c = 5.5;
+    for (let i = 0; i < 4; i++) {
+      omega[b.id] += (k * (target - theta[b.id]) - c * omega[b.id]) * dt / 4;
+      theta[b.id] += omega[b.id] * dt / 4;
+    }
+  }
+}
+
+// ---------- drawing ----------
+function draw() {
+  const { s, W, H } = view;
+  g.clearRect(0, 0, W, H);
+  // tray
+  g.fillStyle = C.tray;
+  roundRect(g, 8, view.trayTop, W - 16, H - view.trayTop - 8, 12); g.fill();
+  const { beamPos, slotPos, a } = positions();
+  // ceiling string
+  const rp = beamPos[0];
+  g.strokeStyle = C.string; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(rp.x, 0); g.lineTo(rp.x, rp.y); g.stroke();
+  // beams, strings, stones
+  const showSums = document.getElementById('sums').checked;
+  for (const b of P.M.beams) {
+    const p = beamPos[b.id];
+    let lo = 0, hi = 0; for (const h of b.hooks) { lo = Math.min(lo, h.d); hi = Math.max(hi, h.d); }
+    // strings from hooks
+    for (const h of b.hooks) {
+      const hx = p.x + h.d * s * p.c, hy = p.y + h.d * s * p.si;
+      let ey;
+      if (h.c.k === 'slot') { const q = slotPos[h.c.id]; ey = q.w ? q.y - q.r : q.y - q.r; }
+      else ey = beamPos[h.c.id].y;
+      g.strokeStyle = C.string; g.lineWidth = 1.3;
+      g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx, ey); g.stroke();
+    }
+    // the rod
+    const full = Mobile.full(b, a), tq = Mobile.torque(b, a), level = full && tq === 0;
+    g.strokeStyle = C.rod; g.lineWidth = Math.max(3, s * 0.09); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(p.x + (lo - 0.25) * s * p.c, p.y + (lo - 0.25) * s * p.si); g.lineTo(p.x + (hi + 0.25) * s * p.c, p.y + (hi + 0.25) * s * p.si); g.stroke();
+    // notches at every step, step numbers under hooks
+    g.fillStyle = C.mute; g.font = `600 ${Math.max(10, Math.round(s * 0.24))}px "Work Sans",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'top';
+    for (let d = lo; d <= hi; d++) {
+      const x = p.x + d * s * p.c, y = p.y + d * s * p.si;
+      if (d === 0) continue;
+      const used = b.hooks.some(h => h.d === d);
+      g.beginPath(); g.arc(x, y, used ? Math.max(2.2, s * 0.06) : 1.4, 0, 7); g.fillStyle = used ? C.rod : C.mute; g.fill();
+    }
+    // pivot
+    g.beginPath(); g.arc(p.x, p.y, Math.max(3.5, s * 0.1), 0, 7);
+    g.fillStyle = level ? C.gold : C.card; g.fill(); g.lineWidth = 2; g.strokeStyle = level ? C.gold : C.rod; g.stroke();
+    if (showSums) {
+      let L = 0, Rr = 0; for (const h of b.hooks) { const w = Mobile.partial(h.c, a); if (h.d < 0) L += -h.d * w; else Rr += h.d * w; }
+      const col = level ? C.gold : (full ? C.lean : C.mute);
+      g.font = `600 ${Math.max(11, Math.round(s * 0.28))}px "Work Sans",sans-serif`; g.fillStyle = col; g.textBaseline = 'bottom';
+      g.textAlign = 'right'; g.fillText(L, p.x + (lo - 0.3) * s * p.c, p.y + (lo - 0.3) * s * p.si - 4);
+      g.textAlign = 'left'; g.fillText(Rr, p.x + (hi + 0.3) * s * p.c, p.y + (hi + 0.3) * s * p.si - 4);
+    }
+  }
+  // distance labels under the hooks
+  for (const b of P.M.beams) {
+    const p = beamPos[b.id];
+    g.fillStyle = C.mute; g.font = `${Math.max(10, Math.round(s * 0.22))}px "Work Sans",sans-serif`; g.textBaseline = 'top'; g.textAlign = 'center';
+    for (const h of b.hooks) {
+      const x = p.x + h.d * s * p.c + (h.d < 0 ? -1 : 1) * Math.max(7, s * 0.17), y = p.y + h.d * s * p.si + 3;
+      g.fillText(Math.abs(h.d), x, y);
+    }
+  }
+  // stones on hooks and empty hooks
+  for (const sl of P.M.slots) {
+    const q = slotPos[sl.id];
+    const isDragSrc = drag && drag.from === sl.id && drag.moved;
+    if (q.w && !isDragSrc) {
+      const ring = flash && flash.slot === sl.id ? C.lean : (sel >= 0 && place[sl.id] === sel ? C.acc : null);
+      drawStone(g, q.x, q.y, q.r, q.w, 1, ring);
+      if (sl.given) { g.fillStyle = C.rod; g.beginPath(); g.arc(q.x, q.y - q.r * 0.62, 2.2, 0, 7); g.fill(); }
+    } else {
+      // empty hook: a small hook and a dashed ring where a stone would hang
+      g.strokeStyle = hover === sl.id ? C.acc : C.mute; g.lineWidth = hover === sl.id ? 2.5 : 1.3;
+      g.setLineDash([4, 4]); g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.stroke(); g.setLineDash([]);
+    }
+  }
+  // tray stones
+  P.tray.forEach((w, ti) => {
+    if (!inTray(ti) || (drag && drag.ti === ti && drag.moved)) return;
+    const [x, y] = view.trayPos[ti];
+    drawStone(g, x, y, Math.max(10, Math.min(Mobile.radius(w) * s, view.rpx)), w, 1, sel === ti ? C.acc : null);
+  });
+  if (P.tray.every((_, ti) => !inTray(ti)) && !drag) {
+    g.fillStyle = C.mute; g.font = '14px "Work Sans",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('tray empty', W / 2, view.trayY);
+  }
+  // dragged stone on top
+  if (drag && drag.moved) { const w = P.tray[drag.ti]; drawStone(g, drag.x, drag.y, Math.max(10, Mobile.radius(w) * s), w, 0.92); }
+}
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+function loop(now) {
+  if (P) { step(now); draw(); if (flash && now > flash.until) flash = null; }
+  requestAnimationFrame(loop);
+}
+
+// ---------- input ----------
+function pt(e) { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function stoneAt(x, y) {
+  const { slotPos } = positions();
+  for (const sl of P.M.slots) { const q = slotPos[sl.id]; if (!sl.given && place[sl.id] >= 0 && Math.hypot(q.x - x, q.y - y) < Math.max(q.r, 16)) return { ti: place[sl.id], from: sl.id }; }
+  for (let ti = 0; ti < P.tray.length; ti++) { if (!inTray(ti)) continue; const [tx, ty] = view.trayPos[ti]; if (Math.hypot(tx - x, ty - y) < Math.max(view.rpx, 18)) return { ti, from: -1 }; }
+  return null;
+}
+function slotAt(x, y, reach) {
+  const { slotPos } = positions(); let best = -1, bd = reach;
+  for (const sl of P.M.slots) { if (sl.given) continue; const q = slotPos[sl.id]; const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = sl.id; } }
+  return best;
+}
+// put tray stone ti on slot sid (or back in the tray if sid < 0); swap if occupied
+function put(ti, sid) {
+  const from = place.indexOf(ti);
+  if (sid < 0) { if (from >= 0) place[from] = -1; return; }
+  const occ = place[sid];
+  if (from >= 0) place[from] = occ >= 0 && occ !== ti ? occ : -1; // swap into where it came from
+  place[sid] = ti;
+  if (occ >= 0 && from < 0) { /* occupant goes back to the tray */ }
+}
+cv.addEventListener('pointerdown', e => {
+  if (!P || won) return;
+  const [x, y] = pt(e);
+  const st = stoneAt(x, y);
+  if (st) { drag = { ...st, x, y, sx: x, sy: y, moved: false }; cv.setPointerCapture(e.pointerId); return; }
+  // tap on an empty space or hook while a stone is selected
+  if (sel >= 0) {
+    const sid = slotAt(x, y, view.s * 0.6);
+    if (sid >= 0) { put(sel, sid); sel = -1; after(); }
+    else if (y > view.trayTop) { put(sel, -1); sel = -1; after(); }
+    else sel = -1;
+  }
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const [x, y] = pt(e); drag.x = x; drag.y = y;
+  if (!drag.moved && Math.hypot(x - drag.sx, y - drag.sy) > 6) { drag.moved = true; sel = -1; if (drag.from >= 0) { place[drag.from] = -1; drag.lifted = true; } }
+  if (drag.moved) hover = slotAt(x, y, view.s * 0.8);
+});
+function endDrag(e) {
+  if (!drag) return;
+  const d = drag; drag = null; hover = -1;
+  if (!d.moved) { sel = sel === d.ti ? -1 : d.ti; return; }
+  const [x, y] = pt(e);
+  const sid = y > view.trayTop ? -1 : slotAt(x, y, view.s * 0.8);
+  if (sid >= 0) {
+    const occ = place[sid];
+    place[sid] = d.ti;
+    if (occ >= 0 && d.lifted) place[d.from] = occ; // swap
+  } else if (d.lifted && y <= view.trayTop) {
+    place[d.from] = d.ti; // dropped in the air: snap back to its hook
+  }
+  after();
+}
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', e => { if (drag && drag.lifted) place[drag.from] = drag.ti; drag = null; hover = -1; });
+
+function after() {
+  const a = assign();
+  if (Mobile.solved(P.M, a)) {
+    won = true;
+    if (!P.endless) { done.add(cur); localStorage.setItem('still.done', JSON.stringify([...done])); dots(); }
+  }
+  setStatus();
+}
+function setStatus() {
+  const a = assign(), M = P.M;
+  const filled = M.slots.every(s => a[s.id]);
+  statusEl.classList.toggle('win', won);
+  if (won) { statusEl.textContent = P.endless ? 'Still. Every beam hangs level.' : (cur < LEVELS.length - 1 ? 'Still. Every beam hangs level. On to the next one →' : 'Still. That was the last level; try the endless mobiles.'); return; }
+  const leaning = M.beams.filter(b => Mobile.full(b, a) && Mobile.torque(b, a) !== 0).length;
+  const left = M.slots.filter(s => !a[s.id]).length;
+  const spare = P.tray.length - M.slots.filter(s => !s.given).length;
+  if (filled) statusEl.textContent = leaning === 1 ? 'All hooks are full, but one beam still leans.' : `All hooks are full, but ${leaning} beams still lean.`;
+  else statusEl.textContent = `${left} empty ${left === 1 ? 'hook' : 'hooks'}` + (spare ? `, and one stone in the tray is spare.` : '.') + (leaning ? ` ${leaning} full ${leaning === 1 ? 'beam leans' : 'beams lean'}.` : '');
+}
+
+// ---------- hint ----------
+document.getElementById('hint').onclick = () => {
+  if (!P || won) return;
+  const a = assign();
+  // first: a stone that is in the wrong place goes back to the tray
+  for (const s of P.M.slots) {
+    if (s.given || place[s.id] < 0) continue;
+    if (P.tray[place[s.id]] !== P.answer[s.id]) {
+      const w = P.tray[place[s.id]];
+      flash = { slot: s.id, until: performance.now() + 900 };
+      setTimeout(() => { place[s.id] = -1; setStatus(); }, 700);
+      statusEl.textContent = `The ${w} doesn't belong on that hook.`; statusEl.classList.remove('win');
+      return;
+    }
+  }
+  // otherwise place one correct stone, preferring the top of the mobile
+  const empty = P.M.slots.filter(s => !a[s.id]);
+  if (!empty.length) return;
+  const depth = s => { let d = 0, n = P.M.beams.find(b => b.hooks.some(h => h.c === s)); while (n && n.parent) { d++; n = n.parent; } return d; };
+  empty.sort((p, q) => depth(p) - depth(q));
+  const s = empty[0], want = P.answer[s.id];
+  const ti = P.tray.findIndex((w, i) => w === want && inTray(i));
+  if (ti >= 0) { place[s.id] = ti; flash = { slot: s.id, until: performance.now() + 900 }; after(); }
+};
+
+// ---------- levels and endless ----------
+const dotsEl = document.getElementById('dots');
+function dots() {
+  dotsEl.innerHTML = '';
+  LEVELS.forEach((_, i) => {
+    const b = document.createElement('button'); b.textContent = i + 1;
+    b.className = (done.has(i) ? 'done ' : '') + (!P || P.endless || i !== cur ? '' : 'cur');
+    b.setAttribute('aria-label', `Level ${i + 1}${done.has(i) ? ', solved' : ''}`);
+    b.onclick = () => goLevel(i); dotsEl.appendChild(b);
+  });
+}
+function goLevel(i) {
+  cur = Math.max(0, Math.min(LEVELS.length - 1, i));
+  const L = LEVELS[cur];
+  load({ ...L });
+  document.getElementById('lvlTitle').textContent = `Level ${cur + 1} of ${LEVELS.length}` + (L.tray.length > L.answer.length ? ' · one spare' : '');
+  document.getElementById('eseed').textContent = '';
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  dots();
+}
+function goEndless(n, spare, seed) {
+  let p = null, s = seed;
+  for (let t = 0; t < 40 && !p; t++, s++) {
+    const q = Mobile.generate(s, { slots: n, maxDepth: 3, maxHooks: n >= 7 ? 4 : 3, spare: spare ? 1 : 0, maxGivens: 2 });
+    if (q && Mobile.index(q.tree).beams.length > 1) p = q;
+  }
+  if (!p) { statusEl.textContent = 'Could not make one; try again.'; return; }
+  load({ m: Mobile.pack(p.tree), tray: p.tray, answer: p.answer, endless: true });
+  document.getElementById('lvlTitle').textContent = `Endless · ${n} stones` + (spare ? ' · one spare' : '');
+  document.getElementById('eseed').textContent = `Seed ${seed}` + (p.givens ? ` · ${p.givens} stone${p.givens > 1 ? 's' : ''} pinned (marked with a dot) to make the answer unique` : '');
+  history.replaceState(null, '', `#e${n}${spare ? 'x' : ''}s${seed}`);
+  dots();
+}
+document.getElementById('prev').onclick = () => { if (P && P.endless) goLevel(cur); else goLevel(cur - 1); };
+document.getElementById('next').onclick = () => { if (P && P.endless) goLevel(cur); else goLevel(cur + 1); };
+document.getElementById('reset').onclick = () => { if (!P) return; if (P.endless) { const m = location.hash.match(/^#e(\d)(x?)s(\d+)$/); if (m) goEndless(+m[1], !!m[2], +m[3]); } else goLevel(cur); };
+document.getElementById('enew').onclick = () => goEndless(+document.getElementById('esize').value, document.getElementById('espare').checked, 1 + Math.floor(Math.random() * 99999));
+addEventListener('keydown', e => {
+  if (e.target.closest('input,select')) return;
+  if (e.key === 'n' && won && !P.endless) goLevel(cur + 1);
+});
+statusEl.addEventListener('click', () => { if (won && !P.endless && cur < LEVELS.length - 1) goLevel(cur + 1); });
+
+// start: hash for endless, else first unsolved level
+{
+  const m = location.hash.match(/^#e(\d)(x?)s(\d+)$/);
+  if (m) goEndless(Math.max(3, Math.min(8, +m[1])), !!m[2], +m[3]);
+  else { let i = 0; while (done.has(i) && i < LEVELS.length - 1) i++; goLevel(i); }
+}
+requestAnimationFrame(loop);
+
+// ---------- the lever figure ----------
+{
+  const lc = document.getElementById('lever'), lg = lc.getContext('2d');
+  const st = [{ w: 2, d: -3 }, { w: 3, d: 2 }];
+  let th = 0, om = 0, dragI = -1, lt = performance.now();
+  function size() { const W = lc.clientWidth || 500, H = 190, dpr = devicePixelRatio || 1; lc.width = W * dpr; lc.height = H * dpr; lc.style.height = H + 'px'; lg.setTransform(dpr, 0, 0, dpr, 0, 0); return [W, H]; }
+  let [LW, LH] = size(); addEventListener('resize', () => { [LW, LH] = size(); });
+  const unit = () => Math.min(LW / 11, 46);
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lt) / 1000); lt = now;
+    const tq = st.reduce((s, x) => s + x.w * x.d, 0), tgt = 0.3 * Math.tanh(tq / 6);
+    for (let i = 0; i < 4; i++) { om += (30 * (tgt - th) - 5.5 * om) * dt / 4; th += om * dt / 4; }
+    const u = unit(), cx = LW / 2, cy = 46, c = Math.cos(th), s = Math.sin(th);
+    lg.clearRect(0, 0, LW, LH);
+    lg.strokeStyle = C.string; lg.lineWidth = 1.5; lg.beginPath(); lg.moveTo(cx, 0); lg.lineTo(cx, cy); lg.stroke();
+    lg.strokeStyle = C.rod; lg.lineWidth = 4; lg.lineCap = 'round'; lg.beginPath(); lg.moveTo(cx - 5.25 * u * c, cy - 5.25 * u * s); lg.lineTo(cx + 5.25 * u * c, cy + 5.25 * u * s); lg.stroke();
+    lg.font = '12px "Work Sans",sans-serif'; lg.textAlign = 'center'; lg.textBaseline = 'top';
+    for (let d = -5; d <= 5; d++) { if (!d) continue; const x = cx + d * u * c, y = cy + d * u * s; lg.fillStyle = C.mute; lg.beginPath(); lg.arc(x, y, 1.8, 0, 7); lg.fill(); lg.fillText(Math.abs(d), x, y + 5); }
+    lg.beginPath(); lg.arc(cx, cy, 5, 0, 7); lg.fillStyle = tq === 0 ? C.gold : C.card; lg.fill(); lg.strokeStyle = tq === 0 ? C.gold : C.rod; lg.lineWidth = 2; lg.stroke();
+    let L = 0, R = 0;
+    for (const x of st) {
+      const hx = cx + x.d * u * c, hy = cy + x.d * u * s, r = Mobile.radius(x.w) * u * 1.3;
+      lg.strokeStyle = C.string; lg.lineWidth = 1.3; lg.beginPath(); lg.moveTo(hx, hy); lg.lineTo(hx, hy + 48); lg.stroke();
+      drawStone(lg, hx, hy + 48 + r, r, x.w);
+      x.px = hx; x.py = hy + 48 + r; x.r = r;
+      if (x.d < 0) L += -x.d * x.w; else R += x.d * x.w;
+    }
+    lg.font = '600 15px "Work Sans",sans-serif'; lg.textBaseline = 'alphabetic';
+    lg.fillStyle = L === R ? C.gold : C.lean; lg.textAlign = 'right'; lg.fillText(`left ${L}`, cx - 12, LH - 12); lg.textAlign = 'left'; lg.fillText(`right ${R}`, cx + 12, LH - 12);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  const lp = e => { const r = lc.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  lc.style.touchAction = 'none';
+  lc.addEventListener('pointerdown', e => { const [x, y] = lp(e); dragI = st.findIndex(s => Math.hypot(s.px - x, s.py - y) < s.r + 10); if (dragI >= 0) lc.setPointerCapture(e.pointerId); });
+  lc.addEventListener('pointermove', e => {
+    if (dragI < 0) return; const [x] = lp(e); const u = unit();
+    let d = Math.round((x - LW / 2) / u); d = Math.max(-5, Math.min(5, d));
+    const other = st[1 - dragI];
+    if (d !== 0 && d !== other.d && Math.sign(d) === Math.sign(st[dragI].d)) st[dragI].d = d;
+  });
+  lc.addEventListener('pointerup', () => { dragI = -1; });
+}
+</script>
+</body>
+</html>

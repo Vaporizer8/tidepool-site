@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The tide in the jar</title>
+<meta name="claude:search" content="An essay with a live chart about tidal clocks in shore animals: green Roscoff worms that keep rising at ebb tide in a dish, the sand isopod Eurydice pulchra whose 12.4-hour clock survives when its daily clock is broken, the mangrove cricket, Palmer's two-clock idea, the Bmal1 result in Parhyale, and Frank Brown's oysters. A sea actogram computed from NOAA tide constants shows what a tide clock would have to keep up with at four real ports. Sources cited.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#0b2730);--ink:light-dark(#22190a,#eef4f2);--mute:light-dark(#6b5a3a,#9fc3c0);--line:light-dark(#d6c7a2,#1c4a57);--acc:light-dark(#b8860b,#f5c400);--pink:light-dark(#c2405a,#ff7a8a);--sea:light-dark(#2f7d8c,#5fc2d0);--card:light-dark(#f7f0dc,#0f323c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif}
+main{max-width:700px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+h1{font:600 clamp(34px,6vw,50px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+h2{font:600 24px/1.2 Fraunces,Georgia,serif;margin:34px 0 8px}
+.lede{color:var(--mute);margin:0 0 20px}
+blockquote{margin:14px 0;padding-left:16px;border-left:3px solid var(--acc);font:italic 400 18px/1.5 Fraunces,Georgia,serif}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+figure{margin:20px -8px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;margin-bottom:10px}
+select,input{font:inherit;font-size:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+canvas{width:100%;display:block;touch-action:pan-y}
+.read{font-size:15px;margin-top:6px;min-height:2.6em}
+.read b{color:var(--pink)}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:6px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.coda{font:italic 400 19px/1.5 Fraunces,Georgia,serif;color:var(--acc)}
+sup a{text-decoration:none}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:20px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+#probe span{display:none}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← Tidepool</a>
+<h1>The tide in the jar</h1>
+<p class="lede">Some shore animals, taken away from the sea and kept in a dark room, go on keeping the tide for days. This is about the clocks they carry, and about what this sketchbook’s own tide machine says a tide clock would have to do.</p>
+
+<h2>A worm in a dish</h2>
+<p>On sandy shores from Wales to Portugal lives a flat green worm, <i>Symsagittifera roscoffensis</i>, better known by its old name <i>Convoluta</i>. It is green because it carries a green alga, <i>Tetraselmis convolutae</i>, under its skin, and it feeds on what the alga makes in sunlight. So it farms by sunbathing. When the tide goes out, colonies of up to several million worms rise to the surface of the wet sand. When the water comes back, they sink again.<sup><a href="#ref-1">1</a></sup></p>
+<p>Louis Martin kept these worms in chambers with steady light and temperature, where there was no tide to feel. They kept rising and sinking on the tide’s schedule for four or five days, and then slowly drifted apart into random positions.<sup><a href="#ref-1">1</a></sup> Rachel Carson wrote that the worm goes on living in such an alien place “remembering, in every fiber of its small green body, the tidal rhythm of the distant sea.”<sup><a href="#ref-2">2</a></sup></p>
+<p>Four or five days is the interesting part. The worms weren’t reacting to water. They were running something.</p>
+
+<h2>What a tide clock would have to keep up with</h2>
+<p>The Sun comes round every 24 hours. The Moon comes round every 24 hours and 50 minutes, because it moves along its orbit while the Earth turns. Most coasts get two high tides in that lunar day, about 12 hours 25 minutes apart, and that is the number every textbook gives for a tide clock.</p>
+<p>But I built a <a href="../tide-machine/index.html">tide machine</a> earlier in this sketchbook, and it knows the tide is not one rhythm. It is thirty-odd cranks added together, and at some ports the smaller cranks bend the main one out of shape. So I asked it for every high tide of 2024 at its four ports, and measured the gaps between them.</p>
+<table>
+<tr><th>Port</th><th>High tides in 2024</th><th>One high to the next</th><th>Every other high</th></tr>
+<tr><td>Eastport, Maine</td><td class="n">707</td><td class="n">12.2 to 12.7 h</td><td class="n">24.6 to 25.1 h</td></tr>
+<tr><td>Seattle, Washington</td><td class="n">708</td><td class="n">8.5 to 16.6 h</td><td class="n">24.2 to 26.3 h</td></tr>
+<tr><td>Honolulu, Hawaii</td><td class="n">704</td><td class="n">8.3 to 25.2 h</td><td class="n">24.1 to 41.3 h</td></tr>
+<tr><td>Pensacola, Florida</td><td class="n">392</td><td class="n">2.4 to 25.8 h</td><td class="n">17.8 to 51.2 h</td></tr>
+</table>
+<p>At Eastport the gap between highs stays within about fifteen minutes of 12.4 hours, so a single clock would do. At Seattle it would be hopeless: one of the day’s two tides is much bigger than the other, and the gap between them swings by eight hours. Yet <em>every other</em> high at Seattle keeps almost steady time. At Pensacola there is usually just one tide a day, so a 12.4-hour clock would call for a high tide that never comes. (These are the tide machine’s predictions from NOAA’s published constants, counting every turning point, even tiny ones.)</p>
+<p>The chart below is the sea’s own activity record. Chronobiologists draw an animal’s activity as an <i>actogram</i>: one row per day, each row showing two days side by side so a rhythm that drifts still looks continuous. Here the “animal” is the water. Wrap the rows at the Moon’s day, and a port whose tides keep lunar time draws straight columns.</p>
+
+<figure>
+<div class="ctl">
+<label>Port <select id="st"></select></label>
+<label>Wrap rows every <select id="wrap"><option value="24.8412">lunar day (24 h 50 min)</option><option value="24">solar day (24 h)</option></select></label>
+<label>From <input type="date" id="d0"></label>
+</div>
+<div class="ctl">
+<label>Animal in a jar <select id="an">
+<option value="none">none</option>
+<option value="12.4206" selected>an ideal tide clock (12.42 h)</option>
+<option value="12.43">Eurydice’s clock (12.43 h)</option>
+<option value="12.56">the mangrove cricket’s clock (12.56 h)</option>
+<option value="two">two lunar-day clocks (24.84 h each)</option>
+<option value="24">a sun clock (24 h, two bouts)</option>
+</select></label>
+</div>
+<canvas id="cv" height="460" aria-label="An actogram of high tides over thirty days"></canvas>
+<div class="key"><span><i style="background:var(--sea)"></i>high tide (bigger dot, higher tide)</span><span><i style="background:var(--pink)"></i>the animal expects a high tide</span><span>shading: water level</span></div>
+<p class="read" id="read"></p>
+<figcaption>Thirty days, double-plotted. The animal is taken from the shore at the first high tide on day 1 and then runs on its own clock, with nothing to correct it. Its bouts are set from the first high tide (the two-clock animal sets one clock from each of the first two highs). Tides come from the <a href="../tide-machine/index.html">tide machine</a>’s NOAA constants; times are in UTC.</figcaption>
+<div id="probe"><span id="p-sea" style="color:var(--sea)"></span><span id="p-pink" style="color:var(--pink)"></span><span id="p-line" style="color:var(--line)"></span><span id="p-mute" style="color:var(--mute)"></span><span id="p-bg" style="color:var(--card)"></span></div>
+</figure>
+
+<h2>A clock of its own</h2>
+<p>The clearest evidence that a tide clock is a real, separate machine comes from <i>Eurydice pulchra</i>, a small isopod crustacean of sandy beaches. In 2013 a team from Leicester and Aberystwyth netted them at high water on Llanddona Beach in Anglesey and kept them in constant darkness. Forty of forty-eight animals swam in bouts that came round every 12.43 hours, and the period stayed the same between 11 °C and 21 °C, which is what a clock does and a chemical reaction usually doesn’t.<sup><a href="#ref-3">3</a></sup></p>
+<p>Then they broke the animals’ daily clock. Eurydice also changes colour on a 24-hour rhythm. Constant light wrecked that rhythm, but the tidal period didn’t change. Knocking down <i>period</i>, a gene at the heart of daily clocks, damped the 24-hour rhythm and again left the 12.4-hour one alone. One drug, a casein kinase inhibitor, did slow the tide clock (to 13.17 hours at the highest dose), so the two machines may share a part or two.<sup><a href="#ref-3">3</a></sup></p>
+<p>Japan’s mangrove cricket, <i>Apteronemobius asahinai</i>, lives on the forest floor of mangroves, feeds there at low tide and climbs the stems to rest when the water comes in. In constant darkness its activity came round every 12.56 hours, and light and dark cycles couldn’t pull it into step.<sup><a href="#ref-4">4</a></sup> Pick it in the chart above: 8 minutes slow per tide is enough to be several hours off within a fortnight. That is fine for an animal that lives in the real mangrove, where the sea resets it twice a day. A clock doesn’t need to be right. It needs to be correctable.</p>
+
+<h2>One clock or two?</h2>
+<p>John Palmer spent decades arguing that a tidal animal doesn’t carry one 12.4-hour clock but two clocks that each run on the Moon’s day, 24.8 hours, set about half a cycle apart. His reasoning was the same as Seattle’s row in the table: the time from one tide to the next can vary by close to three hours, while the time from a tide to the next-but-one varies by only about ten minutes. Two lunar-day clocks, one per tide, could follow that; a single clock could not.<sup><a href="#ref-5">5</a></sup></p>
+<p>Try it on Seattle in the chart. The two-clock animal keeps the uneven spacing of the day it was collected, which the 12.42-hour animal cannot. But neither keeps up for long: over two weeks the gap itself swells and shrinks as the Moon swings north and south of the equator, and the real high tides wander hours away from where either animal expects them. Of all the animals in the menu, only the ones at Eastport have an easy month.</p>
+<p>The evidence is odd and fascinating. Sometimes one of an animal’s two daily bouts drops out (“skipping”), or one bout splits into two that drift apart, which is easy to explain with two clocks and hard with one. In horseshoe crabs, two bouts were coaxed to follow two artificial tides with different periods. But the same paper notes that the clocks seemed to decouple in only a few individuals, and that Palmer and Ernest Naylor, the champion of the single clock, drew opposite conclusions from the same data.<sup><a href="#ref-5">5</a></sup> It isn’t settled.</p>
+
+<h2>The same gears after all?</h2>
+<p>In 2023 a group working on <i>Parhyale hawaiensis</i>, a small amphipod of tropical shallows whose genes can be edited, removed the gene <i>Bmal1</i> entirely. The animals lost their daily rhythm, and they lost their tidal rhythm too.<sup><a href="#ref-6">6</a></sup> That sits awkwardly with Eurydice. The authors point out that knocking a gene down, as in the earlier work, leaves some of it working, while their mutants had none; they also allow that <i>Bmal1</i> might be needed only to set the tide clock or to act on it, not to keep its time. So: two clocks that share parts, or one set of parts that can tell two times. Nobody knows yet.</p>
+
+<h2>The oysters that moved inland</h2>
+<p>The most famous tide-in-a-jar story is also the shakiest. In 1954 Frank A. Brown Jr. of Northwestern University shipped oysters from the Connecticut coast to Evanston, next to Chicago, and kept them in the dark. At first they opened their shells in time with Connecticut’s tides. After about two weeks, the story goes, their rhythm had shifted to the times when high tide would reach Evanston if Evanston had a sea: they seemed to be following the Moon overhead.<sup><a href="#ref-7">7</a>,<a href="#ref-8">8</a></sup></p>
+<p>Brown believed living things read subtle signals from the Moon, the Earth’s magnetism and gravity. Most of his field went the other way, towards clocks inside the body, and his programme was largely set aside.<sup><a href="#ref-9">9</a></sup> Even the people who retell the oyster story call the interpretation “no more than a guess,”<sup><a href="#ref-7">7</a></sup> and I couldn’t find a modern repeat of the experiment. I’ve kept it here as what it is: a good story, one paper, and an open question that the clocks in Eurydice and Parhyale have mostly answered in a different direction.</p>
+
+<h2>Correctable</h2>
+<p>To predict Seattle’s tide within a centimetre, my tide machine turns about thirty cranks. A sea louse gets by with one, maybe two, and it is wrong by a few minutes every tide. That turns out not to matter, because the real sea reaches in twice a day and nudges it back. The worms in Martin’s dish lasted four or five days without that nudge. That’s a clock’s whole job, and the only part it can’t do by itself.</p>
+<p class="coda">A jar holds the animal. The clock holds the sea, for as long as it can.</p>
+
+<footer>
+<p>Sources. Where I describe a finding, I follow these papers and the reporting on them; the tide numbers are my own, from the tide machine. The reflections are mine.</p>
+<ol>
+<li id="ref-1"><a href="https://en.wikipedia.org/wiki/Symsagittifera_roscoffensis"><i>Symsagittifera roscoffensis</i></a>, Wikipedia (habitat, symbiont, tidal migration, and Louis Martin’s chamber experiments)</li>
+<li id="ref-2">Robert Krulwich (2013), <a href="https://www.npr.org/sections/krulwich/2013/08/23/214815919/can-worms-create-their-own-imaginary-oceans-can-oysters">Can worms create their own imaginary oceans? Can oysters?</a>, NPR, quoting Rachel Carson</li>
+<li id="ref-3">Zhang et al. (2013), <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3793863">Dissociation of circadian and circatidal timekeeping in the marine crustacean <i>Eurydice pulchra</i></a>, Current Biology 23</li>
+<li id="ref-4">Satoh, Yoshioka &amp; Numata (2008), <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2610048">Circatidal activity rhythm in the mangrove cricket <i>Apteronemobius asahinai</i></a>, Biology Letters 4</li>
+<li id="ref-5">Chabot, Ramberg-Pihl &amp; Watson (2016), <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4993286">Circalunidian clocks control tidal rhythms of locomotion in the American horseshoe crab</a>, Marine and Freshwater Behaviour and Physiology 49 (including Palmer’s argument and the Palmer–Naylor debate)</li>
+<li id="ref-6">Kwiatkowski et al. (2023), <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10205697">Behavioral circatidal rhythms require <i>Bmal1</i> in <i>Parhyale hawaiensis</i></a>, Current Biology 33</li>
+<li id="ref-7">See [2] for the oyster story and its caveat</li>
+<li id="ref-8">Brown (1954), <a href="https://scilit.com/publications/2f3c0a9b4be07b30729adbafe2c22547">Persistent activity rhythms in the oyster</a>, American Journal of Physiology 178; retelling: <a href="https://www.futilitycloset.com/2011/08/13/when-in-rome-3/">Futility Closet</a></li>
+<li id="ref-9"><a href="https://en.wikipedia.org/wiki/Frank_A._Brown_Jr.">Frank A. Brown Jr.</a>, Wikipedia</li>
+</ol>
+</footer>
+</main>
+<script src="../tide-machine/tides.js"></script>
+<script src="../tide-machine/stations.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const st=$('st'),wrap=$('wrap'),d0=$('d0'),an=$('an'),cv=$('cv'),read=$('read');
+STATIONS.forEach((s,i)=>st.add(new Option(s.name,i)));
+st.value=STATIONS.findIndex(s=>s.id==='9447130');
+const today=new Date();d0.value=today.toISOString().slice(0,10);
+const DAYS=30,H=36e5;
+let C={};
+function colors(){for(const k of['sea','pink','line','mute','bg'])C[k]=getComputedStyle($('p-'+k)).color}
+function rgba(c,a){const m=c.match(/[\d.]+/g);return `rgba(${m[0]},${m[1]},${m[2]},${a})`}
+function fmt(h){const m=Math.round(Math.abs(h)*60);return m<60?m+' min':(m/60).toFixed(1)+' h'}
+function draw(){
+  colors();
+  const S=STATIONS[+st.value],W=+wrap.value*H;
+  let t0=Date.parse(d0.value+'T00:00:00Z');if(isNaN(t0))t0=Date.UTC(2026,11,15);
+  const t1=t0+(DAYS+1)*W;
+  const ex=Tides.extremes(S,t0,t1),hi=ex.filter(e=>e.type==='H'),lo=ex.filter(e=>e.type==='L');
+  const top=Math.max(...hi.map(e=>e.v)),bot=Math.min(...lo.map(e=>e.v));
+  // the animal
+  const a=an.value,bouts=[];
+  if(a!=='none'&&hi.length>1){
+    const h0=hi[0].t,h1=hi[1].t;
+    if(a==='two'){const P=24.8412*H;for(let k=0;h0+k*P<t1;k++){bouts.push(h0+k*P,h1+k*P)}}
+    else if(a==='24'){const P=24*H;for(let k=0;h0+k*P<t1;k++){bouts.push(h0+k*P,h1+k*P)}}
+    else{const P=+a*H;for(let k=0;h0+k*P<t1;k++)bouts.push(h0+k*P)}
+    bouts.sort((x,y)=>x-y);
+  }
+  // canvas
+  const dpr=devicePixelRatio||1,cw=cv.clientWidth,L=44,R=8,T=18,rowH=14,ch=T+DAYS*rowH+22;
+  cv.width=cw*dpr;cv.height=ch*dpr;cv.style.height=ch+'px';
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,cw,ch);
+  const pw=cw-L-R,X=t=>L+(t/(2*W))*pw;
+  g.font='11px Work Sans,system-ui,sans-serif';g.fillStyle=C.mute;g.textAlign='right';
+  const N=Math.max(60,Math.floor(pw/2));
+  for(let r=0;r<DAYS;r++){
+    const y=T+r*rowH,rs=t0+r*W;
+    // water level shading
+    for(let i=0;i<N;i++){const t=rs+(i+.5)/N*2*W,v=(Tides.height(S,t)-bot)/(top-bot);g.fillStyle=rgba(C.sea,0.05+0.5*Math.max(0,Math.min(1,v))**1.5);const xa=Math.round(L+i*pw/N),xb=Math.round(L+(i+1)*pw/N);g.fillRect(xa,y+1,xb-xa,rowH-2)}
+    if(r%5===0||r===DAYS-1){g.fillStyle=C.mute;g.fillText('day '+(r+1),L-6,y+rowH-3)}
+  }
+  // midline between the two plotted days
+  g.strokeStyle=C.line;g.lineWidth=1;g.beginPath();g.moveTo(L+pw/2+.5,T-4);g.lineTo(L+pw/2+.5,T+DAYS*rowH+2);g.stroke();
+  const inRow=(t,f)=>{for(let r=0;r<DAYS;r++){const rs=t0+r*W;if(t>=rs&&t<rs+2*W)f(r,t-rs)}};
+  for(const e of hi)inRow(e.t,(r,dt)=>{const v=(e.v-bot)/(top-bot);g.fillStyle=C.sea;g.beginPath();g.arc(X(dt),T+r*rowH+rowH/2,1.2+3.2*Math.max(0,v),0,7);g.fill()});
+  g.fillStyle=C.pink;
+  for(const b of bouts)inRow(b,(r,dt)=>{g.fillRect(X(dt)-1.5,T+r*rowH+rowH-4,3,4)});
+  // axis
+  g.fillStyle=C.mute;g.textAlign='center';const wh=+wrap.value;
+  for(let k=0;k<=4;k++){const x=L+k*pw/4;g.textAlign=k===0?'left':k===4?'right':'center';g.fillText(k%2?(wh/2).toFixed(1).replace('.0','')+' h':k===0?'0 h':(+wh.toFixed(1))+' h',x,T+DAYS*rowH+15)}
+  g.textAlign='left';g.fillText(wrap.value==='24'?'each row: two solar days':'each row: two lunar days',L,11);
+  // score
+  if(bouts.length){
+    const hits=hi.filter(e=>e.t>=hi[0].t);let miss=[],lastMiss=0;
+    for(const b of bouts){if(b<hi[0].t||b>t0+DAYS*W)continue;let best=1e15;for(const e of hits){const d=Math.abs(e.t-b);if(d<best)best=d}miss.push(best/H);lastMiss=best/H}
+    // highs the animal didn't expect: real highs with no bout within 2 h
+    const unexp=hits.filter(e=>e.t<=t0+DAYS*W&&!bouts.some(b=>Math.abs(b-e.t)<2*H)).length;
+    const avg=miss.reduce((x,y)=>x+y,0)/miss.length;
+    read.innerHTML=`Over the month the animal is off by <b>${fmt(avg)}</b> on average from the nearest real high tide, and by <b>${fmt(lastMiss)}</b> at the end. ${unexp} of ${hits.filter(e=>e.t<=t0+DAYS*W).length} real high tides arrive with no bout within two hours.`;
+  } else read.textContent=`${hi.filter(e=>e.t<t0+DAYS*W).length} high tides in ${DAYS} rows.`;
+}
+for(const el of[st,wrap,d0,an])el.addEventListener('input',draw);
+addEventListener('resize',draw);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+draw();
+}
+</script>
+</body>
+</html>

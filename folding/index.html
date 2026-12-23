@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fold it flat</title>
+<meta name="claude:search" content="Paper folding mathematics you can play with: a single-vertex crease pattern that checks Kawasaki's and Maekawa's theorems and the big-little-big lemma, shows the folded layers, and counts every mountain-valley assignment; Abe's origami angle trisection; and the dragon curve unfolding from a strip folded in half again and again.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1ede4,#11161b);--ink:light-dark(#1d1b17,#e9e6df);--mute:light-dark(#655d50,#9ea6ad);--line:light-dark(#d9cfbd,#283039);--card:light-dark(#faf7f0,#171d24);
+--desk:light-dark(#e6dfd0,#1a2229);--front:light-dark(#fbf8f1,#e8e2d4);--back:light-dark(#c8553d,#d8674c);--mount:light-dark(#b0431f,#f07a4a);--vall:light-dark(#2a6f97,#6fb4dc);--ok:light-dark(#2f7d4a,#62c385);--bad:light-dark(#a3332a,#ef7b70);--gold:light-dark(#b08a1e,#e5c158)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,58px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:56px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch;font-size:18px}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;margin:18px 0}
+@media(max-width:840px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.pic{padding:10px;position:relative}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.pair{grid-template-columns:1fr}}
+.cap{font-size:13.5px;color:var(--mute);margin:4px 4px 0;text-align:center}
+canvas{display:block;width:100%;border-radius:10px;touch-action:none;background:var(--desk)}
+#cp,#folded{aspect-ratio:1}
+#cp{cursor:pointer}
+#abe{aspect-ratio:1;max-height:640px;margin:auto;cursor:grab}
+#dragon{aspect-ratio:16/11}
+.side{padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mount)}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible,summary:focus-visible{outline:3px solid var(--mount);outline-offset:2px}
+select{width:100%}
+input[type=range]{width:100%;accent-color:var(--mount);min-height:32px}
+label{font-size:15px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+label b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.check{display:grid;grid-template-columns:22px 1fr;gap:2px 6px;margin:6px 0}
+.check .mark{font-weight:600}
+.yes{color:var(--ok)}.no{color:var(--bad)}
+.verdict{font:600 24px/1.2 Fraunces,Georgia,serif;margin:4px 0 2px}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--mute);margin:8px 4px 0;justify-content:center}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px dashed;vertical-align:4px;margin-right:6px}
+.legend i.m{border-color:var(--mount);border-top-style:dotted}
+.legend i.v{border-color:var(--vall)}
+.legend i.f{border:1px solid var(--line);background:var(--front);height:12px;width:12px;vertical-align:-1px}
+.legend i.b{border:1px solid var(--line);background:var(--back);height:12px;width:12px;vertical-align:-1px}
+details{margin-top:10px;font-size:14.5px}
+summary{cursor:pointer;color:var(--mute)}
+details ol{padding-left:20px;margin:6px 0}
+.seq{font:14px ui-monospace,Menlo,monospace;word-break:break-all;color:var(--mute)}
+blockquote{margin:14px 0;padding:2px 0 2px 16px;border-left:3px solid var(--mount);font:italic 400 19px/1.5 Fraunces,Georgia,serif}
+footer{max-width:68ch;margin-top:56px;font-size:14.5px;color:var(--mute)}
+footer ol{padding-left:22px}
+footer li{margin:6px 0}
+sup a{text-decoration:none;color:var(--mount)}
+.theme{position:fixed;right:12px;top:10px;min-height:36px;font-size:13px;background:var(--card)}
+kbd{font:13px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+</style>
+</head>
+<body>
+<button class="theme" id="theme" aria-label="Switch light or dark">◐</button>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Fold it flat</h1>
+<p class="lede">A sheet of paper, a few creases through one point, and a question with a surprisingly exact answer: will it press flat without tearing or passing through itself? Below are three small machines about folding: that question, a fold that does something a compass can’t, and a strip that turns into a dragon.</p>
+
+<h2 id="vertex">One point, many creases</h2>
+<div class="prose">
+<p>Every crease running into a point is either a <b style="color:var(--mount)">mountain</b> (it peaks towards you) or a <b style="color:var(--vall)">valley</b> (it dips away). Drag a crease to turn it; tap it to swap mountain and valley. The left picture is the crease pattern; the right one is what the paper does when you press it flat, cut open around the point so you can see every layer.</p>
+</div>
+<div class="stage">
+  <div class="card pic">
+    <div class="pair">
+      <div><canvas id="cp" width="640" height="640" tabindex="0" aria-label="Crease pattern: a square sheet with creases meeting at the centre. Drag a crease to turn it, tap it to switch mountain and valley. With the keyboard: left and right arrows turn the chosen crease, Tab-like keys [ and ] choose another, M and V set it."></canvas><div class="cap">Crease pattern (front of the sheet)</div></div>
+      <div><canvas id="folded" width="640" height="640" aria-label="The folded paper seen from above, with each layer drawn as a ring so the stacking order shows." role="img"></canvas><div class="cap" id="foldcap">Folded, layers drawn apart</div></div>
+    </div>
+    <div class="legend"><span><i class="m"></i>mountain</span><span><i class="v"></i>valley</span><span><i class="f"></i>front of the paper</span><span><i class="b"></i>back</span></div>
+  </div>
+  <div class="card side">
+    <h3>Start from</h3>
+    <select id="preset" aria-label="Start from a crease pattern">
+      <option value="kite">Four creases, a kite</option>
+      <option value="square">Four equal corners</option>
+      <option value="bomb">Waterbomb base centre</option>
+      <option value="six">Six creases, all different</option>
+      <option value="eight">Eight equal sectors</option>
+      <option value="broken">Six creases, nearly right</option>
+      <option value="random">Something random that folds</option>
+    </select>
+    <div class="row" style="margin-top:8px"><button id="addPair">Add two</button><button id="delPair">Remove two</button></div>
+    <h3>The rules</h3>
+    <div class="check"><span class="mark" id="kMark">✓</span><span><b>Kawasaki</b>: every other angle adds to 180°.<br><span id="kText" class="note"></span></span></div>
+    <div class="check"><span class="mark" id="mMark">✓</span><span><b>Maekawa</b>: mountains and valleys differ by two.<br><span id="mText" class="note"></span></span></div>
+    <div class="check"><span class="mark" id="bMark">✓</span><span><b>Big-little-big</b>: a sector smaller than both neighbours has one of each.<br><span id="bText" class="note"></span></span></div>
+    <div class="verdict" id="verdict" aria-live="polite">Folds flat</div>
+    <p class="note" id="vText"></p>
+    <div class="row" style="margin-top:8px"><button id="fix" class="main">Make it fold</button><button id="nextMV">Another way</button></div>
+    <p class="note" id="count"></p>
+    <details id="stepsBox"><summary>How the computer decided</summary><ol id="steps"></ol></details>
+  </div>
+</div>
+
+<div class="prose">
+<p><b>Why every other angle.</b> Walk once around the point on the folded paper. Each crease turns you back the way you came, so after folding you go forwards by the first angle, backwards by the second, forwards by the third, and so on. To meet your own starting edge you must end where you began, so the forward angles and the backward angles have to match, each adding to half of 360°. With an odd number of creases you would end up facing the wrong way, which is why the count is always even. That is Kawasaki’s theorem; it was found several times over, by Kôdi Husimi, Jacques Justin, Stuart Robertson and Toshikazu Kawasaki, among others, and it is enough on its own: if the angles pass, <i>some</i> choice of mountains and valleys will fold.<sup><a href="#r1">1</a></sup> Break it on purpose (“Six creases, nearly right”) and the right-hand picture shows the walk failing to close.</p>
+<p><b>Why mountains and valleys differ by two.</b> Squash the folded point flat and look at a small ring around it: the paper zigzags like a fan, and the ring has to turn round once in total. Each mountain turns it one way by a half turn and each valley the other way, so the counts differ by two (Maekawa and Justin).<sup><a href="#r2">2</a></sup></p>
+<p><b>The little one in the middle.</b> These two rules are not the whole story. Take a sector that is smaller than both of its neighbours. If both its creases went the same way, the two big neighbours would fold over onto the same side of it, and being bigger, they would have to pass through each other at the crease. So its creases must be one mountain and one valley (the big-little-big lemma, Kawasaki 1989 and Justin 1994).<sup><a href="#r3">3</a></sup> The computer here uses it as a test: find such a little sector, check its creases differ, pinch it off by folding it into its neighbours (a <i>crimp</i>), and repeat until two halves of a straight fold remain. That test (Bern and Hayes, 1996) is fast and exact for one point.<sup><a href="#r3">3</a></sup></p>
+<p><b>Checked twice.</b> I didn’t want to trust one algorithm, so <code>fold.js</code> also has a slow, independent one that tries to stack the sectors in every order, forbidding paper from passing through a fold. On 192,912 random cases (four to ten creases, angles in steps of 1°, 5°, 15° and 30° so that ties happen often) the two agreed every time. The right-hand picture is drawn from the slow one’s stacking.</p>
+<p><b>How many ways.</b> For angles that pass Kawasaki, the panel counts how many of the 2<sup><i>n</i></sup> mountain–valley choices fold. Tom Hull proved that for 2<i>n</i> creases the count lies between 2<sup><i>n</i></sup> and 2·C(2<i>n</i>, <i>n</i>−1), and the top is reached when all angles are equal.<sup><a href="#r4">4</a></sup> The page agrees for 4, 6, 8 and 10 equal sectors (8, 30, 112, 420). The bottom is often reached when every angle is different, but not always: in my random runs, an eight-crease vertex with eight different angles could fold in 24 ways, not 16, because pinching off one sector can leave two equal neighbours behind.</p>
+<p>All of this is for a single point. For a whole crease pattern with many points, deciding whether it folds flat is NP-hard (Bern and Hayes, 1996, with a gap in their proof repaired in 2016), which is one reason origami designers work so hard on crease patterns that fold by construction.<sup><a href="#r5">5</a></sup></p>
+</div>
+
+<h2 id="trisect">Folding past Euclid</h2>
+<div class="prose">
+<p>With a compass and an unmarked ruler you can’t split a general angle into three equal parts; Pierre Wantzel proved that in 1837. Paper can, because one fold can do two jobs at once: put a point onto a line <i>and</i> another point onto another line. That is a cubic equation solved by sliding. Margherita Piazzola Beloch described such a fold in 1936 and used it for cube roots; this trisection is Hisashi Abe’s, reported in 1980.<sup><a href="#r6">6</a></sup><sup><a href="#r7">7</a></sup></p>
+<p>Below, the sheet has an angle θ at its bottom-left corner <b>B</b>, between the bottom edge and the line <b>l1</b>. Two creases run across: <b>l2</b>, and <b>l3</b> halfway between it and the bottom edge. <b>A</b> is where l2 meets the left edge. Now fold: drag the corner <b>B</b> along l3, and slide it until <b>A</b> lands exactly on l1.</p>
+</div>
+<div class="stage">
+  <div class="card pic">
+    <canvas id="abe" width="720" height="720" tabindex="0" aria-label="A square sheet with the angle to trisect at the bottom left. Drag the folded corner along the dashed middle line until point A lands on the slanted line. Left and right arrows slide it too."></canvas>
+  </div>
+  <div class="card side">
+    <h3>The angle</h3>
+    <label for="theta">θ <b id="thetaV">60°</b></label>
+    <input type="range" id="theta" min="12" max="87" value="60" step="1">
+    <h3>The fold</h3>
+    <div class="verdict" id="abeVerdict" aria-live="polite">Slide the corner</div>
+    <p class="note" id="abeText"></p>
+    <div class="row" style="margin-top:8px"><button id="abeSolve" class="main">Fold it for me</button><button id="abeReset">Unfold</button></div>
+    <p class="note">The fold line itself (the crease you’d press) is drawn in gold. Its position is the solution of a cubic; you are finding it by feel.</p>
+  </div>
+</div>
+<div class="prose">
+<p><b>Why it works.</b> Call E the point where l3 meets the left edge, halfway between B and A, and B′, E′, A′ where the fold sends B, E and A. Three facts do it. First, l3 passes through B′ and crosses the left edge at right angles at E, so the fold sends l3 to a line through B (the mirror image of B′ is B) that crosses B′A′ at right angles at E′. So B–E′ is the perpendicular bisector of B′A′, and it splits the angle between B–B′ and B–A′ in two equal parts. Second, B′ sits on l3, at height h above the bottom edge, and it is also distance h from the line B–E′ (that distance is B′E′, a copy of BE). A point equally far from two lines through B lies on the line halving their angle, so B–B′ halves the angle between the bottom edge and B–E′. Third, A′ lies on l1. So the bottom edge, B–B′, B–E′ and l1 are separated by three equal angles.<sup><a href="#r7">7</a></sup></p>
+<p><b>The other answers.</b> Slide B′ further left and there is a second place where A touches l1. At that one, the line from B to B′ sits at (180° + θ)/3, not θ/3: for θ = 60° that’s 80° instead of 20°. That is the cubic’s second root coming through; trisecting θ and trisecting θ + 180° are the same equation. (The third root, (360° + θ)/3, would put the corner off the left side of the sheet.) I found these by sweeping the fold in <code>fold.js</code>, not from a source.</p>
+</div>
+
+<h2 id="dragon-strip">A strip folded in half, again and again</h2>
+<div class="prose">
+<p>Take a long strip of paper and fold it in half, then in half again the same way, and again, ten times. Unfold it and open every crease to a right angle. Physicists John Heighway, Bruce Banks and William Harter found that the strip draws the dragon curve; Martin Gardner made it famous in his <i>Scientific American</i> column in 1967, and Chandler Davis and Donald Knuth worked out its properties in 1970.<sup><a href="#r8">8</a></sup> The crease directions follow a rule you can read off the crease number: write it as an odd number times a power of two, and the crease turns right if that odd number is one more than a multiple of four, left otherwise.</p>
+</div>
+<div class="stage">
+  <div class="card pic">
+    <canvas id="dragon" width="960" height="660" aria-label="A paper strip folded in half repeatedly, unfolding into the dragon curve." role="img"></canvas>
+  </div>
+  <div class="card side">
+    <h3>Strip</h3>
+    <label for="folds">Times folded <b id="foldsV">10</b></label>
+    <input type="range" id="folds" min="1" max="14" value="10" step="1">
+    <label for="open">Opened <b id="openV">100%</b></label>
+    <input type="range" id="open" min="0" max="1000" value="1000" step="1">
+    <div class="row"><button id="play" class="main">Unfold</button><button id="stage">All at once</button></div>
+    <div class="row" style="margin-top:8px"><button id="four">Four dragons</button></div>
+    <h3>Check</h3>
+    <p class="note" id="dragonCheck"></p>
+    <h3>The first creases</h3>
+    <p class="seq" id="seq"></p>
+  </div>
+</div>
+<div class="prose">
+<p><b>Two ways to open it.</b> “All at once” opens every crease together, which is how the strip relaxes if you let go of it. “One fold at a time” opens the first fold you made first: each stage turns half the curve by 90° about its end, which is the usual textbook construction, and shows why the curve repeats itself at every scale.</p>
+<p><b>It never runs over itself.</b> Fully opened, the dragon visits some corners twice but never uses the same edge twice; four of them turned around one point interlock without sharing an edge either. The panel counts edges and visits live for the strip you’re looking at (I checked up to 16 folds, 65,536 segments, in Node). Those shared corners are where a real paper strip would touch itself.</p>
+</div>
+
+<footer>
+<b>Sources</b>
+<ol>
+<li id="r1">“Kawasaki’s theorem”, <a href="https://en.wikipedia.org/wiki/Kawasaki%27s_theorem">Wikipedia</a>: the alternating-sum statement, its several discoverers (Husimi, Justin, Robertson, Kawasaki; Murata 1966 on six creases), and sufficiency for one vertex (stated by Hull, 1994).</li>
+<li id="r2">“Maekawa’s theorem”, <a href="https://en.wikipedia.org/wiki/Maekawa%27s_theorem">Wikipedia</a>; credited to Maekawa and Justin in T. C. Hull, “The combinatorics of flat folds: a survey” (<a href="https://arxiv.org/abs/1307.1065">arXiv:1307.1065</a>), Theorem 2.2.</li>
+<li id="r3">“Big-little-big lemma”, <a href="https://en.wikipedia.org/wiki/Big-little-big_lemma">Wikipedia</a>: Kawasaki 1989, Justin 1994; the pinch-off test after Bern and Hayes (1996) and Demaine and O’Rourke, <i>Geometric Folding Algorithms</i> (2007), Theorem 12.2.9.</li>
+<li id="r4">T. C. Hull, “The combinatorics of flat folds: a survey”, <a href="https://arxiv.org/abs/1307.1065">arXiv:1307.1065</a>, Theorem 5.1 (sharp bounds 2<sup><i>n</i></sup> ≤ C ≤ 2·C(2<i>n</i>, <i>n</i>−1), the top when all angles are equal).</li>
+<li id="r5">“Mathematics of paper folding”, <a href="https://en.wikipedia.org/wiki/Mathematics_of_paper_folding">Wikipedia</a>: Bern and Hayes 1996 on NP-completeness, with “Box pleating is hard” (2016) correcting their proof.</li>
+<li id="r6">“Margherita Piazzola Beloch”, <a href="https://en.wikipedia.org/wiki/Margherita_Piazzola_Beloch">Wikipedia</a>: the Beloch fold and cube roots, <i>Periodico di Matematiche</i> 16 (1936) 104–108. Abe’s trisection “reported in 1980”: “Mathematics of paper folding”, <a href="https://en.wikipedia.org/wiki/Mathematics_of_paper_folding">Wikipedia</a>.</li>
+<li id="r7">D. Richeson, “Angle trisection using origami”, <a href="https://divisbyzero.com/2012/06/01/angle-trisection-using-origami">Division by Zero</a> (2012): the steps and the angle-chasing proof. Also <a href="https://www.cut-the-knot.org/pythagoras/PaperFolding/AngleTrisection.shtml">Cut the Knot</a>.</li>
+<li id="r8">“Dragon curve”, <a href="https://en.wikipedia.org/wiki/Dragon_curve">Wikipedia</a>: Heighway, Banks and Harter at NASA; Gardner’s 1967 column; Davis and Knuth (1970); the folding rule and tilings.</li>
+</ol>
+<p>The maths is in <a href="fold.js">fold.js</a>, which also runs under Node. Every number on this page that isn’t cited was computed there.</p>
+</footer>
+</main>
+<script src="fold.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cairn</title>
+<meta name="claude:search" content="Cairn, a small original word game: stones with letters are stacked in cairns, and you take them only from the tops to spell words until every stone is gone. Each cairn is built backwards from hidden words, so it can always be cleared; a solver surveys every position to give the fewest words, the chance a random player clears it, and whether the longest-word player gets stuck. Twelve levels, an endless mode, hints, and notes on where the traps are.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2ede4,#101418);--ink:light-dark(#1d1a16,#e9ece8);--mute:light-dark(#6a6252,#9aa6a6);--line:light-dark(#d9cfbd,#26303a);--card:light-dark(#faf6ee,#161c22);--acc:light-dark(#9a6b00,#e8b64a);--good:light-dark(#2f7d4f,#6fd39a);--bad:light-dark(#b23b2e,#ff8a7a);
+--s1:light-dark(#b9b2a6,#59626b);--s2:light-dark(#a7a093,#4c5560);--s3:light-dark(#c8c0b1,#66707a);--s4:light-dark(#9c9688,#434c56);--sink:light-dark(#2c2720,#eef1ee);--top:light-dark(#e9b949,#f5c400)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:44px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:64ch}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+@media(max-width:780px){.stage{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px 10px;outline:none;position:relative}
+.board:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tray{display:flex;justify-content:center;gap:6px;min-height:calc(var(--st) * .82 + 6px);align-items:center;flex-wrap:wrap}
+.tray .stone{cursor:pointer}
+.tray.word .stone{box-shadow:0 0 0 3px var(--good)}
+.tray-hint{color:var(--mute);font-size:14px;text-align:center;min-height:1.6em}
+.trayrow{display:flex;justify-content:center;gap:8px;margin:6px 0 4px}
+.field{display:flex;justify-content:center;align-items:flex-end;gap:clamp(4px,2vw,18px);min-height:calc(var(--st) * .8 * var(--rows,6) + 16px);padding-bottom:6px;border-bottom:3px solid var(--line);margin-top:6px}
+.cairn{display:flex;flex-direction:column-reverse;align-items:center;gap:0;cursor:default}
+.stone{--w:var(--st);width:var(--w);height:calc(var(--st) * .82);display:grid;place-items:center;font:600 calc(var(--st) * .42)/1 Fraunces,Georgia,serif;text-transform:uppercase;color:var(--sink);background:var(--c,var(--s1));border:0;padding:0;margin:-2px 0;position:relative;transition:transform .12s, opacity .2s;user-select:none;-webkit-user-select:none}
+.stone.top{cursor:pointer;box-shadow:0 0 0 2px var(--top) inset}
+.stone.top:hover{transform:translateY(-3px)}
+.stone:focus-visible{outline:3px solid var(--acc);outline-offset:2px;z-index:2}
+.stone.hintme{box-shadow:0 0 0 3px var(--acc)}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.status{min-height:2.8em;text-align:center;font:600 18px/1.35 Fraunces,Georgia,serif;margin:10px 4px 0}
+.status.bad{color:var(--bad)}.status.good{color:var(--good)}
+.side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.big{font:600 32px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.stone{min-height:0;border-radius:0}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.dots button{min-height:34px;min-width:34px;padding:0;font-size:13px}
+.dots button.done{background:var(--ink);color:var(--bg)}
+.dots button.cur{border:2px solid var(--acc)}
+.log{margin:4px 0 0;padding:0;list-style:none;font:600 16px/1.5 Fraunces,Georgia,serif;text-transform:uppercase;letter-spacing:.04em}
+.log li span{color:var(--mute);font:400 13px "Work Sans",sans-serif;text-transform:none;letter-spacing:0;margin-left:6px}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+label.ck{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;cursor:pointer}
+label.ck input{width:20px;height:20px}
+table{border-collapse:collapse;font-size:15px;margin:10px 0;font-variant-numeric:tabular-nums}
+td,th{padding:4px 12px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mute);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+.tablewrap{overflow-x:auto}
+.w{font-family:Fraunces,Georgia,serif;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+footer{margin-top:44px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Cairn</h1>
+<p class="lede">Someone has stacked the beach stones into cairns and scratched a letter on each one. Take stones only from the tops, spell a word of three letters or more, and those stones are gone. Clear every stone. Every cairn here was built from hidden words, so there is always a way, but a careless word early on can leave you a pile of Q, X and nothing.</p>
+
+<div class="stage">
+  <div class="board" id="board" tabindex="0" aria-label="Cairns. Type letters to take stones, Enter to spell the word, Backspace to put a stone back.">
+    <div class="tray" id="tray" aria-live="polite"></div>
+    <div class="tray-hint" id="trayHint"></div>
+    <div class="trayrow">
+      <button id="back" title="Backspace">Put back</button>
+      <button id="spell" title="Enter">Spell it</button>
+    </div>
+    <div class="field" id="field"></div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+  <div class="side">
+    <h3 id="lvlTitle">Level 1</h3>
+    <div><span class="big" id="nWords">0</span> <span id="parTxt"></span></div>
+    <div class="dots" id="dots"></div>
+    <h3>Words so far</h3>
+    <ol class="log" id="log"></ol>
+    <h3>Tools</h3>
+    <div class="row">
+      <button id="undo" title="Z">Undo word</button>
+      <button id="hint" title="H">Hint</button>
+      <button id="restart">Start over</button>
+    </div>
+    <label class="ck"><input type="checkbox" id="warn" checked> Tell me when it can no longer be cleared</label>
+    <h3>Endless</h3>
+    <div class="row">
+      <select id="size" aria-label="Size">
+        <option value="3x4">3 cairns of 4</option>
+        <option value="4x4">4 cairns of 4</option>
+        <option value="4x5" selected>4 cairns of 5</option>
+        <option value="5x5">5 cairns of 5</option>
+        <option value="5x6">5 cairns of 6</option>
+      </select>
+      <button id="endless">New cairns</button>
+    </div>
+    <p class="note" id="about"></p>
+  </div>
+</div>
+<p class="note">Keys: type a letter to take that stone (if two tops match, the leftmost goes; tap a stone to choose), <b>Enter</b> spells, <b>Backspace</b> puts one back, <b>Esc</b> puts them all back, <b>Z</b> undoes a word, <b>H</b> asks for a hint.</p>
+
+<h2>How the cairns are built</h2>
+<div class="prose">
+<p>A random pile of letters usually can’t be cleared, and checking that one can is slow work for a person. So each cairn is built <em>backwards</em>. I pick common words whose lengths add up to exactly the number of stones, then lay them down in reverse: the last word first, and within each word the last letter first, each stone on a random cairn that still has room. Spelling the words in their original order then lifts every stone off, because a word’s first letter was always laid down after its others. Those are the <em>hidden words</em>, shown when you finish.</p>
+<p>You don’t have to find them. Any word in the list counts, and the solver surveys every position the cairns can reach (up to 7⁵ = 16,807 for five cairns of six) to know the fewest words that clear each one. That is the par. It also works out, exactly, how often a player who picks among all legal words at random would clear the whole thing, and it lets a greedy player loose, one who always spells the longest word on offer.</p>
+<p>The levels were chosen so the random player’s chance falls from about one in three to about one in a hundred, and from level 3 on the greedy player gets stuck. Long words are not the trick. Grabbing the long one tends to strand awkward letters at the bottom.</p>
+</div>
+
+<h2>Where the traps are</h2>
+<div class="prose">
+<p>I ran the solver over a hundred random cairns of each size (<code>tools/stats.js</code>). The surprise for me was <em>when</em> you lose. On small cairns about half of all first words are already fatal. On five cairns of six almost none are: there are around 48 words to start with and practically every one still leaves a way through. Yet a random player clears only about 4 in 100. The dead ends are in the endgame, when a dozen stones are left and only one order of three or four words uses them all. That is why the warning box exists: you usually find out too late, and it is kinder to know at once.</p>
+</div>
+<div class="tablewrap"><table id="stats">
+<thead><tr><th>Cairns</th><th>Random player clears</th><th>Greedy player clears</th><th>Fatal first words</th><th>Dead positions</th><th>Solver beats the hidden words</th></tr></thead>
+<tbody></tbody></table></div>
+<p class="note">Medians and shares over 100 puzzles per size. “Dead positions”: share of all reachable positions from which nothing can clear the cairns. “Solver beats the hidden words”: the fewest words is less than the number of words the cairn was built from.</p>
+
+<h2>Where the words come from</h2>
+<div class="prose">
+<p>The dictionary is <a href="http://wordlist.aspell.net/">SCOWL</a> by Kevin Atkinson and contributors, through the <code>wordlist-english</code> package: every lowercase word of 3 to 8 letters up to SCOWL’s size 50, in English, American and British spellings, minus slurs and a few words nobody wants to find in a beach game (34,434 words). Hidden words come only from the most common part of it (sizes 10 and 20, 3 to 6 letters, 4,245 words), so you should know every one. Its licence is in <code>SCOWL-COPYRIGHT.txt</code>. The game itself is mine; the closest relatives I know are tile-taking word games like SpellTower, but I haven’t seen this one-stone-at-a-time, tops-only rule elsewhere.</p>
+</div>
+
+<footer>Part of <a href="../index.html">Tidepool</a>. Rules, solver and generator in <code>game.js</code>, levels from <code>gen.js</code>.</footer>
+</main>
+
+<script src="words.js"></script>
+<script src="game.js"></script>
+<script src="levels.js"></script>
+<script>
+'use strict';
+const ALL = CAIRN_ALL.split(' '), COMMON = new Set(CAIRN_COMMON.split(' '));
+const trie = Cairn.buildTrie(ALL);
+const STATS = [
+  ['3 of 3', .25, .46, .58, .59, .03], ['3 of 4', .125, .24, .49, .71, .05], ['4 of 4', .081, .15, .15, .66, .32],
+  ['4 of 5', .051, .10, .08, .61, .50], ['5 of 5', .045, .10, .01, .42, .83], ['5 of 6', .037, .10, 0, .38, .95]];
+document.querySelector('#stats tbody').innerHTML = STATS.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(v => `<td>${(v * 100).toFixed(v < .1 && v > 0 ? 1 : 0)}%</td>`).join('')}</tr>`).join('');
+
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { const v = localStorage.getItem('cairn.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+                set(k, v) { try { localStorage.setItem('cairn.' + k, JSON.stringify(v)); } catch (e) {} } };
+let done = store.get('done', {});
+let P;   // current puzzle: {cols, planted, title, level|null, seed|null}
+let an;  // solver analysis
+let h, tray, history, hints, over;
+
+function setStone(el, col, idx) {
+  // a fixed lumpy shape for each stone
+  const r = Cairn.rng((col + 1) * 977 + idx * 131 + 7); r();
+  const p = () => 38 + Math.floor(r() * 24);
+  el.style.borderRadius = `${p()}% ${p()}% ${p()}% ${p()}% / ${p()}% ${p()}% ${p()}% ${p()}%`;
+  el.style.setProperty('--w', `calc(var(--st) * ${(0.86 + r() * 0.24).toFixed(2)})`);
+  el.style.setProperty('--c', `var(--s${1 + Math.floor(r() * 4)})`);
+}
+
+function load(p) {
+  P = p; an = null;
+  h = P.cols.map(c => c.length); tray = []; history = []; hints = 0; over = false;
+  const maxH = Math.max(...P.cols.map(c => c.length));
+  $('field').style.setProperty('--rows', maxH);
+  $('board').style.setProperty('--st', `min(64px, ${Math.floor(78 / P.cols.length)}vw, ${Math.floor(46 / maxH)}vh)`);
+  $('lvlTitle').textContent = P.title;
+  status('Surveying every position…');
+  render();
+  setTimeout(() => {
+    an = Cairn.solve(P.cols, trie);
+    const par = an.par[an.start];
+    P.par = par;
+    const g = Cairn.greedy(P.cols, an);
+    const pct = x => x >= 0.1 ? Math.round(x * 100) + '%' : (x * 100).toFixed(1) + '%';
+    $('about').innerHTML = `A random player clears these cairns ${pct(an.rnd[an.start])} of the time. The greedy player spells ${g.line.map(w => `<span class="w">${w}</span>`).join(', ')}${g.win ? ' and clears them.' : ' and is stuck.'} The solver looked at ${an.positions.toLocaleString('en')} positions; ${an.dead.toLocaleString('en')} of them are dead ends.`;
+    status('');
+    render();
+  }, 30);
+  renderDots();
+  location.hash = P.level ? 'l' + P.level : 'e' + P.size.replace('x', '') + 's' + P.seed;
+}
+
+function loadLevel(i) {
+  const L = CAIRN_LEVELS[i];
+  load({ cols: L.cols, planted: L.planted, title: `Level ${i + 1} of ${CAIRN_LEVELS.length}`, level: i + 1 });
+}
+function loadSeed(seed, size) {
+  const [n, hh] = size.split('x').map(Number);
+  const g = Cairn.generate(seed, n, hh, [...COMMON]);
+  load({ cols: g.cols, planted: g.planted, title: `Endless · ${n} cairns of ${hh} · #${seed}`, seed, size });
+}
+
+function cur() { return an ? an.enc(h) : -1; }
+function trayWord() { return tray.map(([i, j]) => P.cols[i][j]).join(''); }
+function isWord(w) { let n = trie; for (const c of w) { n = n.k[c]; if (!n) return false; } return n.end && w.length >= Cairn.MINLEN; }
+function isPrefix(w) { let n = trie; for (const c of w) { n = n.k[c]; if (!n) return false; } return true; }
+
+function take(i) {
+  if (over || !h[i]) return false;
+  h[i]--; tray.push([i, h[i]]); clearHint(); render(); return true;
+}
+function putBack(all) {
+  if (!tray.length) return;
+  do { h[tray.pop()[0]]++; } while (all && tray.length);
+  render();
+}
+function spell() {
+  const w = trayWord();
+  if (!tray.length) return;
+  if (w.length < Cairn.MINLEN) { status('Three letters at least.', 'bad'); shake(); return; }
+  if (!isWord(w)) { status(`${w.toUpperCase()} isn’t in my word list.`, 'bad'); shake(); return; }
+  history.push({ w, picks: tray.map(t => t[0]) });
+  tray = []; clearHint(); status('');
+  render(); afterWord();
+}
+function afterWord() {
+  if (h.every(x => !x)) {
+    over = true;
+    const n = history.length, par = P.par;
+    const good = par != null && n <= par;
+    status(`Cleared in ${n} word${n > 1 ? 's' : ''}${par != null ? (good ? (n < par ? '. Better than the solver?!' : ', which is par.') : ` (par ${par}).`) : '.'} The cairns were built from ${P.planted.map(w => w.toUpperCase()).join(' · ')}.`, 'good');
+    if (P.level) { const prev = done[P.level]; if (!prev || n < prev) done[P.level] = n; store.set('done', done); renderDots(); }
+    render();
+    if (P.level && P.level < CAIRN_LEVELS.length) {
+      const b = document.createElement('button'); b.textContent = 'Next level →'; b.style.marginTop = '8px';
+      b.onclick = () => loadLevel(P.level); $('status').appendChild(document.createElement('br')); $('status').appendChild(b);
+    }
+    return;
+  }
+  if (!an) return;
+  const s = cur();
+  if (!an.mv.get(s) || !an.mv.get(s).ms.length) status('No word can be made from these tops. Undo a word?', 'bad');
+  else if ($('warn').checked && an.par[s] === Infinity) status('These stones can no longer all be cleared. Undo a word?', 'bad');
+}
+function undo() {
+  if (tray.length) { putBack(true); return; }
+  const last = history.pop(); if (!last) return;
+  for (const i of last.picks) h[i]++;
+  over = false; status(''); clearHint(); render();
+}
+function restart() { load(P); }
+
+let hintMove = null;
+function clearHint() { hintMove = null; }
+function hint() {
+  if (over || !an) return;
+  if (tray.length) putBack(true);
+  const s = cur(), e = an.mv.get(s);
+  if (an.par[s] === Infinity || !e) { status('No way forward from here: undo a word first.', 'bad'); return; }
+  let bi = -1;
+  const score = i => (COMMON.has(e.ms[i].w) ? 100 : 0) - 10 * an.par[e.kids[i]] + e.ms[i].w.length;
+  for (let i = 0; i < e.ms.length; i++) if (an.par[e.kids[i]] < Infinity && (bi < 0 || score(i) > score(bi))) bi = i;
+  hints++;
+  hintMove = bi;
+  for (const i of e.ms[bi].picks) { h[i]--; tray.push([i, h[i]]); }
+  render();
+  status(`Try ${e.ms[bi].w.toUpperCase()}. Spell it, or put the stones back.`);
+}
+
+function status(t, cls) { const s = $('status'); s.textContent = t; s.className = 'status' + (cls ? ' ' + cls : ''); }
+function shake() { const t = $('tray'); t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); }
+
+function render() {
+  const f = $('field'); f.innerHTML = '';
+  P.cols.forEach((col, i) => {
+    const c = document.createElement('div'); c.className = 'cairn';
+    for (let j = 0; j < h[i]; j++) {
+      const top = j === h[i] - 1 && !over;
+      const st = document.createElement(top ? 'button' : 'div');
+      st.className = 'stone' + (top ? ' top' : ''); st.textContent = col[j];
+      if (top) { st.onclick = () => { take(i); $('board').focus({ preventScroll: true }); }; st.setAttribute('aria-label', `Take ${col[j].toUpperCase()} from cairn ${i + 1}`); }
+      setStone(st, i, j); c.appendChild(st);
+    }
+    if (!h[i]) { const sp = document.createElement('div'); sp.style.width = 'calc(var(--st) * .9)'; c.appendChild(sp); }
+    f.appendChild(c);
+  });
+  const t = $('tray'); t.innerHTML = '';
+  tray.forEach(([i, j], k) => {
+    const st = document.createElement('button'); st.className = 'stone'; st.textContent = P.cols[i][j]; setStone(st, i, j);
+    st.setAttribute('aria-label', `Put back from ${P.cols[i][j].toUpperCase()}`);
+    st.onclick = () => { while (tray.length > k) { h[tray.pop()[0]]++; } render(); };
+    t.appendChild(st);
+  });
+  const w = trayWord();
+  t.classList.toggle('word', isWord(w));
+  $('trayHint').textContent = !tray.length ? (over ? '' : 'Take stones from the tops') : isWord(w) ? `${w.toUpperCase()}: press Enter to spell it` : isPrefix(w) ? 'Keep going…' : 'No word starts like this';
+  $('spell').disabled = !tray.length || over; $('back').disabled = !tray.length;
+  $('undo').disabled = !history.length && !tray.length; $('hint').disabled = over || !an;
+  $('nWords').textContent = history.length;
+  $('parTxt').textContent = `word${history.length === 1 ? '' : 's'}` + (an && P.par != null ? ` · par ${P.par}` : '') + (hints ? ` · ${hints} hint${hints > 1 ? 's' : ''}` : '');
+  $('log').innerHTML = history.map(x => `<li>${x.w}</li>`).join('') || '<li><span>none yet</span></li>';
+}
+function renderDots() {
+  $('dots').innerHTML = CAIRN_LEVELS.map((L, i) => `<button class="${done[i + 1] ? 'done' : ''} ${P && P.level === i + 1 ? 'cur' : ''}" data-l="${i}" aria-label="Level ${i + 1}${done[i + 1] ? ', cleared' : ''}">${i + 1}</button>`).join('');
+  $('dots').querySelectorAll('button').forEach(b => b.onclick = () => loadLevel(+b.dataset.l));
+}
+
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) { if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); } return; }
+  const tag = (e.target.tagName || '');
+  if (tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'checkbox')) return;
+  const k = e.key.toLowerCase();
+  if (e.key === 'Enter') { if (!tray.length) return; e.preventDefault(); spell(); }
+  else if (e.key === 'Backspace') { e.preventDefault(); putBack(false); }
+  else if (e.key === 'Escape') { putBack(true); }
+  else if (/^[a-z]$/.test(k)) {
+    // z and h are letters too: they only mean undo/hint when no top shows that letter
+    const i = h.findIndex((x, j) => x && P.cols[j][x - 1] === k);
+    if (i >= 0 && !over) { take(i); e.preventDefault(); }
+    else if (k === 'z') undo();
+    else if (k === 'h') hint();
+    else if (!over) { shake(); status(`No top stone shows ${k.toUpperCase()}.`, 'bad'); }
+  }
+});
+$('spell').onclick = spell; $('back').onclick = () => putBack(false);
+$('undo').onclick = undo; $('hint').onclick = hint; $('restart').onclick = restart;
+$('warn').checked = store.get('warn', true);
+$('warn').onchange = () => { store.set('warn', $('warn').checked); if (!over && !tray.length) afterWord(); };
+$('endless').onclick = () => loadSeed(1 + Math.floor(Math.random() * 999999), $('size').value);
+
+const m = location.hash.match(/^#l(\d+)$/), s = location.hash.match(/^#e(\d)(\d)s(\d+)$/);
+if (m && +m[1] >= 1 && +m[1] <= CAIRN_LEVELS.length) loadLevel(+m[1] - 1);
+else if (s && $('size').querySelector(`option[value="${s[1]}x${s[2]}"]`)) { $('size').value = s[1] + 'x' + s[2]; loadSeed(+s[3], $('size').value); }
+else { let i = 0; while (done[i + 1] && i < CAIRN_LEVELS.length - 1) i++; loadLevel(i); }
+</script>
+</body>
+</html>

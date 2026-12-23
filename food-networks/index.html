@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Food networks</title>
+<meta name="claude:search" content="A slime mould simulation that connects real cities: oat flakes sit at the positions of cities around Tokyo or in the Netherlands, and tens of thousands of simulated cells grow a transport network between them. Overlay the cheapest possible network (a minimum spanning tree) or a robust neighbour network (a Gabriel graph) and compare length against tolerance to broken links. Visitors can place and remove their own cities, or start from an empty dish, and watch the network re-form. After Tero et al.'s 2010 Tokyo rail experiment.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#100d07);--ink:light-dark(#22190a,#f3ead2);--mute:light-dark(#6b5a3a,#b3a27e);--acc:#f5c400;--line:light-dark(#d6c7a2,#2c2416)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:0 20px}
+header{padding-top:28px;padding-bottom:14px}
+header a{color:var(--mute);font-size:14px}
+h1{font:600 clamp(32px,5vw,50px)/1.05 Fraunces,Georgia,serif;margin:6px 0 8px}
+header p{margin:0;max-width:66ch;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start;padding-bottom:48px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.dish{position:relative;background:#120e06;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px -25px #000a;margin:auto;width:100%}
+.dish canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#o{cursor:crosshair;touch-action:manipulation}
+.toast{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#000c;color:#fff7d6;padding:6px 12px;border-radius:8px;font-size:14px;pointer-events:none;opacity:0;transition:opacity .3s}
+.toast.show{opacity:1}
+aside{display:grid;gap:18px}
+h2{font:600 20px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--acc);color:#1d1503;border-color:var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td:not(:first-child),th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:8px}
+.small{font-size:14px;color:var(--mute);margin:8px 0 0}
+</style>
+</head>
+<body>
+<header>
+<a href="../index.html">← Tidepool</a>
+<h1>Food networks</h1>
+<p>In 2010, researchers put oat flakes where the cities around Tokyo are and let a slime mould grow between them. The network it kept looked a lot like the real railways. Here the land is a grid of tiny tubes, run by the researchers' own rule: tubes that carry flow between cities thicken, and the rest shrink away. Lay the mathematician's networks over it and see which one the mould resembles. Or place your own cities: tap the land to drop an oat flake, and watch the network reach for it.</p>
+</header>
+<main>
+<div class="dish" id="dish"><canvas id="c"></canvas><canvas id="o" aria-label="Map: tap land to add a city, tap a city to remove it"></canvas><div class="toast" id="toast" role="status"></div></div>
+<aside>
+<div><h2>Region</h2><div class="row" id="regions"></div></div>
+<div><h2>Compare with</h2><div class="row" id="overlays"></div>
+<table><thead><tr><th>Network</th><th>Length</th><th>Survives a cut</th></tr></thead><tbody id="stats"></tbody></table>
+<p class="small">“Survives a cut” is the share of the network’s length where a single break still leaves every city reachable. The cheapest network survives none; the robust one costs more track.</p></div>
+<div><h2>Your cities</h2><p class="small" style="margin:0 0 8px">Tap the land to add a city; tap a city to take it away. The tubes already grown stay, so you can watch the network reroute.</p><div class="row"><button id="clear">Clear all cities</button><button id="reset">Real cities</button></div></div>
+<div class="row"><button id="pause">Pause</button><button id="restart">Restart</button></div>
+<p class="small">City positions are real; coastlines are rough sketches. Straight-line distances.</p>
+</aside>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+// regions: cities as [name, lat, lon]; water as polygons of [lat, lon]
+const REG={
+ 'Greater Tokyo':{b:[35.0,36.25,139.0,140.45],c:[
+  ['Tokyo',35.681,139.767],['Yokohama',35.466,139.622],['Kawasaki',35.531,139.697],['Chiba',35.613,140.113],['Saitama',35.906,139.624],
+  ['Hachiōji',35.656,139.339],['Tachikawa',35.698,139.414],['Machida',35.542,139.446],['Fujisawa',35.339,139.490],['Yokosuka',35.281,139.672],
+  ['Odawara',35.256,139.155],['Kashiwa',35.862,139.971],['Funabashi',35.702,139.985],['Narita',35.776,140.318],['Tsukuba',36.083,140.077],
+  ['Kawagoe',35.909,139.485],['Kumagaya',36.147,139.389],['Atsugi',35.443,139.363]],
+  w:[[[35.63,139.83],[35.68,139.97],[35.60,140.09],[35.45,140.0],[35.38,139.92],[35.30,139.82],[35.22,139.76],[35.27,139.70],[35.32,139.67],[35.45,139.66],[35.52,139.75],[35.56,139.80]],
+     [[35.24,139.0],[35.30,139.35],[35.31,139.50],[35.29,139.58],[35.14,139.62],[35.22,139.76],[35.30,139.82],[35.38,139.92],[35.30,140.0],[35.0,140.0],[35.0,139.0]]]},
+ 'Empty dish':{b:[0,1.6,0,2.4],c:[],w:[]},
+ 'The Netherlands':{b:[50.75,53.55,3.3,7.2],c:[
+  ['Amsterdam',52.379,4.900],['Rotterdam',51.925,4.469],['Den Haag',52.080,4.325],['Utrecht',52.089,5.110],['Leiden',52.166,4.482],
+  ['Haarlem',52.387,4.638],['Amersfoort',52.153,5.373],['Almere',52.375,5.217],['Zwolle',52.505,6.091],['Arnhem',51.985,5.899],
+  ['Nijmegen',51.843,5.853],['Eindhoven',51.443,5.481],["'s-Hertogenbosch",51.690,5.293],['Breda',51.596,4.780],['Tilburg',51.560,5.084],
+  ['Groningen',53.211,6.564],['Leeuwarden',53.196,5.792],['Enschede',52.222,6.894],['Apeldoorn',52.209,5.970],['Maastricht',50.851,5.691],['Alkmaar',52.638,4.738]],
+  w:[[[51.3,3.3],[51.45,3.55],[51.75,3.85],[51.98,4.12],[52.11,4.27],[52.46,4.58],[52.96,4.76],[53.05,5.0],[53.25,5.25],[53.40,5.80],[53.45,6.30],[53.45,7.2],[53.55,7.2],[53.55,3.3]],
+     [[52.93,5.03],[53.10,5.40],[52.85,5.70],[52.66,5.60],[52.52,5.43],[52.40,5.25],[52.38,5.10],[52.40,5.02],[52.50,5.07],[52.70,5.29],[52.77,5.10]]]}
+};
+const cv=$('c'),ctx=cv.getContext('2d'),ov=$('o'),ox=ov.getContext('2d'),dish=$('dish');
+let regName,newCount=0,W,H,N,M,img,px,R,cities,proj,overlay='none',paused=false,nets,kmPerCell,steps=0;
+const km=(a,b)=>{const r=Math.PI/180,dl=(b[1]-a[1])*r,dn=(b[2]-a[2])*r,s=Math.sin(dl/2)**2+Math.cos(a[1]*r)*Math.cos(b[1]*r)*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(s))};
+function inPoly(p,poly){let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[yi,xi]=poly[i],[yj,xj]=poly[j];if((yi>p[0])!==(yj>p[0])&&p[1]<(xj-xi)*(p[0]-yi)/(yj-yi)+xi)ins=!ins}return ins}
+// ---- Tero's flow model on a grid of tubes ----
+let EI,EJ,EL,ED,EQ,nE,P,Rv,Zd,Ap,B,cityNode;
+const MU=1.15,I0=1,DT=0.05;let Dg,maxD=1;
+function load(name){
+ R=REG[name];const[la0,la1,lo0,lo1]=R.b,mid=(la0+la1)/2;
+ const aspect=(lo1-lo0)*Math.cos(mid*Math.PI/180)/(la1-la0);
+ W=120;H=Math.round(W/aspect);N=W*H;
+ kmPerCell=km(['',mid,lo0],['',mid,lo1])/W;
+ dish.style.aspectRatio=`${W}/${H}`;dish.style.width=`min(100%, calc(72vh * ${(W/H).toFixed(4)}))`;
+ cv.width=W;cv.height=H;img=ctx.createImageData(W,H);px=new Uint32Array(img.data.buffer);
+ M=new Uint8Array(N);
+ proj=(lat,lon)=>[(lon-lo0)/(lo1-lo0)*W,(la1-lat)/(la1-la0)*H];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const lat=la1-(y+.5)/H*(la1-la0),lon=lo0+(x+.5)/W*(lo1-lo0);if(R.w.some(p=>inPoly([lat,lon],p)))M[y*W+x]=1}
+ cities=R.c.map(c=>{const[x,y]=proj(c[1],c[2]);return{n:c[0],lat:c[1],lon:c[2],x,y}});
+ // tubes: 8-neighbour links between land cells
+ const ei=[],ej=[],el=[];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(M[i])continue;
+  for(const[dx,dy,l]of[[1,0,1],[0,1,1],[1,1,Math.SQRT2],[-1,1,Math.SQRT2]]){const X=x+dx,Y=y+dy;if(X<0||X>=W||Y>=H)continue;const j=Y*W+X;if(M[j])continue;
+   if(dx&&dy&&(M[y*W+X]||M[Y*W+x]))continue;ei.push(i);ej.push(j);el.push(l)}}
+ nE=ei.length;EI=Int32Array.from(ei);EJ=Int32Array.from(ej);EL=Float32Array.from(el);ED=new Float32Array(nE).fill(1);EQ=new Float32Array(nE);
+ Dg=new Float64Array(N);P=new Float64Array(N);Rv=new Float64Array(N);Zd=new Float64Array(N);Ap=new Float64Array(N);B=new Float64Array(N);
+ cityNode=cities.map(nearestLand);
+ steps=0;regName=name;nets=computeNets();stats();
+ for(const b of $('regions').children)b.classList.toggle('on',b.dataset.r===name);
+ if(name==='Empty dish')toast('An empty dish: tap to place at least two cities');
+ requestAnimationFrame(drawOverlay);
+}
+function nearestLand(c){let best=-1,bd=1e9;for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(M[y*W+x])continue;const d=(x+.5-c.x)**2+(y+.5-c.y)**2;if(d<bd){bd=d;best=y*W+x}}return best}
+// ---- visitors' cities ----
+function citiesChanged(){steps=0;nets=computeNets();stats();drawOverlay()}
+function addCity(x,y){
+ const[la0,la1,lo0,lo1]=R.b,lat=la1-y/H*(la1-la0),lon=lo0+x/W*(lo1-lo0);
+ const c={n:`New ${++newCount}`,lat,lon,x,y};cities.push(c);cityNode.push(nearestLand(c));citiesChanged();
+}
+function removeCity(i){const n=cities[i].n;cities.splice(i,1);cityNode.splice(i,1);citiesChanged();toast(`${n} removed`)}
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2200)}
+ov.addEventListener('click',e=>{
+ const r=ov.getBoundingClientRect(),cx=e.clientX-r.left,cy=e.clientY-r.top,x=cx/r.width*W,y=cy/r.height*H;
+ // a tap within 14 screen pixels of a city removes it
+ let hit=-1,hd=14*14;cities.forEach((c,i)=>{const d=(c.x/W*r.width-cx)**2+(c.y/H*r.height-cy)**2;if(d<hd){hd=d;hit=i}});
+ if(hit>=0)return removeCity(hit);
+ const gx=Math.floor(x),gy=Math.floor(y);if(gx<0||gy<0||gx>=W||gy>=H)return;
+ if(M[gy*W+gx])return toast('That is water: oat flakes sink');
+ if(cities.length>=40)return toast('The dish is full (40 cities)');
+ addCity(x,y);
+});
+function restart(){ED.fill(1);steps=0}
+function matvec(p,out,sink){out.fill(0);for(let e=0;e<nE;e++){const c=ED[e]/EL[e],f=c*(p[EI[e]]-p[EJ[e]]);out[EI[e]]+=f;out[EJ[e]]-=f}for(let i=0;i<N;i++)out[i]+=1e-6*p[i];out[sink]=0}
+const Zp=[];
+function solve(src,sink){
+ // conjugate gradients with a diagonal preconditioner; the sink is held at zero pressure
+ Dg.fill(1e-6);for(let e=0;e<nE;e++){const c=ED[e]/EL[e];Dg[EI[e]]+=c;Dg[EJ[e]]+=c}
+ if(Zp.length!==N){Zp.length=0;Zp.push(new Float64Array(N))}const Z=Zp[0];
+ B.fill(0);B[src]=I0;P.fill(0);
+ Rv.set(B);Rv[sink]=0;let rz=0;for(let i=0;i<N;i++){Z[i]=Rv[i]/Dg[i];Zd[i]=Z[i];rz+=Rv[i]*Z[i]}Zd[sink]=0;
+ const r0=rz;
+ for(let it=0;it<120&&rz>1e-12*r0;it++){matvec(Zd,Ap,sink);let pAp=0;for(let i=0;i<N;i++)pAp+=Zd[i]*Ap[i];const a=rz/pAp;let rn=0;
+  for(let i=0;i<N;i++){P[i]+=a*Zd[i];Rv[i]-=a*Ap[i];Z[i]=Rv[i]/Dg[i];rn+=Rv[i]*Z[i]}const bt=rn/rz;rz=rn;for(let i=0;i<N;i++)Zd[i]=Z[i]+bt*Zd[i];Zd[sink]=0}
+}
+function step(){
+ const n=cities.length;if(n<2){for(let e=0;e<nE;e++)ED[e]=Math.max(1e-7,ED[e]*(1-DT));steps++;return}
+ const a=Math.random()*n|0;let b=Math.random()*(n-1)|0;if(b>=a)b++;
+ solve(cityNode[a],cityNode[b]);
+ for(let e=0;e<nE;e++){const q=Math.abs(ED[e]/EL[e]*(P[EI[e]]-P[EJ[e]]));EQ[e]=q;ED[e]=Math.max(1e-7,ED[e]+DT*(q**MU-ED[e]))}
+ steps++;
+}
+// ---- comparison networks ----
+function computeNets(){
+ const n=cities.length;if(n<2){const z={E:[],len:0,tol:null};return{mst:{...z,col:'#ff6b5e',name:'Cheapest (spanning tree)'},gab:{...z,col:'#4fd1c5',name:'Robust (neighbour graph)'}}}
+ const d=(i,j)=>km(['',cities[i].lat,cities[i].lon],['',cities[j].lat,cities[j].lon]);
+ const mst=[],inT=[0],rest=new Set([...Array(n).keys()].slice(1));
+ while(rest.size){let best=[1e9,0,0];for(const i of inT)for(const j of rest){const v=d(i,j);if(v<best[0])best=[v,i,j]}mst.push([best[1],best[2]]);inT.push(best[2]);rest.delete(best[2])}
+ const gab=[];
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const dij=d(i,j)**2;let ok=true;for(let k=0;k<n&&ok;k++){if(k===i||k===j)continue;if(d(i,k)**2+d(j,k)**2<dij)ok=false}if(ok)gab.push([i,j])}
+ const pack=(E,col,name)=>{const ed=E.map(([i,j])=>[i,j,d(i,j)]);const r=tolerance(n,ed,[...Array(n).keys()]);return{E,len:r.len,tol:r.tol,col,name}};
+ return{mst:pack(mst,'#ff6b5e','Cheapest (spanning tree)'),gab:pack(gab,'#4fd1c5','Robust (neighbour graph)')};
+}
+// share of network length whose loss still leaves every city connected (bridges that split cities are fragile)
+function tolerance(nv,ed,cityV){
+ const adj=Array.from({length:nv},()=>[]);ed.forEach(([i,j],k)=>{adj[i].push([j,k]);adj[j].push([i,k])});
+ const isCity=new Uint8Array(nv);for(const c of cityV)isCity[c]=1;const total=cityV.length;
+ const tin=new Int32Array(nv).fill(-1),low=new Int32Array(nv),cnt=new Int32Array(nv);let t=0,fragile=0,len=0;for(const e of ed)len+=e[2];
+ const root=cityV[0];
+ // iterative DFS for bridges, counting cities below each node
+ const stack=[[root,-1,0]];tin[root]=low[root]=t++;cnt[root]=isCity[root];
+ while(stack.length){const top=stack[stack.length-1],[v,pe]=top;
+  if(top[2]<adj[v].length){const[w,k]=adj[v][top[2]++];if(k===pe)continue;
+   if(tin[w]<0){tin[w]=low[w]=t++;cnt[w]=isCity[w];stack.push([w,k,0])}else low[v]=Math.min(low[v],tin[w])}
+  else{stack.pop();if(stack.length){const u=stack[stack.length-1][0];low[u]=Math.min(low[u],low[v]);cnt[u]+=cnt[v];
+   if(low[v]>tin[u]&&cnt[v]>0&&cnt[v]<total)fragile+=ed[pe][2]}}}
+ for(const c of cityV)if(tin[c]<0)return{len,tol:0};
+ return{len,tol:len?1-fragile/len:0};
+}
+function slimeStats(){
+ const ed=[],th=0.08*maxD;for(let e=0;e<nE;e++)if(ED[e]>th)ed.push([EI[e],EJ[e],EL[e]*kmPerCell]);
+ return tolerance(N,ed,cityNode);
+}
+function stats(){
+ const rows=['mst','gab'].map(k=>{const s=nets[k];return[s.col,s.name,s.len,s.tol]});
+ if(cities.length<2)rows.unshift(['#f5c400','Slime mould (needs 2 cities)',null,null]);
+ else if(steps>400){const s=slimeStats();rows.unshift(['#f5c400','Slime mould',s.len,s.tol])}else rows.unshift(['#f5c400','Slime mould (growing…)',null,null]);
+ $('stats').innerHTML=rows.map(([c,n,l,t])=>`<tr><td><span class="sw" style="background:${c}"></span>${n}</td><td>${l==null||!l?'–':Math.round(l)+' km'}</td><td>${t==null?'–':Math.round(t*100)+'%'}</td></tr>`).join('');
+}
+$('regions').innerHTML=Object.keys(REG).map(r=>`<button data-r="${r}">${r}</button>`).join('');
+$('regions').addEventListener('click',e=>{if(e.target.dataset.r)load(e.target.dataset.r)});
+const OV={none:'Slime only',mst:'Cheapest',gab:'Robust'};
+$('overlays').innerHTML=Object.entries(OV).map(([k,v])=>`<button data-o="${k}">${v}</button>`).join('');
+$('overlays').addEventListener('click',e=>{const o=e.target.dataset.o;if(!o)return;overlay=o;for(const b of $('overlays').children)b.classList.toggle('on',b.dataset.o===o);drawOverlay()});
+$('overlays').children[0].classList.add('on');
+function drawOverlay(){
+ const r=ov.getBoundingClientRect(),dp=devicePixelRatio||1;ov.width=r.width*dp;ov.height=r.height*dp;
+ const sx=ov.width/W,sy=ov.height/H;ox.clearRect(0,0,ov.width,ov.height);
+ if(overlay!=='none'){const s=nets[overlay];ox.strokeStyle=s.col;ox.lineWidth=2.5*dp;ox.lineCap='round';ox.setLineDash([6*dp,5*dp]);
+  for(const[i,j]of s.E){ox.beginPath();ox.moveTo(cities[i].x*sx,cities[i].y*sy);ox.lineTo(cities[j].x*sx,cities[j].y*sy);ox.stroke()}ox.setLineDash([])}
+ ox.font=`600 ${12*dp}px Work Sans,sans-serif`;ox.textBaseline='middle';
+ const boxes=[],hit=(r)=>boxes.some(q=>r[0]<q[0]+q[2]&&q[0]<r[0]+r[2]&&r[1]<q[1]+q[3]&&q[1]<r[1]+r[3]);
+ for(const c of cities){const x=c.x*sx,y=c.y*sy;ox.fillStyle='#fff7d6';ox.beginPath();ox.arc(x,y,3*dp,0,7);ox.fill();boxes.push([x-4*dp,y-4*dp,8*dp,8*dp])}
+ for(const c of cities){const x=c.x*sx,y=c.y*sy,tw=ox.measureText(c.n).width+4*dp,h=16*dp;
+  const opts=[[x+6*dp,y-h/2],[x-tw-6*dp,y-h/2],[x-tw/2,y-h-5*dp],[x-tw/2,y+5*dp]].filter(([bx])=>bx>=0&&bx+tw<=ov.width);
+  const [bx,by]=opts.find(o=>!hit([o[0],o[1],tw,h]))||opts[0]||[x+6*dp,y-h/2];boxes.push([bx,by,tw,h]);
+  ox.fillStyle='#000a';ox.fillRect(bx,by,tw,h);ox.fillStyle='#fff7d6';ox.fillText(c.n,bx+2*dp,by+h/2)}
+}
+new ResizeObserver(()=>{if(cities)drawOverlay()}).observe(dish);
+const lut=new Uint32Array(256),st=[[0,18,14,6],[0.25,80,50,8],[0.55,214,150,0],[0.8,245,205,10],[1,255,248,200]];
+for(let i=0;i<256;i++){const t=i/255;let j=0;while(j<st.length-2&&t>st[j+1][0])j++;const a=st[j],b=st[j+1],f=(t-a[0])/(b[0]-a[0]);const c=k=>Math.round(a[k]+(b[k]-a[k])*f);lut[i]=(255<<24)|(c(3)<<16)|(c(2)<<8)|c(1)}
+const WATER=0xff4a2a14|0;
+function draw(){
+ if(G2.length!==N)G2=new Float32Array(N);G2.fill(0);
+ let mx=1e-9;for(let e=0;e<nE;e++){const v=ED[e];if(v>mx)mx=v;if(v>G2[EI[e]])G2[EI[e]]=v;if(v>G2[EJ[e]])G2[EJ[e]]=v}maxD=mx;
+ for(let i=0;i<N;i++)px[i]=M[i]?WATER:lut[Math.min(255,Math.sqrt(G2[i]/mx)*300)|0];
+ ctx.putImageData(img,0,0);
+}
+let G2=new Float32Array(1),frame=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(){if(!paused){step();if(!reduce)step()}draw();if(++frame%30===0)stats();requestAnimationFrame(loop)}
+$('pause').addEventListener('click',e=>{paused=!paused;e.target.textContent=paused?'Resume':'Pause';e.target.classList.toggle('on',paused)});
+$('restart').addEventListener('click',restart);
+$('clear').addEventListener('click',()=>{cities.length=0;cityNode.length=0;citiesChanged();toast('Every city removed: the tubes will starve away')});
+$('reset').addEventListener('click',()=>{newCount=0;load(regName)});
+load('Greater Tokyo');loop();
+}
+</script>
+</body>
+</html>

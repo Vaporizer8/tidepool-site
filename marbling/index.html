@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Floating ink</title>
+<meta name="claude:search" content="Floating ink, generative paper marbling: drops of paint and passes of a comb as exact maps of the plane, after Jaffer and Lu's Mathematical Marbling. Six recipes (stone, combed, fine comb, suminagashi, blossoms, whirlpool), four palettes, seeds you can share, drop ink and drag a stylus or comb yourself, and an Unmarble button that runs every map backwards until the bath is empty. With the formulas and a short history of ebru and suminagashi, sources cited.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2ede4,#101418);--ink:light-dark(#1d1a16,#e9ece8);--mute:light-dark(#6a6252,#9aa6a6);--line:light-dark(#d9cfbd,#26303a);--card:light-dark(#faf6ee,#161c22);--acc:light-dark(#9a6b00,#e8b64a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1060px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:44px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:64ch}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+@media(max-width:800px){.stage{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;justify-content:center}
+canvas{display:block;width:100%;max-width:min(100%,calc(78vh * .8));aspect-ratio:4/5;border-radius:4px;touch-action:none;cursor:crosshair;box-shadow:0 1px 6px rgba(0,0,0,.18)}
+.side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:600 14px "Work Sans",sans-serif;min-height:40px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sw{width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;border:2px solid var(--line)}
+.sw[aria-pressed=true]{outline:3px solid var(--acc);outline-offset:2px;background:inherit}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.bar{height:5px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+input[type=range]{width:100%}
+.math{font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;overflow-x:auto;white-space:pre}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:640px}
+@media(max-width:600px){.duo{grid-template-columns:1fr}}
+.duo canvas{aspect-ratio:1/1;max-width:100%;cursor:default}
+.cap{font-size:14px;color:var(--mute);margin:4px 0 0}
+ol.src{font-size:14px;color:var(--mute);padding-left:20px}
+#shot{position:fixed;inset:0;background:rgba(0,0,0,.75);display:grid;place-items:center;z-index:9;padding:20px}#shot[hidden]{display:none}#shot figure{margin:0;text-align:center;color:#fff;font-size:14px}#shot img{max-height:82vh;max-width:100%;border-radius:4px}
+footer{margin-top:44px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Floating ink</h1>
+<p class="lede">Paper marbling, done as mathematics. Each drop of paint and each pass of a comb is a function that moves every point of the bath, and the sheet is what you get when you run them in a row. Watch a recipe float out, make your own marks, then press <b>Unmarble</b> and watch every move run backwards.</p>
+
+<div class="stage">
+ <div class="sheet"><canvas id="cv" width="800" height="1000" aria-label="The marbling bath. Click to drop ink; drag to draw with the stylus or comb."></canvas></div>
+ <div class="side">
+  <h3>Pattern</h3>
+  <div class="row" id="recipes"></div>
+  <p class="note" id="rnote"></p>
+  <h3>Colours</h3>
+  <div class="row" id="palettes"></div>
+  <h3>Sheet</h3>
+  <div class="row">
+   <button id="new" title="Same pattern, new seed">New sheet</button>
+   <button id="replay">Replay</button>
+   <button id="finish">Finish now</button>
+  </div>
+  <div class="row" style="margin-top:6px">
+   <button id="unmarble" title="Run every move backwards">Unmarble</button>
+   <button id="clear">Empty bath</button>
+   <button id="save">Save PNG</button>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+  <p class="note" id="stat">&nbsp;</p>
+  <h3>Your hand</h3>
+  <div class="row" id="tools">
+   <button data-tool="drop" aria-pressed="true">Drop</button>
+   <button data-tool="stylus" aria-pressed="false">Stylus</button>
+   <button data-tool="comb" aria-pressed="false">Comb</button>
+  </div>
+  <div class="row" id="inks" style="margin-top:10px"></div>
+  <label class="note" style="display:block">Drop size <input type="range" id="size" min="8" max="120" value="40"></label>
+  <label class="note" style="display:block">Speed <input type="range" id="speed" min="1" max="5" value="3"></label>
+  <p class="note" id="toolnote">Click the bath to drop ink.</p>
+ </div>
+</div>
+
+<h2>Why it never smears</h2>
+<div class="prose">
+<p>Real marbling floats paint on a thick bath (water stiffened with carrageenan, in the European tradition). The paint spreads, but it barely mixes: two colours that touch stay two colours. Aubrey Jaffer and colleagues turned that into geometry. If the flow is slow, smooth and incompressible, every move of the artist is a <em>one-to-one map</em> of the surface. Nothing is created and nothing blurs, so the outline of each colour can be carried through every later move as a polygon. That is all this page does: about a hundred maps in a row, applied to outlines that grow to hundreds of thousands of points.</p>
+<p><b>A drop.</b> Paint of radius <i>r</i> lands at <i>C</i> and shoves everything outward along its ray. A point at distance <i>d</i> ends up at distance √(<i>d</i>² + <i>r</i>²):</p>
+<div class="math">P′ = C + (P − C) · √(1 + r² / |P − C|²)</div>
+<p>The area between two old circles is the same after the drop as before (π times the difference of the squared radii doesn't change when both get <i>r</i>² added). The new paint takes exactly the room it needs and the rest of the bath is squeezed into rings.</p>
+<p><b>A tine.</b> Drag a needle along a line <i>L</i> and the paint next to it slides along with it, less and less the further away it is. With <i>d</i> the distance to the line, <i>M</i> the direction of the stroke and 0 &lt; <i>u</i> &lt; 1 a stiffness:</p>
+<div class="math">P′ = P + z · u^d · M</div>
+<p>Points move parallel to the line, so their distance to it never changes. That makes it a shear, which keeps area too. A comb is a row of tines; a circular tine is the same idea bent round a centre (rotation by an arc of <i>z·u^d</i>).</p>
+</div>
+
+<div class="duo">
+ <div><canvas id="d1" width="360" height="360"></canvas><p class="cap">Three drops on one spot, then one drop beside them: the rings are pushed into crescents but keep their area.</p></div>
+ <div><canvas id="d2" width="360" height="360"></canvas><p class="cap">The same four drops after one tine pulled down the middle and another pulled up beside it.</p></div>
+</div>
+
+<h2>Running it backwards</h2>
+<div class="prose">
+<p>A one-to-one map can be undone. Shrink each drop by the reverse rule, √(<i>d</i>² − <i>r</i>²), and pull each comb back the other way, last move first, and the sheet un-marbles into an empty bath. The animation uses the same trick going forwards: a drop of radius <i>r</i> is exactly the same as <i>n</i> drops that each add <i>r</i>²/<i>n</i>, and a tine pulled by <i>z</i> is <i>n</i> tines pulled by <i>z</i>/<i>n</i> (the distances don't change between slices). So every frame you see is an exact intermediate state, not a blend.</p>
+<p>Real fluids that slow can do this too. In 1960 John Heller published “An Unmixing Demonstration”: dye in syrup between two cylinders, smeared into nothing by turning the inner one, and brought back as a line by turning it back. In a real tray, though, the paint keeps spreading and the comb leaves a wake, so no marbler has ever un-marbled a sheet.</p>
+<p>Two honest caveats. Each outline has a finite number of points (new ones are added wherever an edge stretches past 1.5 pixels, and very short edges are merged), so after a heavy fine comb the rewind is only nearly perfect. And the free <b>stylus</b> is my own approximation (a stroke that fades with distance), not one of the published maps: it doesn't keep area, and it only roughly undoes. Drops, combs and circular tines are the exact formulas.</p>
+</div>
+
+<h2>The recipes</h2>
+<div class="prose">
+<p><b>Stone</b> is the oldest Turkish pattern, <i>battal ebru</i>: colours sprinkled or dripped on the bath, each new drop crowding the earlier ones into veined pebbles. <b>Combed</b> (<i>taraklı ebru</i>, “combed”) drags a comb through the stones and back between its own tracks. <b>Fine comb</b> adds a fine comb across, which gives the feathered plumes of papers called nonpareil. <b>Blossoms</b> borrows from <i>hatip ebru</i>, a blossom-like pattern named after an 18th-century preacher, though real hatip flowers are pulled with a stylus by hand and mine are pulled by a program. <b>Whirlpool</b> is stones turned by circular tines.</p>
+<p><b>Suminagashi</b>, “floating ink”, is the Japanese way: black ink and plain water (here, the paper colour) touched to the surface in turns, so each spot becomes a target of thin rings, then a breath or a fan moves them. Its oldest surviving example is in a 12th-century manuscript at Nishi Hongan-ji in Kyoto. The earliest dated marbled sheets from the Persian world are two leaves from 1496, and Ottoman marblers were decorating manuscript margins by 1539. By 1616 a Dutch account of the craft was printed in Amsterdam.</p>
+<p>Every sheet here is a seed. The address bar remembers the pattern, colours and seed, so a sheet you like can be found again.</p>
+</div>
+
+<h2>Sources</h2>
+<ol class="src">
+<li>Aubrey Jaffer, <a href="https://people.csail.mit.edu/jaffer/Marbling/Mathematics">Mathematical Marbling</a> and <a href="https://people.csail.mit.edu/jaffer/Marbling/Dropping-Paint">Dropping Paint</a> (MIT CSAIL pages): the drop, line-tine and circular-tine maps used here.</li>
+<li>Shufang Lu, Aubrey Jaffer, Xiaogang Jin, Hanli Zhao and Xiaoyang Mao, “Mathematical Marbling”, <i>IEEE Computer Graphics and Applications</i>, Nov/Dec 2012. Their tine uses a λ/(d+λ) falloff; I used the u^d form from Jaffer's page because it stays local, which suits combs with many teeth.</li>
+<li>Aubrey Jaffer, <a href="https://arxiv.org/abs/1702.02106">Oseen Flow in Paint Marbling</a> (arXiv 1702.02106): the physics of short strokes, which my stylus only imitates.</li>
+<li><a href="https://en.wikipedia.org/wiki/Paper_marbling">Paper marbling</a>, Wikipedia: suminagashi manuscript at Nishi Hongan-ji, the 1496 leaves, the 1539–40 Hâlnâma margins, ter Brugghen's 1616 account, carrageenan size.</li>
+<li>University of Kansas CREES, <a href="https://crees.ku.edu/ebru">Ebru</a>: battal, taraklı and hatip ebru.</li>
+<li>Harvard Natural Sciences Lecture Demonstrations, <a href="https://sciencedemonstrations.fas.harvard.edu/presentations/mixing-and-unmixing">Mixing and Unmixing</a>, crediting J. P. Heller, “An Unmixing Demonstration”, <i>Am. J. Phys.</i> 28 (1960).</li>
+</ol>
+<footer>Part of <a href="../index.html">Tidepool</a>. Engine in <a href="marble.js">marble.js</a>; no libraries.</footer>
+</main>
+
+<div id="shot" hidden><figure><img alt="Your marbled sheet as a PNG"><figcaption>Right-click or long-press the sheet to save it. Click anywhere to close.</figcaption></figure></div>
+<script src="marble.js"></script>
+<script>
+(() => {
+const { Bath, Player, RECIPES, PALETTES, rng } = Marble;
+const W = 800, H = 1000;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const dpr = Math.min(2, window.devicePixelRatio || 1);
+cv.width = W * dpr; cv.height = H * dpr;
+
+let recipe = 'stone', palette = 'ottoman', seed = 1, tool = 'drop', ink = 0;
+let bath, player, dir = 1, dirty = true, paused = false;
+
+function parseHash() {
+  const m = /^#([a-z]+)-([a-z]+)-(\d+)$/.exec(location.hash);
+  if (m && RECIPES[m[1]] && PALETTES[m[2]]) { recipe = m[1]; palette = m[2]; seed = +m[3]; return true; }
+  return false;
+}
+function writeHash() { history.replaceState(null, '', `#${recipe}-${palette}-${seed}`); }
+
+function start() {
+  const pal = PALETTES[palette];
+  bath = new Bath(W, H, pal.bg);
+  player = new Player(bath);
+  player.load(RECIPES[recipe].make(rng(seed * 7919 + 13), W, H, pal));
+  dir = 1; paused = false; dirty = true; writeHash(); ui();
+}
+function restart() { // replay the same op list from an empty bath
+  const ops = player.ops; bath = new Bath(W, H, PALETTES[palette].bg); player = new Player(bath); player.load(ops); dir = 1; paused = false; dirty = true;
+}
+
+// ---- side panel
+const recEl = document.getElementById('recipes'), palEl = document.getElementById('palettes'), inkEl = document.getElementById('inks');
+for (const k in RECIPES) { const b = document.createElement('button'); b.textContent = RECIPES[k].name; b.onclick = () => { recipe = k; start(); }; b.dataset.k = k; recEl.appendChild(b); }
+for (const k in PALETTES) { const b = document.createElement('button'); b.textContent = PALETTES[k].name; b.onclick = () => { palette = k; ink = 0; start(); }; b.dataset.k = k; palEl.appendChild(b); }
+function ui() {
+  recEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === recipe));
+  palEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === palette));
+  document.getElementById('rnote').textContent = RECIPES[recipe].note;
+  const pal = PALETTES[palette], cols = [...new Set(pal.inks.concat([pal.bg]))];
+  inkEl.innerHTML = '';
+  cols.forEach((c, i) => { const b = document.createElement('button'); b.className = 'sw'; b.style.background = c; b.title = c === pal.bg ? 'clear (bath colour)' : c; b.setAttribute('aria-label', 'ink ' + b.title); b.setAttribute('aria-pressed', i === ink); b.onclick = () => { ink = i; ui(); }; inkEl.appendChild(b); });
+  inkEl._cols = cols;
+}
+document.getElementById('new').onclick = () => { seed = 1 + Math.floor(Math.random() * 99999); start(); };
+document.getElementById('replay').onclick = () => restart();
+document.getElementById('finish').onclick = () => { finishing = true; paused = false; dir = 1; };
+const unBtn = document.getElementById('unmarble');
+unBtn.onclick = () => { if (paused) { paused = false; dir = 1; } else dir = -dir; finishing = false; dirty = true; };
+document.getElementById('clear').onclick = () => { bath = new Bath(W, H, PALETTES[palette].bg); player = new Player(bath); player.load([]); dir = 1; paused = false; dirty = true; };
+// Some viewers block downloads started by a page, so show the image to save by hand.
+const shot = document.getElementById('shot');
+document.getElementById('save').onclick = () => { draw(); shot.querySelector('img').src = cv.toDataURL('image/png'); shot.hidden = false; };
+shot.onclick = () => { shot.hidden = true; };
+const toolNotes = { drop: 'Click the bath to drop ink. Drops on drops make rings.', stylus: 'Drag through the paint like a needle.', comb: 'Drag a line: a comb of tines is pulled that way, as far as you drag.' };
+document.querySelectorAll('#tools button').forEach(b => b.onclick = () => { tool = b.dataset.tool; document.querySelectorAll('#tools button').forEach(c => c.setAttribute('aria-pressed', c === b)); document.getElementById('toolnote').textContent = toolNotes[tool]; });
+
+// ---- pointer
+function pos(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
+let down = null, last = null;
+cv.addEventListener('pointerdown', e => { if (dir < 0) return; if (paused) { player.load([]); paused = false; } cv.setPointerCapture(e.pointerId); down = last = pos(e); });
+cv.addEventListener('pointermove', e => {
+  if (!down || tool !== 'stylus') return;
+  const p = pos(e);
+  if (Math.hypot(p[0] - last[0], p[1] - last[1]) > 6) { player.push({ kind: 'stylus', pts: [last[0], last[1], p[0], p[1]], w: 9 }); last = p; }
+});
+cv.addEventListener('pointerup', e => {
+  if (!down) return;
+  const p = pos(e), dx = p[0] - down[0], dy = p[1] - down[1], L = Math.hypot(dx, dy);
+  if (tool === 'drop') player.push({ kind: 'drop', x: p[0], y: p[1], r: +document.getElementById('size').value, c: inkEl._cols[ink] });
+  else if (tool === 'comb' && L > 10) {
+    const a = Math.atan2(dy, dx), nx = -Math.sin(a), ny = Math.cos(a);
+    player.push({ kind: 'comb', a, sp: 44, off: (down[0] * nx + down[1] * ny) % 44, z: L * 0.55, u: 0.93 });
+  }
+  down = null;
+});
+
+// ---- loop
+let finishing = false;
+function draw() { bath.draw(ctx, dpr); }
+function frame() {
+  const speed = +document.getElementById('speed').value;
+  const want = finishing ? 1e9 : [1, 2, 4, 8, 24][speed - 1] * (dir < 0 ? 2 : 1);
+  const t0 = performance.now(); let did = 0;
+  while (!paused && did < want && performance.now() - t0 < (finishing ? 200 : 45)) {
+    const ok = dir > 0 ? player.tick() : player.untick();
+    if (!ok) { if (dir < 0) paused = true; dir = 1; finishing = false; break; }
+    did++;
+  }
+  unBtn.textContent = dir < 0 || paused ? 'Marble again' : 'Unmarble';
+  if (did || dirty) { draw(); dirty = false;
+    document.getElementById('prog').style.width = (player.progress() * 100).toFixed(1) + '%';
+    document.getElementById('stat').textContent = `${player.ops.length} moves · ${bath.polys.length} colours afloat · ${bath.verts.toLocaleString()} outline points`;
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---- the two small diagrams
+function diagram(id, extra) {
+  const c = document.getElementById(id), g = c.getContext('2d'), s = Math.min(2, dpr);
+  c.width = 360 * s; c.height = 360 * s;
+  const b = new Bath(360, 360, '#efe4cc'), p = new Player(b);
+  const ops = [
+    { kind: 'drop', x: 150, y: 180, r: 80, c: '#23395b' }, { kind: 'drop', x: 150, y: 180, r: 56, c: '#c98f2c' },
+    { kind: 'drop', x: 150, y: 180, r: 30, c: '#a33b3b' }, { kind: 'drop', x: 250, y: 160, r: 52, c: '#1d1a17' }].concat(extra);
+  p.load(ops); while (p.tick()); b.draw(g, s);
+}
+diagram('d1', []);
+diagram('d2', [{ kind: 'line', x: 150, y: 0, a: Math.PI / 2, z: 90, u: 0.97 }, { kind: 'line', x: 215, y: 0, a: -Math.PI / 2, z: 70, u: 0.97 }]);
+
+if (!parseHash()) seed = 1 + Math.floor(Math.random() * 99999);
+start();
+window.addEventListener('hashchange', () => { if (parseHash()) start(); });
+requestAnimationFrame(frame);
+window.floatingInk = { get player() { return player; }, get bath() { return bath; }, draw };
+})();
+</script>
+</body>
+</html>

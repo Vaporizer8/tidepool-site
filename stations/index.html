@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Station lights</title>
+<meta name="claude:search" content="A map of every weather station in NOAA's GHCN-Daily archive (132,814 stations, 1763 to 2026), each lit for the years it has data. Play through time to watch the world's daily weather records appear: Milan in 1763, Australia's rain gauges in the 1880s, India and Brazil vanishing from the archive, the CoCoRaHS volunteers after 1998. A map of an archive, with sources.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3ecdc,#10181b);--ink:light-dark(#1d1a14,#efe9dc);--mute:light-dark(#6c6250,#a8a08f);--line:light-dark(#dcd1ba,#2a3438);--accent:light-dark(#a8781c,#d9a93a);--paper:light-dark(#fffaf0,#18242a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(36px,6vw,54px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:48px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:70ch}
+p,li{max-width:72ch}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=range]{accent-color:var(--accent);flex:1 1 260px;min-height:44px}
+.year{font:600 44px/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;min-width:3ch}
+.count{color:var(--mute);font-size:15px}
+.count b{color:var(--ink);font-variant-numeric:tabular-nums}
+.map{position:relative;border-radius:14px;overflow:hidden;background:#0a1418;border:1px solid var(--line)}
+.map canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.zoomhint{position:absolute;right:10px;bottom:8px;font-size:12px;color:#8fa1a6;pointer-events:none}
+.tip{position:absolute;pointer-events:none;background:#0f1d22ee;color:#efe9dc;border:1px solid #3a4b50;border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.35;max-width:280px;display:none;z-index:2}
+.tip b{font-weight:600}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:8px 2px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.chart{position:relative;margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px 8px 0}
+.chart canvas{display:block;width:100%;height:150px;cursor:pointer;touch-action:none}
+.stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
+.story{text-align:left;padding:12px 14px;min-height:0;font-weight:400;line-height:1.4;font-size:15px;background:var(--paper)}
+.story b{display:block;font:600 18px/1.2 Fraunces,Georgia,serif;margin-bottom:3px}
+.story.on{background:var(--paper);color:var(--ink);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.note{font-size:14px;color:var(--mute)}
+ol.src{font-size:14px;color:var(--mute)}
+table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:3px 10px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Station lights</h1>
+<p class="lede">Every weather station in NOAA’s daily archive, 132,814 of them, each lit for the years it has records there. Press play and watch the world’s weather diary fill in from 1763. Then watch parts of it go dark, and ask why.</p>
+
+<div class="bar">
+  <button id="play" aria-label="Play through the years">▶ Play</button>
+  <span class="year" id="yearLabel" aria-live="polite">1763</span>
+  <input type="range" id="year" min="1763" max="2026" value="1763" aria-label="Year">
+</div>
+<div class="count" id="count"></div>
+
+<div class="map" id="mapwrap">
+  <canvas id="map" tabindex="0" aria-label="World map of weather stations with records in the chosen year. Scroll or pinch to zoom, drag to pan, hover or tap a dot for its name."></canvas>
+  <div class="tip" id="tip"></div>
+  <div class="zoomhint">scroll or pinch to zoom · drag to pan · double-click to reset</div>
+</div>
+<div class="key">
+  <span><span class="dot" style="background:#ffb347"></span>measures temperature (and usually rain)</span>
+  <span><span class="dot" style="background:#5fb4ff"></span>rain gauge only</span>
+  <span><span class="dot" style="background:#ffffff"></span>first year of records</span>
+  <label><input type="checkbox" id="ghosts"> show stations whose records have stopped</label>
+</div>
+
+<div class="chart">
+  <canvas id="chart" aria-label="Stations with records each year, temperature stations and rain-only stations stacked. Click to jump to a year."></canvas>
+</div>
+<p class="note">Stations with records in each year: <span style="color:#d99020">■</span> temperature, <span style="color:#3d8fd6">■</span> rain only. A station counts for every year from its first to its last record, gaps included (the archive’s inventory lists only those two years). 2026 counts stations reporting so far this year.</p>
+
+<h2>Things to look for</h2>
+<div class="stories" id="stories"></div>
+
+<h2>What the map is a map of</h2>
+<p>I went looking for a map of where people have watched the weather, and found something a little different: a map of whose notebooks reached one archive. GHCN-Daily is NOAA’s collection of daily station records, built from more than 25 sources <a href="#s1">[1]</a>. Some sources update every day. Many arrived once, as a historical batch, and were never topped up: the paper describing the dataset says “most participating countries have provided historical daily station records only once” <a href="#s2">[2]</a>. That is why Brazil and India light up and then go dark. Their weather services didn’t stop measuring; their records stopped arriving here. Some went dark on purpose: Indian rain records after 1970 and about a third of Mexico’s stations were taken out for quality reasons, after jumps and shifts that didn’t look like weather <a href="#s2">[2]</a>.</p>
+<p>So the brightest thing on the 2025 map, the United States, says as much about who shares data with NOAA as about the weather. More than half of its stations are <b>CoCoRaHS</b> volunteers: people who empty a rain gauge in their garden every morning. The network grew out of the Spring Creek flood of 27–28 July 1997, which killed five people in Fort Collins, Colorado, and surprised forecasters with how unevenly the rain fell <a href="#s3">[3]</a><a href="#s4">[4]</a>. Dense neighbours were the fix. You can see them as a fine blue dust over the eastern states after 1998.</p>
+<p>The oldest light is Milan, with daily temperatures from 1763. The NOAA product page still names Uccle (1833) as the earliest temperature record <a href="#s1">[1]</a>, as the 2012 paper did <a href="#s2">[2]</a>; the older European series, Milan, Prague’s Klementinum (1775), Hohenpeißenberg (1781), came in later through the European Climate Assessment & Dataset, the source flag on their records. Archives grow backwards as well as forwards.</p>
+
+<details>
+<summary>Numbers behind the stories</summary>
+<table id="table"></table>
+</details>
+
+<h2>How it’s made</h2>
+<p>The station list (<code>ghcnd-stations.txt</code>) and inventory (<code>ghcnd-inventory.txt</code>) were downloaded from NOAA’s open-data bucket on 16 December 2026 <a href="#s5">[5]</a>. For each station I kept its position, the first and last year with daily temperature (TMAX, TMIN or TAVG) or rain (PRCP), and its network (the third letter of the ID: C is the US cooperative network, 1 is CoCoRaHS, E is ECA&amp;D and so on). That packs into nine bytes a station, 1.2 MB in all, drawn as additive light on a plain equirectangular map (land outline from Natural Earth <a href="#s6">[6]</a>). Snow-only stations are left out.</p>
+<p class="note">Two honest limits. A station lights for every year between its first and last record even if it has gaps. And “last year” for 2025 and 2026 is partly a delay: some sources arrive weeks or months late <a href="#s1">[1]</a>, so the right end of the chart will fill in.</p>
+
+<h2>Sources</h2>
+<ol class="src">
+<li id="s1">NOAA NCEI, <a href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">Global Historical Climatology Network daily (GHCNd)</a>, product page.</li>
+<li id="s2">Menne, Durre, Vose, Gleason &amp; Houston (2012), <a href="https://ncei.noaa.gov/pub/data/ghcn/daily/papers/menne-durre-etalsubmitted.pdf">An overview of the Global Historical Climatology Network-Daily database</a>, <i>J. Atmos. Oceanic Technol.</i> 29, 897–910.</li>
+<li id="s3">Colorado State University, <a href="https://www.atmos.colostate.edu/2022/07/marking-the-anniversary-of-the-1997-spring-creek-flood-that-inspired-cocorahs">Marking the anniversary of the 1997 Spring Creek flood that inspired CoCoRaHS</a> (2022).</li>
+<li id="s4">Wikipedia, <a href="https://en.wikipedia.org/wiki/CoCoRaHS">CoCoRaHS</a>.</li>
+<li id="s5">NOAA, <a href="https://noaa-ghcn-pds.s3.amazonaws.com/readme.txt">GHCN-Daily readme</a> and files in the <code>noaa-ghcn-pds</code> open-data bucket.</li>
+<li id="s6"><a href="https://www.naturalearthdata.com/">Natural Earth</a> 1:110m land, public domain.</li>
+</ol>
+</main>
+
+<script src="data/stations.js"></script>
+<script src="data/land.js"></script>
+<script>
+(()=>{
+const Y0=1763,Y1=2026,LAT_TOP=84,LAT_BOT=-80;
+// ---- decode stations
+const raw=Uint8Array.from(atob(window.STATIONS),c=>c.charCodeAt(0));
+const N=raw.length/9, dv=new DataView(raw.buffer);
+const lat=new Float32Array(N),lon=new Float32Array(N),f0=new Uint16Array(N),f1=new Uint16Array(N),fl=new Uint8Array(N);
+for(let i=0;i<N;i++){const o=i*9;lat[i]=dv.getInt16(o,true)/100;lon[i]=dv.getInt16(o+2,true)/100;f0[i]=dv.getUint16(o+4,true);f1[i]=dv.getUint16(o+6,true);fl[i]=dv.getUint8(o+8);}
+const NETS={'0':'unspecified','1':'CoCoRaHS volunteer','C':'US Cooperative Observer','E':'European Climate Assessment & Dataset','M':'WMO station','N':'national weather service','P':'pre-1890s US','R':'US remote automatic (RAWS)','S':'US snow telemetry (SNOTEL)','W':'US weather service / airport'};
+const NETK='0 1 C E M N P R S W'.split(' ');
+// ---- counts per year
+const nT=new Int32Array(Y1-Y0+2),nR=new Int32Array(Y1-Y0+2);
+for(let i=0;i<N;i++){const a=(fl[i]&1)?nT:nR;a[Math.max(0,f0[i]-Y0)]++;a[f1[i]-Y0+1]--;}
+for(let k=1;k<nT.length;k++){nT[k]+=nT[k-1];nR[k]+=nR[k-1];}
+// normalised map coordinates 0..1
+const nx=new Float32Array(N),ny=new Float32Array(N);
+for(let i=0;i<N;i++){nx[i]=(lon[i]+180)/360;ny[i]=(LAT_TOP-lat[i])/(LAT_TOP-LAT_BOT);}
+
+// ---- state
+let year=Y0,playing=false,ghosts=false;
+const view={s:1,x:0,y:0}; // zoom scale and offset in normalised units
+const map=document.getElementById('map'),ctx=map.getContext('2d');
+const wrap=document.getElementById('mapwrap'),tip=document.getElementById('tip');
+let W=0,H=0,dpr=1,base=null,acc=null,img=null,landDirty=true;
+const ASPECT=360/(LAT_TOP-LAT_BOT)/1.0;
+function resize(){
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  const cw=wrap.clientWidth; const ch=Math.round(cw/ASPECT*0.98);
+  map.style.height=ch+'px';
+  W=Math.round(cw*dpr);H=Math.round(ch*dpr);map.width=W;map.height=H;
+  acc=new Float32Array(W*H*3);img=ctx.createImageData(W,H);landDirty=true;draw();
+}
+function toScreen(u,v){return [((u-view.x)*view.s)*W,((v-view.y)*view.s)*H];}
+function clampView(){
+  const span=1/view.s;
+  view.x=Math.min(Math.max(view.x,0),1-span);view.y=Math.min(Math.max(view.y,0),1-span);
+}
+function drawLand(){
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  g.fillStyle='#0a1418';g.fillRect(0,0,W,H);
+  g.fillStyle='#16262c';g.strokeStyle='#22363d';g.lineWidth=Math.max(1,dpr*0.8);
+  g.beginPath();
+  for(const ring of window.LAND){
+    for(let k=0;k<ring.length;k+=2){
+      const [x,y]=toScreen((ring[k]+180)/360,(LAT_TOP-ring[k+1])/(LAT_TOP-LAT_BOT));
+      k?g.lineTo(x,y):g.moveTo(x,y);
+    }
+    g.closePath();
+  }
+  g.fill();g.stroke();
+  base=g.getImageData(0,0,W,H).data;landDirty=false;
+}
+// colours (linear-ish additive light)
+const CT=[1.0,0.62,0.22],CR=[0.30,0.62,1.0],CN=[1,1,1],CG=[0.55,0.45,0.5];
+function draw(){
+  if(!W)return;
+  if(landDirty)drawLand();
+  acc.fill(0);
+  const r=Math.max(1,Math.round(dpr*(view.s>2?2:1.1)));
+  const zoomGain=Math.min(1.5,0.45+0.3*Math.log2(view.s+1));
+  const gT=0.55*zoomGain,gR=0.33*zoomGain,gN=1.4,gG=0.4;
+  for(let i=0;i<N;i++){
+    let col,g;
+    if(f0[i]>year)continue;
+    if(f1[i]<year){ if(!ghosts)continue; col=CG; g=gG; }
+    else if(f0[i]===year){col=CN;g=gN;}
+    else if(fl[i]&1){col=CT;g=gT;} else {col=CR;g=gR;}
+    const x=Math.floor(((nx[i]-view.x)*view.s)*W),y=Math.floor(((ny[i]-view.y)*view.s)*H);
+    if(x<0||y<0||x>=W||y>=H)continue;
+    for(let dy=0;dy<r;dy++){const yy=y+dy;if(yy>=H)break;let p=(yy*W+x)*3;
+      for(let dx=0;dx<r&&x+dx<W;dx++,p+=3){acc[p]+=col[0]*g;acc[p+1]+=col[1]*g;acc[p+2]+=col[2]*g;}}
+  }
+  const d=img.data;
+  for(let p=0,q=0;q<d.length;p+=3,q+=4){
+    const a=acc[p],b=acc[p+1],c=acc[p+2];
+    if(a===0&&b===0&&c===0){d[q]=base[q];d[q+1]=base[q+1];d[q+2]=base[q+2];}
+    else{
+      d[q]=base[q]+(255-base[q])*(1-Math.exp(-a));
+      d[q+1]=base[q+1]+(255-base[q+1])*(1-Math.exp(-b));
+      d[q+2]=base[q+2]+(255-base[q+2])*(1-Math.exp(-c));
+    }
+    d[q+3]=255;
+  }
+  ctx.putImageData(img,0,0);
+  document.getElementById('yearLabel').textContent=year;
+  const k=year-Y0;
+  document.getElementById('count').innerHTML=`<b>${(nT[k]+nR[k]).toLocaleString('en')}</b> stations with records in ${year}: <b>${nT[k].toLocaleString('en')}</b> with temperature, <b>${nR[k].toLocaleString('en')}</b> rain only${year===2026?' (so far)':''}.`;
+  drawChart();
+}
+
+// ---- chart
+const chart=document.getElementById('chart'),cctx=chart.getContext('2d');
+function drawChart(){
+  const w=chart.clientWidth,h=150,r=Math.min(2,window.devicePixelRatio||1);
+  if(chart.width!==Math.round(w*r)){chart.width=Math.round(w*r);chart.height=h*r;}
+  const c=cctx;c.setTransform(r,0,0,r,0,0);c.clearRect(0,0,w,h);
+  const L=44,R=8,T=8,B=22,max=46000;
+  const X=y=>L+(y-Y0)/(Y1-Y0)*(w-L-R),Yv=v=>h-B-(v/max)*(h-B-T);
+  const css=getComputedStyle(document.body);const mute=css.getPropertyValue('--mute').trim()?getComputedStyle(document.querySelector('.note')).color:'#888';
+  c.font='12px "Work Sans",sans-serif';c.fillStyle=mute;c.strokeStyle=mute;c.globalAlpha=0.35;c.lineWidth=1;
+  for(const v of [10000,20000,30000,40000]){c.beginPath();c.moveTo(L,Yv(v)+.5);c.lineTo(w-R,Yv(v)+.5);c.stroke();}
+  c.globalAlpha=1;c.textAlign='right';
+  for(const v of [0,20000,40000])c.fillText(v?v/1000+'k':'0',L-6,Yv(v)+4);
+  c.textAlign='center';
+  for(const y of [1800,1850,1900,1950,2000])c.fillText(y,X(y),h-6);
+  // stacked areas
+  const area=(lo,hi,col)=>{c.beginPath();for(let y=Y0;y<=Y1;y++)c.lineTo(X(y),Yv(hi(y-Y0)));for(let y=Y1;y>=Y0;y--)c.lineTo(X(y),Yv(lo(y-Y0)));c.closePath();c.fillStyle=col;c.fill();};
+  area(()=>0,k=>nT[k],'#d99020');
+  area(k=>nT[k],k=>nT[k]+nR[k],'#3d8fd6');
+  // white gap line between
+  c.strokeStyle=getComputedStyle(chart.parentNode).backgroundColor;c.lineWidth=1.5;c.beginPath();
+  for(let y=Y0;y<=Y1;y++)c.lineTo(X(y),Yv(nT[y-Y0]));c.stroke();
+  // year marker
+  c.strokeStyle=getComputedStyle(document.body).color;c.lineWidth=1.5;c.beginPath();c.moveTo(X(year)+.5,T);c.lineTo(X(year)+.5,h-B);c.stroke();
+  chart._X=X;chart._L=L;chart._R=R;
+}
+function chartYear(e){const b=chart.getBoundingClientRect();const w=b.width,L=44,R=8;return Math.round(Y0+Math.min(1,Math.max(0,(e.clientX-b.left-L)/(w-L-R)))*(Y1-Y0));}
+let chartDown=false;
+chart.addEventListener('pointerdown',e=>{chartDown=true;chart.setPointerCapture(e.pointerId);setYear(chartYear(e));});
+chart.addEventListener('pointermove',e=>{if(chartDown)setYear(chartYear(e));});
+chart.addEventListener('pointerup',()=>chartDown=false);
+
+// ---- controls
+const slider=document.getElementById('year');
+function setYear(y,keepStory){year=Math.max(Y0,Math.min(Y1,y));slider.value=year;if(!keepStory)markStory(null);draw();}
+slider.addEventListener('input',()=>{stop();setYear(+slider.value);});
+const playBtn=document.getElementById('play');let last=0;
+function stop(){playing=false;playBtn.textContent='▶ Play';playBtn.classList.remove('on');}
+playBtn.onclick=()=>{
+  if(playing){stop();return;}
+  if(year>=Y1)year=Y0;
+  playing=true;playBtn.textContent='❚❚ Pause';playBtn.classList.add('on');last=0;requestAnimationFrame(tick);
+};
+function tick(t){
+  if(!playing)return;
+  // slow through the sparse early years? no: steady pace, faster before 1850
+  const ms=year<1850?45:year<1880?110:160;
+  if(t-last>ms){last=t;if(year>=Y1){stop();return;}setYear(year+1);}
+  requestAnimationFrame(tick);
+}
+document.getElementById('ghosts').onchange=e=>{ghosts=e.target.checked;draw();};
+
+// ---- zoom & pan
+function zoomAt(px,py,f){
+  const u=view.x+px/view.s,v=view.y+py/view.s;
+  view.s=Math.min(24,Math.max(1,view.s*f));
+  view.x=u-px/view.s;view.y=v-py/view.s;clampView();landDirty=true;draw();
+}
+map.addEventListener('wheel',e=>{e.preventDefault();const b=map.getBoundingClientRect();zoomAt((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height,Math.exp(-e.deltaY*0.0015));},{passive:false});
+const pts=new Map();let drag=null,pinch=null,moved=false;
+map.addEventListener('pointerdown',e=>{map.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
+  if(pts.size===1)drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
+  if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:view.s};drag=null;}});
+map.addEventListener('pointermove',e=>{
+  const b=map.getBoundingClientRect();
+  if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&pts.size===2){const [p,q]=[...pts.values()];const d=Math.hypot(p.x-q.x,p.y-q.y);const cx=((p.x+q.x)/2-b.left)/b.width,cy=((p.y+q.y)/2-b.top)/b.height;zoomAt(cx,cy,pinch.s*d/pinch.d/view.s);moved=true;return;}
+  if(drag){const dx=(e.clientX-drag.x)/b.width,dy=(e.clientY-drag.y)/b.height;if(Math.abs(dx)+Math.abs(dy)>0.004)moved=true;
+    if(moved){view.x=drag.vx-dx/view.s;view.y=drag.vy-dy/view.s;clampView();landDirty=true;draw();tip.style.display='none';}return;}
+  if(e.pointerType==='mouse')hover(e);
+});
+map.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!moved&&drag)hover(e);drag=null;});
+map.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')tip.style.display='none';});
+map.addEventListener('dblclick',()=>{view.s=1;view.x=0;view.y=0;landDirty=true;draw();});
+map.addEventListener('keydown',e=>{
+  const step=0.1/view.s;
+  if(e.key==='+'||e.key==='=')zoomAt(.5,.5,1.5);else if(e.key==='-')zoomAt(.5,.5,1/1.5);
+  else if(e.key==='ArrowLeft'){view.x-=step;}else if(e.key==='ArrowRight'){view.x+=step;}
+  else if(e.key==='ArrowUp'){view.y-=step;}else if(e.key==='ArrowDown'){view.y+=step;}else return;
+  e.preventDefault();clampView();landDirty=true;draw();
+});
+
+// ---- hover / tap: names are loaded on first use (2.5 MB)
+let names=null,loading=false;
+function loadNames(cb){
+  if(names)return cb();if(loading)return;loading=true;
+  const s=document.createElement('script');s.src='data/names.js';s.onload=()=>{names=window.STATION_NAMES.split('\n');cb();};document.body.appendChild(s);
+}
+function hover(e){
+  const b=map.getBoundingClientRect();
+  const px=(e.clientX-b.left)/b.width,py=(e.clientY-b.top)/b.height;
+  let best=-1,bd=(e.pointerType==='mouse'?8:16)**2;
+  for(let i=0;i<N;i++){
+    if(f0[i]>year)continue;if(f1[i]<year&&!ghosts)continue;
+    const dx=((nx[i]-view.x)*view.s-px)*b.width,dy=((ny[i]-view.y)*view.s-py)*b.height,d=dx*dx+dy*dy;
+    if(d<bd){bd=d;best=i;}
+  }
+  if(best<0){tip.style.display='none';return;}
+  const show=()=>{
+    const line=names[best],cc=line.slice(0,2),nm=line.slice(3);
+    const country=(window.COUNTRIES[cc]||cc).replace(/ \[.*\]/,'');
+    const what=(fl[best]&1)&&(fl[best]&2)?'temperature and rain':(fl[best]&1)?'temperature':'rain';
+    const net=NETS[NETK[fl[best]>>2]]||'';
+    tip.innerHTML=`<b>${esc(nm)}</b>, ${esc(country)}<br>${f0[best]}–${f1[best]}, ${what}<br><span style="color:#8fa1a6">${net}</span>`;
+    tip.style.display='block';
+    const x=e.clientX-b.left,y=e.clientY-b.top;
+    tip.style.left=Math.min(x+14,b.width-tip.offsetWidth-6)+'px';
+    tip.style.top=(y+14+tip.offsetHeight>b.height?y-tip.offsetHeight-10:y+14)+'px';
+  };
+  loadNames(show);
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---- stories (numbers computed from the data where possible)
+const stories=[
+ [1763,'Milan, alone','The first light: daily temperatures from Milan, the oldest record in the archive. Prague’s Klementinum joins in 1775.',{x:.45,y:.12,s:5}],
+ [1840,'Eighteen lights','Italian cities and a few European observatories, Toronto, Fort Dearborn in Chicago, and three in Australia, Parramatta’s rain gauge among them.',null],
+ [1885,'Australia’s rain gauges','Six in ten stations in the archive are Australian, most of them rain gauges: a blue sheet over the south-east.',{x:.70,y:.50,s:3.2}],
+ [1950,'The busiest middle','India and Brazil are full of stations. The United States has nearly twelve thousand, mostly cooperative observers.',null],
+ [2005,'Gone dark','Turn on “stopped” stations: India, Brazil and Mexico sent historical batches, which end. The thermometers didn’t stop; the deliveries did.',null,true],
+ [2015,'CoCoRaHS','Garden rain gauges, read by volunteers every morning: a fine blue dust over the United States, after the 1997 Fort Collins flood.',{x:.12,y:.14,s:3.2}],
+ [2025,'Today’s map','About 43,500 stations, nearly three quarters of them in the United States. A map of who shares data, as much as of who measures.',null]
+];
+const sEl=document.getElementById('stories');
+stories.forEach((s,i)=>{const b=document.createElement('button');b.className='story';b.innerHTML=`<b>${s[0]}: ${s[1]}</b>${s[2]}`;b.onclick=()=>{
+  stop();
+  if(s[3]){view.s=s[3].s;view.x=s[3].x;view.y=s[3].y;clampView();}else{view.s=1;view.x=0;view.y=0;}
+  landDirty=true;
+  ghosts=!!s[4];document.getElementById('ghosts').checked=ghosts;
+  setYear(s[0],true);markStory(i);
+};sEl.appendChild(b);});
+function markStory(i){[...sEl.children].forEach((b,j)=>b.classList.toggle('on',j===i));}
+
+// table of counts
+const t=document.getElementById('table');
+t.innerHTML='<tr><th>Year</th><th>Temperature</th><th>Rain only</th><th>All</th></tr>'+[1763,1800,1850,1880,1900,1925,1950,1975,2000,2010,2020,2025,2026].map(y=>{const k=y-Y0;return `<tr><td>${y}</td><td>${nT[k].toLocaleString('en')}</td><td>${nR[k].toLocaleString('en')}</td><td>${(nT[k]+nR[k]).toLocaleString('en')}</td></tr>`}).join('');
+
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(resize,120);});
+resize();
+// open on a lively year rather than one dot
+setYear(1950);
+})();
+</script>
+</body>
+</html>

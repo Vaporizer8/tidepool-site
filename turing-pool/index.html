@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turing pool</title>
+<meta name="claude:search" content="A live reaction-diffusion simulation (the Gray-Scott model) styled as a tide pool: two chemicals spread and react, and spots divide like cells, coral branches and mazes form. Paint with the pointer to add chemical, pick a recipe, or drag a point across a map of feed and kill rates to morph between patterns. A generative art toy based on Alan Turing's 1952 idea of how animal patterns form.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#0b2730);--ink:light-dark(#22190a,#eef4f2);--mute:light-dark(#6b5a3a,#9fc3c0);--line:light-dark(#d6c7a2,#1c4a57);--acc:#ff7a8a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:0 20px}
+header{padding-top:28px;padding-bottom:14px}
+header a{color:var(--mute);font-size:14px}
+h1{font:600 clamp(32px,5vw,50px)/1.05 Fraunces,Georgia,serif;margin:6px 0 8px}
+header p{margin:0;max-width:64ch;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.pool{position:relative;background:#0b2a33;border-radius:18px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 20px 50px -25px #000a;touch-action:none;cursor:crosshair}
+canvas{display:block}
+#c{width:100%;height:100%;image-rendering:auto}
+.hint{position:absolute;left:12px;right:12px;bottom:12px;width:fit-content;font-size:14px;color:#fff;background:#0b2a33cc;padding:6px 12px;border-radius:99px;pointer-events:none}
+.hint[hidden]{display:none}
+aside{display:grid;gap:16px}
+h2{font:600 20px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--acc);color:#2a0a10;border-color:var(--acc)}
+button:focus-visible,input:focus-visible,#map:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#map{width:100%;aspect-ratio:1;border-radius:12px;touch-action:none;cursor:crosshair;background:#0b2a33}
+.small{font-size:14px;color:var(--mute);margin:6px 0 0}
+.how{max-width:1240px;margin:auto;padding:32px 20px 48px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:700px){.how{grid-template-columns:minmax(0,1fr)}}
+.how b{display:block;font:600 22px/1.2 Fraunces,Georgia,serif;margin-bottom:4px}
+.how p{margin:0;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+<a href="../index.html">← Tidepool</a>
+<h1>Turing pool</h1>
+<p>Two chemicals share this water. One feeds in from everywhere; the other eats it to make more of itself, and both slowly wash away. From that alone come spots that split like cells, coral and mazes. Paint on the pool to stir it, or open the atlas to see every recipe at once.</p>
+</header>
+<main>
+<div class="pool" id="pool"><canvas id="c"></canvas><span class="hint" id="hint" hidden>Every recipe at once. Tap a pattern to fill the pool with it.</span></div>
+<aside>
+<div><h2>Recipes</h2><div class="row" id="presets"></div></div>
+<div><h2>Pattern map</h2><canvas id="map" tabindex="0" aria-label="Feed and kill rate map. Drag to choose rates."></canvas>
+<p class="small" id="fk"></p><p class="small">Across: kill rate. Up: feed rate. Drag the dot slowly and watch the pool change its mind.</p></div>
+<div class="row"><button id="atlas">Atlas</button><button id="pause">Pause</button><button id="seed">Scatter seeds</button><button id="wipe">Clear</button></div>
+</aside>
+</main>
+<section class="how">
+<div><b>Feed</b><p>Chemical U pours in everywhere, at the feed rate. It is food.</p></div>
+<div><b>Grow</b><p>Where two parts V meet one part U, they turn it into a third V. V copies itself, but only where there's food.</p></div>
+<div><b>Spread and fade</b><p>U spreads twice as fast as V, and V drains away at the kill rate. Food can't reach the middle of a crowded patch, so patches split.</p></div>
+</section>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d');
+const W=256,H=192,N=W*H;cv.width=W;cv.height=H;
+let U=new Float32Array(N),V=new Float32Array(N),U2=new Float32Array(N),V2=new Float32Array(N);
+const img=ctx.createImageData(W,H),px=new Uint32Array(img.data.buffer);
+const P={F:0.0367,k:0.0649};let atlas=false;
+const FA=new Float32Array(N),KA=new Float32Array(N);
+const presets={'Dividing cells':[0.0367,0.0649],'Coral':[0.0545,0.062],'Maze':[0.029,0.057],'Spots':[0.035,0.065],'Worms':[0.078,0.061],'Waves':[0.014,0.045]};
+$('presets').innerHTML=Object.keys(presets).map(n=>`<button data-p="${n}">${n}</button>`).join('');
+const mark=()=>{setRates();for(const b of $('presets').children){const[f,k]=presets[b.dataset.p];b.classList.toggle('on',Math.abs(f-P.F)<1e-4&&Math.abs(k-P.k)<1e-4)}$('fk').textContent=`Feed ${P.F.toFixed(4)} · kill ${P.k.toFixed(4)}`;drawMap()};
+$('presets').addEventListener('click',e=>{const n=e.target.dataset.p;if(n){atlas=false;[P.F,P.k]=presets[n];mark()}});
+function clear(){U.fill(1);V.fill(0)}
+function blob(cx,cy,r){for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){if(x*x+y*y>r*r)continue;const i=((cy+y+H)%H)*W+((cx+x+W)%W);U[i]=0.5;V[i]=0.25+Math.random()*0.05}}
+function scatter(){for(let n=0;n<24;n++)blob(Math.random()*W|0,Math.random()*H|0,3+(Math.random()*4|0))}
+clear();scatter();
+function step(){
+ for(let y=0;y<H;y++){const ym=(y?y-1:H-1)*W,y0=y*W,yp=(y<H-1?y+1:0)*W;
+  for(let x=0;x<W;x++){const xm=x?x-1:W-1,xp=x<W-1?x+1:0,i=y0+x;
+   const u=U[i],v=V[i];
+   const lu=0.2*(U[ym+x]+U[yp+x]+U[y0+xm]+U[y0+xp])+0.05*(U[ym+xm]+U[ym+xp]+U[yp+xm]+U[yp+xp])-u;
+   const lv=0.2*(V[ym+x]+V[yp+x]+V[y0+xm]+V[y0+xp])+0.05*(V[ym+xm]+V[ym+xp]+V[yp+xm]+V[yp+xp])-v;
+   const r=u*v*v,F=FA[i],k=KA[i];
+   U2[i]=u+lu-r+F*(1-u);V2[i]=v+0.5*lv+r-(F+k)*v}}
+ let t=U;U=U2;U2=t;t=V;V=V2;V2=t;
+}
+// palette: deep pool water -> sea green -> anemone pink -> pale shell
+const lut=new Uint32Array(256);
+const st=[[0,11,42,51],[0.3,18,92,98],[0.55,255,122,138],[0.8,255,196,170],[1,255,244,230]];
+for(let i=0;i<256;i++){const t=i/255;let j=0;while(j<st.length-2&&t>st[j+1][0])j++;const a=st[j],b=st[j+1],f=(t-a[0])/(b[0]-a[0]);const c=q=>Math.round(a[q]+(b[q]-a[q])*f);lut[i]=(255<<24)|(c(3)<<16)|(c(2)<<8)|c(1)}
+function draw(){for(let i=0;i<N;i++){let v=V[i]*3.2;v=v<0?0:v>1?1:v;px[i]=lut[v*255|0]}ctx.putImageData(img,0,0)}
+function setRates(){
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
+  if(atlas){const f=0.01+(1-y/(H-1))*0.08;FA[i]=f;KA[i]=Math.sqrt(f)/2-f-0.004+x/(W-1)*0.012}else{FA[i]=P.F;KA[i]=P.k}}
+ $('atlas').classList.toggle('on',atlas);$('hint').hidden=!atlas;
+}
+// feed/kill map
+const map=$('map'),mx=map.getContext('2d');
+const KR=[0.04,0.07],FR=[0.01,0.1];
+function drawMap(){
+ const s=map.clientWidth*devicePixelRatio|0;if(!s)return;if(map.width!==s||map.height!==s){map.width=s;map.height=s}
+ mx.clearRect(0,0,s,s);
+ const g=mx.createLinearGradient(0,0,s,s);g.addColorStop(0,'#155c66');g.addColorStop(1,'#0b2a33');mx.fillStyle=g;mx.fillRect(0,0,s,s);
+ const xy=(f,k)=>[(k-KR[0])/(KR[1]-KR[0])*s,s-(f-FR[0])/(FR[1]-FR[0])*s];
+ mx.font=`${12*devicePixelRatio}px Work Sans,sans-serif`;mx.textAlign='center';
+ for(const n in presets){const[x,y]=xy(...presets[n]);mx.fillStyle='#9fc3c0';mx.beginPath();mx.arc(x,y,3*devicePixelRatio,0,7);mx.fill();mx.fillText(n,Math.min(Math.max(x,40*devicePixelRatio),s-40*devicePixelRatio),n==='Spots'?y+16*devicePixelRatio:y-8*devicePixelRatio)}
+ const[x,y]=xy(P.F,P.k);mx.fillStyle='#ff7a8a';mx.strokeStyle='#fff';mx.lineWidth=2*devicePixelRatio;mx.beginPath();mx.arc(x,y,8*devicePixelRatio,0,7);mx.fill();mx.stroke();
+}
+new ResizeObserver(drawMap).observe(map);
+let mdown=false;
+function pick(e){atlas=false;const r=map.getBoundingClientRect();const k=KR[0]+(e.clientX-r.left)/r.width*(KR[1]-KR[0]),f=FR[0]+(1-(e.clientY-r.top)/r.height)*(FR[1]-FR[0]);P.k=Math.min(KR[1],Math.max(KR[0],k));P.F=Math.min(FR[1],Math.max(FR[0],f));mark()}
+map.addEventListener('pointerdown',e=>{mdown=true;map.setPointerCapture(e.pointerId);pick(e)});
+map.addEventListener('pointermove',e=>{if(mdown)pick(e)});
+map.addEventListener('pointerup',()=>mdown=false);
+map.addEventListener('keydown',e=>{const d={ArrowLeft:[0,-0.0005],ArrowRight:[0,0.0005],ArrowUp:[0.001,0],ArrowDown:[-0.001,0]}[e.key];if(d){e.preventDefault();P.F+=d[0];P.k+=d[1];mark()}});
+// painting
+const pool=$('pool');let pdown=false;
+function paint(e){const r=cv.getBoundingClientRect();if(atlas){const i=Math.min(H-1,(e.clientY-r.top)/r.height*H|0)*W+Math.min(W-1,(e.clientX-r.left)/r.width*W|0);P.F=FA[i];P.k=KA[i];atlas=false;pdown=false;mark();return}blob((e.clientX-r.left)/r.width*W|0,(e.clientY-r.top)/r.height*H|0,4)}
+pool.addEventListener('pointerdown',e=>{pdown=true;pool.setPointerCapture(e.pointerId);paint(e)});
+pool.addEventListener('pointermove',e=>{if(pdown)paint(e)});
+pool.addEventListener('pointerup',()=>pdown=false);
+let paused=false;
+$('pause').addEventListener('click',e=>{paused=!paused;e.target.textContent=paused?'Resume':'Pause';e.target.classList.toggle('on',paused)});
+$('seed').addEventListener('click',scatter);
+$('wipe').addEventListener('click',clear);
+$('atlas').addEventListener('click',()=>{atlas=!atlas;if(atlas){clear();for(let n=0;n<6;n++)scatter();for(let i=0;i<N;i++)V[i]+=Math.random()*0.02}mark()});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(){if(!paused)for(let i=0;i<(reduce?2:12);i++)step();draw();requestAnimationFrame(loop)}
+mark();loop();
+}
+</script>
+</body>
+</html>

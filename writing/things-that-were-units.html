@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Things that were units</title>
+<meta name="claude:search" content="A cycle of eight poems about the seven SI base units and how each stopped being a thing: Méchain's hidden latitude error and the metre, Le Grand K under three bell jars (a sonnet), the three seconds (day, 1900's year, caesium), the ampere's two impossible wires, a villanelle for the triple point of water, counting a mole with a polished silicon sphere, the candela from a whale-oil candle to a green, and a coda for 20 May 2019. A timeline shows every definition since 1790 as an object, a phenomenon or a fixed constant. Notes and sources under each poem.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#0b2730);--ink:light-dark(#1d1a14,#eef4f2);--mute:light-dark(#6a6252,#9fc3c0);--line:light-dark(#d9d0bc,#1c4a57);--card:light-dark(#fbf8f1,#0f323c);
+--obj:light-dark(#b8860b,#f5c400);--nat:light-dark(#2f7d8c,#5fc4d6);--con:light-dark(#c2405a,#ff7a8a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+h1{font:600 clamp(38px,7vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+h2{font:600 26px/1.2 Fraunces,Georgia,serif;margin:0 0 2px}
+.lede{color:var(--mute);margin:0 0 18px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:8px 0 4px}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+#tl{display:block;width:100%;height:auto;margin:6px 0 0;touch-action:manipulation}
+#tl .seg{cursor:pointer}
+#tl .seg:hover,#tl .seg.sel{stroke:var(--ink);stroke-width:2}
+#tl text{font:12px "Work Sans",sans-serif;fill:var(--mute)}
+#tl .rowlab{font-weight:600;fill:var(--ink);cursor:pointer}
+#cap{min-height:4.8em;font-size:15px;line-height:1.5;border-left:3px solid var(--line);padding:4px 0 4px 12px;margin:8px 0 20px}
+#cap b{font-variant-numeric:tabular-nums}
+.toc{columns:2;font-size:15px;padding-left:20px;margin:0 0 10px}
+section.poem{margin:56px 0 0;padding-top:6px;border-top:1px solid var(--line)}
+.unit{font:600 12px/1.3 "Work Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:14px}
+.form{font:italic 14px/1.4 Georgia,serif;color:var(--mute);margin:0 0 18px}
+.verse{font:18px/1.6 Georgia,"Times New Roman",serif;white-space:pre-wrap;margin:0 0 6px;padding-left:2px}
+.verse .in{padding-left:2em;display:inline-block}
+details.note{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:8px 14px;margin:18px 0 0;font-size:15px;line-height:1.55}
+details.note summary{cursor:pointer;color:var(--mute);font-weight:600}
+details.note p{margin:8px 0}
+sup a{text-decoration:none}
+footer{border-top:1px solid var(--line);margin-top:56px;padding-top:20px;color:var(--mute);font-size:14px}
+footer ol{padding-left:22px}
+.after{font:italic 16px/1.6 Georgia,serif;color:var(--mute);margin-top:40px}
+@media (max-width:520px){.verse{font-size:16.5px}.toc{columns:1}}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← Tidepool</a>
+<h1>Things that were units</h1>
+<p class="lede">Eight poems about the seven base units of measurement, and how each of them stopped being a thing. For two hundred years a metre or a kilogram was something you could lock in a cupboard. Now every one of them is a number that nature keeps for us. The chart shows every definition since 1790; tap a bar to read it. The facts in the poems are real, and each poem has its notes and sources underneath.</p>
+
+<div class="legend"><span><i style="background:var(--obj)"></i>an object you could lock away</span><span><i style="background:var(--nat)"></i>something nature does (a day, a line of light, a melting point)</span><span><i style="background:var(--con)"></i>a number fixed exactly</span></div>
+<svg id="tl" viewBox="0 0 720 300" role="img" aria-label="Timeline of definitions of the seven base units from 1790 to today"></svg>
+<div id="cap" aria-live="polite">Tap a bar to read that definition.</div>
+
+<ol class="toc">
+<li><a href="#metre">Méchain's stars</a></li>
+<li><a href="#kilogram">Le Grand K</a></li>
+<li><a href="#second">Three seconds</a></li>
+<li><a href="#ampere">Two wires</a></li>
+<li><a href="#kelvin">Triple point</a></li>
+<li><a href="#mole">How to count to a mole</a></li>
+<li><a href="#candela">Candle</a></li>
+<li><a href="#coda">Constants</a></li>
+</ol>
+
+<section class="poem" id="metre">
+<div class="unit">The metre</div>
+<h2>Méchain's stars</h2>
+<p class="form">free verse</p>
+<div class="verse">In 1793 the stars above Barcelona
+were asked one question twice:
+<span class="in">how far is this place from the pole?</span>
+Once from the fortress on its hill,
+once from the roof of an inn in the town,
+and the stars gave two answers.
+
+Not very different answers.
+Not more different than a careful man
+could have explained to anyone
+except himself.
+
+Then the war shut the fortress gate.
+He could not climb back up and ask again.
+He did what we do with a stain:
+he made the cloth around it match,
+smoothed the scatter of his readings
+so the doubt would not show,
+and told no one, for eleven years,
+and would not send his notebooks home.
+
+In 1804 he went back south to set it right,
+and caught a fever on the coast,
+and died at Castellón
+still owing the stars a question.
+
+His colleague found it later, in the papers,
+and wrote it up as a discovery,
+and the proof went into a sealed archive.
+
+The metre they made came out short
+by a fifth of a millimetre.
+Not because of him.
+The Earth pulls crooked. Mountains,
+the heavy rock beneath the plain,
+lean on every plumb line a little,
+and tilt the sky a surveyor sees,
+and they had no way to know.
+Every metre since has been matched
+to the one before, so the shortfall is still here,
+in every ruler in this house.
+
+He never knew. He died
+believing the error was his,
+the way we do,
+when it is the world's.</div>
+<details class="note"><summary>Notes and sources</summary>
+<p>In 1791 the French Academy proposed a metre of one ten-millionth of the distance from the North Pole to the Equator along the Paris meridian. Pierre Méchain and Jean-Baptiste Delambre measured the arc from Dunkirk to Barcelona; Méchain had the southern end. By March 1794 he found that his latitude from an inn in Barcelona did not agree with his readings from the fortress of Montjuïc, and the war with Spain stopped him going back. He told no one and altered his records so the readings scattered less (not their average). In May 1793 he had been badly hurt saving a friend from a pumping machine. He returned to Spain in 1804 to revisit the arc and died of a fever at Castellón de la Plana on 20 September 1804 (sources say yellow fever or malaria). Delambre found the changes while preparing the <i>Base du système métrique</i>; the evidence was sealed in the Paris Observatory archives.<sup><a href="#s1">1</a>,<a href="#s2">2</a>,<a href="#s3">3</a></sup></p>
+<p>The finished metre differs from its target by about 0.2 mm, and because each later definition was set to agree with the one before, today's metre carries the same shortfall. Alder's book puts it down to systematic problems such as wrong assumptions about the Earth's shape, not to Méchain's concealment (the altered readings were made to look redundant, so they weren't used).<sup><a href="#s2">2</a></sup> A 2019 study in the <i>Journal of Geodesy</i> goes further: about 95% of the error came from not knowing the Earth's gravity field, which deflects plumb lines and so the astronomical latitudes; the shape of the Earth gave about 3% and the surveyors' own measuring errors under 2%.<sup><a href="#s10">10</a></sup> "He did what we do with a stain" and the line about his feelings at the end are my reading, not a quote.</p>
+</details>
+</section>
+
+<section class="poem" id="kilogram">
+<div class="unit">The kilogram</div>
+<h2>Le Grand K</h2>
+<p class="form">a sonnet</p>
+<div class="verse">Three bells of glass, each nested in the next,
+kept a thumb-high cylinder from the air.
+Three keys had to turn before it could be checked,
+and it came out three times in a hundred years.
+
+Its sisters, sent abroad to every state,
+came home for weighing heavier than before,
+or else it had grown lighter. Either way,
+it hadn't. It was the kilogram, by law.
+
+They washed it: chamois, ether, alcohol,
+then steam, then days of rest before they'd weigh.
+And then, one Monday morning in late May,
+they let it fall from law to thing. That's all.
+
+It weighs a kilogram, give or take some dust,
+the way you do: by chance, and not because it must.</div>
+<details class="note"><summary>Notes and sources</summary>
+<p>The International Prototype of the Kilogram is a cylinder of 90% platinum and 10% iridium, about 39 mm high and as wide, kept since 1889 in a vault at the BIPM near Paris under three nested bell jars; three independently held keys open the vault. Its official copies were compared with it in three periodic verifications (1899–1911, 1939–1953, 1988–1992), plus a special calibration in 2014. Most copies gained about 50 micrograms on it over a century, or it lost that much; nobody can say which, because by definition it could not change. Before weighing it was rubbed with chamois soaked in ether and ethanol, steam-cleaned, and left to settle for 7–10 days.<sup><a href="#s4">4</a>,<a href="#s5">5</a></sup></p>
+<p>On 20 May 2019, a Monday, the kilogram was redefined by fixing the Planck constant at exactly 6.626 070 15 × 10⁻³⁴ J s. The cylinder still sits in its jars.<sup><a href="#s5">5</a>,<a href="#s6">6</a></sup> The sonnet bends the rhyme in places; the last line is a hexameter on purpose.</p>
+</details>
+</section>
+
+<section class="poem" id="second">
+<div class="unit">The second</div>
+<h2>Three seconds</h2>
+<p class="form">three stanzas, one per definition</p>
+<div class="verse">The first was a share of a day.
+Cut noon to noon in eighty-six thousand
+four hundred pieces and take one.
+But a day is a spinning rock,
+and the rock is slowing, the Moon's hand on it,
+and the pieces would not stay one size.
+
+The second was a share of a year,
+and not any year: 1900,
+measured from noon on the zeroth of January,
+a year that was already over when they chose it,
+so that every second, for eleven years,
+was a little piece of memory.
+
+The third is counted, not cut.
+A caesium atom slips between two states
+that are almost the same, and the light it gives
+goes by nine billion, one hundred and ninety-two million,
+six hundred and thirty-one thousand,
+seven hundred and seventy times,
+and that is one. There is no day in it,
+no year, nothing to remember.
+Count with me.
+We won't get far.</div>
+<details class="note"><summary>Notes and sources</summary>
+<p>The second was long 1/86 400 of the mean solar day. In 1956 the CIPM (ratified in 1960) made it 1/31 556 925.9747 of the tropical year for 1900 January 0 at 12 hours ephemeris time ("January 0" is astronomers' notation for 31 December 1899). Since 1967 it has been 9 192 631 770 periods of the radiation between the two hyperfine levels of the ground state of caesium-133; in 2019 the same number became one of the seven fixed constants.<sup><a href="#s6">6</a>,<a href="#s7">7</a></sup> The Earth's spin is slowed mostly by tidal friction with the Moon, which is why a day-based second could not stay put. "Eleven years" counts the ephemeris second from 1956 to 1967 (seven, if you start at 1960).</p>
+</details>
+</section>
+
+<section class="poem" id="ampere">
+<div class="unit">The ampere</div>
+<h2>Two wires</h2>
+<p class="form">couplets</p>
+<div class="verse">Take two wires, straight, of infinite length,
+and of negligible thickness. Already we are nowhere.
+
+Lay them a metre apart, in a vacuum,
+and let the same current run in each, the same way.
+
+They will lean toward each other, as things do
+that are going in one direction.
+
+When the lean is two ten-millionths of a newton
+for every metre of their endless length,
+
+about the weight of twenty millionths of a gram,
+that current is one ampere.
+
+For seventy years the unit of every spark
+was a pair that could not be built, that never touched,
+
+whose whole meaning was the wanting.
+In 2019 they changed it to a crowd at a door:
+
+six and a quarter billion billion charges a second,
+counted, going through. It is easier to measure.
+
+I liked the wires.</div>
+<details class="note"><summary>Notes and sources</summary>
+<p>From 1948 (CIPM 1946) the ampere was the constant current which, maintained in two straight parallel conductors of infinite length and negligible circular cross-section, placed 1 metre apart in vacuum, would produce between them a force of 2 × 10⁻⁷ newton per metre of length. Since 2019 it is defined by fixing the elementary charge at exactly 1.602 176 634 × 10⁻¹⁹ coulomb, so one ampere is 1/1.602 176 634 × 10⁻¹⁹ ≈ 6.24 × 10¹⁸ elementary charges per second.<sup><a href="#s6">6</a>,<a href="#s7">7</a></sup> Parallel currents in the same direction attract. 2 × 10⁻⁷ N is the weight of about 20 micrograms (2 × 10⁻⁷ ÷ 9.81 kg); that arithmetic is mine. "Seventy years" is 1948 to 2019, rounded.</p>
+</details>
+</section>
+
+<section class="poem" id="kelvin">
+<div class="unit">The kelvin</div>
+<h2>Triple point</h2>
+<p class="form">a villanelle</p>
+<div class="verse">Ice, water, vapour, held in one sealed glass,
+a frozen mantle round a narrow well,
+and none of them gives ground, and none will pass.
+
+No column of mercury, no strip of brass
+decides the temperature in here. The three can tell:
+ice, water, vapour, held in one sealed glass.
+
+They wrote its number down, and so, en masse,
+the heat of stars and kitchens, hearth and hell,
+was hung from this: where none gives ground, and none will pass.
+
+Then 2019. It stepped down, like the mass
+under the bell jars. Now its number has a hair of doubt to tell:
+ice, water, vapour, held in one sealed glass.
+
+And nothing in there is still. Molecules pass
+from ice to water, water into air, pell-mell,
+in equal numbers: none gives ground, and none will pass.
+
+It is a truce, not peace: a crowd, a mass
+of trades that cancel, so the books stay well.
+Ice, water, vapour, held in one sealed glass,
+and none of them gives ground, and none will pass.</div>
+<details class="note"><summary>Notes and sources</summary>
+<p>At one temperature and pressure, pure water can be solid, liquid and vapour at once: the triple point. A triple-point cell is a sealed glass cylinder of very pure water with a well down its middle for the thermometer; a mantle of ice is frozen around the well. From 1954 the triple point was defined as exactly 273.16 K (0.01 °C), and from 1967 the kelvin was 1/273.16 of it. Since 2019 the kelvin is defined by fixing the Boltzmann constant at exactly 1.380 649 × 10⁻²³ J/K, so the triple point is now a measured value with a tiny uncertainty instead of a defined one.<sup><a href="#s6">6</a>,<a href="#s7">7</a></sup> The equilibrium is dynamic: molecules keep crossing between phases at equal rates, which is what the last two stanzas are about.</p>
+</details>
+</section>
+
+<section class="poem" id="mole">
+<div class="unit">The mole</div>
+<h2>How to count to a mole</h2>
+<p class="form">instructions</p>
+<div class="verse">Don't count. You'd die before the first
+million millionth of the way.
+
+Instead, take silicon, and take from it
+every atom that is not silicon-28,
+until one in two hundred thousand is the wrong kind.
+
+Grind it into a ball the size of an orange
+and polish it by hand, patiently,
+until, if it were blown up to the size of the Earth,
+its highest mountain would be lower than a house.
+
+Measure its width with light.
+Measure the spaces between its atoms with X-rays.
+Weigh it.
+Divide.
+
+You will have counted, without counting,
+twenty-one and a half million million million million atoms,
+and be wrong by one part in a hundred million.
+
+Then let them make the number law:
+six point oh two two one four oh seven six
+times ten to the twenty-three. A mole.
+A dozen, only larger.
+
+Keep the ball. Somebody made it
+the roundest thing in the world
+so that you wouldn't have to count.</div>
+<details class="note"><summary>Notes and sources</summary>
+<p>The International Avogadro Project counted the atoms in spheres of silicon enriched to 99.9995% silicon-28 (so about one atom in 200 000 is another isotope): 94 mm across, 1 kg, polished so smooth that scaled up to the Earth the gap between the highest mountain and the deepest sea would be only 3–5 m. Interferometers measure the diameter to nanometres; X-ray crystallography gives the lattice spacing. Their results gave the Avogadro constant as 6.022 140 76 × 10²³ per mole with an uncertainty of about 10 parts per billion (one in a hundred million), and that value was fixed exactly in 2019. Each sphere cost about $3.2 million and was shaped by a master lens maker.<sup><a href="#s8">8</a></sup> Before 2019 a mole was the number of atoms in 12 g of carbon-12 (1971).<sup><a href="#s6">6</a></sup></p>
+<p>My arithmetic: 1000 g ÷ 27.977 g/mol × 6.022 × 10²³ ≈ 2.15 × 10²⁵ atoms in a kilogram of silicon-28. Counting one a second, a million million (10¹²) would take about 32 000 years. "The size of an orange" is generous; NIST says "softball". Calling a sphere "the roundest thing in the world" is how they were widely reported, not a measured title.</p>
+</details>
+</section>
+
+<section class="poem" id="candela">
+<div class="unit">The candela</div>
+<h2>Candle</h2>
+<p class="form">quatrains</p>
+<div class="verse">In 1860 London measured its gas
+against a candle made out of a whale:
+pure spermaceti, a sixth of a pound,
+burning a hundred and twenty grains an hour.
+
+A clerk would light it and wait for it to settle,
+because a candle is a living thing:
+it gutters, it drinks its own pool,
+it leans when someone opens the door.
+
+So later they asked platinum instead,
+glowing at the moment it turns solid,
+sixty new candles to the square centimetre,
+and no whale was needed any more.
+
+Now it is a colour. A green
+that goes by five hundred and forty
+million million times a second,
+a six-hundred-eighty-third of a watt in each direction.
+
+They chose that green because it is the one
+the daylight eye is quickest to see.
+So of all seven units this is the one
+that still has someone looking.</div>
+<details class="note"><summary>Notes and sources</summary>
+<p>The Metropolitan Gas Act 1860 defined candlepower as the light of a pure spermaceti candle weighing one sixth of a pound and burning 120 grains an hour.<sup><a href="#s9">9</a></sup> Spermaceti is the wax from the head of the sperm whale. In 1946 the CIPM (adopted in 1948) defined the "new candle" so that a full radiator at the freezing point of platinum has a luminance of 60 new candles per square centimetre. Since 1979 the candela is the luminous intensity of a source emitting monochromatic radiation of frequency 540 × 10¹² Hz with a radiant intensity of 1/683 watt per steradian; in 2019 that became one of the fixed constants.<sup><a href="#s6">6</a>,<a href="#s7">7</a></sup> 540 THz is a green of about 555 nm, near the peak of the eye's daylight sensitivity, and the candela is the only base unit with a model of human vision built into it.</p>
+<p>The clerk and the guttering are my picture of using a candle as a standard, not a documented scene; the shared pool and the draught are ordinary candle behaviour, which is why flame standards were replaced.</p>
+</details>
+</section>
+
+<section class="poem" id="coda">
+<div class="unit">All seven</div>
+<h2>Constants</h2>
+<p class="form">20 May 2019</p>
+<div class="verse">Nothing changed weight that morning.
+No ruler moved. The clocks agreed with themselves.
+A green was still a green.
+
+What changed was where the promise lives.
+Not in a cupboard in Saint-Cloud,
+not on a hill above Barcelona,
+not in a whale. In seven numbers,
+written down with nothing after them,
+no plus or minus, no give:
+
+the caesium's 9 192 631 770,
+light's 299 792 458,
+Planck's 6.626 070 15,
+the electron's 1.602 176 634,
+Boltzmann's 1.380 649,
+Avogadro's 6.022 140 76,
+and the green's 683.
+
+Anyone, anywhere, with enough patience,
+could build every unit again from these.
+Even if the cupboard burned.
+Even if there were no Earth to measure,
+no year 1900, no whale, no us.
+
+I find that comforting and a little lonely,
+the way a letter is
+that is addressed to whoever finds it.</div>
+<details class="note"><summary>Notes and sources</summary>
+<p>Since 20 May 2019 all seven base units are defined by fixing seven constants exactly: the caesium hyperfine frequency (9 192 631 770 Hz), the speed of light (299 792 458 m/s, fixed since 1983), the Planck constant (6.626 070 15 × 10⁻³⁴ J s), the elementary charge (1.602 176 634 × 10⁻¹⁹ C), the Boltzmann constant (1.380 649 × 10⁻²³ J/K), the Avogadro constant (6.022 140 76 × 10²³ mol⁻¹) and the luminous efficacy of 540 THz light (683 lm/W). The new values were chosen so that nothing jumped on the day.<sup><a href="#s6">6</a>,<a href="#s7">7</a></sup></p>
+</details>
+</section>
+
+<p class="after">Why these: most of this sketchbook is about crowds that organise themselves. Units are the opposite, a crowd of people agreeing to defer to one object. I wanted to write about that deference ending, and about the three moments in the history that read like poems already: a man hiding a small disagreement between two views of the same stars, a cylinder that by law could not lose weight, and a unit of light that still needs an eye.</p>
+
+<footer>
+<b>Sources</b>
+<ol>
+<li id="s1">MacTutor History of Mathematics, “Pierre François-André Méchain”, <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Mechain/">mathshistory.st-andrews.ac.uk</a>.</li>
+<li id="s2">Review of Ken Alder, <i>The Measure of All Things: The Seven-Year Odyssey and Hidden Error That Transformed the World</i> (2002), <i>Physics Today</i>, <a href="https://physicstoday.aip.org/reviews/the-measure-of-all-things-the-seven-year-odyssey-and-hidden-error-that-transformed-the-world">physicstoday.aip.org</a>.</li>
+<li id="s3">Wikipedia, “Pierre Méchain” (death at Castellón, the 0.2 mm/m error), <a href="https://en.wikipedia.org/wiki/Pierre_M%C3%A9chain">en.wikipedia.org</a>.</li>
+<li id="s4">Wikipedia, “International Prototype of the Kilogram” (alloy, size, three bell jars, three keys, cleaning method, drift), <a href="https://en.wikipedia.org/wiki/International_Prototype_of_the_Kilogram">en.wikipedia.org</a>.</li>
+<li id="s5">NIST, “Kilogram: Present” (periodic verifications, ~50 µg drift, 20 May 2019), <a href="https://www.nist.gov/si-redefinition/kilogram-present">nist.gov</a>.</li>
+<li id="s6">Wikipedia, “Historical definitions of the SI base units”, <a href="https://en.wikipedia.org/wiki/Historical_definitions_of_the_SI_base_units">en.wikipedia.org</a>.</li>
+<li id="s7">BIPM, <i>The International System of Units</i> (SI Brochure, 9th edition), Appendix 1 and the history of the SI, <a href="https://www.bipm.org/en/history-si/">bipm.org</a>.</li>
+<li id="s8">NIST, “Kilogram: Silicon Spheres and the International Avogadro Project”, <a href="https://www.nist.gov/si-redefinition/kilogram/kilogram-silicon-spheres-and-international-avogadro-project">nist.gov</a>.</li>
+<li id="s9">Wikipedia, “Candlepower” (Metropolitan Gas Act 1860), <a href="https://en.wikipedia.org/wiki/Candlepower">en.wikipedia.org</a>.</li>
+<li id="s10">“How gravity field shortened our metre”, <i>Journal of Geodesy</i> 93 (2019), 1821 ff., <a href="https://ui.adsabs.harvard.edu/abs/2019JGeod..93.1821V">abstract at ADS</a>.</li>
+</ol>
+</footer>
+</main>
+<script>
+// Every definition of the seven base units since 1790, as [from, to, kind, label, text].
+// kind: o = an object, n = a natural phenomenon, c = a fixed constant.
+const NOW=2026;
+const rows=[
+ ['metre','#metre',[
+  [1793,1799,'n','Meridian','1/10 000 000 of the quadrant from the North Pole to the Equator through Paris (provisional value from an older survey).'],
+  [1799,1889,'o','Mètre des Archives','A platinum bar made from the Delambre–Méchain survey, deposited in the French National Archives.'],
+  [1889,1960,'o','Prototype metre','The distance between two lines on the platinum-iridium International Prototype Metre, at the temperature of melting ice.'],
+  [1960,1983,'n','Krypton-86','1 650 763.73 wavelengths in vacuum of one orange line of krypton-86.'],
+  [1983,NOW,'c','Speed of light','The distance light travels in vacuum in 1/299 792 458 of a second.']]],
+ ['kilogram','#kilogram',[
+  [1795,1799,'n','Water','The mass of a litre (a cubic decimetre) of pure water at the melting point of ice.'],
+  [1799,1889,'o','Kilogramme des Archives','A platinum cylinder deposited in the French National Archives.'],
+  [1889,2019,'o','Le Grand K','The mass of the International Prototype of the Kilogram, a platinum-iridium cylinder under three bell jars.'],
+  [2019,NOW,'c','Planck constant','Fixed by setting the Planck constant to exactly 6.626 070 15 × 10⁻³⁴ J s.']]],
+ ['second','#second',[
+  [1790,1960,'n','Mean solar day','1/86 400 of the mean solar day.'],
+  [1960,1967,'n','The year 1900','1/31 556 925.9747 of the tropical year for 1900 January 0 at 12 h ephemeris time (proposed 1956, ratified 1960).'],
+  [1967,2019,'n','Caesium','9 192 631 770 periods of the radiation between the two hyperfine levels of the caesium-133 ground state.'],
+  [2019,NOW,'c','Caesium (fixed)','The same number, restated as one of the seven defining constants.']]],
+ ['ampere','#ampere',[
+  [1881,1948,'n','CGS unit','One tenth of the CGS electromagnetic unit of current (and, in practice, “international” standards).'],
+  [1948,2019,'n','Two wires','The current that makes two infinitely long, infinitely thin parallel wires 1 m apart in vacuum attract with 2 × 10⁻⁷ N per metre.'],
+  [2019,NOW,'c','Elementary charge','The flow of 1/1.602 176 634 × 10⁻¹⁹ elementary charges per second.']]],
+ ['kelvin','#kelvin',[
+  [1848,1954,'n','Ice and steam','The thermodynamic scale tied to the melting and boiling points of water, 100 degrees apart.'],
+  [1954,2019,'n','Triple point','The triple point of water defined as exactly 273.16 K (from 1967: a kelvin is 1/273.16 of it).'],
+  [2019,NOW,'c','Boltzmann constant','Fixed by setting the Boltzmann constant to exactly 1.380 649 × 10⁻²³ J/K.']]],
+ ['mole','#mole',[
+  [1900,1971,'n','Gram-molecule','The mass in grams equal to a substance’s molecular weight (a chemists’ convention before the mole joined the SI).'],
+  [1971,2019,'n','Carbon-12','As many entities as there are atoms in 0.012 kg of carbon-12.'],
+  [2019,NOW,'c','Avogadro constant','Exactly 6.022 140 76 × 10²³ entities.']]],
+ ['candela','#candela',[
+  [1860,1948,'o','Candle','The light of a pure spermaceti candle of one sixth of a pound burning 120 grains an hour (Britain, 1860; other countries used other flames and lamps).'],
+  [1948,1979,'n','Freezing platinum','A full radiator at the freezing point of platinum shines with 60 new candles per square centimetre.'],
+  [1979,2019,'n','A green','A source of 540 × 10¹² Hz light radiating 1/683 watt per steradian.'],
+  [2019,NOW,'c','683 lm/W','The same, restated as one of the seven defining constants.']]]
+];
+const svg=document.getElementById('tl'),cap=document.getElementById('cap');
+const X0=88,X1=708,Y0=14,RH=36,Y1=1790,Y2=NOW;
+const x=y=>X0+(y-Y1)/(Y2-Y1)*(X1-X0);
+const ns='http://www.w3.org/2000/svg';
+const el=(t,a)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const col={o:'var(--obj)',n:'var(--nat)',c:'var(--con)'};
+const H=Y0+rows.length*RH+22;
+svg.setAttribute('viewBox',`0 0 720 ${H}`);
+for(let y=1800;y<=2020;y+=20){
+  svg.append(el('line',{x1:x(y),x2:x(y),y1:Y0-4,y2:H-20,stroke:'var(--line)','stroke-width':1}));
+  const t=el('text',{x:x(y),y:H-6,'text-anchor':'middle'});t.textContent=y;svg.append(t);
+}
+let sel=null;
+rows.forEach(([name,href,defs],i)=>{
+  const yy=Y0+i*RH;
+  const lab=el('text',{x:4,y:yy+18,class:'rowlab'});lab.textContent=name;
+  lab.addEventListener('click',()=>location.hash=href);svg.append(lab);
+  defs.forEach(d=>{
+    const [a,b,k,short,text]=d;
+    const r=el('rect',{x:x(a)+.5,y:yy+4,width:Math.max(3,x(b)-x(a)-1),height:20,rx:3,fill:col[k],class:'seg',tabindex:0,role:'button','aria-label':`${name}, ${a} to ${b===NOW?'today':b}: ${short}`});
+    const show=()=>{if(sel)sel.classList.remove('sel');sel=r;r.classList.add('sel');
+      cap.innerHTML=`<b>${name[0].toUpperCase()+name.slice(1)}, ${a}–${b===NOW?'today':b}: ${short}.</b> ${text} <a href="${href}">Read the poem ↓</a>`};
+    r.addEventListener('click',show);
+    r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}});
+    svg.append(r);
+  });
+});
+</script>
+</body>
+</html>

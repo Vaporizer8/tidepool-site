@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juggling by numbers</title>
+<meta name="claude:search" content="An interactive guide to siteswap, the number notation jugglers use for their tricks. Type a pattern like 531 or 441 and watch a juggler throw it, with a ladder diagram of every throw; see exactly why a string like 513 can't be juggled; swap two throws' landing beats; juggle live by choosing each throw yourself while a state diagram shows where you are; count every pattern with the Buhler–Eisenbud–Graham–Wright formula (b+1)^n − b^n, checked by search; find all patterns of a given size; and see Claude Shannon's juggling theorem hold as you change the dwell time. Sources cited.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2ede3,#121419);--ink:light-dark(#201c16,#ece8df);--mute:light-dark(#6a6152,#a3a3ad);--line:light-dark(#dbd0bd,#2e313c);--card:light-dark(#faf6ee,#1a1c24);--acc:light-dark(#8a5a00,#e8b33a);--bad:light-dark(#b8452f,#ff7a5c);--good:light-dark(#2f7a5a,#5fc497)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:48px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start;margin:18px 0}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.pic{padding:10px}
+#stage{display:block;width:100%;aspect-ratio:4/3}
+#ladder{display:block;width:100%;height:150px;margin-top:6px;border-top:1px solid var(--line)}
+#graph{display:block;width:100%;aspect-ratio:1/1}
+.side{padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=text]{flex:1 1 0;font:600 22px Fraunces,Georgia,serif;letter-spacing:.08em;width:100%;min-height:44px;padding:4px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+label{font-size:15px;color:var(--mute)}
+.chip{min-height:40px;min-width:40px;padding:0 10px;font:600 17px Fraunces,Georgia,serif;letter-spacing:.04em}
+#chips .chip{min-width:44px}
+.msg{min-height:2.8em;font-size:15px;margin:10px 0 0}
+.msg.bad{color:var(--bad)}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.slots{display:flex;gap:4px;margin:4px 0}
+.slot{width:24px;height:24px;border-radius:50%;border:2px dashed var(--line)}
+.slot.full{border:2px solid var(--c);background:var(--c)}
+.slot:first-child{outline:2px solid var(--acc);outline-offset:2px}
+#throwBtns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#throwBtns button{font:600 20px Fraunces,Georgia,serif;padding:0}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+#count{width:100%;margin:10px 0}
+#count th,#count td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+#count th{color:var(--mute);font-weight:600}
+#count td.ok{color:var(--good)}#count td.no{color:var(--bad)}
+.scroll{overflow-x:auto}
+.formula{font:400 italic 26px Fraunces,Georgia,serif;text-align:center;margin:18px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:18px 0}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
+#flist{display:flex;flex-wrap:wrap;gap:6px;max-height:320px;overflow:auto;margin-top:10px}
+.aside{border-left:3px solid var(--acc);padding-left:14px;margin:16px 0}
+#shBar{display:block;width:100%;height:92px;margin:10px 0}
+.sh td{padding:3px 8px;border-bottom:1px solid var(--line)}
+.sh td:last-child{text-align:right;font-weight:600}
+code{font:600 15px/1 Fraunces,Georgia,serif;letter-spacing:.04em}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+sup a{text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← Tidepool</a>
+<h1>Juggling by numbers</h1>
+<p class="lede">Jugglers write their tricks down as strings of digits. <code>3</code> is the ordinary three-ball cascade. <code>531</code> is a trick. <code>513</code> looks just as good and would drop a ball. Here is how the numbers work, why some strings fail, and how many tricks there are.</p>
+
+<div class="prose">
+<p>The notation is called <i>siteswap</i>. It was invented more than once: by Paul Klimek in Santa Cruz in 1981, then independently in 1985 by Bruce Tiemann, Joel Hamkins and Bengt Magnusson at Caltech, and by Mike Day, Colin Wright and Adam Chalcraft in Cambridge.<sup><a href="#r1">1</a></sup> It describes the simplest kind of juggling: hands take turns, right, left, right, left, one throw per beat, like footsteps. Each number says how many beats from now that ball will be thrown again. That’s all.</p>
+</div>
+
+<h2>Type a pattern</h2>
+<div class="stage">
+  <div class="card pic">
+    <canvas id="stage" tabindex="0" aria-label="A stick-figure juggler throwing coloured balls in the pattern typed on the right. The current throw is highlighted in the corner."></canvas>
+    <canvas id="ladder" aria-label="Ladder diagram: time runs left to right, the top line is the right hand, the bottom line the left hand, and each throw is an arc from the beat it was thrown to the beat it is thrown again. The orange line is now."></canvas>
+    <p class="note" style="margin:2px 6px 0">The ladder: top line right hand, bottom line left hand, one arc per throw. Grey arcs are throws still to come.</p>
+  </div>
+  <div class="card side">
+    <div class="row" role="group" aria-label="Mode" style="margin-bottom:10px"><button data-mode="pattern" class="on" aria-pressed="true">Pattern</button><button data-mode="live" aria-pressed="false">Juggle it yourself</button></div>
+    <div id="patternSide">
+      <h3>Throws</h3>
+      <div class="row" style="flex-wrap:nowrap"><input type="text" id="ss" value="3" aria-label="Siteswap" autocomplete="off" spellcheck="false" inputmode="text"><button id="go">Juggle</button></div>
+      <p class="msg" id="verdict" aria-live="polite"></p>
+      <h3>Try</h3>
+      <div class="row" id="presets">
+        <button class="chip" data-p="3">3</button><button class="chip" data-p="441">441</button><button class="chip" data-p="531">531</button><button class="chip" data-p="51">51</button><button class="chip" data-p="423">423</button><button class="chip" data-p="52512">52512</button><button class="chip" data-p="4">4</button><button class="chip" data-p="744">744</button><button class="chip" data-p="97531">97531</button><button class="chip" data-p="55500">55500</button><button class="chip" data-p="513">513</button><button class="chip" data-p="532">532</button>
+      </div>
+      <h3>Swap two landings</h3>
+      <div class="row" id="chips"></div>
+      <p class="note" id="swapMsg"></p>
+    </div>
+    <div id="liveSide" hidden>
+      <h3>Next throw</h3>
+      <div id="throwBtns" role="group" aria-label="Throws"></div>
+      <p class="note" id="queue"></p>
+      <p class="msg bad" id="liveMsg" aria-live="polite" style="min-height:1.4em"></p>
+      <div class="row"><label>Balls <select id="liveB"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><label>Highest throw <select id="liveH"></select></label><button id="clearQ">Clear</button></div>
+      <p class="note">Tap a number or type it on the keyboard. Greyed-out throws would land on another ball. If you do nothing, the juggler throws to the lowest free beat, which always finds its way back to the plain cascade.</p>
+    </div>
+    <h3>Balls on their way, beat by beat</h3>
+    <div class="slots" id="slots" aria-label="Which of the coming beats already have a ball arriving"></div>
+    <p class="note" style="margin-top:2px">The circled one arrives on the next beat. Empty circles are beats a throw could land on.</p>
+    <h3>Tempo <span id="speedV"></span> beats a second</h3>
+    <input type="range" id="speed" min="0.6" max="5" step="0.1" value="2.6" aria-label="Beats per second">
+    <h3>Hold each ball for <span id="dwellV"></span> of a hand’s cycle</h3>
+    <input type="range" id="dwell" min="0.5" max="1.6" step="0.05" value="1.2" aria-label="Dwell time">
+    <div class="row" style="margin-top:8px"><button id="pause" aria-pressed="false">Pause</button><button id="sound" aria-pressed="false">Sound off</button></div>
+  </div>
+</div>
+
+<div class="prose">
+<p>Read the numbers as beats, not as heights. A <code>3</code> is thrown again three beats later; in a three-ball cascade that is exactly when it comes round. Since hands alternate, an odd number lands in the other hand and an even number comes back to the same one, which is why <code>4</code> is two separate fountains, one per hand. A <code>2</code> is a ball simply held for a beat, a <code>1</code> is a quick pass straight across, and a <code>0</code> is an empty hand going through the motion.</p>
+<p>Height follows from time. A ball in the air for twice as long goes four times as high, because a fall from rest covers a distance that grows with the square of the time. So the <code>5</code> in <code>531</code> isn’t a bit higher than a <code>3</code>; with the stage’s starting hold it goes more than four times as high. Within each pattern the heights here are to scale.</p>
+</div>
+
+<h2>Which strings work</h2>
+<div class="prose">
+<p>Two things can go wrong. The first is counting: over one turn of the pattern, every ball is thrown once per visit, so adding up the throws counts the beats each ball spends in the cycle, and dividing by the length gives the number of balls. <code>531</code> averages 3, so it is a three-ball trick. <code>532</code> averages 3⅓, and nobody juggles a third of a ball.<sup><a href="#r1">1</a></sup></p>
+<p>The second is collisions. Write down the beat each throw lands on: throw number <i>i</i> with value <i>t</i> lands on beat <i>i</i> + <i>t</i>, and since the pattern repeats, only the remainder after dividing by its length matters. For <code>531</code> that gives 0+5, 1+3, 2+1 = 5, 4, 3, which leave remainders 2, 1, 0: every beat gets exactly one ball. For <code>513</code> it gives 5, 2, 5: remainders 2, 2, 2. Three balls arrive together on one beat and the other two beats have nothing to throw. A string is jugglable exactly when no two remainders match.<sup><a href="#r1">1</a>,<a href="#r2">2</a></sup> Type <code>513</code> above and the ladder marks the pile-up.</p>
+<p>The name comes from a move. Take two throws and make each land where the other one did: the earlier one has to fly longer by the gap between them and the later one shorter by the same amount. The arrivals don’t change, so the result is always a valid pattern with the same number of balls. Swap the first two throws of <code>333</code> and you get <code>423</code>; swap the first and last of <code>333</code> and you get <code>531</code>. Try it with the buttons under “Swap two landings”: that is the <i>site swap</i>.</p>
+</div>
+
+<h2 id="live">Juggle it yourself</h2>
+<div class="prose">
+<p>Press <b>Juggle it yourself</b> at the top of the panel (or the button below), then choose each throw as it comes. The row of circles is all the juggler needs to remember: which of the coming beats already have a ball on its way. Jugglers call that the <i>state</i>. A throw of <i>t</i> needs beat <i>t</i> to be empty, so each state allows only some throws, and each throw moves you to a new state. Draw every state and every throw between them and you get the map below. Every pattern there is, is a loop on this map; whenever you come back to a state you were in, the page tells you which pattern you just made.</p>
+</div>
+<div class="row"><button id="goLive">Start juggling it yourself</button></div>
+<div class="card pic" id="graphCard" hidden style="max-width:640px;margin:16px auto 0">
+  <canvas id="graph" aria-label="State diagram: every way to place the balls in the coming beats, around a circle. The plain cascade's state is at the top. The current state is outlined, with its possible throws labelled."></canvas>
+  <p class="note" style="padding:0 6px" id="foundMsg">Leave the plain cascade and come back to see what you made.</p>
+  <div class="row" id="found" style="padding:0 6px 6px"></div>
+</div>
+
+<h2>How many tricks are there?</h2>
+<div class="prose">
+<p>In 1994 Joe Buhler, David Eisenbud, Ron Graham and Colin Wright counted them.<sup><a href="#r2">2</a></sup> With throws allowed to be any height, the number of patterns of length <i>n</i> with exactly <i>b</i> balls is</p>
+<p class="formula">(<i>b</i> + 1)<sup><i>n</i></sup> − <i>b</i><sup><i>n</i></sup></p>
+<p>where <code>531</code>, <code>315</code> and <code>153</code> count separately, because they start in different places. Their proof sorts the patterns by the way they shuffle landing beats, a permutation, and counts each kind using that permutation’s “drops”. The table below shows the formula; the button tries every possible string of throws for each cell and counts the ones that pass the collision test.</p>
+</div>
+<div class="card side">
+  <div class="scroll"><table id="count"></table></div>
+  <div class="row"><button id="verify">Check every cell by search</button></div>
+  <p class="msg" id="verifyMsg" aria-live="polite"></p>
+</div>
+
+<h3 style="font:600 20px Fraunces,Georgia,serif;margin:28px 0 6px">Find them all</h3>
+<div class="card side">
+  <div class="two" style="margin:0">
+    <label>Balls <input type="range" id="fb" min="1" max="7" value="3"></label>
+    <label>Length <input type="range" id="fn" min="1" max="6" value="3"></label>
+  </div>
+  <label>Highest throw: <b id="fhV"></b> <input type="range" id="fh" min="1" max="12" value="5"></label>
+  <p class="note" id="fMsg"></p>
+  <div id="flist"></div>
+</div>
+
+<h2>Shannon’s rule</h2>
+<div class="prose">
+<p>Claude Shannon, who founded information theory, also built juggling machines and wrote a short paper called <i>Scientific Aspects of Juggling</i>, collected with his other papers in 1993.<sup><a href="#r3">3</a>,<a href="#r4">4</a></sup> In it is a theorem about any uniform juggle: if <i>F</i> is how long a ball flies, <i>D</i> how long a hand holds it (the dwell), and <i>V</i> how long a hand is empty, then with <i>B</i> balls and <i>H</i> hands</p>
+<p class="formula">(<i>F</i> + <i>D</i>) / (<i>V</i> + <i>D</i>) = <i>B</i> / <i>H</i></p>
+<p>The reasoning is a bit of bookkeeping. One ball goes round in <i>F</i> + <i>D</i>; one hand goes round in <i>V</i> + <i>D</i>. In a steady juggle the number of catches per second has to be the same whether you count balls or hands. Here it is for the three-ball cascade on the stage, in beats. Move the hold slider above and watch both sides stay equal: a juggler who holds longer must throw higher or have empty hands for less time.</p>
+</div>
+<div class="card side">
+  <canvas id="shBar" aria-label="Two bars: one hand's cycle, held then empty, and one ball's cycle, held then flying."></canvas>
+  <table class="sh" style="width:100%">
+    <tr><td>Hand holds the ball, <i>D</i> (beats)</td><td id="shD"></td></tr>
+    <tr><td>Ball flies, <i>F</i> = 3 − <i>D</i></td><td id="shF"></td></tr>
+    <tr><td>Hand is empty, <i>V</i> = 2 − <i>D</i></td><td id="shV"></td></tr>
+    <tr><td>(<i>F</i> + <i>D</i>) / (<i>V</i> + <i>D</i>)</td><td id="shL"></td></tr>
+    <tr><td><i>B</i> / <i>H</i></td><td id="shR"></td></tr>
+    <tr><td>Share of each hand’s cycle spent holding</td><td id="shRatio"></td></tr>
+  </table>
+</div>
+
+<div class="aside prose">
+<p>Why I made this: I like notations that turn out to be smarter than the people who invented them meant. Siteswap was a way to write tricks down, yet in its first year one of its inventors was already generating tricks with a program,<sup><a href="#r1">1</a></sup> and nine years later it gave a clean counting formula. The thing I enjoyed building most was the live mode, where you can feel the state diagram in your hands: try leaving the cascade with a <code>5</code> and finding your own way home.</p>
+</div>
+
+<footer>
+<p>Sources</p>
+<ol>
+<li id="r1"><a href="https://en.wikipedia.org/wiki/Siteswap">Siteswap</a>, Wikipedia: history (Klimek 1981; Tiemann, Hamkins and Magnusson at Caltech and Day, Wright and Chalcraft in Cambridge, 1985), the average theorem, and the landing test.</li>
+<li id="r2">J. Buhler, D. Eisenbud, R. Graham and C. Wright, <a href="https://www.cecm.sfu.ca/organics/papers/buhler/paper/html/paper.html">“Juggling Drops and Descents”</a>, <i>American Mathematical Monthly</i> 101 (1994), 507–519 (journal details from <a href="https://mathworld.wolfram.com/Juggling.html">MathWorld</a>). The table on this page is checked against the formula by exhaustive search in <code>siteswap.js</code>.</li>
+<li id="r3">C. E. Shannon, “Scientific Aspects of Juggling”, in <i>Claude Elwood Shannon: Collected Papers</i>, ed. N. J. A. Sloane and A. D. Wyner, IEEE Press, 1993; statement as given by <a href="https://ccom.uprrp.edu/~humberto/shannons-juggling-theorem.html">H. Ortiz-Zuazaga</a>.</li>
+<li id="r4"><a href="https://cs.stanford.edu/people/eroberts/courses/soco/projects/1999-00/information-theory/juggling.html">Claude Shannon and juggling</a>, Stanford CS student project (1999–2000): Shannon’s juggling machines and his 1982 article in <i>Juggler’s World</i>.</li>
+</ol>
+<p>The stage’s juggler is a simplification: hands move on a fixed loop and every pattern is thrown at the same tempo. Real jugglers change both.</p>
+</footer>
+</main>
+<script src="siteswap.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

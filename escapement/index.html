@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Half a tooth at a time</title>
+<meta name="claude:search" content="Escapements, the part of a clock that ticks: verge and foliot (about 1300), Huygens's verge pendulum (1656), the recoil anchor (Wadham College clock 1670, Clement) and the deadbeat (Towneley, Tompion, Graham). Each runs live from its pallet shapes: a weight drives the wheel, a tooth pushes a pallet, slides off, drops and is caught. Change the weight and see how much each clock's rate changes, from hours a day to seconds; recoil, dead locking, circular error and escapement error explained.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1ede4,#11161b);--ink:light-dark(#1d1b17,#e9e6df);--mute:light-dark(#655d50,#9ea6ad);--line:light-dark(#d9cfbd,#283039);--card:light-dark(#faf7f0,#171d24);
+--ground:light-dark(#ebe4d4,#151b21);--grid:light-dark(#cbbfa6,#2b3640);--brass:light-dark(#a0792a,#d6a94a);--steel:light-dark(#56616b,#9fb0bd);--acc:light-dark(#b0431f,#f07a4a);
+--c-foliot:light-dark(#8a5a1c,#e0a457);--c-verge:light-dark(#b0431f,#f07a4a);--c-anchor:light-dark(#2a6f97,#6fb4dc);--c-deadbeat:light-dark(#2f7d4a,#62c385)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,58px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:52px 0 10px}
+h3.t{font:600 20px/1.3 Fraunces,Georgia,serif;margin:26px 0 4px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch;font-size:18px}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;margin:18px 0}
+@media(max-width:840px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.pic{padding:10px;position:relative}
+canvas{display:block;width:100%;border-radius:10px;touch-action:manipulation}
+#mech{aspect-ratio:960/700;background:var(--ground)}
+#rates{aspect-ratio:16/9}
+#circ{aspect-ratio:16/7}
+.side{padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.esc{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.esc button{font-size:14px;line-height:1.2;padding:6px 8px;text-align:left}
+.esc button small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.esc button.on small{color:inherit;opacity:.8}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+label{font-size:15px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+label b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.read{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-variant-numeric:tabular-nums}
+.read dt{color:var(--mute)}.read dd{margin:0;text-align:right;font-weight:600}
+.big{font:600 28px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;margin:2px 0}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--mute);margin:6px 4px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px;margin:10px 0}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13.5px}
+td.n{text-align:right;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+footer{max-width:68ch;margin-top:56px;font-size:14.5px;color:var(--mute)}
+footer ol{padding-left:22px}
+footer li{margin:6px 0}
+sup a{text-decoration:none;color:var(--acc)}
+.theme{position:fixed;right:12px;top:10px;min-height:36px;font-size:13px;background:var(--card)}
+#probe{position:absolute;width:0;height:0;overflow:hidden}
+</style>
+</head>
+<body>
+<button class="theme" id="theme" aria-label="Switch light or dark">◐</button>
+<div id="probe" aria-hidden="true"></div>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Half a tooth at a time</h1>
+<p class="lede">A clock is a falling weight that is only allowed to fall in tiny steps. The part that hands out the steps is the escapement: a toothed wheel pushes on a swinging thing, slips off, and is caught again a moment later. That catch is the tick. Below are four escapements from four centuries, each running live from the shape of its parts. Change the weight and see how much each one cares.</p>
+
+<div class="stage">
+  <div class="card pic">
+    <canvas id="mech" width="960" height="700" aria-label="The escapement running: the wheel, the pallets and the pendulum or foliot."></canvas>
+  </div>
+  <div class="card side">
+    <h3>Escapement</h3>
+    <div class="esc" id="escs">
+      <button data-k="foliot">Verge and foliot<small>about 1300</small></button>
+      <button data-k="verge">Verge pendulum<small>Huygens, 1656</small></button>
+      <button data-k="anchor">Recoil anchor<small>about 1670</small></button>
+      <button data-k="deadbeat">Deadbeat<small>1675 / 1715</small></button>
+    </div>
+    <h3>Driving weight</h3>
+    <label for="weight">Weight <b id="wv">× 1.00</b></label>
+    <input id="weight" type="range" min="0" max="10" step="1" value="5">
+    <p class="note" id="wnote">The clock was set right at × 1.</p>
+    <h3>This clock now</h3>
+    <div class="big" id="rate">0 s a day</div>
+    <dl class="read">
+      <dt>Swing</dt><dd id="amp">–</dd>
+      <dt>Beat (one way)</dt><dd id="beat">–</dd>
+      <dt>Wheel recoil per tick</dt><dd id="recoil">–</dd>
+    </dl>
+    <h3>Watch</h3>
+    <div class="row">
+      <button id="speed" aria-label="Playback speed">Speed 1×</button>
+      <button id="sound" aria-pressed="false">Sound off</button>
+    </div>
+  </div>
+</div>
+
+<div class="prose">
+<p>Everything in the picture is a consequence of the shapes. I drew each pair of pallets, gave the wheel a steady push, and let the program find, at every half-millisecond, how far forward the wheel can turn before a tooth tip meets a pallet face. The push of that tooth, with a little friction, is the only thing that keeps the pendulum swinging. Recoil (the wheel shoved backwards), dead locking (the wheel held still) and the drop (the free jump that makes the sound) aren't programmed in. They happen because of where the faces are.</p>
+</div>
+
+<h2>What the weight does</h2>
+<div class="prose">
+<p>A clock is set right with one driving force. Then the oil thickens, the gears wear, a spring unwinds. Each clock below was set right at × 1, then given a lighter or heavier weight and left until its swing settled. Each panel shows how much it then gains (up) or loses (down) in a day. Look at the units: hours, minutes, seconds.</p>
+</div>
+<div class="card pic">
+  <canvas id="rates" width="960" height="540" aria-label="Seconds gained or lost per day against the driving weight, for the four escapements."></canvas>
+  </div>
+<div class="prose">
+<p>Halve or double the weight and the foliot clock is out by four or five <em>hours</em> a day. It has nothing of its own to keep time with: the wheel pushes the foliot to and fro, so a harder push simply makes it swing faster. The verge pendulum is out by one to seven minutes, the two anchor clocks by a few seconds. That's the history of clockmaking in one chart: each new escapement took a factor of forty or more out of the clock's dependence on how hard it's driven.</p>
+<p>Two things surprised me. The verge pendulum doesn't change steadily: with a little less weight it gains slightly, then with much less it loses. And in my model the deadbeat is not much better than the recoil anchor at this particular test: one loses 5 seconds a day at double weight, the other gains 7. The table and the next section show why.</p>
+</div>
+
+<h2>Why the swing matters</h2>
+<div class="prose">
+<p>A pendulum is only a perfect clock when its swing is tiny. A wider swing takes longer, and the extra time grows with the square of the swing: at 2° each side it's about 0.008% (7 seconds a day), at 40° about 3% (45 minutes a day). This is called circular error. It wouldn't matter if the swing never changed, but the swing is set by the weight, so a heavier weight means a wider, slower swing. The verge needed the pendulum to swing through 80° to 100° to clear its pallets, which is why it was so sensitive. The anchor's real gift was a swing of 4° to 6°.<sup><a href="#s2">2</a></sup></p>
+</div>
+<div class="card pic">
+  <canvas id="circ" width="960" height="420" aria-label="How much longer a pendulum's swing takes as the swing widens, with each escapement's swing marked."></canvas>
+</div>
+<div class="prose">
+<p>Circular error isn't the whole story. The escapement also pushes on the pendulum while it swings, and where it pushes matters. George Airy showed in the 1820s that an impulse given symmetrically about the bottom of the swing doesn't change the period of an ideal oscillator.<sup><a href="#s4">4</a></sup> Anything else does, and the change is called escapement error. The table below splits each pendulum clock's change at double weight into the two parts: the circular error of its wider swing, worked out from the exact pendulum formula, and whatever is left, which is the escapement.</p>
+</div>
+
+<div class="tablewrap"><table id="tab"></table></div>
+<div class="prose">
+<p>The recoil escapements push back. Once a tooth has landed, the pallet drives it backwards for the rest of the swing, and the wheel pushes back on the pendulum, toward the middle. That works like a stiffer spring, so a heavier weight makes the pendulum swing faster. At the same time, the wider swing makes it slower. In my verge at double weight, the wider swing loses about 42 minutes a day and the push-back gains about 34 of them back. That's why its curve wanders instead of falling steadily. In my anchor the push-back wins by about 7 seconds a day.</p>
+<p>The deadbeat holds the wheel still on faces that are arcs around the pivot. It only pushes near the bottom of the swing, so its escapement error is small (one to three seconds a day here). What's left is almost all circular error. Its friction on the locking faces is a small loss, not a push in either direction.</p>
+<p>So in this test the deadbeat is good because it is predictable, not because its number is the smallest. A recoil escapement's luck depends on the exact shapes of its pallets, and they wear. Wikipedia mentions the claim, from Rawlings, that a carefully adjusted anchor with polished pallets can be as accurate as a deadbeat.<sup><a href="#s2">2</a></sup> My numbers don't contradict that.</p>
+</div>
+
+<h2>Four ways to let go</h2>
+<div class="prose">
+<h3 class="t">Verge and foliot, about 1300</h3>
+<p>The first mechanical clocks appear in Europe in the late 13th century. A crown wheel, with teeth sticking out sideways like a crown, turns past a vertical rod called the verge. Two small flags on the verge, called pallets, take turns blocking a tooth at the top and a tooth at the bottom. On top sits the foliot: a bar with two weights, with no spring and no pendulum, just inertia. The wheel pushes it one way until a tooth slips off a pallet, and then the other pallet catches a tooth on the far side and pushes it back. Its speed depends entirely on how hard the wheel pushes, so the clock runs fast or slow as the drive changes. Early ones are thought to have been out by an hour or more a day; the best of the 1600s by about a quarter of an hour.<sup><a href="#s1">1</a></sup> The crown wheel needs an odd number of teeth, or both pallets meet a tooth at once and it jams.<sup><a href="#s1">1</a></sup> Mine has fifteen.</p>
+<h3 class="t">Verge pendulum, 1656</h3>
+<p>On Christmas Day 1656 Christiaan Huygens hung a pendulum on the verge in place of the foliot, and Salomon Coster in The Hague built the clocks. Now gravity sets the rhythm and the wheel only tops it up. Clocks went from being out by about fifteen minutes a day to about fifteen seconds.<sup><a href="#s3">3</a></sup> But the verge still needs a wide swing, and a wide swing isn't isochronous.</p>
+<h3 class="t">Recoil anchor, about 1670</h3>
+<p>The anchor turns in the same plane as the escape wheel, so the swing can be small. The oldest known anchor clock is at Wadham College, Oxford (1670, probably by Joseph Knibb), and William Clement popularised it in longcase clocks from about 1680. Robert Hooke's claim to it rests on one book from 1696 and is now doubted.<sup><a href="#s2">2</a></sup> The anchor's flat pallets still drive the wheel backwards after each catch. You can see it in the seconds hand, which steps forward and then shudders back a little.</p>
+<h3 class="t">Deadbeat, 1675 and 1715</h3>
+<p>The deadbeat's pallets have locking faces that are arcs centred on the anchor's pivot, so while a tooth rests on one, the wheel can't move at all: the seconds hand lands and stops "dead". Richard Towneley designed it, Thomas Tompion built it into the Greenwich Observatory's regulators of 1676, and George Graham made it standard from about 1715.<sup><a href="#s2">2</a></sup> By the middle of the 18th century, precision pendulum clocks kept time to a few seconds a week.<sup><a href="#s3">3</a></sup></p>
+</div>
+
+<h2>What the model leaves out</h2>
+<div class="prose">
+<p>The wheel and the train of gears behind it have no inertia here, so the drop is instant and a landing tooth doesn't jolt the pendulum. Real impacts waste energy and are part of why a verge is so rough. Friction is a single coefficient (0.15 for the verge, 0.12 for the anchors) and there's no oil, wear or temperature. The pallet shapes are my own: generic designs built by the usual constructions (the anchor spans 7½ teeth of a 30-tooth wheel, its arms tangent to the wheel<sup><a href="#s2">2</a></sup>), not measured from any one clock. I tuned the verge's flag length, angle and offset by a search for a geometry that ticks cleanly. The pendulum is a seconds pendulum (2 seconds a full swing, about a metre long), and I chose its losses myself. The foliot's damping in particular is a guess, so take its numbers as "hours", not as a measurement. The swing of the high-quality pendulums takes over half an hour to settle after a weight change, so the page jumps straight to the settled swing, which a separate program found for each weight (<code>tools/sweep.js</code>). The rates in the chart are steady-state numbers from that program; the swing and beat on the right are measured live. The anchor clocks' numbers change by less than 0.01 s a day when the time step is halved. The verge's don't: its period tends to snap to a whole number of time steps, so I ran it with quarter-millisecond steps, and its numbers are good to about ±10 s a day. That's fine against minutes, but don't read anything into its smallest wiggles.</p>
+</div>
+
+<footer>
+<h2 style="font-size:22px">Sources</h2>
+<ol>
+<li id="s1">Wikipedia, <a href="https://en.wikipedia.org/wiki/Verge_escapement">Verge escapement</a>: dates (Dunstable 1283, Milan 1335), accuracy estimates for foliot clocks, swing of 80–100°, odd number of crown-wheel teeth, drive force and the fusee.</li>
+<li id="s2">Wikipedia, <a href="https://en.wikipedia.org/wiki/Anchor_escapement">Anchor escapement</a>: Wadham College clock (1670), Clement, the Hooke claim (Derham 1696), swing of 4–6°, 7½ teeth of 30, recoil seen in the seconds hand; deadbeat by Towneley, Tompion (1676) and Graham (1715); Rawlings on well-adjusted anchors.</li>
+<li id="s3">Wikipedia, <a href="https://en.wikipedia.org/wiki/Pendulum_clock">Pendulum clock</a>: Huygens, 25 December 1656, Coster; 15 minutes to 15 seconds a day; a few seconds a week by the mid-18th century; circular error.</li>
+<li id="s4">Wikipedia, <a href="https://en.wikipedia.org/wiki/Escapement">Escapement</a>: Airy's result that an impulse symmetrical about the centre of swing leaves an ideal oscillator isochronous. P. Hoyng, <a href="https://arxiv.org/abs/1501.03673">Dynamics and performance of clock pendulums</a> (arXiv 1501.03673), for the rate equation with its circular error (−λ²/16) and escapement error terms.</li>
+</ol>
+<p>Code: <code>esc.js</code> holds the geometry and the simulation and runs under Node; <code>tools/steady.js</code> and <code>tools/sweep.js</code> made the chart's numbers.</p>
+</footer>
+</main>
+<script src="esc.js"></script>
+<script src="sweep.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

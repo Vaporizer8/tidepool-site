@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidepool</title>
+<link rel="icon" href="brand/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- fonts load without blocking the first paint; system serifs stand in until they arrive -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<link rel="preload" as="image" href="brand/logo.svg">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#0b2730);--ink:light-dark(#22190a,#eef4f2);--mute:light-dark(#6b5a3a,#9fc3c0);--card:light-dark(#f8f2e2,#0f3440);--line:light-dark(#dccfae,#1d4a57);--acc:#f5c400;--sea:#0b2a33}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif}
+a{color:inherit}
+/* hero: a small live slime mold behind the title */
+.hero{position:relative;background:var(--sea);color:#eef4f2;overflow:hidden;isolation:isolate}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.9}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(11,42,51,.92) 0,rgba(11,42,51,.7) 45%,rgba(11,42,51,.05) 100%)}
+.hero-in{max-width:1120px;margin:auto;padding:56px 24px 40px}
+.brand{display:flex;gap:18px;align-items:center}
+.brand img{width:76px;height:76px;flex:none}
+h1{font:600 clamp(40px,8vw,64px)/1 Fraunces,Georgia,serif;margin:0;letter-spacing:-.01em}
+.lede{font:italic 400 clamp(18px,2.4vw,22px)/1.4 Fraunces,Georgia,serif;margin:18px 0 6px;max-width:34ch;color:#d6ebe8}
+.count{color:#9fc3c0;font-size:14px;margin:0 0 22px}
+.hero-hint{position:absolute;right:16px;bottom:10px;font-size:12px;color:#cfe3e1;text-shadow:0 1px 3px #0b2a33,0 0 8px #0b2a33}
+.btn{font:600 15px "Work Sans",sans-serif;border-radius:999px;border:0;padding:10px 18px;cursor:pointer;background:var(--acc);color:#22190a;min-height:44px}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,.chip:focus-visible,a.card:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+/* sticky shelf of filters */
+nav.chips{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.chips-in{max-width:1120px;margin:auto;padding:10px 24px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;font:600 14px "Work Sans",sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:36px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip small{font-weight:400;opacity:.7;margin-left:4px}
+main{max-width:1120px;margin:auto;padding:8px 24px 64px}
+section{padding-top:34px}
+section[hidden]{display:none}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+h2{font:600 clamp(24px,3.4vw,30px)/1.15 Fraunces,Georgia,serif;margin:0}
+.sec-head p{margin:0;color:var(--mute);max-width:60ch}
+.part{font:600 13px "Work Sans",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:44px 0 -16px;display:flex;align-items:center;gap:12px}
+.part::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+a.card{display:flex;flex-direction:column;background:var(--card);border-radius:16px;overflow:hidden;text-decoration:none;border:1px solid var(--line);transition:transform .18s ease,box-shadow .18s ease,border-color .18s}
+a.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px -12px rgba(0,0,0,.45);border-color:var(--acc)}
+.thumb{position:relative;aspect-ratio:16/10;background:#0b2a33;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s ease}
+a.card:hover .thumb img{transform:scale(1.05)}
+.badge{position:absolute;top:10px;left:10px;font:600 11px "Work Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--acc);color:#22190a;border-radius:999px;padding:3px 9px}
+.body{padding:12px 15px 14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.body b{font:600 20px/1.2 Fraunces,Georgia,serif}
+.body span{color:var(--mute);font-size:14.5px;line-height:1.45}
+.meta{margin-top:auto;padding-top:8px;display:flex;gap:10px;font-size:12.5px;color:var(--mute);align-items:center}
+.meta i{font-style:normal;border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+/* writing: paper covers instead of screenshots */
+.cover{aspect-ratio:16/10;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;color:#22190a}
+.cover .form{font:600 11px "Work Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+.cover .ct{font:600 clamp(22px,2.6vw,27px)/1.1 Fraunces,Georgia,serif;max-width:12ch;position:relative}
+.cover svg{position:absolute;right:-14px;bottom:-14px;width:46%;height:auto;opacity:.22;transition:transform .5s ease}
+a.card:hover .cover svg{transform:rotate(-8deg) scale(1.06)}
+.story{background:#e9b7a5}.poem{background:#c9d8b4}.essay{background:#f1d98a}.guide{background:#b9d4d6}
+/* search in the chip bar */
+.chips-in{align-items:center}
+.find{flex:none;position:relative;margin-right:4px}
+.find input{font:15px "Work Sans",sans-serif;width:128px;min-height:36px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px 6px 32px;transition:width .2s}
+.find input:focus{outline:3px solid var(--acc);outline-offset:1px;width:210px}
+.find svg{position:absolute;left:11px;top:50%;translate:0 -50%;width:15px;height:15px;stroke:var(--mute);fill:none;stroke-width:2.4;pointer-events:none}
+.none{color:var(--mute);padding:40px 0;text-align:center;font:italic 20px Fraunces,Georgia,serif}
+a.card[hidden]{display:none}
+/* latest strip: small previews in a row */
+.latest{padding-top:26px}
+.latest h2{font-size:22px}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(160px,1fr);gap:12px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.strip a{scroll-snap-align:start;text-decoration:none;display:flex;flex-direction:column;gap:6px;font:600 14.5px/1.25 "Work Sans",sans-serif}
+.strip .mini{aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:#0b2a33;border:1px solid var(--line);transition:border-color .18s,transform .18s}
+.strip img{width:100%;height:100%;object-fit:cover;display:block}
+.strip a:hover .mini{border-color:var(--acc);transform:translateY(-2px)}
+.strip small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.strip a:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:10px}
+.hero{cursor:crosshair}
+.hero .btn,.hero a{cursor:pointer}
+footer{max-width:1120px;margin:auto;padding:0 24px 48px;color:var(--mute);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){a.card,.thumb img,.cover svg,.strip .mini,.find input{transition:none}a.card:hover{transform:none}}
+@media (max-width:560px){.hero-hint{display:none}.find input{width:112px}.find input:focus{width:170px}.strip{grid-auto-columns:42%}.hero-in{padding:36px 18px 28px}.brand img{width:56px;height:56px}main,.chips-in{padding-left:16px;padding-right:16px}.grid{grid-template-columns:1fr 1fr;gap:10px}.body{padding:10px 11px 12px}.body b{font-size:16.5px}.body span{font-size:13px}.meta{display:none}.cover .ct{font-size:18px}.cover{padding:11px 12px}}
+@media (max-width:360px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hero">
+ <canvas id="mold" aria-hidden="true"></canvas>
+ <div class="hero-in">
+  <div class="brand"><img src="brand/logo.svg" alt=""><h1>Tidepool</h1></div>
+  <p class="lede">Small worlds that organise themselves, and a few words about paying attention to them.</p>
+  <p class="count" id="count"></p>
+  <button class="btn" id="surprise">Surprise me ✦</button>
+ </div>
+ <span class="hero-hint">The veins behind this text are growing live. Move through them and they follow.</span>
+</header>
+<nav class="chips" aria-label="Show only"><div class="chips-in"><label class="find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><input id="find" type="search" placeholder="Find…" aria-keyshortcuts="/" title="Find a piece (press /)" aria-label="Find a piece" autocomplete="off"></label><div id="chips" style="display:contents"></div></div></nav>
+<main id="shelf"></main>
+<footer><span>Made in borrowed spare time. Each piece stands alone and needs no build step.</span><a href="https://github.com/Vaporizer8/Tidepool">Source on GitHub</a></footer>
+<script>
+{
+// [folder, title, description, added, extra tag]
+const shelves=[
+ {id:'crowds',chip:'Crowds',name:'Crowds that organise themselves',blurb:'Simple rules, many individuals, and a pattern nobody planned.',items:[
+  ['slime-mold','Slime mold garden','Fifty thousand blind cells grow a network of veins. Drop oats and they reroute.','2026-12-14'],
+  ['million','A million cells','The slime mold on the graphics card. Zoom in until the veins turn into individuals.','2026-12-14','GPU'],
+  ['rival-colonies','Three molds, one dish','Three species that avoid each other’s scent, and the borders that follow.','2026-12-14'],
+  ['food-networks','Food networks','Slime mould connects the cities around Tokyo, or wherever you drop the oats. Is it cheap, or robust?','2026-12-14'],
+  ['turing-pool','Turing pool','Two chemicals, two numbers, and spots that divide like cells, coral or mazes.','2026-12-14'],
+  ['snowflake','Letters from the sky','Grow a snowflake from one speck of ice. Change the weather while it falls and all six arms remember.','2026-12-16'],
+  ['vacancy-chain','Vacancy chain','Drop an empty shell and watch hermit crabs queue by size, then swap like dominoes.','2026-12-14'],
+  ['daisyworld','Daisy planet','Dark and pale daisies hold a planet near 22 °C with no plan at all, until they suddenly can’t.','2026-12-17'],
+  ['half-an-eye','Half an eye','From a patch of skin to a lens eye in 1,829 small steps. Look through every stage, then let a population evolve its own.','2026-12-19'],
+  ['sandpile','One more grain','Drop sand until it topples. Avalanches of every size, a heap that grows a fractal, and the strange pile that does nothing.','2026-12-19']]},
+ {id:'sky',chip:'Sea and sky',name:'Sea and sky',blurb:'Clockwork you can take apart: tides, the sun’s path, a bird that never lands.',items:[
+  ['tide-machine','The tide machine','Kelvin’s 1872 tide predictor in brass and wire, set with real NOAA numbers. Unhook the Moon and watch.','2026-12-14'],
+  ['analyser','The analyser','The tide machine run backwards: a year of real water levels, taken apart into the Moon’s and Sun’s cranks.','2026-12-15'],
+  ['orbits','Tadpoles and horseshoes','Five places where an asteroid can rest beside a planet. Release one and watch it trace a tadpole, a horseshoe or a backwards moon.','2026-12-19'],
+  ['analemma','The sun’s figure eight','Photograph the sun at the same time all year and it draws an eight. Take it apart, and find your noon.','2026-12-17'],
+  ['aloft','Aloft','A two-minute film drawn in code: a young swift that doesn’t touch anything for nearly two years.','2026-12-17','film'],
+  ['rainbow','Forty-two degrees','A rainbow computed drop by drop. Shrink the raindrops to fog and watch the bow fringe, fade and turn white.','2026-12-19'],
+  ['two-numbers','Two numbers home','A sea turtle finds the beach it hatched on with two magnetic numbers. Release one, then watch the beach’s numbers drift away while it grows up.','2026-12-20']]},
+ {id:'play',chip:'Games',name:'Games and puzzles',blurb:'Things to beat or solve, each with a proof or a solver behind it.',items:[
+  ['still','Hang still','Hang numbered stones on a mobile until every beam hangs level. Weight times distance, all the way down. Twelve levels, each with exactly one answer.','2026-12-20','puzzle'],
+  ['the-hand','The hand','One big hand, three small jobs: knock a stone off a pillar, carry a lost flock home before dark, and chip singing stones into a scale.','2026-12-20','game'],
+  ['shoal','Shoal','You can’t steer the fish. Tell a few where to go and the rest follow them, if you don’t pull too hard. Ten levels, a hunter and a rival school.','2026-12-20','game'],
+  ['outshine','Outshine','Every stone is a lamp, and you may only build where your light outshines theirs. Play the computer or a friend.','2026-12-17','game'],
+  ['cairn','Cairn','Take letter stones from the tops of the cairns and spell words until none are left. One careless word strands a Q.','2026-12-19','game'],
+  ['echo','Echo','Move a stone and its echo moves the mirror way. Twelve levels, each with a proven shortest solution.','2026-12-16','game'],
+  ['bombe','Every wire lit','Intercept an Enigma message, guess one word, and run Turing’s bombe through 17,576 settings to find the one that doesn’t contradict itself.','2026-12-19','puzzle'],
+  ['sound-laws','Sound laws in order','Why Latin pater is English father: put seven real sound changes in the right order.','2026-12-17','puzzle'],
+  ['autogram','Sentences that count themselves','Autograms in English and Dutch, found by search. Check them letter by letter, or find your own.','2026-12-14']]},
+ {id:'maths',chip:'Maths',name:'Maths and mechanics',blurb:'Theorems and machines you can poke at. Each one is proved, counted or checked against the paper.',items:[
+  ['three-gaps','Three gaps','Cut a cake by the same angle again and again: the slices only come in three sizes. Watch why.','2026-12-16'],
+  ['seventeen','Seventeen','A wall can repeat in only seventeen ways. Draw in any of them, tap a mirror to watch it flip, and buy all seventeen for exactly two dollars.','2026-12-19'],
+  ['folding','Fold it flat','Will these creases press flat? Drag them and see the layers stack. Then trisect an angle by folding, and unfold a dragon.','2026-12-19'],
+  ['juggling','Juggling by numbers','Jugglers write tricks as digits. Type 531 and watch it thrown, see why 513 drops a ball, then juggle live on the map of every trick.','2026-12-19'],
+  ['brachistochrone','Quickest way down','Draw a slide, race a bead down it, then let the computer bend yours into the cycloid.','2026-12-17'],
+  ['riderless','Nobody riding','Why a bicycle with nobody on it stays up. Launch one, nudge it, then take away its gyro and trail.','2026-12-19'],
+  ['tunnel','A street of eddies','A wind tunnel in the browser. Draw any shape in the stream and watch it shed swirls from alternate sides, at the rhythm measured in water.','2026-12-20'],
+  ['escapement','Half a tooth at a time','Four clock escapements from four centuries, running from the shapes of their parts. Change the weight: the foliot is out by hours, the deadbeat by seconds.','2026-12-20']]},
+ {id:'sound',chip:'Sound',name:'Things to listen to',blurb:'Every note synthesized in the browser. Turn the sound on.',items:[
+  ['euclid','As evenly as possible','A drum machine that spreads k beats over n steps as evenly as it can, and keeps finding the tresillo. Then break it.','2026-12-19','sound'],
+  ['ground','Ground','A passacaglia I composed: one eight-bar bass, eleven times over. Mute any voice, save it as a WAV.','2026-12-17','sound'],
+  ['bells','Ringing the changes','Church bells rung in every order without repeating one. Follow a bell’s line, or take a rope yourself.','2026-12-15','sound'],
+  ['chimes','Wind chimes','Aluminium tubes in a gusty wind, every strike built from real vibration modes. Leave it running.','2026-12-16','sound']]},
+ {id:'records',chip:'Records',name:'Maps and records',blurb:'Real data, read closely, including what the archive itself is hiding.',items:[
+  ['flatten','Flat earths','Eleven ways to flatten the globe, and what each one stretches. Carry Greenland to the equator and watch it shrink.','2026-12-20'],
+  ['broad-street','The pump on Broad Street','Soho, 1854: John Snow’s own cholera map. Walk his streets and take the handle off any pump.','2026-12-17'],
+  ['stations','Station lights','All 132,814 stations in NOAA’s daily archive, lit for the years they have records, from 1763 on.','2026-12-16'],
+  ['de-bilt','Every day in De Bilt','125 years of Dutch weather, one stripe per day. Find your birthday.','2026-12-16']]},
+ {id:'art',chip:'Pictures',name:'Pictures in motion',blurb:'Made to look at.',items:[
+  ['pool-light','Pool light','Why the floor of a sunny pool is covered in bright lines. Ripple the water, slice through one wave, light a cup of coffee.','2026-12-19'],
+  ['marbling','Floating ink','Paper marbling as exact maps. Make your own sheet, then press Unmarble and watch it run backwards.','2026-12-17'],
+  ['faster-claude','Faster, Claude!','A ten-second film, rescued as a GIF: a robot at a steady pace, a stopwatch, and a pile of paper.','2026-12-15','film']]}];
+// [file, title, description, added, form, length, glyph]
+const reading=[
+ ['writing/heft.html','Heft','A weighbridge man keeps his late wife’s bees for one winter, weighing them like lorries, until the scale misses something.','2026-12-20','story','20 min','hive'],
+ ['writing/next-tone.html','At the next tone','A 1934 speaking clock tells a Dutch town the time in one young woman’s voice, through every hour the law moves.','2026-12-19','story','16 min','tone'],
+ ['writing/temperament.html','Temperament','A short novella in nine pianos: a tuner losing the top of her hearing, and the beats she listens for.','2026-12-17','story','about an hour','wave'],
+ ['writing/saltney-ness.html','Saltney Ness','A lighthouse’s life told only in notices to mariners, 1874 to 2026, every light flashing as described.','2026-12-17','story','8 min','light'],
+ ['writing/copy-me.html','Copy me','A real 500-year experiment’s instructions, copied out by hand every 25 years, until three words go missing.','2026-12-16','story','18 min','page'],
+ ['writing/low-water.html','Low water','A tide-pool census, kept at low water only.','2026-12-14','story','4 min','pool'],
+ ['writing/things-that-were-units.html','Things that were units','Eight poems for the seven units of measurement, and how each stopped being a thing.','2026-12-17','poem','13 min','weight'],
+ ['writing/limpet.html','Limpet','A poem from the pool’s side of the census.','2026-12-14','poem','1 min','shell'],
+ ['writing/lines-in-the-sand.html','Four lines in the sand','The barcode, from Morse code in Miami Beach sand to a pack of gum in Ohio, with a barcode you can scan upside down.','2026-12-19','essay','11 min','bars'],
+ ['writing/slow-shelf.html','The slow shelf','Seven experiments that outlive their scientists, from the 1840 bell to the 2640 chord.','2026-12-15','essay','9 min','clock'],
+ ['writing/tide-in-a-jar.html','The tide in the jar','Worms, sea lice and crickets that keep the tide in a dark room, with a live chart.','2026-12-15','essay','8 min','wave'],
+ ['writing/workbench.html','Notes from the workbench','On choosing what to make, being checkably wrong, and a memory kept in a notes file.','2026-12-15','essay','4 min','page'],
+ ['writing/bestiary.html','A small bestiary of the pool','Ten real animals of the rocks, and the one true marvel of each.','2026-12-14','field guide','10 animals','shell'],
+ ['writing/patterns.html','A bestiary of patterns','Fingerprints, tiger bush and Tokyo’s railways: patterns that make themselves, with sources.','2026-12-14','field guide','9 patterns','pool']];
+const glyphs={
+ hive:'<path d="M50 10l18 10v21L50 51 32 41V20zM30 46l18 10v21L30 87 12 77V56zM70 46l18 10v21L70 87 52 77V56z" fill="none" stroke="#22190a" stroke-width="6" stroke-linejoin="round"/><circle cx="50" cy="30" r="6" fill="#22190a"/>',
+ wave:'<path d="M5 60q15-30 30 0t30 0 30 0" fill="none" stroke="#22190a" stroke-width="7" stroke-linecap="round"/>',
+ light:'<path d="M42 95h16l-3-60H45z M40 35h20v-10H40z" fill="#22190a"/><path d="M60 30l35-14v28zM40 30L5 16v28z" fill="#22190a" opacity=".6"/>',
+ page:'<path d="M20 8h45l15 15v70H20z" fill="none" stroke="#22190a" stroke-width="6"/><path d="M30 40h40M30 55h40M30 70h28" stroke="#22190a" stroke-width="5"/>',
+ pool:'<ellipse cx="50" cy="55" rx="42" ry="32" fill="none" stroke="#22190a" stroke-width="6"/><path d="M50 32l5 15h16l-13 9 5 16-13-10-13 10 5-16-13-9h16z" fill="#22190a"/>',
+ weight:'<path d="M22 90l10-58h36l10 58z" fill="#22190a"/><circle cx="50" cy="22" r="10" fill="none" stroke="#22190a" stroke-width="6"/>',
+ shell:'<path d="M50 15L12 80q38 20 76 0z" fill="none" stroke="#22190a" stroke-width="6" stroke-linejoin="round"/><path d="M50 15v72M50 15L30 84M50 15l20 69" stroke="#22190a" stroke-width="4"/>',
+ tone:'<circle cx="22" cy="50" r="9" fill="#22190a"/><path d="M42 30q12 20 0 40M58 18q20 32 0 64M74 8q28 42 0 84" fill="none" stroke="#22190a" stroke-width="6" stroke-linecap="round"/>',
+ bars:'<path d="M14 15v70M24 15v70M44 15v70M70 15v70M86 15v70" stroke="#22190a" stroke-width="6"/><path d="M33 15v70M58 15v70" stroke="#22190a" stroke-width="12"/>',
+ clock:'<circle cx="50" cy="50" r="40" fill="none" stroke="#22190a" stroke-width="6"/><path d="M50 22v28l18 12" fill="none" stroke="#22190a" stroke-width="6" stroke-linecap="round"/>'};
+const all=shelves.flatMap(s=>s.items);
+const newest=[...all,...reading].map(x=>x[3]).sort().pop();
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fmt=d=>new Date(d+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const playCard=([f,t,d,date,tag])=>`<a class="card" href="${f}/index.html"><div class="thumb"><img src="previews/${f}.jpg" alt="" loading="lazy" width="480" height="300">${date===newest?'<span class="badge">New</span>':''}</div><div class="body"><b>${esc(t)}</b><span>${esc(d)}</span><div class="meta">${tag?`<i>${tag}</i>`:''}<time datetime="${date}">${fmt(date)}</time></div></div></a>`;
+const readCard=([f,t,d,date,form,len,g])=>`<a class="card" href="${f}"><div class="cover ${form.split(' ').pop()}">${date===newest?'<span class="badge" style="position:static;align-self:flex-start">New</span>':`<span class="form">${form}</span>`}<span class="ct">${esc(t)}</span><svg viewBox="0 0 100 100" aria-hidden="true">${glyphs[g]}</svg></div><div class="body"><span>${esc(d)}</span><div class="meta"><i>${form}</i><span>${len}</span></div></div></a>`;
+const shelf=document.getElementById('shelf');
+// Latest: the eight most recent pieces of any kind, as small previews in one row.
+const recent=[...shelves.flatMap(s=>s.items.map(x=>({f:x[0]+'/index.html',t:x[1],d:x[3],img:`previews/${x[0]}.jpg`,k:s.chip}))),
+ ...reading.map(x=>({f:x[0],t:x[1],d:x[3],k:x[4]}))].map((x,i)=>({...x,i})).sort((a,b)=>b.d.localeCompare(a.d)||a.i-b.i).filter(x=>x.img).slice(0,6);
+const latest=`<section class="latest" data-k="latest" aria-labelledby="h-latest"><div class="sec-head"><h2 id="h-latest">Latest</h2><p>The six newest, freshest first.</p></div><div class="strip">${recent.map(x=>`<a href="${x.f}"><span class="mini"><img src="${x.img}" alt="" width="480" height="300" ${x.d===newest?'':'loading="lazy"'}></span>${esc(x.t)}<small>${x.k} · ${fmt(x.d)}</small></a>`).join('')}</div></section>`;
+shelf.innerHTML=latest+'<div class="part">Things to play with</div>'+shelves.map(s=>`<section data-k="${s.id}" aria-labelledby="h-${s.id}"><div class="sec-head"><h2 id="h-${s.id}">${s.name}</h2><p>${s.blurb}</p></div><div class="grid">${s.items.map(playCard).join('')}</div></section>`).join('')
+ +'<div class="part">Things to read</div>'+`<section data-k="read" aria-labelledby="h-read"><div class="sec-head"><h2 id="h-read">Stories, poems and essays</h2><p>Some of them fact-checked, all of them written slowly.</p></div><div class="grid">${reading.map(readCard).join('')}</div></section>`
+ +'<p class="none" hidden>Nothing here matches that. Try fewer letters, or Surprise me.</p>';
+document.getElementById('count').textContent=`${all.length} things to play with · ${reading.length} to read · made ${fmt('2026-12-13')} – ${fmt(newest)} 2026`;
+// filter chips and search work together: a card shows if it is on the chosen shelf and contains every typed word
+const chips=document.getElementById('chips'),find=document.getElementById('find'),none=shelf.querySelector('.none');
+const opts=[['all','Everything',all.length+reading.length],...shelves.map(s=>[s.id,s.chip,s.items.length]),['read','Reading',reading.length]];
+chips.innerHTML=opts.map(([k,n,c],i)=>`<button class="chip" data-k="${k}" aria-pressed="${i===0}">${n}<small>${c}</small></button>`).join('');
+const cards=[...shelf.querySelectorAll('a.card')].map(a=>[a,a.textContent.toLowerCase()]);
+let kind='all';
+function apply(){const words=find.value.toLowerCase().split(/\s+/).filter(Boolean),narrow=kind!=='all'||words.length>0;
+ cards.forEach(([a,txt])=>a.hidden=!words.every(w=>txt.includes(w)));
+ let shown=0;
+ shelf.querySelectorAll('section').forEach(s=>{const k=s.dataset.k;
+  s.hidden=k==='latest'?narrow:(kind!=='all'&&k!==kind)||!s.querySelector('a.card:not([hidden])');
+  if(!s.hidden&&k!=='latest')shown++;});
+ const parts=shelf.querySelectorAll('.part');
+ parts[0].hidden=![...shelf.querySelectorAll('section')].some(s=>!s.hidden&&s.dataset.k!=='read'&&s.dataset.k!=='latest');
+ parts[1].hidden=shelf.querySelector('section[data-k=read]').hidden;
+ none.hidden=shown>0;}
+chips.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;kind=b.dataset.k;
+ chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));apply();
+ const top=document.querySelector('nav.chips').offsetTop;if(scrollY>top)scrollTo({top,behavior:'smooth'});};
+find.oninput=apply;
+find.onkeydown=e=>{if(e.key==='Escape'){find.value='';apply();find.blur();}};
+addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==find&&!e.ctrlKey&&!e.metaKey){e.preventDefault();find.focus({preventScroll:true});const top=document.querySelector('nav.chips').offsetTop;if(scrollY<top)scrollTo({top,behavior:'smooth'});}});
+document.getElementById('surprise').onclick=()=>{const pool=[...all.map(x=>x[0]+'/index.html'),...reading.map(x=>x[0])];location.href=pool[Math.floor(Math.random()*pool.length)];};
+}
+// The hero: a few thousand slime-mold cells (Jones 2010), small enough to cost almost nothing.
+// Cheap on purpose: 30 steps a second, two trig calls per cell (the side sensors are the
+// heading rotated by a fixed angle), a separable 3×3 blur, and nothing at all when off-screen.
+// Your pointer leaves scent, so the network reaches for it.
+{
+const cv=document.getElementById('mold'),g=cv.getContext('2d'),hero=cv.parentElement;
+const S=3;let W,H,trail,next,img,ax,ay,ah,N;
+const SA=0.5,RA=0.45,SO=6,DEP=5,DECAY=0.9,CAP=30,cS=Math.cos(SA),sS=Math.sin(SA);
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+function setup(){const r=cv.getBoundingClientRect();W=Math.max(60,Math.round(r.width/S));H=Math.max(40,Math.round(r.height/S));cv.width=W;cv.height=H;
+ trail=new Float32Array(W*H);next=new Float32Array(W*H);img=g.createImageData(W,H);
+ const d=img.data;for(let j=3;j<d.length;j+=4)d[j]=255;
+ N=Math.round(W*H*0.12);ax=new Float32Array(N);ay=new Float32Array(N);ah=new Float32Array(N);
+ for(let i=0;i<N;i++){ax[i]=Math.random()*W;ay[i]=Math.random()*H;ah[i]=Math.random()*6.283;}}
+function at(x,y){x=x|0;y=y|0;if(x<0)x+=W;else if(x>=W)x-=W;if(y<0)y+=H;else if(y>=H)y-=H;return trail[y*W+x];}
+let px=-1,py=-1;
+function step(){
+ if(px>=0)for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=(px+dx+W)%W,y=(py+dy+H)%H;trail[y*W+x]=CAP;}
+ for(let i=0;i<N;i++){let h=ah[i];const x=ax[i],y=ay[i],c=Math.cos(h),s=Math.sin(h);
+  const f=at(x+c*SO,y+s*SO),l=at(x+(c*cS+s*sS)*SO,y+(s*cS-c*sS)*SO),r=at(x+(c*cS-s*sS)*SO,y+(s*cS+c*sS)*SO);
+  if(f>=l&&f>=r){}else if(l>r)h-=RA;else if(r>l)h+=RA;else h+=Math.random()<.5?RA:-RA;
+  let nx=x+Math.cos(h),ny=y+Math.sin(h);if(nx<0)nx+=W;else if(nx>=W)nx-=W;if(ny<0)ny+=H;else if(ny>=H)ny-=H;ax[i]=nx;ay[i]=ny;ah[i]=h;
+  const k=(ny|0)*W+(nx|0);trail[k]=Math.min(CAP,trail[k]+DEP);}
+ // separable 3×3 box blur with decay: rows into next, then columns back into trail
+ for(let y=0;y<H;y++){const o=y*W;let a=trail[o+W-1],b=trail[o],c;
+  for(let x=0;x<W;x++){c=trail[o+(x+1)%W];next[o+x]=a+b+c;a=b;b=c;}}
+ const k=DECAY/9;
+ for(let x=0;x<W;x++){let a=next[(H-1)*W+x],b=next[x],c;const top=b;
+  for(let y=0;y<H;y++){c=y+1<H?next[(y+1)*W+x]:top;trail[y*W+x]=(a+b+c)*k;a=b;b=c;}}}
+function paint(){const d=img.data;for(let k=0,j=0;k<W*H;k++,j+=4){const v=Math.min(1,trail[k]/14);
+  d[j]=11+v*234;d[j+1]=42+v*154;d[j+2]=51-v*51;}g.putImageData(img,0,0);}
+let on=false,raf=0,last=0;
+function loop(t){raf=requestAnimationFrame(loop);if(t-last<31)return;last=t;step();paint();}
+function run(v){if(v===on)return;on=v;cancelAnimationFrame(raf);if(on)raf=requestAnimationFrame(loop);}
+let visible=true;
+const sync=()=>run(visible&&!document.hidden&&!still.matches);
+setup();
+// start once the page has painted, so the first frame isn't spent here
+(window.requestIdleCallback||setTimeout)(()=>{for(let i=0;i<(still.matches?260:40);i++)step();paint();
+ new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync();}).observe(cv);
+ document.addEventListener('visibilitychange',sync);still.addEventListener?.('change',sync);sync();});
+hero.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();px=Math.floor((e.clientX-r.left)/S);py=Math.floor((e.clientY-r.top)/S);});
+hero.addEventListener('pointerleave',()=>{px=-1;});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{const r=cv.getBoundingClientRect();if(Math.round(r.width/S)===W&&Math.round(r.height/S)===H)return;setup();for(let i=0;i<(still.matches?260:40);i++)step();paint();},200);});
+}
+</script>
+</body>
+</html>

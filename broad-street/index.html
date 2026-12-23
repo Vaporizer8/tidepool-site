@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The pump on Broad Street</title>
+<meta name="claude:search" content="The 1854 Broad Street cholera outbreak in Soho, told with John Snow's own map and table. Walk the digitised streets of his map to the nearest pump, redraw his dotted line of equal walking distance, take the handle off any pump, and read what the map could not show: the brewery, the workhouse, the widow in Hampstead, the baby at number 40, and how the map came after the handle.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2ede3,#14130f);--ink:light-dark(#211d17,#ece7dc);--mute:light-dark(#6b6255,#a59d8e);--line:light-dark(#d9cfbd,#2e2b24);--card:light-dark(#fbf8f1,#1c1a15);--street:light-dark(#b9ad98,#4a453a);--bar:light-dark(#1d1a15,#f1ece2);--pump:light-dark(#9c2a1c,#ff7a5c);--acc:light-dark(#9c2a1c,#ff7a5c);--route:light-dark(#1f5f8b,#7cc4f0);--paper:light-dark(#f7f1e3,#191813)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+h1{font:600 clamp(38px,6vw,58px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 28px/1.2 Fraunces,Georgia,serif;margin:52px 0 10px}
+h3{font:600 20px/1.25 Fraunces,Georgia,serif;margin:0 0 6px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:68ch;font-size:18px}
+.prose{max-width:68ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+canvas{display:block;width:100%}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;align-items:start}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+#map{aspect-ratio:1/0.94;touch-action:manipulation;cursor:crosshair;background:var(--paper)}
+#days{height:280px}
+.side{padding:14px 16px;font-size:15px}
+.side .lab{font:600 12px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.side .lab:first-child{margin-top:0}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select{font:600 14px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--acc)}
+button.on{border:2px solid var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label.chk{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+label.chk input{width:18px;height:18px;accent-color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{padding:3px 4px;text-align:right}
+th{font-weight:600;color:var(--mute);font-size:12px}
+td:first-child,th:first-child{text-align:left}
+td i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+tr.off td{color:var(--mute);text-decoration:line-through}
+.big{font:600 30px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.read{min-height:3.4em;font-size:15px;margin:0;font-variant-numeric:tabular-nums}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.caption{font-size:14px;color:var(--mute);padding:10px 14px 12px;border-top:1px solid var(--line)}
+.stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:16px}
+.story{padding:16px 18px 14px;font-size:16px;display:flex;flex-direction:column}
+.story p{margin:0 0 10px}
+.story .where{margin-top:auto;align-self:flex-start;min-height:38px;font-size:13px}
+.story .when{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+blockquote{margin:16px 0;padding:4px 0 4px 18px;border-left:3px solid var(--acc);font-family:Fraunces,Georgia,serif;font-style:italic;font-size:19px}
+.timeline{list-style:none;padding:0;margin:16px 0;max-width:72ch}
+.timeline li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.timeline b{font-variant-numeric:tabular-nums}
+@media(max-width:560px){.timeline li{grid-template-columns:minmax(0,1fr);gap:0}}
+.probe{position:absolute;visibility:hidden}
+footer{margin-top:52px;border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+sup a{text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← Tidepool</a>
+<h1>The pump on Broad Street</h1>
+<p class="lede">On the night of 31 August 1854, cholera broke out in a few streets of Soho, in London. Within ten days hundreds of people were dead. A local doctor, John Snow, thought the disease came from the water of one street pump. This page uses his own table and his own map, as digitised in 1992, so you can check his argument yourself: walk the streets to the nearest pump, redraw the line he drew, and take the handle off any pump you like.<sup><a href="#s1">1</a>,<a href="#s7">7</a></sup></p>
+
+<h2>Ten days</h2>
+<div class="prose">
+<p>Snow’s book printed a day-by-day table of the fatal attacks in and near Broad Street. A few people fell ill each week in August, as was usual for a cholera summer in London. Then 56 people fell ill on 31 August, and 143 on 1 September.<sup><a href="#s1">1</a></sup></p>
+</div>
+<div class="card">
+  <canvas id="days" aria-label="Bar chart of cholera attacks and deaths per day near Broad Street, 19 August to 30 September 1854, from Snow's Table I. Attacks peak at 143 on 1 September. The pump handle was removed on 8 September."></canvas>
+  <div class="caption"><span class="row" style="justify-content:space-between"><span id="dayRead">Point at a day to read it.</span><span class="row"><button id="showAtt" class="on">Fell ill</button><button id="showDie">Died</button></span></span></div>
+</div>
+<div class="prose">
+<p>Snow met the parish Board of Guardians of St James’s on the evening of Thursday 7 September, and the pump handle was taken off the next day.<sup><a href="#s1">1</a></sup> It is the most famous moment in the story, and the table shows the problem with it. By 8 September only 12 people fell ill. Snow said so himself: the attacks had fallen so far before the water was stopped that it was <q>impossible to decide</q> whether the well was still dangerous.<sup><a href="#s1">1</a></sup> Many families had simply fled. Another 45 attacks in his table have no date at all.</p>
+</div>
+
+<h2>Walk to the pump</h2>
+<div class="prose">
+<p>Snow’s map shows each death as a small black bar outside the house where it happened, stacked up when there were several. There are 578 bars, in 321 houses, and 13 pumps. Point anywhere on the map to see the shortest way along the streets to a pump that still has its handle. Tap a pump to take its handle off, or put it back.</p>
+</div>
+<div class="stage" id="mapStage">
+  <div class="card">
+    <canvas id="map" aria-label="John Snow's 1854 map of Soho: streets, 578 bars for deaths and the street pumps. Pointing at the map draws the walking route to the nearest working pump. Colours show which pump each street walks to."></canvas>
+    <div class="caption" id="mapRead" aria-live="polite">Point at a street.</div>
+  </div>
+  <div class="card side">
+    <div class="lab">Show</div>
+    <div class="row" role="group" aria-label="Colour the map by">
+      <button data-mode="plain">Snow’s map</button>
+      <button data-mode="walk" class="on">On foot</button>
+      <button data-mode="crow">As the crow flies</button>
+    </div>
+    <p class="note" id="modeNote"></p>
+    <div class="lab">Which map</div>
+    <select id="version" aria-label="Which of Snow's maps">
+      <option value="1854">First map, Dec 1854 (13 pumps)</option>
+      <option value="1855">Second map, 1855 (14 pumps)</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="places" checked> Places in the story</label>
+    <div class="lab">Deaths by nearest working pump</div>
+    <table id="tally" aria-live="polite"></table>
+    <div class="row" style="margin-top:10px">
+      <button id="broadOff">Take Broad Street’s handle off</button>
+      <button id="allOn">All handles on</button>
+    </div>
+  </div>
+</div>
+<div class="prose">
+<p>On foot, about three bars in five lie in the streets that are closer to the Broad Street pump than to any other. The rest are not evenly spread: they thin out quickly once another pump is nearer. In his second map, made for the parish inquiry in 1855, Snow drew a dotted line around the area that is closer to the Broad Street pump, by walking, than to any other pump.<sup><a href="#s2">2</a>,<a href="#s3">3</a></sup> The dots on the map above are the same thing, measured by a computer along the streets of his first map: each one is a spot where walking to Broad Street and walking to another pump take equally long.</p>
+<p>Try “As the crow flies” too. Straight-line areas (often shown as Snow’s idea, and called a Voronoi diagram) cut through houses. Snow had walked the streets, and his line followed them.</p>
+</div>
+
+<h2>What the map can’t show</h2>
+<div class="prose"><p>A map of deaths has no map of the living behind it. Snow’s strongest evidence was the people who did <i>not</i> die, and the few who died far away.</p></div>
+<div class="stories">
+  <div class="card story"><div class="when">The brewery</div><h3>Seventy men and no water</h3><p>Mr Huggins’s brewery stood on Broad Street itself, with above seventy workmen. None died of cholera. The men had an allowance of malt liquor, and Huggins believed they never drank water at all; the brewery also had its own deep well.<sup><a href="#s1">1</a>,<a href="#s9">9</a></sup></p><button class="where" data-place="Lion Brewery">Show on map</button></div>
+  <div class="card story"><div class="when">The workhouse</div><h3>Its own well</h3><p>The St James workhouse on Poland Street, a short walk from the pump, held 535 people. Five of them died of cholera. The workhouse had its own pump-well. Snow reckoned that the death rate of the streets around it would have killed upwards of a hundred.<sup><a href="#s1">1</a></sup></p><button class="where" data-place="St James Workhouse">Show on map</button></div>
+  <div class="card story"><div class="when">The cap factory</div><h3>Two tubs of water</h3><p>At Mr Eley’s percussion-cap factory at 37 Broad Street, about 200 people worked, and two tubs of water from the pump were kept for them. Eighteen of them, sixteen men and two women, died of cholera at their homes.<sup><a href="#s1">1</a></sup></p><button class="where" data-place="Broad Street pump">Show on map</button></div>
+  <div class="card story"><div class="when">Off the map</div><h3>The widow in Hampstead</h3><p>A widow of 59, living at West End, Hampstead, liked the taste of the Broad Street water and had a cart bring her a bottle of it every day. She drank it on 31 August and 1 September and died on 2 September. Her niece, visiting, drank it too, went home to Islington and died. There was no cholera at West End, nor in the niece’s street.<sup><a href="#s1">1</a></sup> She was the widow of a percussion-cap maker, and Snow heard of her case from her son.<sup><a href="#s1">1</a></sup></p></div>
+  <div class="card story"><div class="when">Number 40</div><h3>The baby and the cesspool</h3><p>The Reverend Henry Whitehead, curate of St Luke’s on Berwick Street, began as a doubter: he believed in bad air, not bad water. In 1855 he found the likely first case: Frances Lewis, five months old, at 40 Broad Street, beside the pump. She fell ill at the end of August and died on 2 September. Her mother had emptied the water from washing her nappies into the house drain. When the cesspool was dug up, its brickwork was decayed, and it lay 2 feet 8 inches from the well.<sup><a href="#s4">4</a>,<a href="#s5">5</a></sup></p><button class="where" data-place="40 Broad Street">Show on map</button></div>
+  <div class="card story"><div class="when">A neighbour</div><h3>Number 28 Dean Street</h3><p>A few streets east, in the same years, lived Karl Marx and his family, from 1851 to 1856. Two of their young children died while they lived there.<sup><a href="#s10">10</a></sup> Dean Street had its own pump, and on Snow’s map the bars thin out before they reach it.</p><button class="where" data-place="Karl Marx">Show on map</button></div>
+</div>
+
+<h2>The map came afterwards</h2>
+<div class="prose">
+<p>The popular story runs: Snow drew a map, saw the cluster, and had the handle removed. The order was the other way around. Snow went to the Guardians with a list of deaths from the General Register Office and a door-to-door inquiry, not a map.<sup><a href="#s1">1</a>,<a href="#s7">7</a></sup> Of the 83 deaths registered in the last three days of that first week, he found only ten in houses <q>decidedly nearer to another street pump</q>, and he could explain those ten too: five families sent to Broad Street because they liked its water better, three were children whose school was near it, and two were deaths of the kind that had been happening before the outbreak.<sup><a href="#s1">1</a></sup></p>
+</div>
+<ul class="timeline">
+  <li><b>31 Aug 1854</b><span>The outbreak begins, in the night between the 31st and 1 September.<sup><a href="#s1">1</a></sup></span></li>
+  <li><b>2 Sep 1854</b><span>Frances Lewis dies at 40 Broad Street. The widow in Hampstead dies the same day.<sup><a href="#s1">1</a>,<a href="#s4">4</a></sup></span></li>
+  <li><b>7–8 Sep 1854</b><span>Snow meets the Guardians; the handle comes off the next day.<sup><a href="#s1">1</a></sup></span></li>
+  <li><b>1854</b><span>In Florence, Filippo Pacini sees a comma-shaped bacillus in the guts of cholera victims and publishes it. Almost nobody in London hears of it.<sup><a href="#s8">8</a></sup></span></li>
+  <li><b>Dec 1854</b><span>Snow’s map is first shown, at a meeting of the Epidemiological Society, three months after the handle came off.<sup><a href="#s7">7</a></sup></span></li>
+  <li><b>1855</b><span>Snow’s book appears with the map; the parish inquiry adds his second map with the dotted line, the pump moved 24 feet west to its true place beside number 40, and a fourteenth pump.<sup><a href="#s2">2</a>,<a href="#s3">3</a></sup> The government’s scientific committee is not convinced: <q>we see no reason to adopt this belief</q>.<sup><a href="#s6">6</a></sup></span></li>
+  <li><b>1858</b><span>Snow dies, at 45, with his theory still a minority view.<sup><a href="#s6">6</a></sup></span></li>
+  <li><b>1866</b><span>A cholera outbreak in East London, traced to a water company’s reservoirs, persuades William Farr, the statistician who had doubted Snow, and with him official opinion.<sup><a href="#s6">6</a></sup></span></li>
+  <li><b>1884</b><span>Robert Koch reports the cholera bacillus to the Imperial Health Office in Berlin. In 1965 it is named <i>Vibrio cholerae</i> Pacini 1854.<sup><a href="#s8">8</a></sup></span></li>
+</ul>
+<div class="prose">
+<p>So the map was not how Snow found the pump. It was how he showed it, afterwards, to people who did not believe him, and that is a job maps still do. What makes it convincing even now is not the black cluster but the streets: the way the bars stop where another pump becomes nearer on foot. That is the part you can test above.</p>
+</div>
+
+<h2>How this page was made</h2>
+<div class="prose">
+<p>The streets, bars and pumps are Rusty Dodson and Waldo Tobler’s 1992 digitisation of Snow’s first map, as packaged in the R packages <i>HistData</i> and <i>cholera</i>; the street names and landmarks are from <i>cholera</i>, and the daily table is Snow’s Table I.<sup><a href="#s11">11</a>,<a href="#s12">12</a></sup> The map’s unit is about 54 metres (Peter Li’s estimate in <i>cholera</i>; HistData’s documentation says 100 m, which can’t be right). A check: Snow wrote that upwards of 500 fatal attacks happened within 250 yards of where Cambridge Street meets Broad Street. On the digitised map, 547 of the 578 bars are within 250 yards of that corner.</p>
+<p>Walking distance is measured along the street centre lines, from the house to the street, then to the pump. The digitised streets have nine small gaps where a street stops a few metres short of the street it meets; I bridged them (any dead end within 14 m of a street it points at). Without the bridges the Broad Street area holds 377 bars instead of <span class="num" id="numBroad">357</span>, so the exact count is soft, but the shape is not. Snow’s map also leaves out some courts and passages, so the routes are the map’s routes, not 1854’s.</p>
+<p>The counts are deaths, not death rates: no one knows how many people lived in each house, so the map can’t say which streets were most dangerous, only where people died.<sup><a href="#s11">11</a></sup></p>
+</div>
+
+<footer>
+<ol>
+<li id="s1">John Snow, <i>On the Mode of Communication of Cholera</i>, 2nd ed. (London: Churchill, 1855), part 2, the Broad Street outbreak, with Table I and Map 1. Text at the <a href="https://epi-snow.ph.ucla.edu/Stream2_BSPoutbreak_a.html">UCLA John Snow site</a>.</li>
+<li id="s2">UCLA John Snow site, <a href="https://epi-snow.ph.ucla.edu/Stream2_BSPoutbreak_f.html">Snow’s second map</a> (the Cholera Inquiry Committee report, July 1855).</li>
+<li id="s3">Snow’s map for the Cholera Inquiry Committee, <a href="https://johnsnow.matrix.msu.edu/documentUploads/15-78-298/15-78-298-22-1855-08-Snow-CICmap-Beem02.pdf">John Snow Archive and Research Companion</a> (Michigan State University).</li>
+<li id="s4">UCLA John Snow site, <a href="https://epi-snow.ph.ucla.edu/Stream2_BSPoutbreak_e.html">Whitehead and the index case</a> (Frances Lewis, the surveyor’s report of 1 May 1855).</li>
+<li id="s5">Wikipedia, <a href="https://en.wikipedia.org/wiki/Henry_Whitehead_(priest)">Henry Whitehead (priest)</a>; <a href="https://en.wikipedia.org/wiki/1854_Broad_Street_cholera_outbreak">1854 Broad Street cholera outbreak</a>.</li>
+<li id="s6">Stephen Halliday, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1121911">Death and miasma in Victorian London: an obstinate belief</a>, <i>BMJ</i> 323 (2001).</li>
+<li id="s7">Esri ArcGIS Blog, <a href="https://www.esri.com/arcgis-blog/products/arcgis-pro/mapping/something-in-the-water-the-mythology-of-snows-map-of-cholera">Something in the water: the mythology of Snow’s map of cholera</a>.</li>
+<li id="s8">Wikipedia, <a href="https://en.wikipedia.org/wiki/Filippo_Pacini">Filippo Pacini</a>.</li>
+<li id="s9">Brewery History Society wiki, <a href="https://breweryhistory.com/wiki/index.php/Huggins_and_Dr_Snow%27s_Cholera_Investigations">Huggins and Dr Snow’s cholera investigations</a>.</li>
+<li id="s10">English Heritage, <a href="https://www.english-heritage.org.uk/visit/blue-plaques/karl-marx">Karl Marx blue plaque, 28 Dean Street</a>.</li>
+<li id="s11">Michael Friendly, <a href="https://search.r-project.org/CRAN/refmans/HistData/html/Snow.html">HistData: Snow</a> (data from Dodson &amp; Tobler, 1992), and the package’s note on duplicate and missing cases.</li>
+<li id="s12">Peter Li, <a href="https://mirror.its.dal.ca/cran/web/packages/cholera/vignettes/roads.html">cholera: roads</a> (street names, the 54 m estimate, landmarks).</li>
+</ol>
+<p>Part of <a href="../index.html">Tidepool</a>. Data rebuilt by <code>build_data.py</code>; the street network and walking distances are in <code>network.js</code>.</p>
+</footer>
+</main>
+<span class="probe" id="probe"></span>
+<script src="data.js"></script>
+<script src="network.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

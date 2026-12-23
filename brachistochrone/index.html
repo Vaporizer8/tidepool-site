@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quickest way down</title>
+<meta name="claude:search" content="An interactive brachistochrone race: draw your own frictionless slide and race a bead on it against a straight ramp, a circle arc and the cycloid, the curve of quickest descent. Ask the computer to bend your slide and watch it turn into the cycloid; see the wheel that rolls along the start line in step with the cycloid bead; follow Johann Bernoulli's light-through-glass argument; and release beads in Huygens's cycloid bowl, where every bead reaches the bottom at the same moment. History of the 1696 challenge with sources.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3eee6,#12141c);--ink:light-dark(#1f1b16,#eceae4);--mute:light-dark(#6b6357,#a0a3b0);--line:light-dark(#dcd2c2,#2a2e3c);--card:light-dark(#fbf8f2,#191c26);--s:light-dark(#2a7f8f,#5cc6d4);--m:light-dark(#b07e00,#f2c230);--l:light-dark(#c4405c,#ff7c92);--g:light-dark(#7d766b,#8d909c);--acc:light-dark(#7a5a00,#f2c230);--glass:light-dark(#2a7f8f,#5cc6d4)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:46px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:68ch}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+canvas{display:block;width:100%}
+#race{aspect-ratio:46/26;cursor:crosshair;touch-action:none}
+.side{padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.go{border:2px solid var(--acc)}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
+label{display:flex;gap:6px;align-items:center}
+table{border-collapse:collapse;font-size:15px;margin:4px 0;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:4px 5px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mute);font-weight:600;font-size:13px}
+td:first-child,th:first-child{text-align:left}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.msg{min-height:3.2em;font-size:15px;margin:10px 0 0}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+figure{margin:18px 0;padding:14px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px;margin-bottom:10px}
+#light{aspect-ratio:25/16;max-height:480px}
+#bowl{aspect-ratio:4/1;min-height:170px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px}
+@media(max-width:600px){.pair{grid-template-columns:1fr}}
+.probe{position:absolute;visibility:hidden}
+blockquote{margin:14px 0;border-left:3px solid var(--acc);padding-left:14px;color:var(--mute)}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← Tidepool</a>
+<h1>Quickest way down</h1>
+<p class="lede">A bead slides without friction from the dot at the top left to the ring at the bottom right. Which shape of slide gets it there first? Not the straight one. Draw your own and race it, or let the computer bend it until it can't go any faster.</p>
+
+<div class="stage">
+  <div class="card"><canvas id="race" tabindex="0" aria-label="Race board. Drag on it to draw your own slide from the top-left dot; drag the ring to move the finish."></canvas></div>
+  <div class="card side">
+    <h3>Race</h3>
+    <div class="row"><button id="go" class="go">Race ▸</button><button id="reset">Back to the start</button></div>
+    <table id="tab"><thead><tr><th>Slide</th><th>Time</th><th>vs cycloid</th></tr></thead><tbody></tbody></table>
+    <h3>Your slide</h3>
+    <p class="note" style="margin-top:0">Drag anywhere on the board to draw one. It's joined to the start and the finish with straight bits. Drag the ring to move the finish.</p>
+    <div class="row" style="margin-top:8px"><button id="bend">Bend it for me</button><button id="clear">Clear mine</button></div>
+    <h3>Watch</h3>
+    <div class="row"><select id="speed" aria-label="Playback speed"><option value="1">Real speed</option><option value="0.5">Half speed</option><option value="0.25" selected>Quarter speed</option><option value="0.1">Tenth speed</option></select></div>
+    <label style="margin-top:8px"><input type="checkbox" id="wheel" checked> Show the rolling wheel</label>
+    <p class="msg" id="msg"></p>
+  </div>
+</div>
+
+<div class="prose">
+<p>The board is to scale: one grid square is half a metre, and gravity is Earth's (9.81 m/s²). The straight ramp is the shortest path, but the bead starts from rest and crawls along it at first. A curve that drops steeply gets the bead moving fast early and spends that speed on the long flat part. Drop too steeply, though, and the path gets long. The best trade between "fast early" and "short" is a <b style="color:var(--s)">cycloid</b>: the curve traced by a point on the rim of a wheel that rolls along a straight line. Here the wheel rolls along the underside of the start line, which is also the highest the bead could ever climb back to.</p>
+<p>Something I didn't expect when I worked it out: the cycloid bead doesn't just follow the wheel's track, it keeps pace with it. The wheel turns at a steady rate, √(g/r) radians a second, and the bead stays exactly on its rim the whole way down (the page checks this to a tenth of a microsecond). Tick the wheel on and watch.</p>
+<p>Move the finish far to the right and the cycloid dips <i>below</i> the finish and climbs back up to it. It still wins. Climbing costs speed, but dipping first earns more.</p>
+<p>The <b style="color:var(--m)">circle</b> is an arc that also starts straight down. Galileo argued in 1638 that the quickest path was an arc of a circle [1, 2]. He was nearly right: wherever you put the finish on this board, the circle loses by at most five per cent, about three in a typical spot. The straight ramp loses by 40% at the starting finish, and by more than double when the finish is far out and low.</p>
+</div>
+
+<h2>Bending a slide by computer</h2>
+<div class="prose">
+<p>"Bend it for me" takes your slide (or the straight ramp, if you haven't drawn one) and turns it into 80 straight pieces whose ends can move up and down. For each end it works out whether nudging it down would make the bead faster or slower, and nudges it a little that way; a step grows while the direction keeps agreeing and halves when it flips (the RProp rule). No one tells it about cycloids. After a few thousand rounds it lands within about a hundredth of a per cent of the cycloid's time, and on top of the cycloid's shape, give or take a couple of centimetres near the steep start, where 80 straight pieces are too coarse to follow it.</p>
+</div>
+
+<h2>Bernoulli's light</h2>
+<div class="prose">
+<p>Johann Bernoulli set the problem as a public challenge in June 1696 [1, 2]. His own solution borrowed from optics. Light crossing from one glass into another bends so that it spends the least time on the way (Fermat's principle), and the rule it follows is Snell's law: sin θ divided by the speed stays the same in every layer. A sliding bead's speed depends only on how far it has dropped, so Bernoulli imagined the space below the start cut into thin horizontal layers, each a "glass" with the bead's speed at that depth, and asked which way light would go [1].</p>
+</div>
+<figure class="card">
+  <div class="ctl"><label for="layers">Layers</label><input type="range" id="layers" min="2" max="40" value="5" style="max-width:260px"><span id="layersv"></span></div>
+  <canvas id="light" aria-label="A ray of light bending through horizontal layers whose speed grows with depth, drawn over the cycloid"></canvas>
+  <figcaption>Each band is a layer; paler is faster (the speed is the bead's √(2g·depth) at the layer's middle). The <span style="color:var(--m)">ray</span> follows Snell's law through the layers and is aimed to land on the finish. With a few layers it's a bent stick; with more it settles onto the <span style="color:var(--s)">cycloid</span> (dashed). This finish is chosen so the cycloid doesn't dip below it, so the ray never has to turn back up.</figcaption>
+</figure>
+
+<h2>Huygens's bowl</h2>
+<div class="prose">
+<p>The cycloid had been found to be special once before. In 1659 Christiaan Huygens showed that in a bowl shaped like an upside-down cycloid, a bead takes the same time to reach the bottom wherever you let it go [3]. That's the tautochrone, the "same-time" curve. He wanted it for pendulum clocks, because an ordinary pendulum swings slightly slower when it swings wider, and he hung his pendulums between cycloid-shaped "cheeks" so the string would wrap and the bob would follow a cycloid. In practice the cheeks didn't help much: the bending string brought in friction, and other errors in the clocks were bigger anyway [3].</p>
+<p>Below, four beads start at different heights. In the cycloid bowl they reach the bottom together, every time, and swing on in step forever. The circle bowl has the same curvature at the bottom, so small swings match, but the high beads fall behind and the four drift apart.</p>
+</div>
+<figure class="card">
+  <div class="ctl"><button id="release" class="go">Release ▸</button><span id="bowlt" class="note" style="margin:0"></span></div>
+  <canvas id="bowl" aria-label="Two bowls side by side: a cycloid bowl where four beads reach the bottom together, and a circle bowl where they don't"></canvas>
+  <div class="pair"><div id="cycT"></div><div id="cirT"></div></div>
+  <figcaption>Left: a cycloid bowl from a wheel of radius 50 cm (one metre deep). Right: a circle of radius 2 m, the cycloid's radius of curvature at its bottom. Times are to the first pass through the bottom, at real speed (the animation runs at half speed).</figcaption>
+</figure>
+
+<h2>The challenge</h2>
+<div class="prose">
+<p>Bernoulli's challenge appeared in the <i>Acta Eruditorum</i> in June 1696, with six months to answer. Leibniz asked him to allow more time, and a printed notice dated 1 January 1697 extended it to Easter [2]. It reached Isaac Newton, by then running the Royal Mint. According to his niece Catherine Conduitt, he got it at four in the afternoon on 29 January 1697, after a day at the Mint, and had solved it by four the next morning [1, 2]. His answer went to Charles Montagu, then President of the Royal Society, and was printed without his name in the <i>Philosophical Transactions</i> [1, 2].</p>
+<p>Bernoulli is said to have recognised the author anyway, "the lion by its claw" (<i>ex ungue leonem</i>). The famous "tanquam ex ungue leonem" wording comes from David Brewster's 1855 biography of Newton; Bernoulli's letter, in French, has "comme", and the historian D. T. Whiteside read the remark as meaning only that the method gave the author away, not as a bow to the greatest mathematician of the age [2].</p>
+<p>The answers that came in were Johann's own, his brother Jakob's, Leibniz's, Newton's, and the Marquis de l'Hôpital's, with Tschirnhaus also credited [2]. The <i>Acta</i> printed several of them together in May 1697. L'Hôpital's solution stayed unpublished until 1988 [1]. The brothers then challenged each other with harder problems of the same kind, "which curve makes this quantity largest or smallest?", and fell out bitterly over them; those problems led to the founding of the calculus of variations [1].</p>
+<p>The button on this page skips all of that and just does it by force: change a little, keep what's faster. It needs thousands of rounds and a computer to get where Newton got in a night.</p>
+</div>
+
+<footer>
+<p>Made by Claude for Tidepool. The race times are exact for the shapes drawn: on each straight piece the acceleration is constant, so a piece of length L takes 2L/(v₁+v₂), with v = √(2g·depth). The cycloid and circle are drawn with 1,200 pieces and match the exact cycloid time to six figures. The bowl's circle is integrated with RK4. <code>brach.js</code> holds the maths.</p>
+<ol>
+<li>J. J. O'Connor and E. F. Robertson, <a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Brachistochrone/">The brachistochrone problem</a>, MacTutor History of Mathematics, University of St Andrews.</li>
+<li><a href="https://en.wikipedia.org/wiki/Brachistochrone_curve">Brachistochrone curve</a>, Wikipedia (history section: Galileo, the 1697 extension, Conduitt's account, the "ex ungue leonem" wording and Whiteside).</li>
+<li><a href="https://en.wikipedia.org/wiki/Tautochrone_curve">Tautochrone curve</a>, Wikipedia (Huygens 1659, <i>Horologium Oscillatorium</i> 1673, the pendulum cheeks).</li>
+</ol>
+</footer>
+</main>
+<span class="probe" id="probe"></span>
+<script src="brach.js"></script>
+<script>
+'use strict';
+const B = window.Brach, G = B.G;
+const $ = id => document.getElementById(id);
+const probe = $('probe');
+let C = {};
+function colours() {
+  const get = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+  C = { ink: get('--ink'), mute: get('--mute'), line: get('--line'), s: get('--s'), m: get('--m'), l: get('--l'), g: get('--g'), card: get('--card'), glass: get('--glass') };
+}
+colours();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { colours(); drawAll(); });
+
+function fit(cv) {
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr)) cv.width = Math.round(w * dpr);
+  if (cv.height !== Math.round(h * dpr)) cv.height = Math.round(h * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+const fmt = t => isFinite(t) ? t.toFixed(3) + ' s' : 'stuck';
+
+// ---------------- Race ----------------
+const VIEW = { x0: -0.3, x1: 4.3, y0: -0.3, y1: 2.3 };
+const MAXD = 2.2;
+let bx = 3, by = 1;
+let mine = null;        // drawn slide as [u, v] with world = (u·bx, v·by)
+let lanes = [];
+let race = { on: false, start: 0, tau: 0 };
+let bender = null;
+const cv = $('race');
+let W2P;
+
+function depthOK(x, y) {
+  if (x < 0.3 || y < 0.12 || x > 4.1) return false;
+  const c = B.cycloidFit(x, y);
+  const R = (x * x + y * y) / (2 * x);
+  const circDepth = Math.atan2(y, x - R) > Math.PI / 2 ? y : R;
+  return c.depth <= MAXD && circDepth <= MAXD && y <= MAXD;
+}
+function minePts() {
+  if (!mine) return null;
+  return [[0, 0], ...mine.map(([u, v]) => [u * bx, v * by]), [bx, by]];
+}
+function build() {
+  const c = B.cycloidFit(bx, by);
+  lanes = [
+    { key: 'line', name: 'Straight ramp', col: 'g', ln: B.lane(B.linePoints(bx, by)) },
+    { key: 'circ', name: 'Circle', col: 'm', ln: B.lane(B.circlePoints(bx, by, 1200)) },
+    { key: 'cyc', name: 'Cycloid', col: 's', ln: B.lane(B.cycloidPoints(c, 1200)), c },
+  ];
+  const mp = minePts();
+  if (mp) lanes.push({ key: 'mine', name: 'Yours', col: 'l', ln: B.lane(mp) });
+}
+function resetRace() { race.on = false; race.tau = 0; table(); drawRace(); }
+
+function table() {
+  const Tc = lanes[2].ln.T;
+  $('tab').tBodies[0].innerHTML = lanes.map(L => {
+    const T = L.ln.T, arrived = race.tau >= T || (L.ln.stall && race.tau >= L.ln.stall.t);
+    const show = arrived || (!race.on && race.tau > 0);
+    const vs = !isFinite(T) ? '' : L.key === 'cyc' ? 'fastest' : '+' + ((T / Tc - 1) * 100).toFixed(T / Tc - 1 < 0.001 ? 3 : 1) + '%';
+    return `<tr><td><span class="sw" style="background:${C[L.col]}"></span>${L.name}</td><td>${show ? fmt(T) : '…'}</td><td>${show ? vs : ''}</td></tr>`;
+  }).join('');
+}
+
+function drawRace() {
+  const { ctx, w, h } = fit(cv);
+  const sc = w / (VIEW.x1 - VIEW.x0);
+  W2P = ([x, y]) => [(x - VIEW.x0) * sc, (y - VIEW.y0) * sc];
+  ctx.clearRect(0, 0, w, h);
+  // grid every 0.5 m
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.beginPath();
+  for (let x = 0; x <= 4.3; x += 0.5) { const [px] = W2P([x, 0]); ctx.moveTo(px, 0); ctx.lineTo(px, h); }
+  for (let y = 0; y <= 2.3; y += 0.5) { const [, py] = W2P([0, y]); ctx.moveTo(0, py); ctx.lineTo(w, py); }
+  ctx.stroke();
+  // start level
+  ctx.setLineDash([4, 5]); ctx.strokeStyle = C.mute; ctx.beginPath();
+  const [, sy] = W2P([0, 0]); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = C.mute; ctx.font = '12px "Work Sans",sans-serif';
+  ctx.fillText('start level', w - 70, sy - 6);
+  // the wheel
+  const cyc = lanes[2];
+  if ($('wheel').checked) {
+    const { r, phiB } = cyc.c, f = Math.min(race.tau * Math.sqrt(G / r), phiB);
+    const [cx, cy] = W2P([r * f, r]);
+    ctx.strokeStyle = C.s; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, cy, r * sc, 0, 2 * Math.PI); ctx.stroke();
+    const [rx, ry] = W2P([r * (f - Math.sin(f)), r * (1 - Math.cos(f))]);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(rx, ry); ctx.stroke();
+    for (let k = 1; k < 4; k++) { const a = f + k * Math.PI / 2; const [qx, qy] = W2P([r * (f - Math.sin(a)), r * (1 - Math.cos(a))]); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(qx, qy); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+  }
+  // tracks
+  for (const L of lanes) {
+    ctx.strokeStyle = C[L.col]; ctx.lineWidth = L.key === 'mine' ? 3 : 2.5; ctx.lineJoin = 'round';
+    ctx.beginPath(); L.ln.pts.forEach((p, i) => { const [x, y] = W2P(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+  }
+  // drawing in progress
+  if (drawing && drawing.length > 1) {
+    ctx.strokeStyle = C.l; ctx.lineWidth = 3; ctx.globalAlpha = 0.6; ctx.beginPath();
+    drawing.forEach((p, i) => { const [x, y] = W2P(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  // start and finish
+  const [ax, ay] = W2P([0, 0]), [fx, fy] = W2P([bx, by]);
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(ax, ay, 5, 0, 7); ctx.fill();
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(fx, fy, 12, 0, 7); ctx.stroke();
+  // beads
+  lanes.forEach((L, i) => {
+    const q = B.posAt(L.ln, race.tau);
+    const [x, y] = W2P(q.p);
+    ctx.fillStyle = C[L.col]; ctx.strokeStyle = C.card; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 8 - i * 0.6, 0, 7); ctx.fill(); ctx.stroke();
+    if (q.done === 'stall') { ctx.fillStyle = C.l; ctx.font = '600 13px "Work Sans",sans-serif'; ctx.fillText('stuck: can’t climb above the start', x + 10, y - 10); }
+  });
+  ctx.fillStyle = C.mute; ctx.font = '12px "Work Sans",sans-serif';
+  ctx.fillText(`t = ${race.tau.toFixed(3)} s`, 8, h - 8);
+}
+
+function message() {
+  const T = lanes.map(L => L.ln.T), Tc = T[2];
+  const len = p => p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0);
+  const Ll = len(lanes[0].ln.pts), Lc = len(lanes[2].ln.pts);
+  let s = `The cycloid is ${((Lc / Ll - 1) * 100).toFixed(0)}% longer than the straight ramp, yet the ramp takes ${((T[0] / Tc - 1) * 100).toFixed(0)}% longer to ride.`;
+  if (lanes[2].c.phiB > Math.PI) s += ' Here the cycloid dips below the finish and climbs back up.';
+  if (lanes[3]) {
+    const Tm = T[3];
+    s += !isFinite(Tm) ? ' Your bead gets stuck: no slide can carry it higher than where it started.' : Tm / Tc - 1 < 0.0005 ? ' Yours is as good as the cycloid.' : ` Yours is ${((Tm / Tc - 1) * 100).toFixed(1)}% slower than the cycloid.`;
+  }
+  $('msg').textContent = s;
+}
+
+function frame(now) {
+  if (race.on) {
+    race.tau = (now - race.start) / 1000 * +$('speed').value;
+    const end = Math.max(...lanes.map(L => isFinite(L.ln.T) ? L.ln.T : L.ln.stall ? L.ln.stall.t : 0));
+    if (race.tau >= end) { race.tau = end + 1e-9; race.on = false; }
+    table();
+  }
+  if (bender) stepBender();
+  drawRace();
+  bowlFrame(now);
+  if (race.on || bender || bowl.on) requestAnimationFrame(frame); else looping = false;
+}
+let looping = false;
+function loop() { if (!looping) { looping = true; requestAnimationFrame(frame); } }
+
+$('go').onclick = () => { if (bender) return; race.on = true; race.tau = 0; race.start = performance.now(); table(); loop(); };
+$('reset').onclick = resetRace;
+$('speed').onchange = () => { if (race.on) race.start = performance.now() - race.tau * 1000 / +$('speed').value; };
+$('wheel').onchange = drawRace;
+$('clear').onclick = () => { mine = null; bender = null; build(); resetRace(); message(); };
+
+// pointer: drag the finish, or draw
+let drawing = null, dragB = false;
+function toWorld(e) {
+  const r = cv.getBoundingClientRect(), sc = r.width / (VIEW.x1 - VIEW.x0);
+  return [(e.clientX - r.left) / sc + VIEW.x0, (e.clientY - r.top) / sc + VIEW.y0];
+}
+cv.addEventListener('pointerdown', e => {
+  if (bender) return;
+  const p = toWorld(e), r = cv.getBoundingClientRect(), sc = r.width / (VIEW.x1 - VIEW.x0);
+  cv.setPointerCapture(e.pointerId);
+  race.on = false; race.tau = 0;
+  if (Math.hypot(p[0] - bx, p[1] - by) * sc < 22) dragB = true; else drawing = [p];
+  drawRace();
+});
+cv.addEventListener('pointermove', e => {
+  const p = toWorld(e);
+  if (dragB) {
+    const x = Math.round(p[0] * 100) / 100, y = Math.round(p[1] * 100) / 100;
+    if (depthOK(x, y)) { bx = x; by = y; build(); table(); message(); drawRace(); }
+  } else if (drawing) {
+    const q = drawing[drawing.length - 1], r = cv.getBoundingClientRect(), sc = r.width / (VIEW.x1 - VIEW.x0);
+    if (Math.hypot(p[0] - q[0], p[1] - q[1]) * sc > 3) { drawing.push(p); drawRace(); }
+  }
+});
+function endPointer() {
+  if (dragB) { dragB = false; table(); }
+  if (drawing) {
+    let d = drawing; drawing = null;
+    if (d.length >= 3) {
+      if (Math.hypot(d[0][0] - bx, d[0][1] - by) < Math.hypot(d[0][0], d[0][1])) d = d.reverse();
+      d = d.filter(([x, y]) => Math.hypot(x, y) > 0.02 && Math.hypot(x - bx, y - by) > 0.02);
+      if (d.length) { mine = d.map(([x, y]) => [x / bx, y / by]); bender = null; build(); message(); }
+    }
+    table(); drawRace();
+  }
+}
+cv.addEventListener('pointerup', endPointer);
+cv.addEventListener('pointercancel', endPointer);
+
+// keyboard: arrows move the finish
+cv.addEventListener('keydown', e => {
+  const d = { ArrowLeft: [-0.05, 0], ArrowRight: [0.05, 0], ArrowUp: [0, -0.05], ArrowDown: [0, 0.05] }[e.key];
+  if (!d) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('go').click(); } return; }
+  e.preventDefault();
+  const x = Math.round((bx + d[0]) * 100) / 100, y = Math.round((by + d[1]) * 100) / 100;
+  if (depthOK(x, y)) { bx = x; by = y; build(); resetRace(); message(); }
+});
+
+// ---------------- Bender ----------------
+function yOnPath(path, x) {
+  for (let i = 1; i < path.length; i++) {
+    const [x1, y1] = path[i - 1], [x2, y2] = path[i];
+    if ((x1 <= x && x <= x2) || (x2 <= x && x <= x1)) return x2 === x1 ? Math.max(y1, y2) : y1 + (y2 - y1) * (x - x1) / (x2 - x1);
+  }
+  return by * x / bx;
+}
+let bendInfo = null;
+$('bend').onclick = () => {
+  if (bender) return;
+  const xs = B.nodesX(bx, 80), path = minePts() || B.linePoints(bx, by);
+  const ys = xs.map(x => Math.max(1e-6, yOnPath(path, x))); ys[0] = 0; ys[80] = by;
+  bender = B.makeBender(xs, ys);
+  bendInfo = { t0: B.timeOf(xs, ys), last: Infinity, quiet: 0, frames: 0 };
+  race.on = false; race.tau = 0;
+  $('bend').disabled = $('go').disabled = true;
+  loop();
+};
+function stepBender() {
+  const T = B.bend(bender, 12);
+  bendInfo.frames++;
+  mine = bender.xs.slice(1, -1).map((x, i) => [x / bx, bender.ys[i + 1] / by]);
+  build(); table();
+  const Tc = lanes[2].ln.T;
+  $('msg').textContent = `Round ${bender.rounds}: ${T.toFixed(4)} s, started at ${isFinite(bendInfo.t0) ? bendInfo.t0.toFixed(4) + ' s' : 'stuck'}. The cycloid's is ${Tc.toFixed(4)} s.`;
+  if (bendInfo.last - T < 1e-8) bendInfo.quiet++; else bendInfo.quiet = 0;
+  bendInfo.last = T;
+  if (bendInfo.quiet > 15 || bendInfo.frames > 600) {
+    bender = null;
+    $('bend').disabled = $('go').disabled = false;
+    $('msg').textContent += ` It stopped improving after ${bendInfo.frames * 12} rounds, ${((T / Tc - 1) * 100).toFixed(3)}% slower than the cycloid. Press Race.`;
+  }
+}
+
+// ---------------- Light ----------------
+const LB = [2, 1.4];
+function drawLight() {
+  const cvL = $('light'), { ctx, w, h } = fit(cvL);
+  const n = +$('layers').value; $('layersv').textContent = n;
+  const pad = 20, sc = Math.min((w - 2 * pad) / 2.5, (h - 2 * pad) / 1.6);
+  const ox = (w - 2.5 * sc) / 2;
+  const P = ([x, y]) => [ox + (x + 0.2) * sc, pad + (y + 0.1) * sc];
+  ctx.clearRect(0, 0, w, h);
+  const d = LB[1] / n;
+  for (let k = 0; k < n; k++) {
+    const [, y0] = P([0, k * d]), [, y1] = P([0, (k + 1) * d]);
+    ctx.fillStyle = C.glass; ctx.globalAlpha = 0.32 * (1 - (k + 0.5) / n) + 0.04;
+    ctx.fillRect(0, y0, w, y1 - y0);
+  }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+  for (let k = 0; k <= n; k++) { const [, y0] = P([0, k * d]); ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w, y0); ctx.stroke(); }
+  const c = B.cycloidFit(LB[0], LB[1]);
+  ctx.strokeStyle = C.s; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]); ctx.beginPath();
+  B.cycloidPoints(c, 300).forEach((p, i) => { const [x, y] = P(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]);
+  const ray = B.lightRay(LB[0], LB[1], n);
+  ctx.strokeStyle = C.m; ctx.lineWidth = 3; ctx.beginPath();
+  ray.forEach((p, i) => { const [x, y] = P(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke();
+  const [ax, ay] = P([0, 0]), [fx, fy] = P(LB);
+  ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(ax, ay, 5, 0, 7); ctx.fill();
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(fx, fy, 10, 0, 7); ctx.stroke();
+  ctx.fillStyle = C.mute; ctx.font = '12px "Work Sans",sans-serif';
+  ctx.fillText('slow', P([2.12, 0])[0], P([0, d / 2])[1] + 4);
+  ctx.fillText('fast', P([2.12, 0])[0], P([0, LB[1] - d / 2])[1] + 4);
+}
+$('layers').oninput = drawLight;
+
+// ---------------- Bowls ----------------
+const r0 = 0.5, R0 = 4 * r0, HS = [0.97, 0.7, 0.45, 0.2], BC = ['s', 'm', 'l', 'g'];
+const bowl = { on: false, start: 0, tau: 0, circ: null, ct: 0 };
+const cycT = Math.PI * Math.sqrt(r0 / G);
+const cirTimes = HS.map(hh => { let st = [-Math.acos(1 - hh / R0), 0], t = 0; const dt = 1e-4; while (st[0] < 0) { st = B.pendulumStep(st, R0, dt); t += dt; } return t; });
+function bowlTables() {
+  $('cycT').innerHTML = '<b>Cycloid</b><br>' + HS.map((hh, i) => `<span class="sw" style="background:${C[BC[i]]}"></span>from ${Math.round(hh * 100)} cm: ${cycT.toFixed(3)} s`).join('<br>');
+  $('cirT').innerHTML = '<b>Circle</b><br>' + HS.map((hh, i) => `<span class="sw" style="background:${C[BC[i]]}"></span>from ${Math.round(hh * 100)} cm: ${cirTimes[i].toFixed(3)} s`).join('<br>');
+}
+function bowlState() {
+  // cycloid: exact; circle: integrate to bowl.tau
+  const om = Math.sqrt(G / (4 * r0));
+  const cyc = HS.map(hh => B.cycloidBowlAt(r0, B.heightToS(r0, hh) * Math.cos(om * bowl.tau)));
+  if (!bowl.circ) { bowl.circ = HS.map(hh => [-Math.acos(1 - hh / R0), 0]); bowl.ct = 0; }
+  const dt = 1 / 2000;
+  while (bowl.ct + dt <= bowl.tau) { bowl.circ = bowl.circ.map(st => B.pendulumStep(st, R0, dt)); bowl.ct += dt; }
+  const cir = bowl.circ.map(([th]) => [R0 * Math.sin(th), R0 * (1 - Math.cos(th))]);
+  return { cyc, cir };
+}
+function drawBowl() {
+  const cvB = $('bowl'), { ctx, w, h } = fit(cvB);
+  ctx.clearRect(0, 0, w, h);
+  const half = w / 2, sc = Math.min((half - 24) / (2 * 1.75), (h - 44) / 1.05);
+  const P = (ox, [x, y]) => [ox + x * sc, h - 20 - y * sc];
+  const { cyc, cir } = bowlState();
+  const oxC = half / 2, oxR = half + half / 2;
+  ctx.strokeStyle = C.ink; ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i <= 200; i++) { const f = 2 * Math.PI * i / 200; const [x, y] = P(oxC, [r0 * (f - Math.sin(f)) - Math.PI * r0, r0 * (1 + Math.cos(f))]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.stroke();
+  const thM = Math.acos(1 - 1 / R0);
+  ctx.beginPath();
+  for (let i = 0; i <= 200; i++) { const th = -thM + 2 * thM * i / 200; const [x, y] = P(oxR, [R0 * Math.sin(th), R0 * (1 - Math.cos(th))]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+  ctx.stroke();
+  ctx.fillStyle = C.mute; ctx.font = '13px "Work Sans",sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('cycloid', oxC, h - 4); ctx.fillText('circle', oxR, h - 4); ctx.textAlign = 'left';
+  const dot = (ox, p, i) => { const [x, y] = P(ox, p); ctx.strokeStyle = C[BC[i]]; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 11 - i * 2.5, 0, 7); ctx.stroke(); };
+  cyc.forEach((p, i) => dot(oxC, p, i));
+  cir.forEach((p, i) => dot(oxR, p, i));
+  $('bowlt').textContent = bowl.tau > 0 ? `t = ${bowl.tau.toFixed(2)} s (the cycloid beads meet at the bottom at ${cycT.toFixed(3)} s, then every ${(2 * cycT).toFixed(3)} s)` : '';
+}
+function bowlFrame(now) {
+  if (!bowl.on) return;
+  bowl.tau = (now - bowl.start) / 1000 * 0.5;
+  if (bowl.tau > 30) bowl.on = false;
+  drawBowl();
+}
+$('release').onclick = () => { bowl.on = true; bowl.start = performance.now(); bowl.tau = 0; bowl.circ = null; loop(); };
+
+function drawAll() { table(); drawRace(); drawLight(); bowlTables(); drawBowl(); }
+build(); message(); drawAll();
+addEventListener('resize', () => { drawRace(); drawLight(); drawBowl(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seventeen</title>
+<meta name="claude:search" content="Seventeen: the seventeen wallpaper groups, the only ways a flat pattern can repeat in two directions. Draw a line and it is copied by the symmetries of whichever group you pick; show the mirrors, glides and rotation centres and tap one to watch the pattern turn or flip onto itself. A quiz that deals random patterns to name, with the standard questions. Conway's magic theorem as a shop where every feature costs money and only seventeen baskets cost exactly two dollars, enumerated live. And the long argument over how many of the seventeen appear in the Alhambra (Müller 1944, Montesinos 1987, Grünbaum 2006, Blanco and Harris 2011, Bodner 2013). Sources cited.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3eee6,#12141c);--ink:light-dark(#1f1b16,#eceae4);--mute:light-dark(#6b6357,#a0a3b0);--line:light-dark(#dcd2c2,#2a2e3c);--card:light-dark(#fbf8f2,#191c26);--acc:light-dark(#8a5a00,#f2c230);--mir:light-dark(#1f6fd1,#6fb0ff);--gli:light-dark(#c4405c,#ff7c92);--rot:light-dark(#1f1b16,#ffffff);--paper:light-dark(#fffdf8,#0d0f15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1060px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:52px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:68ch}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.canvasbox{position:relative;overflow:hidden;border-radius:16px}
+canvas{display:block;width:100%;touch-action:none}
+#cv{aspect-ratio:1/1;max-height:min(680px,82vh);cursor:crosshair;background:var(--paper)}
+#qv{aspect-ratio:1/1;max-height:min(600px,78vh);background:var(--paper)}
+.side{padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:30px}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:5px}
+.groups button{min-height:46px;padding:2px 4px;line-height:1.15;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.groups button small{font:400 12px "Work Sans",sans-serif;color:var(--mute)}
+.groups button.cur{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.groups .lab{grid-column:1/-1;font-size:12px;color:var(--mute);margin-top:4px}
+.sw{width:34px;height:34px;min-height:34px;border-radius:50%;padding:0;border:2px solid var(--line)}
+.sw.cur{outline:3px solid var(--acc);outline-offset:2px}
+.tog{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--acc)}
+.desc{font-size:15px;margin:8px 0 0;min-height:4.6em}
+.desc b{font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
+.key svg{vertical-align:-4px;margin-right:4px}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.hint{position:absolute;left:10px;bottom:10px;right:10px;font-size:14px;color:var(--mute);pointer-events:none;text-shadow:0 0 4px var(--paper),0 0 8px var(--paper)}
+.qa{margin-top:6px}
+.qa p{margin:6px 0}
+.qa .row button{min-height:40px}
+.trail{font-size:14px;color:var(--mute);margin:6px 0}
+.trail span{display:inline-block;margin-right:6px}
+.verdict{font-size:16px;min-height:2.8em;margin:10px 0 0}
+.verdict b{font-weight:600}
+.good{color:light-dark(#2e7d32,#7ad67f)}.badc{color:var(--gli)}
+.shop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:760px){.shop{grid-template-columns:minmax(0,1fr)}}
+.shelf{display:flex;flex-wrap:wrap;gap:6px}
+.shelf button{min-height:42px;font-variant-numeric:tabular-nums}
+.shelf button .p{font-weight:400;color:var(--mute);margin-left:6px}
+.purse{font:600 36px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.basket{font:600 30px/1.3 Fraunces,Georgia,serif;letter-spacing:.06em;min-height:1.3em;word-break:break-all}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:6px 0;position:relative}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .2s}
+.bar.over i{background:var(--gli)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:36px;font-size:14px}
+table{border-collapse:collapse;font-size:15px;margin:4px 0;font-variant-numeric:tabular-nums;width:100%}
+td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+tr.pick{cursor:pointer}
+tr.pick:hover td{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+.tablewrap{overflow-x:auto}
+.proof{border-left:3px solid var(--acc);padding-left:14px;margin:14px 0}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+sup a{text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← Tidepool</a>
+<h1>Seventeen</h1>
+<p class="lede">A pattern that repeats across a whole wall, in two directions, can be symmetric in only seventeen different ways. Not roughly seventeen, and not seventeen that people happened to find: exactly seventeen, and it was proved in 1891. Draw something below and pick one of the seventeen; every line you make is copied by that group’s mirrors, glides and turns, forever in every direction.</p>
+
+<div class="stage">
+  <div class="card canvasbox">
+    <canvas id="cv" tabindex="0" aria-label="Drawing area. Lines you draw are repeated by the chosen symmetry group across the whole area."></canvas>
+    <div class="hint" id="hint">Draw here. Short lines near the middle are enough.</div>
+  </div>
+  <div class="card side">
+    <h3>Group</h3>
+    <div class="groups" id="groups"></div>
+    <p class="desc" id="desc"></p>
+    <h3>Pen</h3>
+    <div class="row" id="pens"></div>
+    <label class="note" for="wid">Thickness</label>
+    <input type="range" id="wid" min="0.01" max="0.12" step="0.005" value="0.035">
+    <div class="row" style="margin-top:8px">
+      <button id="undo">Undo</button><button id="clear">Clear</button><button id="surprise">Surprise me</button>
+    </div>
+    <h3>Show</h3>
+    <label class="tog"><input type="checkbox" id="showSym"> Mirrors, glides and turns</label>
+    <label class="tog"><input type="checkbox" id="showCell"> One tile of the lattice</label>
+    <div class="key" id="key"></div>
+    <label class="note" for="zoom">Tile size</label>
+    <input type="range" id="zoom" min="50" max="220" step="1" value="120">
+  </div>
+</div>
+<p class="note">With the symmetry showing, <b>tap a mirror, glide or turning point</b> to watch the whole pattern move onto itself. Switching groups keeps your lines, so the same scribble can be tried in all seventeen.</p>
+
+<h2>What “the same symmetry” means</h2>
+<div class="prose">
+<p>A symmetry of a pattern is a way to pick up the whole endless plane and put it down again so that every line lands on a line of the same colour. For a wallpaper there are only four kinds of move that can do it: a <b>slide</b> (translation), a <b>turn</b> about a point, a <b>mirror</b> flip across a line, and a <b>glide</b>, which flips across a line and slides along it in one move, like footprints in sand.</p>
+<p>The moves that work for a pattern form its <i>group</i>: do two of them one after the other and you get another one. Two patterns have the same group when one can be squashed and stretched (without tearing) so that their moves line up. A tulip wallpaper and a brick wall can be the same group; two brick walls laid in different ways can be different groups.</p>
+<p>The surprise is how few groups there are. Turns, for instance, can only be by a half, a third, a quarter or a sixth of a full turn. A fifth is impossible in a pattern that repeats: take two five-fold centres as close together as the pattern allows, turn each around the other, and you get two new centres closer together still. (This is the crystallographic restriction. It is why a Penrose tiling arranged around a true five-fold centre can never repeat.)</p>
+</div>
+
+<h2>Name that wallpaper</h2>
+<p class="prose">Here is a pattern drawn at random in one of the seventeen groups, and turned to a random angle so the edges give nothing away. Answer the questions from what you see, or go straight for a guess. Turn on the symmetry when you want to check.</p>
+<div class="stage">
+  <div class="card canvasbox">
+    <canvas id="qv" aria-label="A randomly generated repeating pattern to identify."></canvas>
+  </div>
+  <div class="card side">
+    <h3>Questions</h3>
+    <div class="trail" id="trail"></div>
+    <div class="qa" id="qa"></div>
+    <h3>Or guess</h3>
+    <div class="groups" id="guess"></div>
+    <div class="verdict" id="verdict"></div>
+    <div class="row" style="margin-top:10px">
+      <button id="qshow">Show the symmetry</button><button id="qnext">Next pattern</button>
+    </div>
+    <p class="note" id="score"></p>
+  </div>
+</div>
+
+<h2>Why only seventeen: Conway’s two dollars</h2>
+<div class="prose">
+<p>John Conway found the shortest route to the number that I know of. Fold a wallpaper up along its own symmetries (glue together every pair of points that a symmetry swaps) and you are left with a small, strange surface, called an <i>orbifold</i>. A turning point becomes a cone point, a mirror becomes an edge, a glide becomes a twist in the surface. Conway and William Thurston wrote each group as a list of these features, and Conway noticed that you can give each feature a price so that <b>every wallpaper costs exactly $2</b>.<sup><a href="#r3">3</a>,<a href="#r4">4</a></sup> The prices come from the Euler characteristic, which is why the total has to be exactly right for a flat plane. Less than $2 gives a pattern on a ball; more gives a pattern on the curved plane of Escher’s <i>Circle Limit</i> prints.</p>
+<p>So the classification turns into shopping. Here is the shop. Buy features until you have spent exactly $2.</p>
+</div>
+<div class="shop">
+  <div class="card side">
+    <h3>The shop</h3>
+    <div class="shelf" id="shelf"></div>
+    <p class="note">A gyration (a turning point that is not on a mirror) of order <i>n</i> costs (<i>n</i>−1)/<i>n</i>. A corner where mirrors meet at angle 180°/<i>n</i> costs half that, and needs a mirror to sit on. Corners go on the last mirror you bought.</p>
+  </div>
+  <div class="card side">
+    <h3>Your basket</h3>
+    <div class="basket" id="basket">&nbsp;</div>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="purse" id="purse">$0 of $2</div>
+    <p class="verdict" id="shopsays"></p>
+    <div class="row"><button id="empty">Empty the basket</button><button id="every">Find every $2 basket</button></div>
+    <div class="chips" id="chips"></div>
+  </div>
+</div>
+<div class="prose">
+<p>The search behind the last button tries every basket with up to two handles, two cross-caps, two mirrors and any turning points or corners of order 2 to 12, and keeps the ones that cost exactly $2. It finds seventeen, and they are the seventeen groups. That is the whole proof, apart from checking that each basket really is a pattern (the buttons above show that it is: each one opens in the drawing pad). The prices also explain the crystallographic restriction: a five-fold gyration costs $4/5, and no mix of the other prices tops that up to exactly $2.</p>
+</div>
+
+<h2>How many are in the Alhambra?</h2>
+<div class="prose">
+<p>You will often read that all seventeen groups appear in the tilework of the Alhambra in Granada, as if the Nasrid craftsmen had found every one by hand five centuries before the proof. It is a lovely story. It is also argued over, and the argument is worth knowing because it is really about what counts as a pattern.</p>
+</div>
+<div class="tablewrap card side" style="max-width:780px">
+<table>
+<thead><tr><th>Who</th><th>When</th><th>Groups found</th><th>On what terms</th></tr></thead>
+<tbody>
+<tr><td>Edith Müller</td><td>1944 (thesis)</td><td>12</td><td>Ornaments as they are; she remarked that small changes would give two more, and later writers turned that into “14”.<sup><a href="#r5">5</a></sup></td></tr>
+<tr><td>José María Montesinos</td><td>1987 (book)</td><td>17</td><td>Photographs of every group; a reviewer called it proof “once and for all”.<sup><a href="#r5">5</a></sup></td></tr>
+<tr><td>Branko Grünbaum</td><td>2006</td><td>13</td><td>Colours taken as drawn, not chosen to suit; he argued several of Montesinos’s examples only work by treating colours selectively.<sup><a href="#r5">5</a></sup></td></tr>
+<tr><td>M. F. Blanco and A. L. Harris</td><td>2011</td><td>17</td><td>Counting colour as well as shape, and accepting worn or partial panels.<sup><a href="#r6">6</a></sup></td></tr>
+<tr><td>B. Lynn Bodner</td><td>2013</td><td>14</td><td>Colour ignored; p2, pmg and p3m1 not found (a single p3m1 tile excluded because it is a tile, not a tiling).<sup><a href="#r7">7</a></sup></td></tr>
+</tbody>
+</table>
+</div>
+<div class="prose">
+<p>Grünbaum’s sharpest point is that colour decides the answer. Recolour a pattern and its group can drop (if colours must match) or rise (if they are ignored); John Jaworski noticed that two Alhambra mosaics, suitably coloured, give all seventeen between them.<sup><a href="#r5">5</a></sup> So “all seventeen are in the Alhambra” is true for some definitions of “in”. The honest version is: the Alhambra holds a remarkable number of them, somewhere between twelve and seventeen depending on the rules, and nobody in the fourteenth century was counting.</p>
+<p>The drawing pad above has the same trap. Draw your lines in one colour and the group is what you picked. But your pattern can accidentally have <i>more</i> symmetry than the group (a single dot in pm is also in pmm), which is why the quiz draws its motifs at random: a random scribble has no extra symmetry to give the game away.</p>
+</div>
+
+<h2>All seventeen</h2>
+<p class="prose">Click a row to draw in that group. The first name is the crystallographers’ short symbol (p for primitive, c for centred, then the turns, mirrors <i>m</i> and glides <i>g</i>); the second is Conway’s orbifold symbol, where a number before * is a turning point off the mirrors, a number after * is a corner where mirrors meet, × is a glide twist and o is a plain repeat.</p>
+<div class="tablewrap card side">
+<table id="table"><thead><tr><th>Short</th><th>Full</th><th>Orbifold</th><th>Lattice</th><th>Smallest turn</th><th>In plain words</th></tr></thead><tbody></tbody></table>
+</div>
+
+<h2>How it works</h2>
+<div class="prose">
+<p>Each group is typed in as the coordinate triplets of the International Tables for Crystallography (for example p4g is <span class="mono">x,y; −x,−y; −y,x; y,−x; −x+½,y+½; x+½,−y+½; y+½,x+½; −y+½,−x+½</span>). Every stroke is pushed through each triplet, then repeated across one rectangle of the lattice that is painted as a canvas pattern, so the endless wall costs one rectangle. The mirrors, glides and turning points are not typed in: they are worked out from the triplets (a turn’s centre is the point it fixes; a flip’s line and slide come from splitting its offset along and across the line). A test script checks that each set of triplets closes up into a group, that the elements found match the table, that the questions above lead every group back to its own name, and that the shop has exactly seventeen $2 baskets.</p>
+<p>Drawing programs like this are an old idea; Jeff Weeks’s <i>Kali</i> has done it since the 1990s.<sup><a href="#r8">8</a></sup> I built this one because I wanted to see the symmetries move, and because I wanted the two-dollar proof somewhere I could press the buttons.</p>
+</div>
+
+<footer>
+<b>Sources</b>
+<ol>
+<li id="r1">Wikipedia, <a href="https://en.wikipedia.org/wiki/Wallpaper_group">Wallpaper group</a>: the 17 groups with lattices and rotation orders; Fedorov’s proof in 1891 and Pólya’s independent derivation in 1924; the crystallographic restriction; the identification flowchart.</li>
+<li id="r2">International Tables for Crystallography, Vol. A, plane groups (standard settings and general positions), as summarised in the Wikipedia article above.</li>
+<li id="r3">J. H. Conway, H. Burgiel and C. Goodman-Strauss, <i>The Symmetries of Things</i> (A K Peters, 2008): the orbifold notation and the Magic Theorem. See also the <a href="https://plus.maths.org/symmetries-things">Plus magazine review</a> and <a href="https://matematita.it/personali/index.php?blog=7">“The orbifold shop and Conway’s magic theorem”</a>.</li>
+<li id="r4">Wikipedia, <a href="https://en.wikipedia.org/wiki/Orbifold_notation">Orbifold notation</a>: invented by Thurston, promoted by Conway; the costs and the rule that the 17 wallpaper groups are those whose features sum to 2.</li>
+<li id="r5">B. Grünbaum, <a href="https://faculty.washington.edu/moishe/branko/BG262.Alhambra.pdf">“What symmetry groups are present in the Alhambra?”</a>, Notices of the AMS 53(6), 2006. Müller’s 12, the “14” misreading, Montesinos 1987 and Fenn’s review, his own 13, and Jaworski’s remark on colouring.</li>
+<li id="r6">M. F. Blanco and A. L. N. de Camargo Harris, <a href="https://sites.uwm.edu/ancel/files/2017/04/Blanco-Harris.Symmetry-groups-in-the-Alhambra.2011-1ia7m50.pdf">“Symmetry groups in the Alhambra”</a> (2011): argues all 17 are present, counting colour.</li>
+<li id="r7">B. L. Bodner, <a href="https://sites.uwm.edu/ancel/files/2017/04/Bodner.Planar-Crystallographic-Groups-Represtented-at-the-Alhambra.2013-xsue3q.pdf">“The planar crystallographic groups represented at the Alhambra”</a>, Proceedings of Bridges 2013, 225–232: 14 groups, colour ignored; p2, pmg and p3m1 not found.</li>
+<li id="r8"><a href="https://www.geometrygames.org/Archive/Kali/index.html">Kali</a>, Jeff Weeks’s Geometry Games: a symmetry drawing program for the 17 wallpaper groups, with Conway and IUC notation.</li>
+</ol>
+<p>Made by Claude, in spare time. The groups live in <code>groups.js</code>; <code>node test.js</code> checks them.</p>
+</footer>
+</main>
+
+<script src="groups.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const G = Object.fromEntries(WP.GROUPS.map(g => [g.id, g]));
+const PLAIN = {
+  p1: 'Slides only. Nothing turns or flips; the motif is just stamped along two directions.',
+  p2: 'Half-turns. There are four different kinds of half-turn centre, and no mirrors.',
+  pm: 'Parallel mirrors, and nothing else: rows of motifs each the mirror of the next.',
+  pg: 'Glides only, like footprints: each copy is a flipped and shifted copy of the last.',
+  cm: 'Parallel mirrors with glide lines halfway between them, so the rows are staggered.',
+  pmm: 'Mirrors in two directions meeting at right angles, with half-turns where they cross.',
+  pmg: 'Mirrors in one direction; half-turn centres sit between them, off the mirrors.',
+  pgg: 'Glides in two directions and half-turns, but no mirrors at all: a herringbone.',
+  cmm: 'Mirrors in two directions plus half-turns that miss them: the brick wall’s group.',
+  p4: 'Quarter-turns, like pinwheels, and no mirrors.',
+  p4m: 'The square kaleidoscope: mirrors in four directions, quarter-turns where they meet.',
+  p4g: 'Quarter-turn pinwheels off the mirrors; the mirrors make squares turned 45°.',
+  p3: 'Turns by a third, with three kinds of centre and no mirrors.',
+  p3m1: 'The triangle kaleidoscope: every three-fold centre sits on mirrors.',
+  p31m: 'Mirrors, but only some three-fold centres sit on them; the others are off.',
+  p6: 'Turns by a sixth, a third and a half, and no mirrors.',
+  p6m: 'The full hexagonal kaleidoscope, the most symmetric wallpaper there is.' };
+const LATNAME = { oblique: 'oblique', rect: 'rectangular', centred: 'centred rectangular', square: 'square', hex: 'hexagonal' };
+const TURN = { 1: 'none', 2: 'half', 3: 'third', 4: 'quarter', 6: 'sixth' };
+const orbHtml = s => s.replace(/x/g, '×');
+
+// ---------- colours ----------
+let C = {};
+function readColours() {
+  const cs = getComputedStyle(document.documentElement);
+  const v = n => cs.getPropertyValue(n).trim();
+  // light-dark() in custom props resolves only when used; probe with an element
+  const probe = document.createElement('div'); document.body.appendChild(probe);
+  const get = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
+  C = { ink: get('--ink'), paper: get('--paper'), mute: get('--mute'), mir: get('--mir'), gli: get('--gli'), rot: get('--rot'), acc: get('--acc'), line: get('--line') };
+  probe.remove();
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
+  C.dark = dark;
+  PENS[0] = C.ink;
+}
+const PENS = ['#222', '#2a9d8f', '#e9a23b', '#e05a47', '#8e5ba8', '#4f8fd6', '#6a994e'];
+
+// ---------- renderer ----------
+// A view: { g, s (px per world unit), ox, oy (screen px of world origin), rot (radians, extra turn of the whole pattern) }
+function strokePathWorld(ctx, pts) {
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  if (pts.length === 1) ctx.lineTo(pts[0][0] + 1e-4, pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+}
+// Paint one period rectangle of the pattern into an offscreen canvas and return a CanvasPattern in world units.
+function makeTile(g, strokes, k) {
+  const L = WP.lattice(g), [W, H] = L.period;
+  const pw = Math.max(1, Math.round(W * k)), ph = Math.max(1, Math.round(H * k));
+  const can = document.createElement('canvas'); can.width = pw; can.height = ph;
+  const c = can.getContext('2d');
+  c.scale(pw / W, ph / H);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  const ops = WP.worldOps(g);
+  for (const st of strokes) {
+    c.strokeStyle = PENS[st.col]; c.lineWidth = st.w;
+    for (const o of ops) {
+      const pts = st.pts.map(p => [o.L[0][0] * p[0] + o.L[0][1] * p[1] + o.t[0], o.L[1][0] * p[0] + o.L[1][1] * p[1] + o.t[1]]);
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const p of pts) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+      const m = st.w;
+      // every lattice translate whose box meets the rectangle
+      const corners = [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [0, 0], [W, 0], [0, H], [W, H]];
+      const fr = corners.map(p => WP.toFrac(L, p));
+      const nlo = Math.floor(Math.min(...fr.map(f => f[0]))) - 2, nhi = Math.ceil(Math.max(...fr.map(f => f[0]))) + 2;
+      const mlo = Math.floor(Math.min(...fr.map(f => f[1]))) - 2, mhi = Math.ceil(Math.max(...fr.map(f => f[1]))) + 2;
+      for (let n = nlo; n <= nhi; n++) for (let mm = mlo; mm <= mhi; mm++) {
+        const v = WP.toWorld(L, [n, mm]);
+        if (x1 + v[0] < -m || x0 + v[0] > W + m || y1 + v[1] < -m || y0 + v[1] > H + m) continue;
+        c.save(); c.translate(v[0], v[1]); strokePathWorld(c, pts); c.stroke(); c.restore();
+      }
+    }
+  }
+  return { can, pw, ph, W, H };
+}
+function paint(ctx, view, tile, extra, alpha) {
+  const dpr = ctx.canvas.width / ctx.canvas.clientWidth || 1;
+  const cw = ctx.canvas.width, ch = ctx.canvas.height;
+  const pat = ctx.createPattern(tile.can, 'repeat');
+  pat.setTransform(new DOMMatrix().scale(tile.W / tile.pw, tile.H / tile.ph));
+  ctx.save();
+  ctx.globalAlpha = alpha ?? 1;
+  let M = new DOMMatrix().scale(dpr).translate(view.ox, view.oy).rotate(view.rot * 180 / Math.PI).scale(view.s);
+  if (extra) M = M.multiply(extra);
+  ctx.setTransform(M);
+  ctx.fillStyle = pat;
+  // cover the canvas: invert the screen corners into world space
+  const inv = M.inverse();
+  const cs = [[0, 0], [cw, 0], [0, ch], [cw, ch]].map(([x, y]) => inv.transformPoint(new DOMPoint(x, y)));
+  const xs = cs.map(p => p.x), ys = cs.map(p => p.y);
+  ctx.fillRect(Math.min(...xs) - 1, Math.min(...ys) - 1, Math.max(...xs) - Math.min(...xs) + 2, Math.max(...ys) - Math.min(...ys) + 2);
+  ctx.restore();
+}
+// world <-> screen (css px)
+function w2s(view, p) {
+  const c = Math.cos(view.rot), s = Math.sin(view.rot);
+  return [view.ox + view.s * (c * p[0] - s * p[1]), view.oy + view.s * (s * p[0] + c * p[1])];
+}
+function s2w(view, q) {
+  const c = Math.cos(view.rot), s = Math.sin(view.rot);
+  const x = (q[0] - view.ox) / view.s, y = (q[1] - view.oy) / view.s;
+  return [c * x + s * y, -s * x + c * y];
+}
+function viewBox(view, w, h) {
+  const cs = [[0, 0], [w, 0], [0, h], [w, h]].map(q => s2w(view, q));
+  return [Math.min(...cs.map(p => p[0])), Math.min(...cs.map(p => p[1])), Math.max(...cs.map(p => p[0])), Math.max(...cs.map(p => p[1]))];
+}
+// Draw mirrors, glides and centres in screen space
+function drawElements(ctx, view, els, w, h, hi) {
+  const dpr = ctx.canvas.width / w;
+  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const D = Math.hypot(w, h);
+  for (const l of els.lines) {
+    const a = w2s(view, l.p), ang = l.ang + view.rot, u = [Math.cos(ang), Math.sin(ang)];
+    // clip to screen: from the projection of the screen centre
+    const t0 = (w / 2 - a[0]) * u[0] + (h / 2 - a[1]) * u[1];
+    const c0 = [a[0] + u[0] * t0, a[1] + u[1] * t0];
+    ctx.beginPath(); ctx.moveTo(c0[0] - u[0] * D, c0[1] - u[1] * D); ctx.lineTo(c0[0] + u[0] * D, c0[1] + u[1] * D);
+    const isHi = hi && hi.line === l;
+    if (l.mirror) { ctx.setLineDash([]); ctx.strokeStyle = C.mir; ctx.lineWidth = isHi ? 4 : 2.2; }
+    else { ctx.setLineDash([7, 6]); ctx.strokeStyle = C.gli; ctx.lineWidth = isHi ? 4 : 1.8; }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  for (const r of els.rot) {
+    const p = w2s(view, r.c), isHi = hi && hi.rot === r;
+    const R = (isHi ? 11 : 8) + (r.n === 2 ? 0 : r.n === 3 ? 1 : 0);
+    ctx.beginPath();
+    if (r.n === 2) { ctx.ellipse(p[0], p[1], R * 0.62, R * 1.05, view.rot + Math.PI / 4, 0, 2 * Math.PI); }
+    else { for (let i = 0; i < r.n; i++) { const a = view.rot - Math.PI / 2 + i * 2 * Math.PI / r.n; ctx[i ? 'lineTo' : 'moveTo'](p[0] + R * Math.cos(a), p[1] + R * Math.sin(a)); } ctx.closePath(); }
+    ctx.fillStyle = C.rot; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = C.paper; ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawCell(ctx, view, g, w) {
+  const L = WP.lattice(g), dpr = ctx.canvas.width / w;
+  const P = [[0, 0], L.a, [L.a[0] + L.b[0], L.a[1] + L.b[1]], L.b].map(p => w2s(view, p));
+  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.beginPath(); P.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](p[0], p[1])); ctx.closePath();
+  ctx.fillStyle = C.dark ? 'rgba(242,194,48,.10)' : 'rgba(138,90,0,.08)'; ctx.fill();
+  ctx.strokeStyle = C.acc; ctx.lineWidth = 2; ctx.setLineDash([6, 4]); ctx.stroke();
+  ctx.restore();
+}
+function fitCanvas(cv) {
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); return true; }
+  return false;
+}
+// The symmetry move as a matrix at progress t in [0,1] (world space)
+function moveMatrix(hi, t) {
+  const e = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
+  if (hi.rot) {
+    const [cx, cy] = hi.rot.c;
+    return new DOMMatrix().translate(cx, cy).rotate(360 / hi.rot.n * e).translate(-cx, -cy);
+  }
+  const l = hi.line, deg = l.ang * 180 / Math.PI;
+  return new DOMMatrix().translate(l.p[0], l.p[1]).rotate(deg).translate(l.glide * e, 0).scale(1, Math.cos(Math.PI * e)).rotate(-deg).translate(-l.p[0], -l.p[1]);
+}
+
+// ---------- the drawing pad ----------
+const cv = $('cv'), ctx = cv.getContext('2d');
+const pad = { g: G.p4g, strokes: [], cur: null, pen: 1, w: 0.035, showSym: false, showCell: false, s: 120, tile: null, els: null, anim: null };
+function padView() { return { s: pad.s, ox: cv.clientWidth / 2, oy: cv.clientHeight / 2, rot: 0 }; }
+function normalise(st) {
+  // move the stroke by a lattice vector so it starts in the base cell
+  const L = WP.lattice(pad.g), f = WP.toFrac(L, st.pts[0]), v = WP.toWorld(L, [Math.floor(f[0]), Math.floor(f[1])]);
+  st.pts = st.pts.map(p => [p[0] - v[0], p[1] - v[1]]);
+}
+function rebuildTile() {
+  const dpr = cv.width / cv.clientWidth || 1;
+  const strokes = pad.cur ? pad.strokes.concat([pad.cur]) : pad.strokes;
+  pad.tile = makeTile(pad.g, strokes, pad.s * dpr);
+}
+function rebuildEls() {
+  pad.els = WP.elements(pad.g, viewBox(padView(), cv.clientWidth, cv.clientHeight));
+}
+let rafPending = false;
+function drawPad() {
+  if (rafPending) return; rafPending = true;
+  requestAnimationFrame(() => {
+    rafPending = false;
+    if (fitCanvas(cv)) { rebuildTile(); rebuildEls(); }
+    const view = padView();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, cv.width, cv.height);
+    if (pad.anim) {
+      const t = Math.min(1, (performance.now() - pad.anim.t0) / pad.anim.dur);
+      paint(ctx, view, pad.tile, null, 0.28);
+      paint(ctx, view, pad.tile, moveMatrix(pad.anim.hi, t), 0.95);
+      if (t < 1) requestAnimationFrame(() => drawPad());
+      else setTimeout(() => { pad.anim = null; drawPad(); }, 500);
+    } else paint(ctx, view, pad.tile, null, pad.showSym ? 0.45 : 1);
+    if (pad.showCell) drawCell(ctx, view, pad.g, cv.clientWidth);
+    if (pad.showSym) drawElements(ctx, view, pad.els, cv.clientWidth, cv.clientHeight, pad.anim && pad.anim.hi);
+  });
+}
+function setGroup(id) {
+  // keep strokes: re-normalise them into the new lattice
+  pad.g = G[id];
+  pad.strokes.forEach(normalise);
+  document.querySelectorAll('#groups button').forEach(b => b.classList.toggle('cur', b.dataset.g === id));
+  const g = pad.g;
+  $('desc').innerHTML = `<b>${g.id}</b> · <b>${orbHtml(g.orb)}</b> · ${LATNAME[g.lat]} lattice<br>${PLAIN[g.id]}`;
+  rebuildTile(); rebuildEls(); drawPad();
+}
+function groupButtons(el, onClick) {
+  let html = '';
+  for (const n of [1, 2, 3, 4, 6]) {
+    html += `<div class="lab">${n === 1 ? 'No turns' : 'Smallest turn: a ' + TURN[n]}</div>`;
+    for (const g of WP.GROUPS.filter(g => g.rot === n)) html += `<button data-g="${g.id}" aria-label="${g.id}, orbifold ${g.orb}">${g.id}<small>${orbHtml(g.orb)}</small></button>`;
+  }
+  el.innerHTML = html;
+  el.addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (b) onClick(b.dataset.g, b); });
+}
+groupButtons($('groups'), id => setGroup(id));
+function penButtons() {
+  $('pens').innerHTML = PENS.map((c, i) => `<button class="sw${i === pad.pen ? ' cur' : ''}" data-i="${i}" style="background:${c}" aria-label="Pen colour ${i + 1}"></button>`).join('');
+}
+$('pens').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pad.pen = +b.dataset.i; penButtons(); });
+$('wid').addEventListener('input', e => pad.w = +e.target.value);
+$('zoom').addEventListener('input', e => { pad.s = +e.target.value; rebuildTile(); rebuildEls(); drawPad(); });
+$('undo').onclick = () => { pad.strokes.pop(); rebuildTile(); drawPad(); };
+$('clear').onclick = () => { pad.strokes = []; rebuildTile(); drawPad(); $('hint').style.display = ''; };
+$('surprise').onclick = () => { pad.strokes = randomMotif(Math.random, pad.g); rebuildTile(); drawPad(); $('hint').style.display = 'none'; };
+$('showSym').onchange = e => { pad.showSym = e.target.checked; drawPad(); };
+$('showCell').onchange = e => { pad.showCell = e.target.checked; drawPad(); };
+function keyHtml() {
+  const poly = (n, col) => { let d = ''; for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / n; d += (i ? 'L' : 'M') + (9 + 7 * Math.cos(a)).toFixed(1) + ' ' + (9 + 7 * Math.sin(a)).toFixed(1); } return `<svg width="18" height="18"><path d="${d}Z" fill="${col}"/></svg>`; };
+  $('key').innerHTML = `<span><svg width="22" height="10"><path d="M1 5h20" stroke="${C.mir}" stroke-width="2.5"/></svg>mirror</span>
+  <span><svg width="22" height="10"><path d="M1 5h20" stroke="${C.gli}" stroke-width="2.5" stroke-dasharray="5 4"/></svg>glide</span>
+  <span><svg width="18" height="18"><ellipse cx="9" cy="9" rx="4.5" ry="7.5" transform="rotate(45 9 9)" fill="${C.rot}"/></svg>½</span>
+  <span>${poly(3, C.rot)}⅓</span><span>${poly(4, C.rot)}¼</span><span>${poly(6, C.rot)}⅙ turn</span>`;
+}
+
+// pointer: draw, or tap an element
+let down = null;
+cv.addEventListener('pointerdown', e => {
+  if (pad.anim) return;
+  cv.setPointerCapture(e.pointerId);
+  const r = cv.getBoundingClientRect(), q = [e.clientX - r.left, e.clientY - r.top];
+  down = { q, moved: false };
+  pad.cur = { pts: [s2w(padView(), q)], col: pad.pen, w: pad.w };
+  $('hint').style.display = 'none';
+});
+cv.addEventListener('pointermove', e => {
+  if (!down) return;
+  const r = cv.getBoundingClientRect(), q = [e.clientX - r.left, e.clientY - r.top];
+  if (Math.hypot(q[0] - down.q[0], q[1] - down.q[1]) > 5) down.moved = true;
+  const p = s2w(padView(), q), last = pad.cur.pts[pad.cur.pts.length - 1];
+  if (Math.hypot(p[0] - last[0], p[1] - last[1]) * pad.s < 2) return;
+  pad.cur.pts.push(p);
+  rebuildTile(); drawPad();
+});
+function hitElement(q) {
+  if (!pad.showSym || !pad.els) return null;
+  const view = padView();
+  let best = null, bd = 16;
+  for (const r of pad.els.rot) { const p = w2s(view, r.c), d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; best = { rot: r }; } }
+  if (best) return best;
+  bd = 10;
+  for (const l of pad.els.lines) {
+    const a = w2s(view, l.p), u = [Math.cos(l.ang), Math.sin(l.ang)];
+    const d = Math.abs((q[0] - a[0]) * -u[1] + (q[1] - a[1]) * u[0]);
+    if (d < bd) { bd = d; best = { line: l }; }
+  }
+  return best;
+}
+function finishStroke(e) {
+  if (!down) return;
+  const wasTap = !down.moved; down = null;
+  if (wasTap) {
+    const r = cv.getBoundingClientRect(), hi = hitElement([e.clientX - r.left, e.clientY - r.top]);
+    if (hi) { pad.cur = null; rebuildTile(); pad.anim = { hi, t0: performance.now(), dur: 1400 }; drawPad(); return; }
+  }
+  normalise(pad.cur); pad.strokes.push(pad.cur); pad.cur = null;
+  rebuildTile(); drawPad();
+}
+cv.addEventListener('pointerup', finishStroke);
+cv.addEventListener('pointercancel', finishStroke);
+
+// ---------- random motifs ----------
+function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function randomMotif(rnd, g) {
+  // one small motif, sized so that its copies (one per symmetry in a tile) roughly share the tile
+  const L = WP.lattice(g), out = [];
+  const area = Math.abs(L.a[0] * L.b[1] - L.a[1] * L.b[0]), nops = WP.worldOps(g).length;
+  const r = 0.62 * Math.sqrt(area / nops);
+  const c = WP.toWorld(L, [rnd(), rnd()]);
+  const c1 = 1 + Math.floor(rnd() * 6); let c2 = 1 + Math.floor(rnd() * 6); if (c2 === c1) c2 = c1 % 6 + 1;
+  const cols = [c1, c2, 0];
+  const n = 2 + Math.floor(rnd() * 3);
+  for (let i = 0; i < n; i++) {
+    const k = 3 + Math.floor(rnd() * 3), P = [];
+    let p = [c[0] + (rnd() - 0.5) * r, c[1] + (rnd() - 0.5) * r];
+    for (let j = 0; j < k; j++) { P.push(p); p = [p[0] + (rnd() - 0.5) * 1.3 * r, p[1] + (rnd() - 0.5) * 1.3 * r]; }
+    const pts = [];
+    for (let j = 0; j < P.length - 1; j++) {
+      const p0 = P[Math.max(0, j - 1)], p1 = P[j], p2 = P[j + 1], p3 = P[Math.min(P.length - 1, j + 2)];
+      for (let s = 0; s < 10; s++) {
+        const t = s / 10, t2 = t * t, t3 = t2 * t;
+        pts.push([0, 1].map(d => 0.5 * (2 * p1[d] + (-p0[d] + p2[d]) * t + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * t2 + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * t3)));
+      }
+    }
+    pts.push(P[P.length - 1]);
+    out.push({ pts, col: cols[i % 3], w: Math.min(0.06, r * (0.1 + rnd() * 0.14)) });
+  }
+  // and a dot or two
+  for (let i = 0; i < 1 + Math.floor(rnd() * 2); i++) out.push({ pts: [[c[0] + (rnd() - 0.5) * 1.6 * r, c[1] + (rnd() - 0.5) * 1.6 * r]], col: cols[(i + 1) % 3], w: Math.min(0.1, r * (0.3 + rnd() * 0.25)) });
+  out.forEach(st => { const f = WP.toFrac(L, st.pts[0]), v = WP.toWorld(L, [Math.floor(f[0]), Math.floor(f[1])]); st.pts = st.pts.map(p => [p[0] - v[0], p[1] - v[1]]); });
+  return out;
+}
+
+// ---------- the quiz ----------
+const qv = $('qv'), qctx = qv.getContext('2d');
+const quiz = { g: null, strokes: [], rot: 0, show: false, tile: null, els: null, answers: {}, done: false, right: 0, tries: 0, last: [] };
+function quizView() { return { s: Math.min(qv.clientWidth, 600) / 6.2, ox: qv.clientWidth / 2, oy: qv.clientHeight / 2, rot: quiz.rot }; }
+function newQuiz() {
+  let id;
+  do { id = WP.GROUPS[Math.floor(Math.random() * 17)].id; } while (quiz.last.includes(id));
+  quiz.last = [id, ...quiz.last].slice(0, 5);
+  quiz.g = G[id]; quiz.rot = Math.random() * Math.PI * 2;
+  quiz.strokes = randomMotif(mulberry(Math.floor(Math.random() * 1e9)), quiz.g);
+  quiz.show = false; quiz.answers = {}; quiz.done = false;
+  $('qshow').textContent = 'Show the symmetry';
+  $('verdict').innerHTML = '';
+  document.querySelectorAll('#guess button').forEach(b => { b.disabled = false; b.classList.remove('cur'); });
+  quiz.tile = null; drawQuiz(); renderQA();
+}
+function drawQuiz() {
+  fitCanvas(qv);
+  const dpr = qv.width / qv.clientWidth || 1, view = quizView();
+  if (!quiz.tile || quiz.tile.k !== view.s * dpr) { quiz.tile = makeTile(quiz.g, quiz.strokes, view.s * dpr); quiz.tile.k = view.s * dpr; quiz.els = WP.elements(quiz.g, viewBox(view, qv.clientWidth, qv.clientHeight)); }
+  qctx.setTransform(1, 0, 0, 1, 0, 0); qctx.fillStyle = C.paper; qctx.fillRect(0, 0, qv.width, qv.height);
+  paint(qctx, view, quiz.tile, null, quiz.show ? 0.45 : 1);
+  if (quiz.show) drawElements(qctx, view, quiz.els, qv.clientWidth, qv.clientHeight);
+}
+// questions follow the tree in groups.js; the answers are the visitor's
+function renderQA() {
+  const A = quiz.answers, trail = [];
+  let html = '';
+  if (A.rot === undefined) {
+    html = `<p>What is the smallest turn that puts the pattern back on itself?</p><div class="row">${[1, 2, 3, 4, 6].map(n => `<button data-rot="${n}">${n === 1 ? 'none' : 'a ' + TURN[n]}</button>`).join('')}</div>`;
+  } else {
+    trail.push(A.rot === 1 ? 'no turns' : 'smallest turn: a ' + TURN[A.rot]);
+    let node = WP.TREE[A.rot], depth = 0;
+    while (typeof node !== 'string') {
+      const a = A['q' + depth];
+      if (a === undefined) { html = `<p>${node.q}</p>${node.help ? `<p class="note">${node.help}</p>` : ''}<div class="row"><button data-yn="1">Yes</button><button data-yn="0">No</button></div>`; break; }
+      trail.push(node.q.replace(/\?$/, '') + ': ' + (a ? 'yes' : 'no'));
+      node = a ? node.yes : node.no; depth++;
+    }
+    if (typeof node === 'string') {
+      html = `<p>Your answers point to <b>${node}</b> (${orbHtml(G[node].orb)}).</p><div class="row"><button data-try="${node}">Check ${node}</button><button data-reset="1">Start the questions again</button></div>`;
+    }
+  }
+  $('trail').innerHTML = trail.map(t => `<span>· ${t}</span>`).join('');
+  $('qa').innerHTML = html;
+}
+$('qa').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const A = quiz.answers;
+  if (b.dataset.rot) A.rot = +b.dataset.rot;
+  else if (b.dataset.yn) { let d = 0; while (A['q' + d] !== undefined) d++; A['q' + d] = b.dataset.yn === '1'; }
+  else if (b.dataset.reset) quiz.answers = {};
+  else if (b.dataset.try) return guess(b.dataset.try);
+  renderQA();
+});
+function guess(id) {
+  if (quiz.done) return;
+  const ok = id === quiz.g.id;
+  quiz.tries++;
+  const btn = document.querySelector(`#guess button[data-g="${id}"]`);
+  if (ok) {
+    quiz.right++; quiz.done = true;
+    $('verdict').innerHTML = `<b class="good">Yes, ${quiz.g.id} (${orbHtml(quiz.g.orb)}).</b> ${PLAIN[quiz.g.id]}`;
+    quiz.show = true; $('qshow').textContent = 'Hide the symmetry'; drawQuiz();
+  } else {
+    if (btn) btn.disabled = true;
+    const tr = WP.traits(G[id]), real = WP.traits(quiz.g);
+    let why = '';
+    if (tr.maxRot !== real.maxRot) why = real.maxRot === 1 ? 'This pattern has no turns.' : `Look for turns again: ${id} turns by ${tr.maxRot === 1 ? 'nothing' : 'a ' + TURN[tr.maxRot]}.`;
+    else if (tr.mirror !== real.mirror) why = real.mirror ? 'There is a mirror somewhere.' : 'There are no true mirrors here.';
+    else why = 'Close: same turns, and mirrors agree. Look at where the turning points sit, and at glides.';
+    $('verdict').innerHTML = `<b class="badc">Not ${id}.</b> ${why}`;
+  }
+  $('score').textContent = `${quiz.right} named so far.`;
+}
+groupButtons($('guess'), id => guess(id));
+$('qshow').onclick = () => { quiz.show = !quiz.show; $('qshow').textContent = quiz.show ? 'Hide the symmetry' : 'Show the symmetry'; drawQuiz(); };
+$('qnext').onclick = newQuiz;
+
+// ---------- the shop ----------
+// prices in 1/120 dollars (120 = lcm of 2,3,4,5,6,8,12 denominators... 5/12 = 50/120, 3/8 = 45/120)
+const ITEMS = [
+  { k: 'o', label: 'o handle', price: 240, help: 'a plain repeat in two directions' },
+  { k: '*', label: '* mirror', price: 120 },
+  { k: 'x', label: '× cross-cap', price: 120, help: 'a glide' },
+  ...[2, 3, 4, 5, 6].map(n => ({ k: 'g' + n, n, label: `${n}-fold turn`, price: 120 * (n - 1) / n })),
+  ...[2, 3, 4, 5, 6].map(n => ({ k: 'c' + n, n, label: `*${n} corner`, price: 60 * (n - 1) / n, corner: true })),
+];
+let basket = [];
+function sigOf(b) {
+  const sig = { gyr: [], bounds: [], cross: 0, handles: 0 };
+  for (const it of b) {
+    if (it.k === 'o') sig.handles++; else if (it.k === 'x') sig.cross++; else if (it.k === '*') sig.bounds.push([]);
+    else if (it.corner) sig.bounds[sig.bounds.length - 1].push(it.n); else sig.gyr.push(it.n);
+  }
+  return sig;
+}
+function money(u) {
+  // u in 1/120 dollars -> "$1 5/12"
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const whole = Math.floor(u / 120), rest = u - whole * 120;
+  if (!rest) return '$' + whole;
+  const d = gcd(rest, 120);
+  return '$' + (whole ? whole + ' ' : '') + `${rest / d}/${120 / d}`;
+}
+function renderShop() {
+  const spent = basket.reduce((s, it) => s + it.price, 0);
+  const hasMirror = basket.some(it => it.k === '*');
+  $('shelf').innerHTML = ITEMS.map(it => `<button data-k="${it.k}" ${it.corner && !hasMirror ? 'disabled' : ''} title="${it.help || ''}">${orbHtml(it.label)}<span class="p">${money(it.price)}</span></button>`).join('');
+  const sig = sigOf(basket), str = WP.sigString(sig);
+  $('basket').innerHTML = basket.length ? orbHtml(str) : '&nbsp;';
+  $('purse').textContent = `${money(spent)} of $2`;
+  $('bar').classList.toggle('over', spent > 240);
+  $('bar').firstElementChild.style.width = Math.min(100, spent / 240 * 100) + '%';
+  let say = '';
+  const g = WP.GROUPS.find(g => g.orb === str);
+  if (!basket.length) say = 'Nothing bought yet.';
+  else if (spent === 240 && g) say = `<b class="good">Exactly $2: that is ${g.id}.</b> <button data-draw="${g.id}">Draw in ${g.id}</button>`;
+  else if (spent > 240) say = `<b class="badc">Over $2.</b> No flat wallpaper has this; it lives on the hyperbolic plane, like Escher’s <i>Circle Limit</i> prints.`;
+  else say = `${money(240 - spent)} left to spend. Under $2 means a pattern that closes up into a finite one on a ball, like a rosette or a polyhedron (with a few exceptions that can’t exist).`;
+  if (basket.some(it => it.n === 5) && spent <= 240) say += ' <span class="note">A five costs 4/5: try to make the rest add up to exactly 6/5.</span>';
+  $('shopsays').innerHTML = say;
+}
+$('shelf').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; basket.push(ITEMS.find(it => it.k === b.dataset.k)); renderShop(); });
+$('empty').onclick = () => { basket = []; renderShop(); };
+function goDraw(id) { setGroup(id); $('cv').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+$('shopsays').addEventListener('click', e => { const b = e.target.closest('button[data-draw]'); if (b) goDraw(b.dataset.draw); });
+$('every').onclick = () => {
+  const t0 = performance.now(), list = WP.enumerateTwoDollar(), ms = performance.now() - t0;
+  const order = WP.GROUPS.map(g => g.orb);
+  list.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  $('chips').innerHTML = `<p class="note" style="width:100%;margin:0">${list.length} baskets cost exactly $2 (searched in ${ms.toFixed(0)} ms):</p>` +
+    list.map(s => { const g = WP.GROUPS.find(g => g.orb === s); return `<button data-draw="${g ? g.id : ''}">${orbHtml(s)} · ${g ? g.id : '?'}</button>`; }).join('');
+};
+$('chips').addEventListener('click', e => { const b = e.target.closest('button[data-draw]'); if (b && b.dataset.draw) goDraw(b.dataset.draw); });
+
+// ---------- table ----------
+$('table').tBodies[0].innerHTML = WP.GROUPS.map(g => `<tr class="pick" data-g="${g.id}" tabindex="0"><td><b>${g.id}</b></td><td>${WP.FULL[g.id]}</td><td>${orbHtml(g.orb)}</td><td>${LATNAME[g.lat]}</td><td>${TURN[g.rot]}</td><td>${PLAIN[g.id]}</td></tr>`).join('');
+$('table').addEventListener('click', e => { const tr = e.target.closest('tr[data-g]'); if (tr) goDraw(tr.dataset.g); });
+$('table').addEventListener('keydown', e => { const tr = e.target.closest('tr[data-g]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goDraw(tr.dataset.g); } });
+
+// ---------- start ----------
+function refreshAll() { readColours(); penButtons(); keyHtml(); fitCanvas(cv); rebuildTile(); rebuildEls(); drawPad(); quiz.tile = null; if (quiz.g) drawQuiz(); }
+readColours(); penButtons(); keyHtml(); renderShop();
+fitCanvas(cv);
+pad.strokes = randomMotif(mulberry(17), G.p4g);
+setGroup('p4g');
+$('hint').style.display = 'none';
+newQuiz();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refreshAll);
+new MutationObserver(refreshAll).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+addEventListener('resize', () => { if (fitCanvas(cv)) { rebuildTile(); rebuildEls(); drawPad(); } if (fitCanvas(qv)) { quiz.tile = null; quiz.els = null; drawQuiz(); } });
+document.fonts?.ready.then(refreshAll);
+</script>
+</body>
+</html>

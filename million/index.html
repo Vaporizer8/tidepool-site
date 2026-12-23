@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A million cells</title>
+<meta name="claude:search" content="The slime mold simulation moved onto the graphics card with WebGL2: about a million Physarum agents (up to four million) sense, turn and deposit trail every frame, growing vein networks fine enough to zoom into. Drop oat flakes, pan and zoom the dish, switch temperaments and agent counts, and read how the four GPU passes work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#100d07);--ink:light-dark(#22190a,#f3ead2);--mute:light-dark(#6b5a3a,#b3a27e);--dish:#120e06;--acc:#f5c400;--line:light-dark(#d6c7a2,#2c2416);--card:light-dark(#e6dbbd,#1a150b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+header,main,footer,.how{max-width:1240px;margin:auto;padding:0 20px}
+header{padding-top:28px;padding-bottom:14px}
+h1{font:600 clamp(32px,5vw,50px)/1.05 Fraunces,Georgia,serif;margin:0 0 8px}
+header p{margin:0;max-width:64ch;color:var(--mute)}
+a{color:inherit}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.dish{position:relative;background:var(--dish);border-radius:18px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 20px 50px -25px #000a;touch-action:none;cursor:crosshair}
+.dish.pan{cursor:grab}
+canvas{width:100%;height:100%;display:block}
+.hint,.stats{position:absolute;font-size:13px;color:#e9d9a8;background:#000a;padding:4px 10px;border-radius:99px;pointer-events:none}
+.hint{left:14px;bottom:12px}
+.stats{right:14px;top:12px;font-variant-numeric:tabular-nums}
+.err{position:absolute;inset:0;display:none;place-items:center;padding:30px;text-align:center;color:#e9d9a8}
+aside{display:grid;gap:16px}
+h2{font:600 20px/1.2 Fraunces,Georgia,serif;margin:0 0 6px}
+.presets,.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--acc);color:#1d1503;border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:grid;grid-template-columns:1fr auto;font-size:14px;gap:2px 8px}
+label output{color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc)}
+.how{padding-top:40px}
+.how>p{max-width:70ch;color:var(--mute);margin:0 0 18px}
+.passes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:p}
+@media(max-width:900px){.passes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.passes{grid-template-columns:minmax(0,1fr)}}
+.passes div{background:var(--card);border-radius:14px;padding:16px 18px}
+.passes b{display:block;font:600 20px/1.2 Fraunces,Georgia,serif;margin-bottom:4px}
+.passes b::before{counter-increment:p;content:counter(p) ". ";color:var(--acc)}
+.passes p{margin:0;font-size:15px;color:var(--mute)}
+code{font-size:.92em}
+footer{padding-top:24px;padding-bottom:40px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h1>A million cells</h1>
+<p>The <a href="../slime-mold/index.html">slime mold garden</a> runs fifty thousand cells on the processor. Here the same rules run on the graphics card, every cell at once: about a million by default, four million if your GPU is willing. With that many, the network grows detail at every scale, so zoom in. Scroll or pinch to zoom, drag to drop oats. Zoom far enough and the veins dissolve into the cells that make them.</p>
+</header>
+<main>
+<div class="dish" id="dish"><canvas id="c"></canvas><span class="stats" id="stats">starting…</span><span class="hint" id="hint">Drag to drop oats · scroll or pinch to zoom</span><div class="err" id="err"></div></div>
+<aside>
+<div><h2>Cells</h2><div class="row" id="counts"></div></div>
+<div><h2>Temperament</h2><div class="presets" id="presets"></div></div>
+<div id="sliders" style="display:grid;gap:10px"></div>
+<div><h2>Hand</h2><div class="row"><button id="tool-oats" class="on">Drop oats</button><button id="tool-pan">Pan</button><button id="fit">Whole dish</button></div></div>
+<div class="row"><button id="pause">Pause</button><button id="reseed">Reseed</button><button id="clear">Clear oats</button></div>
+</aside>
+</main>
+<section class="how">
+<h2 style="font-size:28px;margin-top:0">How a million fit</h2>
+<p>A processor walks through the cells one after another; a graphics card runs thousands of copies of one small program side by side. So every step of the model becomes a pass that the GPU runs for every cell or every pixel at once. Nothing comes back to JavaScript: the cells live in GPU memory from the first frame to the last, and the page only says “go” four times a frame.</p>
+<div class="passes">
+<div><b>Sense &amp; move</b><p>One vertex program per cell reads three trail samples from a texture, turns, steps, and writes its new position and heading straight into a second buffer (WebGL2 <code>transform feedback</code>). The two buffers swap every frame.</p></div>
+<div><b>Deposit</b><p>The same buffer is drawn again as a million one-pixel points onto the trail map, with additive blending, so cells that land on one pixel add up. The map is stored as 16-bit floats so it can count past 1.</p></div>
+<div><b>Blur &amp; fade</b><p>A full-screen pass averages each pixel with its eight neighbours, multiplies by the trail memory, adds scent from oats and caps it at 30, the cap that keeps the network <a href="../slime-mold/index.html">branching instead of collapsing</a> into one loop.</p></div>
+<div><b>Paint</b><p>A last pass maps the trail through the slime palette, through your zoom and pan, averaging four samples per screen pixel when zoomed out so the fine veins shimmer less. Past 3× zoom it dims the trail and draws every cell on top as a dot, straight from the same buffer.</p></div>
+</div>
+<p style="margin-top:18px">The grid grows with the cell count to keep the same crowding as the garden (about 0.38 cells per pixel): 960×720 for a quarter million, 1920×1440 for a million, 3840×2880 for four million. The rules and sensor distances stay in pixels, so more cells means a bigger dish with the same vein width, not fatter veins. That is why zooming in pays off.</p>
+</section>
+<footer>Model after Jeff Jones (2010), “Characteristics of pattern formation and evolution in approximations of Physarum transport networks”, <i>Artificial Life</i> 16(2). Needs WebGL2 with float render targets (<code>EXT_color_buffer_float</code> or <code>EXT_color_buffer_half_float</code>). Runs entirely on your own graphics card.</footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('c'),dish=$('dish'),statsEl=$('stats');
+function fail(msg){const e=$('err');e.style.display='grid';e.textContent=msg;statsEl.style.display='none';$('hint').style.display='none';throw new Error(msg)}
+const gl=cv.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
+if(!gl)fail('This needs WebGL2, which this browser does not offer. The CPU garden still works.');
+const extF=gl.getExtension('EXT_color_buffer_float'),extH=extF?null:gl.getExtension('EXT_color_buffer_half_float');
+if(!extF&&!extH)fail('This GPU cannot render to float textures (EXT_color_buffer_float), so the trail map has nowhere to live. The CPU garden still works.');
+gl.getExtension('OES_texture_float_linear');
+const MAXTEX=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+
+// ---------- shaders ----------
+const HASH=`uint hash(uint x){x^=x>>16;x*=0x7feb352du;x^=x>>15;x*=0x846ca68bu;x^=x>>16;return x;}
+float rnd(inout uint s){s=hash(s);return float(s>>8)/16777216.;}`;
+const UPDATE_VS=`#version 300 es
+precision highp float;precision highp int;
+layout(location=0) in vec4 a;
+uniform sampler2D T;uniform vec2 S;uniform float sa,sd,ta,sp;uniform uint seed;uniform int init;
+out vec4 o;
+${HASH}
+const float TAU=6.2831853;
+float sense(vec2 p,float g){return texture(T,(p+vec2(cos(g),sin(g))*sd)/S).r;}
+void main(){
+ uint s=hash(uint(gl_VertexID)*1664525u+seed);
+ if(init==1){float t=rnd(s)*TAU,d=sqrt(rnd(s))*min(S.x,S.y)*.45;o=vec4(S*.5+vec2(cos(t),sin(t))*d,rnd(s)*TAU,0.);return;}
+ vec2 p=a.xy;float g=a.z;
+ float f=sense(p,g),l=sense(p,g-sa),r=sense(p,g+sa),q=rnd(s);
+ if(f>l&&f>r){}else if(f<l&&f<r)g+=(q<.5?-1.:1.)*ta;else if(l>r)g-=ta*q;else if(r>l)g+=ta*q;
+ p=mod(p+vec2(cos(g),sin(g))*sp,S);
+ o=vec4(p,mod(g,TAU),0.);
+}`;
+const NULL_FS=`#version 300 es
+precision mediump float;out vec4 c;void main(){c=vec4(0);}`;
+const DEPOSIT_VS=`#version 300 es
+precision highp float;
+layout(location=0) in vec4 a;uniform vec2 S;
+void main(){gl_Position=vec4((floor(a.xy)+.5)/S*2.-1.,0.,1.);gl_PointSize=1.;}`;
+const DEPOSIT_FS=`#version 300 es
+precision highp float;uniform float dep;out vec4 c;void main(){c=vec4(dep,0.,0.,0.);}`;
+const QUAD_VS=`#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
+const DIFFUSE_FS=`#version 300 es
+precision highp float;precision highp int;
+uniform sampler2D T,F;uniform float decay;out vec4 c;
+void main(){
+ ivec2 n=textureSize(T,0),p=ivec2(gl_FragCoord.xy);float s=0.;
+ for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)s+=texelFetch(T,(p+ivec2(i,j)+n)%n,0).r;
+ c=vec4(min(s*decay/9.+texelFetch(F,p,0).r*3.,30.),0.,0.,0.);
+}`;
+const FOOD_FS=`#version 300 es
+precision highp float;uniform vec2 S,ctr;uniform float rad;out vec4 c;
+void main(){vec2 d=abs(gl_FragCoord.xy-ctr);d=min(d,S-d);if(dot(d,d)>rad*rad)discard;c=vec4(1);}`;
+const CELL_VS=`#version 300 es
+precision highp float;
+layout(location=0) in vec4 a;uniform vec2 S,ctr;uniform float zoom,ps;
+void main(){vec2 d=a.xy-ctr;d-=S*floor(d/S+.5);gl_Position=vec4(d*zoom/S*2.,0.,1.);gl_PointSize=ps;}`;
+const CELL_FS=`#version 300 es
+precision mediump float;uniform float al;out vec4 c;
+void main(){vec2 q=gl_PointCoord-.5;if(dot(q,q)>.25)discard;c=vec4(1.,.97,.85,al);}`;
+const PAINT_FS=`#version 300 es
+precision highp float;
+uniform sampler2D T,F;uniform vec2 S,res,ctr;uniform float zoom,dim;out vec4 c;
+vec3 pal(float t){
+ const vec3 c0=vec3(18,14,6)/255.,c1=vec3(80,50,8)/255.,c2=vec3(214,150,0)/255.,c3=vec3(245,205,10)/255.,c4=vec3(255,248,200)/255.;
+ if(t<.25)return mix(c0,c1,t/.25);if(t<.55)return mix(c1,c2,(t-.25)/.3);if(t<.8)return mix(c2,c3,(t-.55)/.25);return mix(c3,c4,(t-.8)/.2);}
+vec3 at(vec2 g){
+ vec2 u=g/S;float v=min(1.,sqrt(max(texture(T,u).r,0.))*46./255.);
+ if(texture(F,u).r>.5&&v<120./255.)return vec3(176,106,58)/255.;
+ return pal(v);}
+void main(){
+ vec2 k=S/zoom/res;            // grid units per screen pixel
+ vec2 g=ctr+(gl_FragCoord.xy/res-.5)*S/zoom;
+ vec3 col=k.x>1.2?(at(g+k*vec2(-.25,-.25))+at(g+k*vec2(.25,-.25))+at(g+k*vec2(-.25,.25))+at(g+k*vec2(.25,.25)))*.25:at(g);
+ c=vec4(col*dim,1);
+}`;
+function prog(vs,fs,varyings){
+ const p=gl.createProgram();
+ for(const[t,src]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))fail('Shader error: '+gl.getShaderInfoLog(s));gl.attachShader(p,s)}
+ if(varyings)gl.transformFeedbackVaryings(p,varyings,gl.SEPARATE_ATTRIBS);
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))fail('Link error: '+gl.getProgramInfoLog(p));
+ const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const nm=gl.getActiveUniform(p,i).name;u[nm]=gl.getUniformLocation(p,nm)}
+ return{p,u};
+}
+const P_UPD=prog(UPDATE_VS,NULL_FS,['o']),P_DEP=prog(DEPOSIT_VS,DEPOSIT_FS),P_DIF=prog(QUAD_VS,DIFFUSE_FS),P_FOOD=prog(QUAD_VS,FOOD_FS),P_PAINT=prog(QUAD_VS,PAINT_FS),P_CELL=prog(CELL_VS,CELL_FS);
+const emptyVAO=gl.createVertexArray();
+const tf=gl.createTransformFeedback();
+
+// ---------- world (reallocated when the cell count changes) ----------
+const SIZES=[[262144,'¼ million',960,720],[1048576,'1 million',1920,1440],[4194304,'4 million',3840,2880]];
+let W,H,N,bufs=[],vaos=[],trail=[],trailFB=[],food,foodFB,cur=0,tcur=0;
+function tex(fmt,w,h,filter){
+ const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ gl.texStorage2D(gl.TEXTURE_2D,1,fmt,w,h);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+ return t;
+}
+function fb(t){const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)fail('Could not make a float render target on this GPU.');return f}
+function build(n,w,h){
+ for(const b of bufs)gl.deleteBuffer(b);for(const v of vaos)gl.deleteVertexArray(v);
+ for(const t of trail)gl.deleteTexture(t);for(const f of trailFB)gl.deleteFramebuffer(f);
+ if(food){gl.deleteTexture(food);gl.deleteFramebuffer(foodFB)}
+ N=n;W=w;H=h;bufs=[];vaos=[];
+ for(let i=0;i<2;i++){
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,N*16,gl.DYNAMIC_COPY);
+  const v=gl.createVertexArray();gl.bindVertexArray(v);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+  bufs.push(b);vaos.push(v);
+ }
+ gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,null);
+ trail=[tex(gl.R16F,W,H,gl.LINEAR),tex(gl.R16F,W,H,gl.LINEAR)];trailFB=trail.map(fb);
+ food=tex(gl.R8,W,H,gl.NEAREST);foodFB=fb(food);
+ clearFood();seed();fit();
+}
+function clearFB(f){gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
+function clearFood(){clearFB(foodFB)}
+let frame=0;
+function runUpdate(init){
+ const{p,u}=P_UPD;gl.useProgram(p);gl.bindFramebuffer(gl.FRAMEBUFFER,null); // never sample the texture we are attached to
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,trail[tcur]);gl.uniform1i(u.T,0);
+ gl.uniform2f(u.S,W,H);gl.uniform1f(u.sa,P.angle*Math.PI/180);gl.uniform1f(u.ta,P.turn*Math.PI/180);gl.uniform1f(u.sd,P.dist);gl.uniform1f(u.sp,P.speed);
+ gl.uniform1ui(u.seed,(Math.random()*4294967295)>>>0);gl.uniform1i(u.init,init?1:0);
+ gl.bindVertexArray(vaos[cur]);
+ gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,tf);gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,bufs[1-cur]);
+ gl.enable(gl.RASTERIZER_DISCARD);gl.beginTransformFeedback(gl.POINTS);gl.drawArrays(gl.POINTS,0,N);gl.endTransformFeedback();gl.disable(gl.RASTERIZER_DISCARD);
+ gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER,0,null);gl.bindTransformFeedback(gl.TRANSFORM_FEEDBACK,null);
+ cur=1-cur;
+}
+function seed(){clearFB(trailFB[0]);clearFB(trailFB[1]);runUpdate(true)}
+function quad(){gl.bindVertexArray(emptyVAO);gl.drawArrays(gl.TRIANGLES,0,3)}
+function step(){
+ runUpdate(false);
+ // deposit
+ gl.bindFramebuffer(gl.FRAMEBUFFER,trailFB[tcur]);gl.viewport(0,0,W,H);
+ gl.useProgram(P_DEP.p);gl.uniform2f(P_DEP.u.S,W,H);gl.uniform1f(P_DEP.u.dep,P.deposit);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.bindVertexArray(vaos[cur]);gl.drawArrays(gl.POINTS,0,N);gl.disable(gl.BLEND);
+ // diffuse + decay + food
+ gl.bindFramebuffer(gl.FRAMEBUFFER,trailFB[1-tcur]);
+ const{p,u}=P_DIF;gl.useProgram(p);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,trail[tcur]);gl.uniform1i(u.T,0);
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,food);gl.uniform1i(u.F,1);
+ gl.uniform1f(u.decay,P.decay);quad();
+ tcur=1-tcur;frame++;
+}
+function paint(){
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);
+ const{p,u}=P_PAINT;gl.useProgram(p);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,trail[tcur]);gl.uniform1i(u.T,0);
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,food);gl.uniform1i(u.F,1);
+ gl.uniform2f(u.S,W,H);gl.uniform2f(u.res,cv.width,cv.height);gl.uniform2f(u.ctr,view.x,view.y);gl.uniform1f(u.zoom,view.z);
+ // past 3× zoom the cells themselves fade in on top of a dimmed trail
+ const k=Math.max(0,Math.min(1,(view.z-3)/3)),ppx=cv.width/W*view.z; // screen px per grid px
+ gl.uniform1f(u.dim,1-.55*k);quad();
+ if(k>0){
+  gl.useProgram(P_CELL.p);gl.uniform2f(P_CELL.u.S,W,H);gl.uniform2f(P_CELL.u.ctr,view.x,view.y);gl.uniform1f(P_CELL.u.zoom,view.z);
+  gl.uniform1f(P_CELL.u.ps,Math.max(1.5,Math.min(ppx*.8,12)));gl.uniform1f(P_CELL.u.al,.75*k);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vaos[cur]);gl.drawArrays(gl.POINTS,0,N);gl.disable(gl.BLEND);
+ }
+}
+
+// ---------- controls ----------
+const P={angle:45,dist:9,turn:35,speed:1,decay:0.9,deposit:5};
+const presets={
+ 'Veins':{angle:45,dist:9,turn:35,speed:1,decay:0.9,deposit:5},
+ 'Lace':{angle:22,dist:22,turn:45,speed:1.2,decay:0.94,deposit:4},
+ 'Coral':{angle:70,dist:5,turn:15,speed:0.8,decay:0.85,deposit:6},
+ 'Rivers':{angle:30,dist:30,turn:12,speed:1.4,decay:0.96,deposit:3},
+ 'Cells':{angle:90,dist:14,turn:60,speed:1,decay:0.8,deposit:8}};
+const spec=[['angle','Sensor angle',5,120,1,'°'],['dist','Sensor reach',2,40,1,' px'],['turn','Turn speed',2,90,1,'°'],['speed','Step length',0.3,3,0.1,''],['decay','Trail memory',0.5,0.99,0.01,''],['deposit','Scent strength',1,15,0.5,'']];
+$('sliders').innerHTML=spec.map(([k,l,a,b,s])=>`<label for="s-${k}">${l}<output id="o-${k}"></output><input type="range" id="s-${k}" min="${a}" max="${b}" step="${s}"></label>`).join('');
+function sync(){for(const[k,,,,,un]of spec){$('s-'+k).value=P[k];$('o-'+k).textContent=(+P[k]).toFixed(P[k]%1?2:0).replace(/\.?0+$/,'')+un}}
+for(const[k]of spec)$('s-'+k).addEventListener('input',e=>{P[k]=+e.target.value;markPreset(null);sync()});
+const pr=$('presets');
+pr.innerHTML=Object.keys(presets).map(n=>`<button data-p="${n}">${n}</button>`).join('');
+function markPreset(n){for(const b of pr.children)b.classList.toggle('on',b.dataset.p===n)}
+pr.addEventListener('click',e=>{const n=e.target.dataset.p;if(!n)return;Object.assign(P,presets[n]);markPreset(n);sync()});
+markPreset('Veins');sync();
+
+const cnt=$('counts');
+cnt.innerHTML=SIZES.map(([n,l,w],i)=>`<button data-i="${i}"${w>MAXTEX?' disabled title="Too big for this GPU"':''}>${l}</button>`).join('');
+function pickSize(i){const[n,,w,h]=SIZES[i];for(const b of cnt.children)b.classList.toggle('on',+b.dataset.i===i);build(n,w,h);resetStats()}
+cnt.addEventListener('click',e=>{const i=e.target.dataset.i;if(i!=null&&!e.target.disabled)pickSize(+i)});
+
+// view: ctr in grid units, zoom 1 = whole dish
+const view={x:0,y:0,z:1};
+function fit(){view.x=W/2;view.y=H/2;view.z=1}
+function resize(){const d=Math.min(devicePixelRatio||1,2),r=dish.getBoundingClientRect();cv.width=Math.max(1,Math.min(2400,Math.round(r.width*d)));cv.height=Math.max(1,Math.min(1800,Math.round(r.height*d)))}
+new ResizeObserver(resize).observe(dish);resize();
+function toGrid(cx,cy){const r=cv.getBoundingClientRect();const u=(cx-r.left)/r.width-.5,v=.5-(cy-r.top)/r.height;return[view.x+u*W/view.z,view.y+v*H/view.z]}
+function zoomAt(cx,cy,f){const[gx,gy]=toGrid(cx,cy);const z=Math.min(64,Math.max(1,view.z*f));const k=view.z/z;view.x=gx+(view.x-gx)*k;view.y=gy+(view.y-gy)*k;view.z=z;if(z===1)fit()}
+function oat(cx,cy){
+ const[gx,gy]=toGrid(cx,cy);const r=cv.getBoundingClientRect();
+ gl.bindFramebuffer(gl.FRAMEBUFFER,foodFB);gl.viewport(0,0,W,H);
+ const{p,u}=P_FOOD;gl.useProgram(p);gl.uniform2f(u.S,W,H);
+ gl.uniform2f(u.ctr,((gx%W)+W)%W,((gy%H)+H)%H);gl.uniform1f(u.rad,Math.max(2,14/r.width*W/view.z));quad();
+}
+let tool='oats';
+function setTool(t){tool=t;$('tool-oats').classList.toggle('on',t==='oats');$('tool-pan').classList.toggle('on',t==='pan');dish.classList.toggle('pan',t==='pan')}
+$('tool-oats').onclick=()=>setTool('oats');$('tool-pan').onclick=()=>setTool('pan');$('fit').onclick=fit;
+const ptrs=new Map();let pinch=null;
+dish.addEventListener('pointerdown',e=>{dish.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2}}
+ else if(tool==='oats'&&e.button===0)oat(e.clientX,e.clientY)});
+dish.addEventListener('pointermove',e=>{
+ const prev=ptrs.get(e.pointerId);if(!prev)return;const now={x:e.clientX,y:e.clientY};ptrs.set(e.pointerId,now);
+ const r=cv.getBoundingClientRect();
+ if(ptrs.size===2&&pinch){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+  view.x-=(mx-pinch.mx)/r.width*W/view.z;view.y+=(my-pinch.my)/r.height*H/view.z;zoomAt(mx,my,d/pinch.d);pinch={d,mx,my};return}
+ if(tool==='pan'||e.buttons===4||e.shiftKey){if(view.z>1){view.x-=(now.x-prev.x)/r.width*W/view.z;view.y+=(now.y-prev.y)/r.height*H/view.z}}
+ else oat(now.x,now.y)});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null};
+dish.addEventListener('pointerup',up);dish.addEventListener('pointercancel',up);
+dish.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*0.0015))},{passive:false});
+let paused=false;
+const pb=$('pause');pb.onclick=()=>{paused=!paused;pb.textContent=paused?'Resume':'Pause';pb.classList.toggle('on',paused)};
+$('reseed').onclick=seed;$('clear').onclick=clearFood;
+
+// ---------- loop ----------
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let t0=performance.now(),f0=0;
+function resetStats(){t0=performance.now();f0=frame;statsEl.textContent=`${N.toLocaleString('en')} cells · ${W}×${H}`}
+function loop(t){
+ if(!paused&&(!reduce||(t|0)%2===0))step();
+ paint();
+ if(t-t0>1000){const sps=(frame-f0)*1000/(t-t0);statsEl.textContent=`${N.toLocaleString('en')} cells · ${W}×${H} · ${sps.toFixed(0)} steps/s`;t0=t;f0=frame}
+ requestAnimationFrame(loop);
+}
+const small=matchMedia('(max-width:600px)').matches;
+pickSize(small||SIZES[1][2]>MAXTEX?0:1);
+window.__million={step,paint,get N(){return N},get frame(){return frame},view,gl,pickSize};
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

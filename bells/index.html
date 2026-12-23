@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ringing the changes</title>
+<meta name="claude:search" content="Change ringing in the browser: English church bells rung in every order without repeating one. Hear Plain Bob, Grandsire, Stedman and Cambridge Surprise rung with synthesized bells, watch each bell's path as a blue line, ring the full extents (120 and 720 changes) with bobs and singles, checked live for truth, and take one bell's rope yourself with a striking score. With the history (Tintinnalogia 1668, Stedman's Campanalogia 1677, the first recorded peal at Norwich in 1715) and the group theory, with sources.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1ead9,#14121a);--ink:light-dark(#231c12,#ece6da);--mute:light-dark(#6d6048,#a59fb0);--line:light-dark(#d8ccb0,#2d2938);--card:light-dark(#f8f2e4,#1c1924);--blue:light-dark(#2357c4,#6f9bff);--red:light-dark(#c0392b,#ff6b5e);--acc:light-dark(#9a6b00,#e8b64a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(36px,6vw,54px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:44px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch}
+.prose{max-width:68ch}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--mute)}
+input[type=range]{accent-color:var(--acc);width:120px;height:44px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.tower{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card);position:relative}
+canvas{display:block;width:100%;height:min(520px,62vh)}
+.side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px}
+.side h3{font:600 14px "Work Sans",sans-serif;color:var(--mute);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.side h3:first-child{margin-top:0}
+.big{font:600 34px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.ok{color:var(--blue)}.bad{color:var(--red)}
+#pull{width:100%;min-height:64px;font-size:20px;margin-top:8px;border-width:2px;border-color:var(--blue);color:var(--blue);touch-action:manipulation}
+#pull:active,#pull.hit{background:var(--blue);color:var(--bg)}
+.call{position:absolute;left:14px;top:10px;font:600 26px Fraunces,Georgia,serif;color:var(--red);opacity:0;transition:opacity .4s}
+.call.show{opacity:1;transition:none}
+.small{font-size:14px;color:var(--mute)}
+code{font-size:14px}
+table{border-collapse:collapse;font-size:15px;margin:8px 0}
+td,th{border-bottom:1px solid var(--line);padding:4px 10px 4px 0;text-align:left}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+#probe span{display:none}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Ringing the changes</h1>
+<p class="lede">In English church towers, people ring bells in every possible order without ever repeating one. No tune, no harmony: just permutations, one after another, each bell moving at most one place at a time. Here are the classic methods, rung by synthesized bells. Pick one bell and follow its path, or take its rope yourself.</p>
+
+<div class="bar">
+<button id="play" class="on">Ring</button>
+<select id="method" aria-label="Method"></select>
+<label>Speed <input type="range" id="speed" min="0.5" max="3" step="0.1" value="1"></label>
+<label>Follow <select id="follow" aria-label="Bell to follow"></select></label>
+<label><input type="checkbox" id="mine"> Ring it myself</label>
+</div>
+
+<div class="stage">
+<div class="tower"><canvas id="cv" aria-label="The rows of the method scrolling past; the treble's path is red, the followed bell's path is blue"></canvas><div class="call" id="call"></div></div>
+<div class="side">
+<h3>Row</h3>
+<div class="big" id="rowno">0</div>
+<div class="small" id="rowof"></div>
+<h3>Truth</h3>
+<div id="truth" class="small">Every row so far is different.</div>
+<h3>Your bell</h3>
+<div id="you" class="small">Tick “Ring it myself”, then press Space (or the button) each time your bell should sound. The blue line shows where it goes next.</div>
+<button id="pull" disabled>Pull</button>
+<p class="small" id="score"></p>
+</div>
+</div>
+<div id="probe"><span id="p-ink" style="color:var(--ink)"></span><span id="p-mute" style="color:var(--mute)"></span><span id="p-line" style="color:var(--line)"></span><span id="p-blue" style="color:var(--blue)"></span><span id="p-red" style="color:var(--red)"></span><span id="p-card" style="color:var(--card)"></span><span id="p-acc" style="color:var(--acc)"></span></div>
+
+<section class="prose">
+<h2>What you are hearing</h2>
+<p>Each line of numbers is a <em>row</em>, or change: every bell sounds once, in that order, from the treble (1, the smallest and highest) to the tenor (the biggest). Rings start and end in <em>rounds</em>, 123456, a falling scale. Between them, the order changes with one rule: a bell may swap with its neighbour or stay put, but it can’t jump. A bell weighing a tonne swings full circle on a rope, and its ringer can only hold it back or let it through one blow, so this rule is physics as much as taste.<sup><a href="#ref-1">1</a></sup></p>
+<p>Ringing every possible row exactly once is an <em>extent</em>. On five bells that is 5! = 120 rows; on six, 720; on eight, 40,320, which at about two seconds a row would take nearly twenty-two and a half hours.<sup><a href="#ref-1">1</a></sup> A ring with no repeated row is called <em>true</em>. The box beside the tower checks every row as it rings.</p>
+<p>A <em>method</em> is a recipe, written in place notation: <code>x</code> means every pair swaps, and a number names a position where the bell stays. Plain Bob Minor is <code>-16-16-16,12</code>: swap all, keep 1st and 6th, swap all, and so on (the comma means “and back again”). The pattern returns the treble to the front every 12 rows, the <em>lead end</em>, marked by a line. Ringers don’t memorise rows; they memorise one bell’s path through them, the <em>blue line</em>, and the red treble line they keep crossing.<sup><a href="#ref-1">1</a>,<a href="#ref-2">2</a></sup></p>
+<p>A plain course of Plain Bob Minor comes back to rounds after only 60 of the 720 rows. To reach the rest, a conductor calls <strong>Bob!</strong> or <strong>Single!</strong>, which changes one row at a lead end and sends the bells into a different course. The extents in the menu use callings that I found by computer search and then proved: every row of the 120 or 720 is checked against every other.</p>
+
+<h2>Where it came from</h2>
+<p>Change ringing grew out of bell ringing as a pastime in late sixteenth-century England. The first known secular ringing society, the Schollers of Cheapside, was founded in London in 1603.<sup><a href="#ref-3">3</a></sup> In 1668 Fabian Stedman, a printer from Herefordshire and a member of the Ancient Society of College Youths, published the first book on change ringing, <i>Tintinnalogia</i>, written by Richard Duckworth.<sup><a href="#ref-4">4</a></sup> In 1677 Stedman wrote his own, <i>Campanalogia</i>, and noted that twelve bells allow more than 479 million changes:<sup><a href="#ref-3">3</a></sup> 12! is 479,001,600. His method, Stedman, is in the menu; it is still rung everywhere.<sup><a href="#ref-4">4</a></sup></p>
+<p>The first peal of which there is a proper record was rung on 2 May 1715 at St Peter Mancroft in Norwich, in a method they called Grandsire Bob, which is now called Plain Bob Triples. Earlier claims exist, but the evidence is inconclusive, and some attempts ran the full length only to be found false.<sup><a href="#ref-5">5</a></sup> Today a peal means at least 5,000 changes (5,040 on seven bells or fewer) and takes about three hours of unbroken concentration.<sup><a href="#ref-1">1</a></sup></p>
+
+<h2>Group theory, two centuries early</h2>
+<p>Ringers were solving problems in permutation groups long before the words existed, which is why Stedman is sometimes called a pioneer of group theory.<sup><a href="#ref-4">4</a></sup> The rows of one lead behave like a small group of permutations, and the other leads of an extent are its <em>cosets</em>: the same lead, shifted by one fixed permutation each time. Arthur White called his 1987 paper on the subject “Ringing the cosets.”<sup><a href="#ref-6">6</a></sup> Proving a composition true is then a question about whether those shifted copies overlap. I did it the ringer’s way instead, by brute force: 720 rows, each compared with all the others.</p>
+
+<h2>How I checked</h2>
+<p>The engine (<code>methods.js</code>) turns place notation into rows. For every method in the menu, the plain course comes back to rounds with the lead length, course length and lead head listed in the Central Council’s method library (for example 135264 for Plain Bob Minor, 156342 for Cambridge Surprise Minor, 53412 for Stedman Doubles).<sup><a href="#ref-2">2</a>,<a href="#ref-7">7</a></sup> The bell sounds are made from scratch: each bell is a stack of the partials a real bell has (hum, prime, tierce, quint and nominal), each fading at its own rate.</p>
+</section>
+
+<footer>
+<p>Sources</p>
+<ol>
+<li id="ref-1"><a href="https://en.wikipedia.org/wiki/Method_ringing">Method ringing</a>, Wikipedia (the rule of a change, extents, peals, place notation, blue lines, calls)</li>
+<li id="ref-2"><a href="https://framework.cccbr.org.uk/latest/placenotation.html">Place notation</a>, Central Council of Church Bell Ringers, Framework for Method Ringing, Appendix A</li>
+<li id="ref-3"><a href="https://www.historytoday.com/archive/months-past/ringing-changes">Ringing the changes</a>, History Today</li>
+<li id="ref-4"><a href="https://en.wikipedia.org/wiki/Fabian_Stedman">Fabian Stedman</a>, Wikipedia</li>
+<li id="ref-5"><a href="https://www.treblesgoing.org.uk/firsteverpeal.html">The first ever peal</a>, Trebles Going</li>
+<li id="ref-6">Arthur T. White (1987), Ringing the cosets, American Mathematical Monthly; explained in Gareth Roberts’ <a href="https://mathcs.holycross.edu/~groberts/Courses/Mont2/Handouts/bells.pdf">notes on change ringing</a>, College of the Holy Cross</li>
+<li id="ref-7">CompLib method pages: <a href="https://complib.org/method/11349">Plain Bob Minor</a>, <a href="https://complib.org/method/14568">Cambridge Surprise Minor</a>, <a href="https://complib.org/method/27834">Stedman Doubles</a>, <a href="https://complib.org/method/12415">Grandsire Triples</a></li>
+</ol>
+</footer>
+</main>
+<script src="methods.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),g=cv.getContext('2d');
+// Extents: callings found by search and proved true (see NOTES.md); one character per lead.
+const EXTENTS=[
+  {name:'Plain Bob Doubles',calling:'...-...-...-',label:'Plain Bob Doubles, the extent (120)'},
+  {name:'Grandsire Doubles',calling:'.-.-.s.-.-.s',label:'Grandsire Doubles, the extent (120)'},
+  {name:'Plain Bob Minor',calling:'....-....s....-.-..s....-....s....-.-..s....-....s....-.-..s',label:'Plain Bob Minor, the extent (720)'},
+];
+const CHOICES=[];
+for(const m of Bells.METHODS)CHOICES.push({m,calling:null,label:m.name+(m.hunt?'':', plain course')});
+for(const e of EXTENTS)CHOICES.push({m:Bells.METHODS.find(x=>x.name===e.name),calling:e.calling,label:e.label});
+CHOICES.forEach((c,i)=>$('method').add(new Option(c.label,i)));
+$('method').value=CHOICES.findIndex(c=>c.m.name==='Plain Bob Minor'&&!c.calling);
+
+let C={};
+function colors(){for(const k of['ink','mute','line','blue','red','card','acc'])C[k]=getComputedStyle($('p-'+k)).color}
+colors();
+
+// ---- sound: a bell as a stack of partials ----
+let ac=null,master=null;
+function audio(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0.5;const comp=ac.createDynamicsCompressor();master.connect(comp);comp.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}
+const PART=[[0.25,0.5,3.2],[0.5,0.35,2.2],[0.6,0.28,1.6],[0.75,0.12,1.1],[1,0.6,1.5],[1.5,0.15,.6],[2,0.12,.45],[2.6,0.06,.3]];
+const STEPS=[0,-1,-3,-5,-7,-8,-10,-12];
+function freq(bell,n){return 1046.5*Math.pow(2,STEPS[bell-1]/12)*(n<=6?1:0.9)}
+function strike(bell,n,t,vol=1){
+  if(!ac)return;const f=freq(bell,n);
+  for(const [r,a,d] of PART){
+    const o=ac.createOscillator(),gn=ac.createGain();o.frequency.value=f*r;
+    gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(a*vol*0.22,t+0.004);gn.gain.exponentialRampToValueAtTime(1e-4,t+d*1.6);
+    o.connect(gn);gn.connect(master);o.start(t);o.stop(t+d*1.6+0.05);
+  }
+}
+
+// ---- the ring ----
+let ring,n,choice,start=0,playing=false,paused=0,follow=2,mine=false,curRow=0,gapNow=0,scored=new Map(),nextSched=0;
+function now(){return ac?ac.currentTime:performance.now()/1000}
+function blowGap(){return 2.1/(+$('speed').value)/(n+0.5)} // about 2.1 s per row at speed 1, as in a peal
+function build(){
+  choice=CHOICES[+$('method').value];n=choice.m.stage;
+  ring=Bells.ring(choice.m,choice.calling||undefined);
+  // add a few rows of rounds at the start and end, as a band would ring
+  const R=Bells.rounds(n);ring.pre=2;ring.all=[R,R].concat(ring.rows,[R,R]);
+  const f=$('follow');const keep=+f.value||2;f.innerHTML='';for(let b=1;b<=n;b++)f.add(new Option('the '+(b===1?'treble':b===n?'tenor':b+(b===2?'nd':b===3?'rd':'th')),b));f.value=Math.min(keep,n);follow=+f.value;
+  $('rowof').textContent=choice.calling?`of ${ring.rows.length-1} (all ${fact(n).toLocaleString('en')} orders of ${n} bells)`:`of ${ring.rows.length-1} in the plain course (${n} bells allow ${fact(n).toLocaleString('en')})`;
+  restart();
+}
+function fact(k){return k<=1?1:k*fact(k-1)}
+// row r starts here; each handstroke row (even index) gets one extra beat of gap before it
+function rowStart(r,gap){return (r*n+Math.ceil(r/2))*gap}
+function restart(){pulls=0;scored=new Map();start=now()+0.4;nextSched=0;paused=0;$('score').textContent='';truthSeen=new Map();truthBad=null;updateTruth(0)}
+let truthSeen=new Map(),truthBad=null,pulls=0;
+function updateTruth(r){
+  // rows of the method proper are ring.all[pre .. pre+rows.length-2]
+  const a=ring.pre,b=a+ring.rows.length-1;
+  for(let i=Math.max(a,truthSeen.lastChecked||a);i<=Math.min(r,b-1);i++){const k=ring.all[i].join('');if(truthSeen.has(k)&&!truthBad)truthBad=[truthSeen.get(k)-a,i-a];truthSeen.set(k,i);truthSeen.lastChecked=i+1}
+  const done=Math.max(0,Math.min(r,b)-a);
+  $('rowno').textContent=done;
+  $('truth').innerHTML=truthBad?`<span class="bad">False: row ${truthBad[1]} repeats row ${truthBad[0]}.</span>`:(r>=b?`<span class="ok">True: all ${b-a} rows different, back to rounds.</span>`:`Every row so far is different.`);
+}
+// ---- scheduling ----
+function schedule(){
+  if(!playing||!ac)return;
+  const gap=blowGap(),horizon=now()+0.25;
+  while(true){
+    const r=Math.floor(nextSched/n),p=nextSched%n;if(r>=ring.all.length)break;
+    const t=start+rowStart(r,gap)+p*gap;if(t>horizon)break;
+    const bell=ring.all[r][p];
+    if(!(mine&&bell===follow))strike(bell,n,Math.max(t,now()),bell===n?1.15:1);
+    nextSched++;
+  }
+}
+// ---- your bell ----
+function pull(){
+  if(!mine||!playing)return;audio();const t=now();strike(follow,n,t,1.2);
+  $('pull').classList.add('hit');setTimeout(()=>$('pull').classList.remove('hit'),90);
+  // find your nearest blow
+  const gap=blowGap();const r0=Math.max(0,Math.floor((t-start)/(gap*(n+0.5)))-1);
+  let best=null;
+  for(let r=r0;r<Math.min(ring.all.length,r0+4);r++){const p=ring.all[r].indexOf(follow);const T=start+rowStart(r,gap)+p*gap;if(!best||Math.abs(t-T)<Math.abs(best.d))best={r,d:t-T}}
+  pulls++;if(best&&Math.abs(best.d)<gap*n/2&&!scored.has(best.r))scored.set(best.r,best.d);showScore()
+}
+function showScore(){
+  const d=[...scored.values()];const gap=blowGap();if(!d.length){$('score').textContent=`${pulls} pulls, none near your bell’s turn yet.`;return}
+  const good=d.filter(x=>Math.abs(x)<gap*0.3).length,avg=d.reduce((s,x)=>s+Math.abs(x),0)/d.length*1000;
+  const last=d[d.length-1]*1000;
+  $('score').innerHTML=`${pulls} pulls, ${d.length} matched to your bell’s turns, ${good} in good time. Average error <b>${Math.round(avg)} ms</b> (a gap between bells is ${Math.round(gap*1000)} ms). Last blow ${Math.abs(last)<15?'right on':Math.round(Math.abs(last))+' ms '+(last<0?'early':'late')}.`;
+}
+// ---- drawing ----
+function draw(){
+  requestAnimationFrame(draw);
+  if(playing)schedule();
+  const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+  if(!ring)return;
+  const gap=blowGap(),t=playing?now()-start:paused;
+  // current position in rows (fractional)
+  const pairLen=(2*n+1)*gap;let rf=t<0?0:(Math.floor(t/pairLen)*2);{let rem=t-rf/2*pairLen;if(t>=0){if(rem<n*gap)rf+=rem/(n*gap);else rf+=1+Math.max(0,rem-(n+1)*gap)/(n*gap)}}
+  rf=Math.min(rf,ring.all.length-0.001);
+  const cur=Math.floor(rf);curRow=cur;
+  if(playing)updateTruth(cur);
+  const lh=22,yNow=h*0.34,colW=Math.min(46,(w-80)/n),x0=(w-colW*(n-1))/2;
+  const Y=r=>yNow+(r-rf)*lh,X=p=>x0+p*colW;
+  const rA=Math.max(0,Math.floor(rf-yNow/lh)-1),rB=Math.min(ring.all.length-1,Math.ceil(rf+(h-yNow)/lh)+1);
+  // lead ends
+  g.strokeStyle=C.line;g.lineWidth=1;
+  for(let r=rA;r<=rB;r++){const i=r-ring.pre;if(i>0&&i<ring.rows.length-1&&i%ring.leadLength===0){const y=Y(r)+lh/2;g.beginPath();g.moveTo(x0-colW*0.7,y);g.lineTo(X(n-1)+colW*0.7,y);g.stroke()}}
+  // current row band
+  g.fillStyle=C.acc;g.globalAlpha=0.13;g.fillRect(x0-colW*0.7,Y(cur)-lh/2,colW*(n-1)+colW*1.4,lh);g.globalAlpha=1;
+  // lines: treble (red, thin) and followed bell (blue, thick)
+  const line=(bell,col,wd)=>{g.strokeStyle=col;g.lineWidth=wd;g.lineJoin='round';g.beginPath();for(let r=rA;r<=rB;r++){const x=X(ring.all[r].indexOf(bell)),y=Y(r);r===rA?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()};
+  if(follow!==1)line(1,C.red,1.6);
+  line(follow,C.blue,mine?4:3);
+  // numbers
+  g.font='600 16px Work Sans,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';
+  for(let r=rA;r<=rB;r++){
+    const past=r<cur,row=ring.all[r];
+    for(let p=0;p<n;p++){
+      const b=row[p];if(b===follow||(b===1&&follow!==1))continue;
+      g.fillStyle=C.ink;g.globalAlpha=past?0.3:r===cur?1:0.75;g.fillText(Bells.SYM[b-1],X(p),Y(r));
+    }
+  }
+  g.globalAlpha=1;
+  // the bell striking now
+  if(t>=0&&cur<ring.all.length){const p=Math.min(n-1,Math.max(0,Math.floor((t-rowStart(cur,gap))/gap)));const into=(t-rowStart(cur,gap))/gap;if(into>=0&&into<n){g.fillStyle=C.acc;g.beginPath();g.arc(X(p),Y(cur),12,0,7);g.globalAlpha=0.35;g.fill();g.globalAlpha=1}}
+  // calls: show "Bob!" / "Single!" a couple of rows before the change they affect
+  const callEl=$('call');let shown=false;
+  for(const c of ring.calls){const r=c.row+ring.pre;if(cur>=r-3&&cur<=r){callEl.textContent=c.call==='-'?'Bob!':'Single!';shown=true}}
+  callEl.classList.toggle('show',shown);
+  g.textAlign='left';g.font='13px Work Sans,system-ui,sans-serif';
+  const fname=$('follow').selectedOptions[0]?$('follow').selectedOptions[0].text:'';g.fillStyle=C.blue;g.fillText('blue line: '+fname+(mine?' (yours)':''),10,h-34);if(follow!==1){g.fillStyle=C.red;g.fillText('red line: the treble',10,h-54)}
+  g.fillStyle=C.mute;
+  const i=cur-ring.pre;g.fillText(i<0?'rounds':i>=ring.rows.length-1?'rounds: that’s all':(cur%2===0?'handstroke':'backstroke'),10,h-14);
+  if(playing&&cur>=ring.all.length-1&&t>rowStart(ring.all.length,gap)+1){playing=false;paused=t;$('play').textContent='Ring again';$('play').classList.remove('on')}
+}
+// ---- controls ----
+$('play').onclick=()=>{audio();if(playing){playing=false;paused=now()-start;$('play').textContent='Ring';$('play').classList.remove('on')}else{const done=ring&&paused>=rowStart(ring.all.length,blowGap());if(done||!paused){restart()}else{start=now()-paused;const gap=blowGap();nextSched=Math.floor(Math.max(0,paused)/((n+0.5)*gap))*n}playing=true;$('play').textContent='Stand';$('play').classList.add('on')}};
+$('method').onchange=()=>{build();if(!playing)paused=0};
+$('follow').onchange=()=>{follow=+$('follow').value;scored=new Map();pulls=0;$('score').textContent='';$('mine').onchange()};
+$('speed').oninput=()=>{const gap=blowGap(),r=curRow+(curRow%2);if(playing){start=now()-rowStart(r,gap)+0.2;nextSched=r*n}else if(paused)paused=rowStart(r,gap);scored=new Map();pulls=0;$('score').textContent=''};
+$('mine').onchange=()=>{mine=$('mine').checked;$('pull').disabled=!mine;scored=new Map();pulls=0;$('score').textContent='';$('you').textContent=!mine?'Tick “Ring it myself”, then press Space (or the button) each time your bell should sound. The blue line shows where it goes next.':`You ring the ${$('follow').selectedOptions[0].text.replace('the ','')}. Press Space or the button each time your bell (the blue line) reaches the highlighted row. Your bell sounds only when you pull.`};
+$('pull').onpointerdown=e=>{e.preventDefault();pull()};
+addEventListener('keydown',e=>{if(e.code==='Space'&&mine&&e.target.tagName!=='SELECT'&&!(e.target.tagName==='INPUT'&&e.target.type!=='checkbox')){e.preventDefault();pull()}});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',colors);
+new MutationObserver(colors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+playing=false;$('play').textContent='Ring';$('play').classList.remove('on');
+build();
+draw();
+window.__bells={get ring(){return ring},CHOICES};
+}
+</script>
+</body>
+</html>

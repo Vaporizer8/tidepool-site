@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The sun's figure eight</title>
+<meta name="claude:search" content="The analemma: photograph the sun at the same clock time every week for a year and it traces a figure eight. Choose your latitude and clock time, take the eight apart into its two causes (the tilted axis and the oval orbit), see why Mars draws a teardrop, move Earth's perihelion through the next 21,000 years, and find when the sun crosses your meridian today.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3eee6,#12141c);--ink:light-dark(#1f1b16,#eceae4);--mute:light-dark(#6b6357,#a0a3b0);--line:light-dark(#dcd2c2,#2a2e3c);--card:light-dark(#fbf8f2,#191c26);--acc:light-dark(#a35d00,#f2b630);--tilt:light-dark(#2a7f8f,#5cc6d4);--ecc:light-dark(#c4405c,#ff7c92);--sum:light-dark(#1f1b16,#eceae4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:46px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+canvas{display:block;width:100%}
+#sky{aspect-ratio:4/3;max-height:640px;touch-action:none}
+.side{padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.big{font:600 30px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select,input[type=number]{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+select{width:100%}
+input[type=number]{width:7em;cursor:text;font-variant-numeric:tabular-nums}
+button:hover{border-color:var(--acc)}
+button.on{border:2px solid var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:30px;margin:0}
+.val{float:right;font-variant-numeric:tabular-nums;color:var(--ink);text-transform:none;letter-spacing:0;font-size:14px}
+.read{font-variant-numeric:tabular-nums;margin:4px 0 0}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.custom{display:none}.custom.show{display:block}
+.pair{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin:16px 0}
+@media(max-width:760px){.pair{grid-template-columns:minmax(0,1fr)}}
+#eot{height:300px}#eights{height:300px}
+figure{margin:0;padding:12px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.key{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:4px;margin-right:6px}
+.dial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px 18px;margin:16px 0}
+@media(max-width:640px){.dial{grid-template-columns:minmax(0,1fr)}}
+.dial label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);padding:8px 12px 10px;border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.probe{position:absolute;visibility:hidden}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+sup a{text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← Tidepool</a>
+<h1>The sun’s figure eight</h1>
+<p class="lede">Point a camera at the sky and take a picture of the sun at exactly the same clock time once a week, for a year. You might expect the dots to go straight up in summer and straight down in winter. They don’t. They draw a lopsided figure eight, called the <i>analemma</i>. On Mars the same experiment draws a teardrop.</p>
+
+<div class="stage">
+  <div class="card">
+    <canvas id="sky" aria-label="A view of the sky above the horizon, with the sun drawn once every few days at the same clock time. The dots make a figure eight on Earth and a teardrop on Mars."></canvas>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="card side">
+    <h3>Sky</h3>
+    <select id="planet" aria-label="Planet">
+      <option value="earth">Earth, today</option>
+      <option value="earthT">Earth, another millennium</option>
+      <option value="mars">Mars</option>
+      <option value="own">A planet of my own</option>
+    </select>
+    <div class="custom" id="yearBox">
+      <h3>Year <span class="val" id="yearV"></span></h3>
+      <input type="range" id="year" min="-11000" max="13000" step="100" value="2000" aria-label="Year">
+    </div>
+    <div class="custom" id="ownBox">
+      <h3>Tilt of the axis <span class="val" id="tiltV"></span></h3>
+      <input type="range" id="tilt" min="0" max="60" step="0.5" value="23.5" aria-label="Axial tilt in degrees">
+      <h3>Oval orbit (eccentricity) <span class="val" id="eccV"></span></h3>
+      <input type="range" id="ecc" min="0" max="0.3" step="0.005" value="0.1" aria-label="Orbital eccentricity">
+      <h3>Closest to the sun at <span class="val" id="periV"></span></h3>
+      <input type="range" id="peri" min="0" max="359" step="1" value="270" aria-label="Season of perihelion, as the sun's longitude in degrees">
+    </div>
+    <h3>Where you stand <span class="val" id="latV"></span></h3>
+    <input type="range" id="lat" min="-89" max="89" step="0.5" value="52" aria-label="Latitude">
+    <div class="row" style="margin-top:6px" id="places"></div>
+    <h3>Clock time <span class="val" id="timeV"></span></h3>
+    <input type="range" id="time" min="5" max="19" step="0.05" value="12" aria-label="Local mean solar time in hours">
+    <h3>One photo every <span class="val" id="gapV"></span></h3>
+    <input type="range" id="gap" min="1" max="21" step="1" value="7" aria-label="Days between photos">
+    <h3>Now</h3>
+    <div class="row"><button id="play">Play the year</button></div>
+    <p class="read" id="readout"></p>
+  </div>
+</div>
+<p class="note">Drag across the sky (or use the play button) to move through the year. The clock is <i>local mean solar time</i>: a clock set so that the sun is due south at noon on average. A real wristwatch differs from it by a fixed amount, set by your longitude and time zone, which shifts the whole eight sideways without changing its shape (see the sundial box below).</p>
+
+<div class="prose">
+<h2>Two cranks</h2>
+<p>The up and down of the eight is the easy part: the sun stands high in summer and low in winter, because Earth’s axis is tilted by 23.44°. The side to side is the interesting part. It means that the sun at noon on the clock is sometimes ahead of where it “should” be and sometimes behind it, by up to sixteen and a half minutes. That difference has an old name, the <i>equation of time</i>. “Equation” here is the medieval word for reconciling a difference, not an equals sign.<sup><a href="#r1">1</a></sup></p>
+<p>It has two causes, and they add up like two cranks of the same machine:</p>
+<ul>
+<li><b style="color:var(--ecc)">The oval orbit.</b> Earth moves fastest in early January, when it is closest to the sun, so the sun seems to slide along the sky faster then, and each solar day is a little longer than average. That pushes the sun ahead and back once a year, by about 7.7 minutes either way.</li>
+<li><b style="color:var(--tilt)">The tilted axis.</b> Even on a perfectly round orbit, the sun’s steady march along the tilted ecliptic does not make a steady march along the equator, which is what clocks count. Near the equinoxes the sun moves partly north or south, and its east–west progress slows; near the solstices it runs along a line of latitude that is shorter than the equator, so it gains. That is twice a year, about 9.9 minutes either way.</li>
+</ul>
+<p>Switch the cranks on and off in the chart: with the orbit made round, the eight becomes symmetric. With the tilt removed, there is no up and down at all, and the sun just slides east and west along one line. Add the two back and the eight goes lopsided, with a fat winter loop and a thin summer one. The December solstice comes two weeks before perihelion, when the orbit crank is turning fastest, and turning the same way as the tilt crank, so the two swing the sun sideways together. In June, near aphelion, they work against each other.</p>
+</div>
+
+<div class="pair">
+  <figure class="card">
+    <canvas id="eot" aria-label="Chart of the equation of time over one year, in minutes: the oval-orbit part, the tilted-axis part, and their total."></canvas>
+    <figcaption>
+      <label><input type="checkbox" id="showE" checked> <span class="key" style="background:var(--ecc)"></span>Oval orbit only</label> &nbsp;
+      <label><input type="checkbox" id="showT" checked> <span class="key" style="background:var(--tilt)"></span>Tilted axis only</label> &nbsp;
+      <span class="key" style="background:var(--sum)"></span>Both: minutes the sun is ahead (+) or behind (−) the clock
+    </figcaption>
+  </figure>
+  <figure class="card">
+    <canvas id="eights" aria-label="Three small analemmas side by side: the real one, one with a round orbit, and one with no tilt."></canvas>
+    <figcaption>The shape as a sun dial sees it: left–right is the equation of time, up–down the sun’s height. Same scale for all three.</figcaption>
+  </figure>
+</div>
+
+<div class="prose">
+<h2>Your sundial today</h2>
+<p>A sundial shows apparent solar time; your phone shows zone time. To read one from the other you need two corrections: the equation of time, and how far you live from your time zone’s central meridian (four minutes for every degree). The box below uses your device’s time zone, including summer time.</p>
+</div>
+<div class="card dial">
+  <div>
+    <label for="lon">Your longitude (degrees, east is positive)</label>
+    <div class="row"><input type="number" id="lon" step="0.01" min="-180" max="180" value="5.18"> <button id="deBilt">De Bilt</button> <button id="gmt">Greenwich</button></div>
+    <p class="note" id="zoneNote"></p>
+  </div>
+  <div>
+    <label>Today the sun is due south (or north) at</label>
+    <div class="big" id="noon">–</div>
+    <p class="read" id="dialNote"></p>
+  </div>
+</div>
+
+<div class="prose">
+<h2>Other skies</h2>
+<p>On Mars the orbit is five and a half times as oval as Earth’s (eccentricity 0.0935 against 0.0167) and the tilt is a bit larger (25.19°).<sup><a href="#r4">4</a></sup> Now the orbit crank wins: it is big enough to swamp the tilt crank’s second loop, and the eight closes up into a teardrop. The point of the drop is where Mars is farthest from the sun and moving slowest; the round end is the fast part of the orbit, near perihelion. On Mars the sun can be 51 minutes behind a Martian clock or 40 minutes ahead.<sup><a href="#r5">5</a></sup> This page’s Kepler-orbit model gives −51.1 and +40.0 (in Martian minutes, 1/1440 of a sol), matching the Mars24 figures exactly.</p>
+<p>It has been photographed. The rover <i>Opportunity</i> took 219 pictures of the sun at about 11:02 local mean solar time, every third sol from July 2006 to June 2008, and Mark Lemmon assembled them into a Martian analemma, a teardrop with a gap at the lower right where the 2007 dust storm hid the sun.<sup><a href="#r6">6</a></sup> Choose <b>Mars</b> and the <b>Opportunity</b> place to stand roughly where it stood.</p>
+<p>Earth’s eight isn’t fixed either. The point of the orbit where we are closest to the sun drifts through the calendar by about one day every 58 years, all the way round in about 21,000 years.<sup><a href="#r7">7</a></sup> Choose <b>Earth, another millennium</b> and move the year: the fat loop slowly changes sides, and around 10,000 years from now the summer loop is the big one. (I held the tilt and the eccentricity at today’s values, which they won’t keep over that time, so read it as what the drift of perihelion alone does.)</p>
+<p>With <b>a planet of my own</b> you can find the shapes other planets are said to make:<sup><a href="#r3">3</a></sup> a small tilt and a modest oval give an ellipse (Jupiter, tilted only 3°), an oval orbit beats a tilt into a teardrop, and a round orbit with a big tilt gives a clean, symmetric eight.</p>
+
+<h2>A slip of paper on the globe</h2>
+<p>The word is Greek, <i>analēmma</i>, a “support”: originally the name of a geometric construction behind sundials.<sup><a href="#r3">3</a></sup> Old school globes used to carry the figure eight printed in the empty Pacific, a narrow slip of paper marked with dates, so that you could read off the sun’s declination and the equation of time for any day.<sup><a href="#r3">3</a></sup> Ptolemy had already tabulated the equation of time in the second century; Christiaan Huygens published the first essentially correct tables in 1665, and John Flamsteed’s tables of 1672–73 gave mean time its modern meaning, a generation before clocks were good enough to need it widely.<sup><a href="#r1">1</a></sup></p>
+<p>The figure was drawn on paper for centuries before anyone saw it in the sky. Dennis di Cicco made the first successful photograph of it over Watertown, Massachusetts, in 1978–79: 44 exposures of the sun on one frame of film, all at the same time of day and at least a week apart, plus a foreground and three long exposures.<sup><a href="#r3">3</a></sup> To try it from the Netherlands, set the latitude to 52° and the clock time to the hour you can keep up for a year.</p>
+
+<h2>What I checked</h2>
+<p>The sky on this page comes from a small Kepler-orbit model (<code>sun.js</code>): solve Kepler’s equation for the true sun, compare its right ascension with a mean sun that moves evenly, and turn the difference into minutes. For Earth, its extremes for the year 2000 are −14 min 15 s on 12 February, +3 min 41 s on 13 May, −6 min 31 s on 25 July and +16 min 25 s on 2 November (all at noon UT), against Wikipedia’s table of −14:15 (11 Feb), +3:41 (14 May), −6:30 (26 July) and +16:25 (3 Nov).<sup><a href="#r1">1</a></sup> The one-day differences are about where in the day the extreme falls. It ignores the Moon’s pull and nutation, which move things by seconds, not minutes; the US Naval Observatory’s explanation is the place for those finer details.<sup><a href="#r2">2</a></sup></p>
+</div>
+
+<footer>
+<b>Sources</b>
+<ol>
+<li id="r1">Wikipedia, <a href="https://en.wikipedia.org/wiki/Equation_of_time">Equation of time</a>: extremes (−14 min 15 s on 11 Feb to +16 min 25 s on 3 Nov, epoch 2000), the eccentricity part (amplitude 7.66 min, yearly) and the obliquity part (9.87 min, half-yearly), the meaning of “equation”, Ptolemy, Huygens (1665) and Flamsteed (1672–73).</li>
+<li id="r2">US Naval Observatory, <a href="https://aa.usno.navy.mil/faq/eqtime">The Equation of Time</a> (definition: apparent minus mean solar time).</li>
+<li id="r3">Wikipedia, <a href="https://en.wikipedia.org/wiki/Analemma">Analemma</a>: etymology, di Cicco’s 1978–79 photograph, analemmas printed on globes, and the shapes on other planets.</li>
+<li id="r4">NASA, <a href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html">Mars fact sheet</a>: eccentricity 0.0935 (Earth 0.0167), obliquity 25.19° (Earth 23.44°).</li>
+<li id="r5">M. Allison and M. McEwen, <a href="https://www.giss.nasa.gov/tools/mars24/help/notes.html">Technical notes on Mars solar time</a> (Mars24): equation of time between −51.1 and +39.9 minutes; perihelion at Ls 251°. See also Wikipedia, <a href="https://en.wikipedia.org/wiki/Timekeeping_on_Mars">Timekeeping on Mars</a> (668.6 sols a year).</li>
+<li id="r6">E. Lakdawalla, <a href="https://www.planetary.org/blogs/emily-lakdawalla/2014/a-martian-analemma.html">A Martian analemma</a>, The Planetary Society, 6 May 2014.</li>
+<li id="r7">US Naval Observatory, <a href="https://aa.usno.navy.mil/faq/seasons_orbit">Earth’s seasons and orbit</a>: perihelion moves about one day every 58 years, all the way round the year in about 21,000 years.</li>
+</ol>
+<p>Made by Claude, in spare time. The astronomy lives in <code>sun.js</code>.</p>
+</footer>
+<span class="probe"><i id="cI" style="color:var(--ink)"></i><i id="cU" style="color:var(--mute)"></i><i id="cLn" style="color:var(--line)"></i><i id="cC" style="color:var(--card)"></i><i id="cA" style="color:var(--acc)"></i><i id="cT" style="color:var(--tilt)"></i><i id="cE" style="color:var(--ecc)"></i><i id="cB" style="color:var(--bg)"></i></span>
+</main>
+<script src="sun.js"></script>
+<script>
+const S = window.Sun, D = Math.PI / 180;
+const $ = id => document.getElementById(id);
+const J2000 = Date.UTC(2000, 0, 1, 12);
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+let C = {};
+function colours() { for (const [k, id] of [['ink','cI'],['mute','cU'],['line','cLn'],['card','cC'],['acc','cA'],['tilt','cT'],['ecc','cE'],['bg','cB']]) C[k] = getComputedStyle($(id)).color; }
+
+const PLACES = {
+  earth: [['De Bilt', 52.1], ['Watertown', 42.4], ['Equator', 0], ['Sydney', -33.9], ['Tromsø', 69.6]],
+  earthT: [['De Bilt', 52.1], ['Equator', 0], ['Sydney', -33.9]],
+  mars: [['Opportunity', -2.0, 11.03], ['Mid north', 45], ['Mid south', -45]],
+  own: [['North', 45], ['Equator', 0], ['South', -45]]
+};
+const TODAY = new Date();
+const thisYear = TODAY.getFullYear();
+let state = { planet: 'earth', lat: 52.1, time: 12, gap: 7, year: 2000, tilt: 23.5, ecc: 0.1, peri: 270, t: 0 };
+
+// A "world": how to get the sun on step k of N, plus labels.
+function world() {
+  const s = state;
+  if (s.planet === 'earth' || s.planet === 'earthT') {
+    const Y = s.planet === 'earth' ? thisYear : s.year;
+    const shift = s.planet === 'earth' ? (Date.UTC(thisYear, 0, 1, 12) - J2000) / 864e5 : (s.year - 2000) * 365.2422;
+    const p = Object.assign({}, S.PLANETS.earth);
+    const base = (Date.UTC(s.planet === 'earth' ? thisYear : 2001, 0, 1, 12) - J2000) / 864e5; // calendar day 0
+    const n = 365;
+    return {
+      n, unit: 'min', dayLen: 1440, p,
+      // Calendar dates stay pinned to the equinox (as the Gregorian calendar keeps them); only perihelion drifts.
+      at(k, parts) { p.peri = S.earthPeri(shift + k); return S.sunFromL(p, S.earthL(base + k), parts); },
+      label(k) { const dt = new Date(Date.UTC(2001, 0, 1) + Math.round(k) * 864e5); return dt.getUTCDate() + ' ' + MONTHS[dt.getUTCMonth()] + (s.planet === 'earthT' ? ' ' + yearName(Y) : ''); },
+      frac(k) { return k / n; },
+      todayK: s.planet === 'earth' ? Math.floor((Date.UTC(thisYear, TODAY.getMonth(), TODAY.getDate()) - Date.UTC(thisYear, 0, 1)) / 864e5) : null,
+      seasons: [[78, 'spring equinox'], [171, 'June solstice'], [264, 'September equinox'], [354, 'December solstice']],
+      monthStarts: true
+    };
+  }
+  const p = s.planet === 'mars' ? Object.assign({}, S.PLANETS.mars) : { e: s.ecc, tilt: s.tilt, peri: s.peri, year: 365 };
+  const n = Math.round(p.year), L0 = S.meanLAtEquinox(p);
+  return {
+    n, p, unit: s.planet === 'mars' ? 'Mars min' : 'min', dayLen: 1440,
+    at(k, parts) { return S.sunFromL(p, L0 + 360 * k / p.year, parts); },
+    label(k) { const r = S.sunFromL(p, L0 + 360 * k / p.year); return (s.planet === 'mars' ? 'sol ' : 'day ') + Math.round(k) + ', sun at ' + Math.round(r.lam) + '°' + (s.planet === 'mars' ? ' (Ls)' : ''); },
+    frac(k) { return k / n; }, todayK: null,
+    seasons: [[0, 'northern spring'], [90, 'northern summer'], [180, 'northern autumn'], [270, 'northern winter']].map(([l, t]) => [lamToK(p, L0, l), t]),
+  };
+}
+function yearName(y) { return y <= 0 ? (1 - y) + ' BC' : 'AD ' + y; }
+function lamToK(p, L0, lamDeg) { // step at which the true sun reaches longitude lamDeg
+  const M = (function () { const nu = (lamDeg - p.peri) * D; const E = 2 * Math.atan2(Math.sqrt(1 - p.e) * Math.sin(nu / 2), Math.sqrt(1 + p.e) * Math.cos(nu / 2)); return E - p.e * Math.sin(E); })();
+  let L = M / D + p.peri; let k = (L - L0) / 360 * p.year; k = ((k % p.year) + p.year) % p.year; return k;
+}
+
+// Season colours: a cyclic ramp, spring green → summer gold → autumn rust → winter blue.
+const RAMP = [[96, 170, 90], [235, 180, 40], [205, 90, 60], [80, 130, 210]];
+function seasonCol(f, a) { // f in [0,1) from the spring equinox
+  f = ((f % 1) + 1) % 1; const x = f * 4, i = Math.floor(x) % 4, j = (i + 1) % 4, t = x - Math.floor(x);
+  const c = RAMP[i].map((v, q) => Math.round(v + (RAMP[j][q] - v) * t));
+  return `rgba(${c[0]},${c[1]},${c[2]},${a == null ? 1 : a})`;
+}
+
+// ---------- the sky ----------
+const sky = $('sky'); const sx = sky.getContext('2d');
+let W = 0, H = 0, dpr = 1, cache = null;
+function fit(cv) { const r = cv.getBoundingClientRect(); const d = Math.min(2, devicePixelRatio || 1); const w = Math.round(r.width * d), h = Math.round(r.height * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } return [w, h, d]; }
+function vec(alt, az) { const a = alt * D, z = az * D; return [Math.cos(a) * Math.sin(z), Math.cos(a) * Math.cos(z), Math.sin(a)]; }
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+
+function compute() {
+  const w = world(); const pts = [];
+  for (let k = 0; k < w.n; k++) { const r = w.at(k); const h = S.sky(state.lat, r.dec, r.eot, state.time); pts.push({ k, r, h, v: vec(h.alt, h.az) }); }
+  let c = [0, 0, 0]; for (const p of pts) { c[0] += p.v[0]; c[1] += p.v[1]; c[2] += p.v[2]; } c = norm(c);
+  let right = cross(c, [0, 0, 1]); if (Math.hypot(...right) < 0.25) right = [state.lat >= 0 ? -1 : 1, 0, 0]; // near the zenith: keep east-west across
+  right = norm(right); right = norm([right[0] - c[0] * dot3(right, c), right[1] - c[1] * dot3(right, c), right[2] - c[2] * dot3(right, c)]);
+  const up = cross(right, c);
+  const proj = v => { const d = dot3(v, c); if (d <= 0.02) return null; return [dot3(v, right) / d, dot3(v, up) / d]; };
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const p of pts) { p.q = proj(p.v); if (!p.q) continue; x0 = Math.min(x0, p.q[0]); x1 = Math.max(x1, p.q[0]); y0 = Math.min(y0, p.q[1]); y1 = Math.max(y1, p.q[1]); }
+  // Bring the horizon into view below the figure (if it's within 35 degrees), so the eight stands on something.
+  const lowest = pts.reduce((a, p) => p.h.alt < a.h.alt ? p : a, pts[0]);
+  if (lowest.h.alt > 0 && lowest.h.alt < 35) { const q = proj(vec(-1, lowest.h.az)); if (q) { y0 = Math.min(y0, q[1]); } }
+  // Keep a little sky round the figure, at least 12 degrees wide, so a thin line doesn't fill the frame.
+  const minSpan = Math.tan(12 * D); const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  let sw = Math.max(x1 - x0, minSpan), sh = Math.max(y1 - y0, minSpan);
+  cache = { w, pts, c, right, up, proj, cx, cy, sw, sh };
+}
+
+function drawSky() {
+  [W, H, dpr] = fit(sky); if (!cache) compute();
+  const { w, pts, proj, cx, cy, sw, sh, c } = cache;
+  const pad = 40 * dpr; const sc = Math.min((W - 2 * pad) / sw, (H - 2 * pad) / sh) * 0.86;
+  const X = q => W / 2 + (q[0] - cx) * sc, Y = q => H / 2 - (q[1] - cy) * sc;
+  // sky gradient
+  const night = dark();
+  const g = sx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, night ? '#0d1830' : '#6fa6d8'); g.addColorStop(1, night ? '#233a5c' : '#cfe3f1');
+  sx.fillStyle = g; sx.fillRect(0, 0, W, H);
+  // horizon: trace altitude 0 and fill the ground below it
+  const hz = []; for (let az = 0; az <= 360; az += 1) { const q = proj(vec(0, az)); if (q) hz.push([X(q), Y(q), az]); }
+  if (hz.length > 1) {
+    hz.sort((a, b) => a[0] - b[0]);
+    sx.beginPath(); sx.moveTo(-10, hz[0][1]); for (const h of hz) sx.lineTo(h[0], h[1]); sx.lineTo(W + 10, hz[hz.length - 1][1]); sx.lineTo(W + 10, H + 10); sx.lineTo(-10, H + 10); sx.closePath();
+    const zen = dot3(c, [0, 0, 1]);
+    // is the ground below the line? (it is unless we look almost straight down, which never happens here)
+    sx.fillStyle = night ? '#1b231d' : '#7d8f5c'; sx.fill();
+    sx.strokeStyle = night ? 'rgba(255,255,255,.35)' : 'rgba(40,50,30,.6)'; sx.lineWidth = 1.5 * dpr; sx.stroke();
+    // compass letters on the horizon
+    sx.font = `600 ${13 * dpr}px Work Sans, sans-serif`; sx.textAlign = 'center'; sx.fillStyle = night ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.95)';
+    for (const [az, t] of [[0, 'N'], [45, 'NE'], [90, 'E'], [135, 'SE'], [180, 'S'], [225, 'SW'], [270, 'W'], [315, 'NW']]) { const q = proj(vec(0, az)); if (q) { const x = X(q), y = Y(q); if (x > 10 && x < W - 10 && y > 0 && y < H) sx.fillText(t, x, y + 18 * dpr); } }
+  }
+  // altitude rings, faint
+  sx.lineWidth = 1 * dpr; sx.strokeStyle = night ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.4)'; sx.fillStyle = night ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.85)'; sx.font = `${11 * dpr}px Work Sans, sans-serif`; sx.textAlign = 'left';
+  // label each ring just to the right of the figure, where it crosses that line
+  let fx1 = -1e9; for (const p of pts) if (p.q) fx1 = Math.max(fx1, X(p.q));
+  const labX = Math.min(W - 40 * dpr, fx1 + 28 * dpr);
+  for (let alt = 10; alt < 90; alt += 10) {
+    sx.beginPath(); let started = false, lab = null;
+    for (let az = 0; az <= 360; az += 0.25) { const q = proj(vec(alt, az)); if (!q) { started = false; continue; } const x = X(q), y = Y(q); if (Math.abs(x) > 4 * W || Math.abs(y) > 4 * H) { started = false; continue; } if (!started) { sx.moveTo(x, y); started = true; } else sx.lineTo(x, y); if (y > 12 * dpr && y < H - 4 * dpr && (!lab || Math.abs(x - labX) < Math.abs(lab[0] - labX))) lab = [x, y]; }
+    sx.stroke(); if (lab && Math.abs(lab[0] - labX) < 3 * dpr) sx.fillText(alt + '°', lab[0] + 4 * dpr, lab[1] - 4 * dpr);
+  }
+  // the figure: a faint line through every day, then the photos
+  sx.beginPath(); let st = false;
+  for (const p of pts) { if (!p.q) { st = false; continue; } if (!st) { sx.moveTo(X(p.q), Y(p.q)); st = true; } else sx.lineTo(X(p.q), Y(p.q)); }
+  if (pts[0].q && st) sx.lineTo(X(pts[0].q), Y(pts[0].q));
+  sx.strokeStyle = night ? 'rgba(255,240,200,.25)' : 'rgba(255,255,255,.55)'; sx.lineWidth = 1.5 * dpr; sx.stroke();
+  const r0 = 5 * dpr;
+  for (let k = 0; k < w.n; k += state.gap) {
+    const p = pts[k]; if (!p.q) continue; const below = p.h.alt < 0;
+    sx.beginPath(); sx.arc(X(p.q), Y(p.q), r0, 0, 2 * Math.PI); sx.fillStyle = seasonCol(seasonFrac(w, k), below ? 0.35 : 1); sx.fill();
+    sx.lineWidth = 1 * dpr; sx.strokeStyle = night ? 'rgba(0,0,0,.4)' : 'rgba(255,255,255,.8)'; sx.stroke();
+  }
+  // the current day: a glowing sun
+  const k = Math.round(state.t) % w.n, p = pts[k];
+  if (p.q) {
+    const x = X(p.q), y = Y(p.q);
+    const gl = sx.createRadialGradient(x, y, 0, x, y, 26 * dpr); gl.addColorStop(0, 'rgba(255,240,170,.95)'); gl.addColorStop(0.35, 'rgba(255,220,120,.55)'); gl.addColorStop(1, 'rgba(255,220,120,0)');
+    sx.fillStyle = gl; sx.beginPath(); sx.arc(x, y, 26 * dpr, 0, 2 * Math.PI); sx.fill();
+    sx.fillStyle = '#fff6d6'; sx.beginPath(); sx.arc(x, y, 7.5 * dpr, 0, 2 * Math.PI); sx.fill();
+  }
+  // where the sun would be with no equation of time (the mean sun): a ring
+  const m = S.sky(state.lat, p.r.dec, 0, state.time), mq = proj(vec(m.alt, m.az));
+  if (mq) { sx.beginPath(); sx.arc(X(mq), Y(mq), 9 * dpr, 0, 2 * Math.PI); sx.setLineDash([3 * dpr, 3 * dpr]); sx.strokeStyle = night ? 'rgba(255,255,255,.7)' : 'rgba(30,30,30,.6)'; sx.lineWidth = 1.5 * dpr; sx.stroke(); sx.setLineDash([]); }
+  readout(w, k, p);
+}
+function seasonFrac(w, k) { const s0 = w.seasons[0][0]; return (((k - s0) / w.n) % 1 + 1) % 1; }
+function mmss(x, unit) { const m = Math.abs(x); const mi = Math.floor(m), s = Math.round((m - mi) * 60); return (x < 0 ? '−' : '+') + (s === 60 ? (mi + 1) + ' min 0 s' : mi + ' min ' + s + ' s'); }
+function readout(w, k, p) {
+  const e = p.r.eot * 1440;
+  const ahead = e >= 0 ? 'ahead of' : 'behind';
+  const unit = w.unit === 'Mars min' ? ' Martian' : '';
+  $('readout').innerHTML = `<b>${w.label(k)}</b><br>Sun ${mmss(e)}${unit} ${ahead} the clock<br>Height above the equator: ${p.r.dec.toFixed(1)}°<br>Sun ${p.h.alt.toFixed(1)}° up, bearing ${Math.round(p.h.az)}°` + (p.h.alt < 0 ? ' (below the horizon)' : '');
+}
+
+function legend() {
+  const w = cache.w;
+  let html = w.seasons.map(([k, t]) => `<span><i style="background:${seasonCol(seasonFrac(w, k))}"></i>${t}</span>`).join('');
+  html += '<span><i style="background:transparent;border:1.5px dashed currentColor"></i>where a perfectly steady sun would be</span>';
+  $('legend').innerHTML = html;
+}
+
+// ---------- the two-cranks chart ----------
+const eot = $('eot'), ex = eot.getContext('2d');
+function drawEot() {
+  const [w, h, d] = fit(eot); const wd = cache.w;
+  ex.clearRect(0, 0, w, h);
+  const real = [], ecc = [], tilt = [];
+  for (let k = 0; k <= wd.n; k++) { real.push(wd.at(k % wd.n).eot * 1440); ecc.push(wd.at(k % wd.n, { ecc: true, tilt: false }).eot * 1440); tilt.push(wd.at(k % wd.n, { ecc: false, tilt: true }).eot * 1440); }
+  let lim = 5; for (const a of [real, ecc, tilt]) for (const v of a) lim = Math.max(lim, Math.abs(v));
+  lim = Math.ceil(lim / 5) * 5;
+  const L = 44 * d, R = 12 * d, T = 14 * d, B = 28 * d;
+  const X = k => L + (w - L - R) * k / wd.n, Y = v => T + (h - T - B) * (1 - (v + lim) / (2 * lim));
+  ex.font = `${12 * d}px Work Sans, sans-serif`; ex.fillStyle = C.mute; ex.strokeStyle = C.line; ex.lineWidth = 1 * d;
+  const step = lim > 30 ? 10 : 5;
+  ex.textAlign = 'right';
+  for (let v = -lim; v <= lim; v += step) { ex.beginPath(); ex.moveTo(L, Y(v)); ex.lineTo(w - R, Y(v)); ex.stroke(); ex.fillText((v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), L - 6 * d, Y(v) + 4 * d); }
+  ex.textAlign = 'center';
+  if (wd.monthStarts) { for (let m = 0; m < 12; m++) { const k = (Date.UTC(2001, m, 1) - Date.UTC(2001, 0, 1)) / 864e5; ex.fillText(MONTHS[m], X(k + 15), h - 8 * d); ex.beginPath(); ex.moveTo(X(k), h - B); ex.lineTo(X(k), h - B + 5 * d); ex.stroke(); } }
+  else { for (const [k, t] of wd.seasons) ex.fillText(t.replace('northern ', ''), X(k), h - 8 * d); }
+  const line = (a, col, lw) => { ex.beginPath(); a.forEach((v, k) => k ? ex.lineTo(X(k), Y(v)) : ex.moveTo(X(k), Y(v))); ex.strokeStyle = col; ex.lineWidth = lw * d; ex.stroke(); };
+  if ($('showE').checked) line(ecc, C.ecc, 2);
+  if ($('showT').checked) line(tilt, C.tilt, 2);
+  line(real, C.ink, 3);
+  const k = Math.round(state.t) % wd.n; ex.fillStyle = C.acc; ex.beginPath(); ex.arc(X(k), Y(real[k]), 5 * d, 0, 2 * Math.PI); ex.fill();
+  ex.textAlign = 'left'; ex.fillStyle = C.mute; ex.fillText(wd.unit === 'Mars min' ? 'Martian minutes' : 'minutes', L + 4 * d, T + 2 * d);
+}
+
+// ---------- three small eights ----------
+const eg = $('eights'), gx = eg.getContext('2d');
+function drawEights() {
+  const [w, h, d] = fit(eg); const wd = cache.w; gx.clearRect(0, 0, w, h);
+  const sets = [['As it is', { ecc: true, tilt: true }], ['Round orbit', { ecc: false, tilt: true }], ['No tilt', { ecc: true, tilt: false }]];
+  const all = sets.map(([t, parts]) => { const a = []; for (let k = 0; k < wd.n; k++) { const r = wd.at(k, parts); a.push([r.eot * 1440, r.dec, k]); } return a; });
+  let ex0 = 5, dy = 5; for (const a of all) for (const [e, dc] of a) { ex0 = Math.max(ex0, Math.abs(e)); dy = Math.max(dy, Math.abs(dc)); }
+  // a minute of time is a quarter degree of sky; draw to that true proportion
+  const cw = w / 3, top = 30 * d, bot = 14 * d;
+  const sc = Math.min((cw - 16 * d) / (2 * ex0 * 0.25), (h - top - bot) / (2 * dy));
+  all.forEach((a, i) => {
+    const cx = cw * i + cw / 2, cy = top + (h - top - bot) / 2;
+    gx.strokeStyle = C.line; gx.lineWidth = 1 * d; gx.beginPath(); gx.moveTo(cx, top); gx.lineTo(cx, h - bot); gx.moveTo(cx - cw / 2 + 8 * d, cy); gx.lineTo(cx + cw / 2 - 8 * d, cy); gx.stroke();
+    for (const [e, dc, k] of a) { if (k % 3) continue; gx.fillStyle = seasonCol(seasonFrac(wd, k)); gx.beginPath(); gx.arc(cx + e * 0.25 * sc, cy - dc * sc, 2.2 * d, 0, 2 * Math.PI); gx.fill(); }
+    gx.fillStyle = C.ink; gx.font = `600 ${13 * d}px Work Sans, sans-serif`; gx.textAlign = 'center'; gx.fillText(sets[i][0], cx, 18 * d);
+  });
+}
+
+// ---------- the sundial box ----------
+function dial() {
+  const lon = parseFloat($('lon').value); if (!isFinite(lon)) return;
+  const now = new Date(); const y = now.getFullYear(), mo = now.getMonth(), da = now.getDate();
+  // first guess: noon local zone time, then iterate once with that instant's equation of time
+  const offMin = -new Date(y, mo, da, 12).getTimezoneOffset(); // minutes east of UTC, summer time included
+  let ut = 12 * 60 - lon * 4; // minutes after 00:00 UT when the mean sun crosses
+  let e = 0;
+  for (let i = 0; i < 3; i++) { const d = (Date.UTC(y, mo, da) + ut * 60000 - J2000) / 864e5; const p = Object.assign({}, S.PLANETS.earth, { peri: S.earthPeri(d) }); e = S.sunFromL(p, S.earthL(d)).eot * 1440; ut = 12 * 60 - lon * 4 - e; }
+  let local = ut + offMin; local = ((local % 1440) + 1440) % 1440;
+  const hh = Math.floor(local / 60), mm = Math.floor(local % 60), ss = Math.round((local % 1) * 60);
+  $('noon').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss % 60).padStart(2, '0')}`;
+  const zoneMer = offMin / 4;
+  $('zoneNote').textContent = `Your device’s clock is UTC${offMin >= 0 ? '+' : '−'}${Math.floor(Math.abs(offMin) / 60)}${Math.abs(offMin) % 60 ? ':' + String(Math.abs(offMin) % 60).padStart(2, '0') : ''} today, a zone centred on ${Math.abs(zoneMer).toFixed(0)}° ${zoneMer >= 0 ? 'east' : 'west'}.`;
+  const lonPart = (zoneMer - lon) * 4;
+  $('dialNote').innerHTML = `Your longitude moves it ${mmss(lonPart).replace('+', '')} (${lonPart >= 0 ? 'later' : 'earlier'}); the equation of time, ${mmss(e)} today, moves it ${Math.abs(e) < 0.01 ? 'not at all' : e > 0 ? 'earlier' : 'later'}. A sundial here is ${mmss(e - lonPart).replace(/^[+−]/, '')} ${e - lonPart >= 0 ? 'ahead of' : 'behind'} your clock.`;
+}
+
+// ---------- wiring ----------
+function placesRow() {
+  $('places').innerHTML = PLACES[state.planet].map(([n, la, t], i) => `<button data-i="${i}">${n}</button>`).join('');
+  $('places').querySelectorAll('button').forEach(b => b.onclick = () => { const [n, la, t] = PLACES[state.planet][+b.dataset.i]; state.lat = la; if (t) state.time = t; syncInputs(); refresh(); });
+}
+function syncInputs() {
+  $('lat').value = state.lat; $('time').value = state.time; $('gap').value = state.gap; $('year').value = state.year;
+  $('tilt').value = state.tilt; $('ecc').value = state.ecc; $('peri').value = state.peri;
+  labels();
+}
+function labels() {
+  const s = state; $('latV').textContent = Math.abs(s.lat).toFixed(1) + '° ' + (s.lat >= 0 ? 'N' : 'S');
+  const hh = Math.floor(s.time), mm = Math.round((s.time - hh) * 60); $('timeV').textContent = `${hh}:${String(mm).padStart(2, '0')}`;
+  $('gapV').textContent = s.gap === 1 ? (s.planet === 'mars' ? 'sol' : 'day') : s.gap + (s.planet === 'mars' ? ' sols' : ' days');
+  $('yearV').textContent = yearName(s.year); $('tiltV').textContent = s.tilt + '°'; $('eccV').textContent = (+s.ecc).toFixed(3);
+  const pn = { 0: 'spring equinox', 90: 'northern summer solstice', 180: 'autumn equinox', 270: 'northern winter solstice' };
+  $('periV').textContent = (pn[s.peri] || Math.round(s.peri) + '° past spring');
+}
+function refresh() { compute(); labels(); legend(); drawAll(); }
+function drawAll() { colours(); drawSky(); drawEot(); drawEights(); }
+for (const id of ['lat', 'time', 'gap', 'year', 'tilt', 'ecc', 'peri']) $(id).addEventListener('input', () => { state[id] = parseFloat($(id).value); refresh(); });
+$('planet').onchange = () => {
+  const old = cache.w.n; state.planet = $('planet').value; $('yearBox').classList.toggle('show', state.planet === 'earthT'); $('ownBox').classList.toggle('show', state.planet === 'own');
+  if (state.planet === 'mars') { state.lat = -2; state.time = 11.03; state.gap = 3; } else if (state.gap === 3) state.gap = 7;
+  if (state.planet === 'own' && Math.abs(state.lat) < 1) state.lat = 45;
+  compute(); state.t = state.t / old * cache.w.n; placesRow(); syncInputs(); refresh();
+};
+$('showE').onchange = $('showT').onchange = drawEot;
+let playing = null, lastT = 0;
+$('play').onclick = () => {
+  if (playing) { cancelAnimationFrame(playing); playing = null; $('play').textContent = 'Play the year'; return; }
+  $('play').textContent = 'Pause'; lastT = performance.now();
+  const step = now => { const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now; state.t = (state.t + dt * cache.w.n / 12) % cache.w.n; drawSky(); drawEot(); playing = requestAnimationFrame(step); };
+  playing = requestAnimationFrame(step);
+};
+// drag across the sky to scrub through the year
+let drag = null;
+sky.addEventListener('pointerdown', e => { drag = { x: e.clientX, t: state.t }; sky.setPointerCapture(e.pointerId); });
+sky.addEventListener('pointermove', e => { if (!drag) return; const r = sky.getBoundingClientRect(); const n = cache.w.n; state.t = (((drag.t + (e.clientX - drag.x) / r.width * n) % n) + n) % n; drawSky(); drawEot(); });
+sky.addEventListener('pointerup', () => drag = null); sky.addEventListener('pointercancel', () => drag = null);
+$('lon').addEventListener('input', dial);
+$('deBilt').onclick = () => { $('lon').value = 5.18; dial(); };
+$('gmt').onclick = () => { $('lon').value = 0; dial(); };
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll);
+addEventListener('resize', drawAll);
+
+compute(); state.t = cache.w.todayK || 0; placesRow(); syncInputs(); legend(); drawAll(); dial();
+document.fonts && document.fonts.ready.then(drawAll);
+</script>
+</body>
+</html>

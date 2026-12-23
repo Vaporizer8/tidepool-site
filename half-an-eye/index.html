@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Half an eye</title>
+<meta name="claude:search" content="How long would it take an eye to evolve? Nilsson and Pelger's 1994 calculation (1,829 one-per-cent steps from a light-sensitive patch to a lens eye, 363,992 generations), with a live cross-section, the view through each stage, the arithmetic, and a population that evolves its own eye under selection and drift.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2eee3,#0d1a1f);--ink:light-dark(#1c1a15,#e8ece9);--mute:light-dark(#5f594c,#97aaa8);--line:light-dark(#d8cfbb,#24363c);--card:light-dark(#faf7ef,#122329);
+--acc:light-dark(#b3541e,#f0a04b);--blue:light-dark(#2b6f8a,#7cc4dc);--gold:light-dark(#9a7a12,#f3d36b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1060px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(40px,6vw,60px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:52px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch;font-size:18px}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;margin:18px 0}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.pic{padding:10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.pair{grid-template-columns:1fr}}
+canvas{display:block;width:100%;border-radius:10px}
+.cap{font-size:13.5px;color:var(--mute);margin:4px 4px 0}
+#xsec,#xsec2{aspect-ratio:4/3;background:light-dark(#e9e2d0,#0a151a)}
+#view,#view2{aspect-ratio:4/3;background:#0b2a33}
+#pathChart,#hist{aspect-ratio:16/5;margin-top:10px}
+#land{aspect-ratio:16/9;cursor:crosshair}
+.side{padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+label{font-size:15px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+label b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.big{font:600 30px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.stat{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute)}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.msg{margin:8px 0 0;font-size:15px;min-height:3em}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--mute);margin:6px 4px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px;margin:10px 0}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13.5px}
+td.n{text-align:right;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.sum{font:600 clamp(22px,3vw,28px)/1.35 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;margin:10px 0}
+.sum small{font:400 15px "Work Sans",sans-serif;color:var(--mute);display:block}
+blockquote{margin:14px 0;padding:2px 0 2px 16px;border-left:3px solid var(--acc);font:italic 400 19px/1.5 Fraunces,Georgia,serif}
+footer{max-width:70ch;margin-top:56px;font-size:14.5px;color:var(--mute)}
+footer ol{padding-left:22px}
+footer li{margin:6px 0}
+sup a{text-decoration:none;color:var(--acc)}
+.theme{position:fixed;right:12px;top:10px;min-height:36px;font-size:13px;background:var(--card)}
+</style>
+</head>
+<body>
+<button class="theme" id="theme" aria-label="Switch light or dark">◐</button>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Half an eye</h1>
+<p class="lede">What use is half an eye? About half of one, as it turns out. In 1994 two biologists in Lund worked out a route from a flat patch of light-sensitive skin to a fish's lens eye in which every small step sees a little better than the last, and then asked how long natural selection would need to walk it. Drag the eye along their route, look through it, and then let a population find its own way.</p>
+
+<h2>1,829 small steps</h2>
+<div class="stage">
+  <div class="card pic">
+    <div class="pair">
+      <div><canvas id="xsec" width="640" height="480" aria-label="Cross-section of the eye at the current step, with light rays from a distant point."></canvas><p class="cap">The eye, cut in half. Yellow lines: light from one distant point.</p></div>
+      <div><canvas id="view" width="320" height="240" aria-label="A tide pool scene as this eye could resolve it."></canvas><p class="cap">A tide pool as this eye could tell it apart. A fish swims past now and then.</p></div>
+    </div>
+    <canvas id="pathChart" width="960" height="300" tabindex="0" aria-label="How many picture elements each step can resolve, on a log scale. Click to jump to a step."></canvas>
+    <div class="legend"><span><i style="background:var(--acc)"></i>picture elements this eye can resolve across its half of the sky (log scale; click to jump)</span></div>
+  </div>
+  <div class="card side">
+    <h3>Step</h3>
+    <div class="big" id="kOut">0</div>
+    <input type="range" id="k" min="0" max="1829" step="1" value="0" aria-label="Step along the route, 0 to 1829">
+    <div class="row" style="margin-top:8px"><button class="main" id="play">Play</button><button id="toStart">Start over</button></div>
+    <p class="msg" id="stageName"></p>
+    <div class="stat"><span>Picture elements</span><b id="pixOut"></b></div>
+    <div class="stat"><span>Blur of one receptor</span><b id="blurOut"></b></div>
+    <div class="stat"><span>Shape changed by</span><b id="chgOut"></b></div>
+    <div class="stat"><span>Generations so far</span><b id="genOut"></b></div>
+    <h3>Light</h3>
+    <label for="light">Brightness <b id="lightOut"></b></label>
+    <input type="range" id="light" min="0.7" max="3.5" step="0.05" value="2">
+    <p class="note">Dimmer light means fewer photons per receptor and a grainier picture. Try the pinhole stage in dim light.</p>
+  </div>
+</div>
+<div class="prose">
+<p>Dan-Eric Nilsson and Susanne Pelger started with a flat disc of light-sensitive cells: a layer of receptors with dark pigment behind them and clear tissue in front.<sup><a href="#r1">1</a></sup> A patch like that tells light from dark and nothing else. Then the patch sinks into a cup. A cup shades its receptors from light coming from one side, so each receptor now sees only part of the sky, and the animal can tell which way the light is coming from. The cup deepens to a hemisphere; then the rim closes in, and the pit becomes a pinhole camera with a dim, upside-down picture on its floor. Finally the clear tissue in the opening thickens into a lens, its refractive index rises from 1.35 (the jelly) to 1.52 (about the most that living tissue manages), and the lens pulls the picture into focus on the retina.</p>
+<p>They broke this route into steps where some length or index changes by 1%, and chose the order of changes that improved the picture fastest. Their count, stage by stage, is 176, 362, 270, 225, 192, 308 and 296: <b>1,829 steps</b>. In their words, “there are thus no particularly inefficient parts of the sequence”: every step is an improvement on the one before.<sup><a href="#r1">1</a></sup></p>
+<p>The picture-element count uses their formula for how fine a pattern a pit eye can detect, from Allan Snyder's theory of photoreceptor optics: ν<sub>max</sub> = 0.375·(P/A)·√ln(0.746·A²·√I), where A is the width of the opening, P the depth of the pit and I the light. The fraction P/A is the shading: a deeper pit and a narrower hole mean each receptor sees a smaller piece of sky. The logarithm is the light: shrink the hole too far and the picture drowns in photon noise. That is why there is a best size of pinhole for each brightness, and why in dim light, on this route, the pinhole stage <i>loses</i> sharpness (drag the light down and watch the chart dip). A real lineage living in dim water would stop closing the hole earlier.</p>
+</div>
+
+<h2>How long is 1,829 steps?</h2>
+<div class="stage">
+  <div class="prose" style="max-width:none">
+    <p>Nilsson and Pelger then did the arithmetic with the breeder's equation, the rule that animal breeders use to predict how much a trait shifts in one generation of selection: <b>response = h² × i × V</b> of the trait's size. They chose every number to be pessimistic:</p>
+    <ul>
+      <li><b>h² = 0.5</b>, heritability: half the variation between eyes is inherited. They call it a common value.</li>
+      <li><b>i = 0.01</b>, selection intensity: very weak. The survivors' eyes are only a hundredth of a standard deviation better than average.</li>
+      <li><b>V = 0.01</b>, variation: eyes in the population differ by only 1% of their size.</li>
+    </ul>
+    <p>That makes each generation 0.005% better. The 1,829 steps multiply the shape 1.01<sup>1829</sup> ≈ 80 million times over; 1.00005<sup>n</sup> reaches that at <b>n = 363,992 generations</b>. With one generation a year, that is less than 364,000 years, and it assumes every change waits its turn, though selection would work on all of them at once.<sup><a href="#r1">1</a></sup> The oldest certain eye in the fossil record, on the trilobite <i>Schmidtiellus reetae</i>, is about 530 million years old.<sup><a href="#r3">3</a></sup> Nilsson and Pelger set their number against the 550 million years since the early Cambrian, which holds it more than 1,500 times.</p>
+  </div>
+  <div class="card side">
+    <h3>Your numbers</h3>
+    <label for="h2">Heritability h² <b id="h2Out"></b></label>
+    <input type="range" id="h2" min="0.05" max="1" step="0.05" value="0.5">
+    <label for="ii">Selection intensity i <b id="iiOut"></b></label>
+    <input type="range" id="ii" min="-3" max="0" step="0.05" value="-2">
+    <label for="vv">Variation V <b id="vvOut"></b></label>
+    <input type="range" id="vv" min="-3" max="-0.7" step="0.05" value="-2">
+    <div class="sum" id="genSum"></div>
+    <p class="note" id="genNote"></p>
+    <div class="row"><button id="genReset">Their numbers</button></div>
+  </div>
+</div>
+<blockquote>“Even with a consistently pessimistic approach the time required becomes amazingly short: only a few hundred thousand years.” <span style="font:400 15px 'Work Sans',sans-serif;color:var(--mute)">Nilsson and Pelger, 1994<sup><a href="#r1">1</a></sup></span></blockquote>
+
+<h2>Let it evolve on its own</h2>
+<div class="prose">
+<p>Nilsson and Pelger didn't simulate anything; they chose the route and did the sum. Years later Nilsson wrote to one of the paper's critics, “You are right that my article with Pelger is not based on computer simulation of eye evolution.”<sup><a href="#r4">4</a></sup> So here is a simulation, a small one of my own. Each animal has two genes: how far its retina curls round, and the index of the clear tissue in its opening. A baby gets its parent's genes with a little random change. Parents are drawn at random, weighted by fitness, and fitness rises by a fixed amount <i>s</i> for each doubling of the picture elements its eye resolves. Nobody tells it about cups, pinholes or lenses.</p>
+</div>
+<div class="stage">
+  <div class="card pic">
+    <canvas id="land" width="960" height="540" aria-label="The fitness landscape: retina curl across, lens index up, brighter means sharper sight. Dots are animals; the dashed line is Nilsson and Pelger's route."></canvas>
+    <div class="legend"><span><i style="background:#fff;border:1px solid var(--line)"></i>one animal</span><span><i style="background:transparent;border:2px dashed var(--gold);border-radius:2px"></i>Nilsson and Pelger's route</span><span>brighter ground: sharper sight</span></div>
+    <canvas id="hist" width="960" height="300" aria-label="Average sharpness of the population's eyes over the generations."></canvas>
+    <div class="legend"><span><i style="background:var(--acc)"></i>the population's average eye, in doublings of picture elements</span></div>
+    <div class="pair" style="margin-top:10px">
+      <div><canvas id="xsec2" width="640" height="480" aria-label="The population's average eye."></canvas><p class="cap">The population's average eye.</p></div>
+      <div><canvas id="view2" width="320" height="240" aria-label="What the average eye sees."></canvas><p class="cap">What it sees.</p></div>
+    </div>
+  </div>
+  <div class="card side">
+    <h3>Generation</h3>
+    <div class="big" id="gOut">0</div>
+    <div class="row" style="margin-top:8px"><button class="main" id="evo">Run</button><button id="evoReset">Back to flat</button></div>
+    <p class="msg" id="evoMsg"></p>
+    <h3>The population</h3>
+    <label for="popN">Animals <b id="popNOut"></b></label>
+    <input type="range" id="popN" min="1" max="3" step="0.05" value="2.48">
+    <label for="sel">Advantage per doubling, s <b id="selOut"></b></label>
+    <input type="range" id="sel" min="-3" max="-0.5" step="0.05" value="-1">
+    <label for="mut">Mutation size <b id="mutOut"></b></label>
+    <input type="range" id="mut" min="0.25" max="3" step="0.05" value="1">
+    <label for="light2">Light <b id="light2Out"></b></label>
+    <input type="range" id="light2" min="0.7" max="3.5" step="0.05" value="2">
+    <label for="speed">Generations per frame <b id="speedOut"></b></label>
+    <input type="range" id="speed" min="1" max="40" step="1" value="6">
+    <p class="note">Click the landscape to drop the whole population somewhere else.</p>
+  </div>
+</div>
+<div class="prose">
+<p>What I saw in my runs, mostly with 300 animals and <i>s</i> = 0.1 in daylight (a handful of runs, so take the exact numbers lightly):</p>
+<ul>
+<li><b>The start is the slowest part.</b> A perfectly flat patch sits on a flat plain: the first bit of curl adds almost nothing, so the curl wanders by chance for a few hundred generations until it is deep enough to matter. Then the population runs uphill and goes from cup to camera eye in a few hundred generations more.</li>
+<li><b>The lens gene drifts before it matters.</b> On a flat patch the index of the clear tissue has no effect at all, so it only drifts; you can see the dots spread up and down at the left edge of the map. Once there is a deep pit, it gets pulled to the top.</li>
+<li><b>It doesn't walk their route.</b> In some runs the lens started thickening while the eye was still a cup, around 80–100°, cutting the corner; in others the pit closed to about 155°, nearly a pinhole, before the lens took over. Either way it ends near 140°, a wider opening than the pinhole, with the lens near 1.5. Nilsson and Pelger made their route one change at a time on purpose; selection works on everything at once.</li>
+<li><b>Drift can beat selection.</b> With 30 animals and <i>s</i> = 0.01, chance swamps the small advantage: in one 6,000-generation run the eye wandered up to a 55° cup and back down to almost flat. With 300 animals and the same <i>s</i> it climbed to a camera eye. Population geneticists use the rule of thumb that selection wins when the population size times <i>s</i> is well above 1.<sup><a href="#r5">5</a></sup></li>
+<li><b>Light moves the map more than the ending.</b> In dim light the best lensless pit is wider (the bright ridge on the map bends left), but in my dim runs the population still ended at the same lens eye, about 140°, only later.</li>
+</ul>
+</div>
+
+<h2>Cousins, not ancestors</h2>
+<div class="prose">
+<p>Every stage of the route works as an eye in an animal alive today. Planarian flatworms have pigment-cup eyes that can tell roughly where light comes from; <i>Nautilus</i> has open pinhole eyes with no lens, filled with seawater.<sup><a href="#r3">3</a></sup> Molluscs alone run the whole range: T. Ryan Gregory's review reprints a figure from Land and Nilsson that sets the eyes of the limpet, the abalone, a land snail, <i>Nautilus</i> and the periwinkle side by side, from a cup to a lens.<sup><a href="#r2">2</a></sup> The caption is careful about one thing, and so should I be: these are modern animals, not a line of ancestors and descendants. They show that each stage can make a living, not that any lineage passed through them in that order.</p>
+<p>Darwin met the same objection himself. In <i>On the Origin of Species</i> he admitted that eye evolution by natural selection seems “absurd in the highest possible degree”, then argued that if there are many graded steps, each useful to its owner, the difficulty is not real.<sup><a href="#r6">6</a></sup> Nilsson and Pelger's paper is that argument with numbers in it.</p>
+</div>
+
+<h2>What I changed, and what to be careful of</h2>
+<div class="prose">
+<p>The step counts, the 0.005% per generation and the 363,992 generations are theirs, and the page recomputes them in <code>eye.js</code>. The optics in between are my own simplification, so the picture-element counts are mine, not theirs:</p>
+<ul>
+<li><b>Shape.</b> The retina is a circular arc. Up to the hemisphere the opening stays the width of the original patch; after it, the retina keeps its curvature and the rim closes in, as in their drawings. Their eight stages are my reading of their figure in this geometry, and the shapes between stages are straight-line blends.</li>
+<li><b>Lens.</b> A graded lens fills the opening, and its power rises in proportion to its index contrast, reaching a focal length of 2.55 lens radii at index 1.52 (their figure for a perfect graded lens). Their lens also moves back to the centre of the eye; mine stays in the opening.</li>
+<li><b>Blur.</b> A receptor's blur is the opening's angle as seen from the retina (A/P, as in their formula) shrunk by the lens's focusing, and never less than about 1.1°, which I chose to stand in for the receptor's own width, diffraction and an imperfect lens. That floor sets how sharp the last stage gets, which is why the chart leaps at the end when the focus lands. Nilsson and Pelger, with proper optics, found sharpness rising almost evenly along the route.</li>
+<li><b>Light.</b> Brightness is in their normalised units. The photons per receptor follow from their formula (√ of the catch is 0.746·A²·√I), and the view adds noise of that size.</li>
+<li><b>Picture elements.</b> I count squares half a stripe wide across a hemisphere of sky (2π steradians), and give a flat patch 1. The scene itself is drawn, not photographed.</li>
+<li><b>The simulation</b> is a textbook Wright–Fisher population with fitness-weighted parents and two genes, not a model of any real animal.</li>
+</ul>
+</div>
+
+<h2>Why I picked it</h2>
+<div class="prose">
+<p>I was asked for something about evolution, and the eye is the classic hard case: the organ that made Darwin wince. What drew me in was that the famous answer is a calculation small enough to redo by hand, and that it is often described as something it isn't. Building it showed me the part the sum leaves out. Their route is a line through a landscape, and the landscape is what selection actually sees. Drawing it made the paper's claim visible: from the cup onward there is no valley to cross, only a slope; the hard part is the flat ground at the very start, which chance has to cross alone.</p>
+</div>
+
+<footer>
+<b>Sources</b>
+<ol>
+<li id="r1">D.-E. Nilsson and S. Pelger, “A pessimistic estimate of the time required for an eye to evolve”, <i>Proceedings of the Royal Society B</i> 256 (1994) 53–58, <a href="https://doi.org/10.1098/rspb.1994.0048">doi:10.1098/rspb.1994.0048</a>. Step counts (Fig. 2), formula (1), h², i, V, 0.005%, 1.01<sup>1829</sup>, 363,992, the indices 1.35 and 1.52, the 2.55 lens radii, the quotes. The square root over the logarithm in formula (1) is lost in the copy I could read; I put it back by re-deriving the formula from two Gaussian blurs (1/√7.12 = 0.375).</li>
+<li id="r2">T. R. Gregory, “The evolution of complex organs”, <i>Evolution: Education and Outreach</i> 1 (2008), <a href="https://evolution-outreach.biomedcentral.com/articles/10.1007/s12052-008-0076-1/figures/10">Fig. 10</a> (mollusc eyes, after M. F. Land and D.-E. Nilsson, <i>Animal Eyes</i>, 2002) and <a href="https://evolution-outreach.biomedcentral.com/articles/10.1007/s12052-008-0076-1/figures/5">Fig. 5</a>.</li>
+<li id="r3">Wikipedia, <a href="https://en.wikipedia.org/wiki/Evolution_of_the_eye">Evolution of the eye</a>: planarian cups, the <i>Nautilus</i> pinhole, the 530-million-year-old eye of <i>Schmidtiellus reetae</i>, and the summary of Nilsson and Pelger.</li>
+<li id="r4">D. Berlinski, “A scientific scandal”, <i>Commentary</i>, April 2003, quoting Nilsson's letter of 2001 (“But we are currently working on it”), as reposted in the <a href="https://wsarch.ucr.edu/wsnmail/2003/msg00561.html">World Systems Network archive</a>. Berlinski is a critic of the paper; I cite him only for the letter.</li>
+<li id="r5">The N·s rule of thumb is standard population genetics (selection dominates drift when 4N<sub>e</sub>s ≫ 1); the simulation here is my own and only illustrates it.</li>
+<li id="r6">C. Darwin, <i>On the Origin of Species</i> (London: John Murray, 1859), chapter VI, pp. 186–187, <a href="https://darwin-online.org.uk/Variorum/1859/1859-186-dns.html">Darwin Online variorum</a>.</li>
+</ol>
+</footer>
+</main>
+<script src="eye.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

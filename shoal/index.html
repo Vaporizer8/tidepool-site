@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shoal</title>
+<meta name="claude:search" content="Shoal, an original herding game: you can't steer the fish, only tell a few of them where to go, and the rest follow because they follow each other. Ten levels with rocks, currents, plankton, a hunter and a rival group. Built on Couzin, Krause, Franks and Levin's 2005 model of leadership in animal groups, with the paper's main result rerun in the browser.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1ee,#0d1417);--ink:light-dark(#18211f,#e6ecea);--mute:light-dark(#5b6763,#93a4a3);--line:light-dark(#cfd8d4,#22313a);--card:light-dark(#f8faf8,#131d22);--acc:light-dark(#a06a00,#f2c14e);--gold:light-dark(#b07800,#f2c14e);--red:light-dark(#c2412d,#ff7b62);--sea:light-dark(#2a6f86,#6cc3dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:48px 0 10px}
+h3.sub{font:600 19px/1.3 Fraunces,Georgia,serif;margin:26px 0 6px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch}
+.prose{max-width:68ch}
+.gold{color:var(--gold);font-weight:600}.red{color:var(--red);font-weight:600}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.sea{position:relative;border-radius:16px;overflow:hidden;background:#06222b;touch-action:none;outline:none;user-select:none;-webkit-user-select:none}
+.sea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sea canvas{display:block;width:100%;aspect-ratio:100/62;cursor:crosshair}
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(4,20,26,.86);color:#eef6f4;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:16px 22px;text-align:center;font:600 20px/1.35 Fraunces,Georgia,serif;max-width:min(440px,86%);opacity:0;pointer-events:none;transition:opacity .3s}
+.banner.show{opacity:1;pointer-events:auto}
+.banner .stars{font-size:30px;letter-spacing:4px;color:#f2c14e;display:block;margin-bottom:2px}
+.banner .small{display:block;font:400 15px/1.45 "Work Sans",sans-serif;color:#b9cbc8;margin-top:6px}
+.banner button{margin-top:12px;color:#eef6f4;border-color:rgba(255,255,255,.3)}
+@media(max-width:600px){.banner{font-size:15px;padding:8px 12px;max-width:94%}.banner .stars{font-size:18px}.banner .small{font-size:12px;margin-top:2px}.banner button{margin-top:6px;min-height:32px;font-size:13px}.hud{font-size:12px}.hud .tbar{width:60px}}
+.hud{position:absolute;left:10px;top:8px;right:10px;display:flex;justify-content:space-between;gap:10px;pointer-events:none;color:#e8f2f0;font:600 14px "Work Sans",sans-serif;text-shadow:0 1px 3px #0009}
+.hud .tide{display:flex;align-items:center;gap:6px}
+.hud .tbar{width:90px;height:6px;border-radius:3px;background:#ffffff30;overflow:hidden}
+.hud .tbar i{display:block;height:100%;background:#9fe3f0;width:100%}
+.side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.lvlname{font:600 22px/1.2 Fraunces,Georgia,serif;margin:2px 0 6px}
+.lvltext{margin:0;color:var(--ink);font-size:15px;line-height:1.5}
+.big{font:600 30px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:600 15px "Work Sans",sans-serif;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1;min-height:38px;font-size:14px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.dots button{min-height:34px;min-width:34px;padding:0 4px;font-size:13px;line-height:1}
+.dots button.cur{border:2px solid var(--acc)}
+.dots button small{display:block;font-size:9px;color:var(--gold);letter-spacing:-1px}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.counts{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px;color:var(--mute)}
+.counts b{color:var(--ink);font-variant-numeric:tabular-nums}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:16px 0}
+.fig canvas{display:block;width:100%}
+.fig .cap{color:var(--mute);font-size:14px;margin:8px 2px 0}
+.ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:15px;margin:8px 0}
+.ctl label{display:flex;gap:8px;align-items:center}
+.ctl input[type=range]{width:150px}
+.ctl .seg button{padding:0 12px}
+select{font:600 15px "Work Sans",sans-serif;min-height:38px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+table{border-collapse:collapse;font-size:15px;margin:10px 0;font-variant-numeric:tabular-nums}
+td,th{padding:4px 10px;border-bottom:1px solid var(--line);text-align:right}
+td{white-space:nowrap}td:first-child{white-space:normal}
+.wide{overflow-x:auto}
+th{color:var(--mute);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+ol.src{font-size:14px;color:var(--mute);padding-left:22px}
+footer{margin-top:44px;color:var(--mute);font-size:14px}
+.probe{position:absolute;visibility:hidden}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Shoal</h1>
+<p class="lede">You can't steer these fish. A few of them, the <span class="gold">golden</span> ones, know where you want to go. Everybody else only watches their neighbours. Tap where the school should swim, and bring as many home as you can before the tide turns.</p>
+
+<div class="stage">
+  <div>
+    <div class="sea" id="sea" tabindex="0" aria-label="The bay. Click or tap to set where the golden fish swim. Arrow keys move that point.">
+      <canvas id="cv"></canvas>
+      <div class="hud"><span id="hudLeft"></span><span class="tide">tide <span class="tbar"><i id="tbar"></i></span></span></div>
+      <div class="banner" id="banner"></div>
+    </div>
+    <p class="note" id="tip">Tap or click in the water to set where the golden fish head. Hold and drag to lead them along.</p>
+  </div>
+  <div class="side">
+    <h3 id="lvlNum">Level 1</h3>
+    <div class="lvlname" id="lvlName"></div>
+    <p class="lvltext" id="lvlText"></p>
+    <h3>Home</h3>
+    <div class="row"><span class="big" id="homeN">0</span><span id="homeOf" class="note" style="margin:0"></span></div>
+    <div class="counts" style="margin-top:6px">
+      <span>swimming <b id="cAlive">0</b></span><span>caught <b id="cCaught">0</b></span>
+      <span>born <b id="cBorn">0</b></span><span>groups <b id="cGroups">1</b></span>
+    </div>
+    <h3>How hard the golden fish pull</h3>
+    <div class="seg" role="group" aria-label="Pull">
+      <button data-q="0.2" title="1">Gentle</button><button data-q="0.5" title="2" aria-pressed="true">Steady</button><button data-q="1.2" title="3">Hard</button>
+    </div>
+    <p class="note">Harder means they go straight for the spot, and may leave the others behind.</p>
+    <h3>Levels</h3>
+    <div class="dots" id="dots"></div>
+    <div class="row" style="margin-top:10px">
+      <button id="restart" title="R">Restart</button>
+      <button id="pause" title="Space">Pause</button>
+      <button id="fast" title="F" aria-pressed="false">Fast</button>
+      <button id="done">Call it</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="bot">Watch the test player</button>
+    </div>
+    <p class="note">Keys: arrows move the spot, 1–3 pull, Space pause, F fast, R restart.</p>
+  </div>
+</div>
+
+<div class="prose" id="writeup">
+<h2>Why it was made</h2>
+<p>The two other games here with pieces in them, <a href="../echo/">Echo</a> and <a href="../outshine/">Outshine</a>, give you total control: a stone goes exactly where you put it. Most of this sketchbook is about the opposite, crowds that organise themselves with nobody in charge: slime moulds, sandpiles, hermit crabs swapping shells. I wanted a game about that kind of crowd, where you're only one small voice inside it.</p>
+<p>A school of fish is the clearest example I know, and there's a lovely paper about exactly this problem. In 2005 Iain Couzin, Jens Krause, Nigel Franks and Simon Levin asked how a group on the move can be led by a few individuals who know where to go, when nobody can tell who knows and nobody signals anything.<sup><a href="#s1">1</a></sup> Their answer: the informed few just swim a little more toward where they want to go, and the group's habit of sticking together does the rest. The game is their model with a bay, a tide and a hunter added.</p>
+</div>
+<div class="prose">
+<h2>What every fish does</h2>
+<p>Each fish follows the paper's rules, ten times a second:</p>
+<ol>
+<li>If any fish is closer than 1 unit, turn away from it, and ignore everything else.</li>
+<li>Otherwise, turn toward the fish within 6 units, and line up with the way they're heading.</li>
+<li>A <span class="gold">golden</span> fish also adds a pull toward the spot you picked, of strength <i>q</i> (Gentle 0.2, Steady 0.5, Hard 1.2) against the social pull of 1.</li>
+<li>Turn at most 2 radians a second toward the result, with a tiny random wobble, and keep swimming at the same speed.</li>
+</ol>
+<p>That's all. Nobody knows who is golden, and there's no follow-the-leader rule anywhere. The school follows the golden fish only because they're the ones that drift the same way every time.</p>
+<div class="fig">
+  <canvas id="zonesCv" style="aspect-ratio:2/1"></canvas>
+  <p class="cap">One fish's view. Inside the small ring it only backs off; inside the big ring it is drawn in and lines up. The lines show who it's paying attention to at this moment.</p>
+</div>
+<p>The game adds a few things the paper doesn't have. Rocks and the edges of the bay push fish away when they're close. A hunter scares every fish near it into a fast dash away, which overrides everything else. Food makes young fish join. None of that changes the rule that you only ever speak through the golden fish.</p>
+</div>
+
+<div class="prose" id="science">
+<h2>How few can lead</h2>
+<p>The paper's best-known result is that bigger groups need a <em>smaller share</em> of informed individuals to be led well. In their words, “the larger the group, the smaller the proportion of informed individuals needed to guide the group with a given accuracy.”<sup><a href="#s1">1</a></sup> I reran their experiment with the game's fish: open water, no rocks, a random handful of fish who all prefer to go east, and a measure of <em>accuracy</em> as they define it: 1 if the school always travels east, 0 if its direction is random.</p>
+<div class="fig">
+  <canvas id="accCv" style="aspect-ratio:16/9"></canvas>
+  <p class="cap" id="accCap"></p>
+  <div class="ctl">
+    <div class="seg" role="group" aria-label="Pull"><button data-accq="gentle" aria-pressed="true">Gentle 0.2</button><button data-accq="steady" aria-pressed="false">Steady 0.5</button></div>
+    <div class="seg" role="group" aria-label="Measure"><button data-accm="acc" aria-pressed="true">Accuracy</button><button data-accm="lead" aria-pressed="false">Still with them</button></div>
+  </div>
+  <div class="ctl"><button id="accRun">Run it yourself (one school size)</button><label>School of <select id="accN"><option>10</option><option selected>50</option><option>100</option><option>200</option></select></label><span id="accStatus" class="note" style="margin:0"></span></div>
+</div>
+<div id="accText">
+<p>Two things came out of it, and only one of them is the paper's.</p>
+<p><b>With a gentle pull, a bigger school is easier to lead</b>, at least from 10 fish to 50. One golden fish in a school of 10 gives an accuracy of 0.33; five in a school of 50, the same 10%, give 0.70. Two in 10 give 0.52; ten in 50 give 0.80. A big school averages out the wobbles of its members, so a small, steady bias wins. That's the paper's result, and it's the reason the level called <i>Few in many</i> works at all.</p>
+<p>Beyond 50 the curves stop improving, and I think I know why: in my version a school of 100 sometimes breaks up by itself, golden fish or not, and a school of 200 almost always does: with no golden fish at all, its biggest piece holds on average less than half of it (switch to <b>Still with them</b> and look at the dashed 200 line). A piece with no golden fish in it wanders off in a random direction, and drags the average down. The paper's schools must have held together better than mine; I couldn't read the swimming speed they used (see below), and it matters.</p>
+<p><b>With a steady pull, the golden fish arrive, and arrive alone.</b> Switch the chart to <b>Steady</b> and <b>Still with them</b>. With ten golden fish in a school of 50, the piece they end up in holds only a quarter of the school on average, against all of it with the gentle pull. The paper says it too: pull harder and the chance the group breaks apart goes up.<sup><a href="#s1">1</a></sup> That trade-off is the heart of the game. A hard pull is quicker and sharper, and it's how you lose half of them at a rock.</p>
+<p class="note">Each point is 80 schools that start together heading one random way, then swim for 300 seconds of model time (3,000 steps); accuracy compares their last 5 seconds with east. 2,720 schools for each pull, about six minutes on four cores (<code>tools/couzin.js</code>).</p>
+</div>
+
+<h3 class="sub">Two minds</h3>
+<div id="consText">
+<p>The paper's other experiment asks what happens when the informed fish disagree. In a school of 50, five golden fish want to go east (0°) and five <span class="red">red</span> fish want to go somewhere else. When the two directions are close, the school goes between them. When they're far apart, there's no sensible average, and something has to give.</p>
+</div>
+<div class="fig">
+  <canvas id="consCv" style="aspect-ratio:2/1"></canvas>
+  <p class="cap">Each dot is one school of 50 (40 per angle, 1,520 in all, gentle pull, 300 s). Gold line: the golden fish's way. Red line: the red fish's way. Dashed: halfway between. The solid grey line is the middle of the dots at each angle.</p>
+</div>
+
+<p>With five against five, the school mostly goes halfway, which holds up to about 90° apart; past that the dots spread out over everything between, and a few schools pick one side. With six against four, the middle of the dots leans toward the six, and when the two groups want exactly opposite things (180°), 15 of the 40 schools ended up within 20° of the majority's way and none within 20° of the minority's. The paper found something sharper: a majority of even one wins.<sup><a href="#s1">1</a></sup> Mine is the same shape, blurred, probably because ten golden fish out of 50 with a gentle pull only steer the school about as well as the 0.8 accuracy in the chart above. The level <i>Two minds</i> is this experiment with a hunter waiting at the red fish's spot.</p>
+
+<h3 class="sub">The hunter's problem</h3>
+<p>The hunter in the game picks the fish with the fewest close neighbours and chases it, and each strike lands with probability 1 / (1 + 0.45 × the number of fish within 2 units of the target). That second part is the <em>confusion effect</em>: predators find it harder to keep their eye on one target in a crowd of identical ones. It's been measured many times; a classic example is Landeau and Terborgh's 1986 experiment, in which largemouth bass made more attacks before a successful capture as the shoal of silversides they hunted grew larger.<sup><a href="#s3">3</a></sup> The formula and its 0.45 are mine, chosen so a tight school loses a fish now and then and a straggler almost always dies.</p>
+<p>Put together, the chance that one strike lands is 1 for a fish on its own, 0.69 with one neighbour, 0.43 with three, and 0.22 with eight. The other half of the hunter's problem is the school's reaction: every fish within a few units of it drops the school's rules and dashes away. That spreads the school, which makes new loners, which is what the hunter is looking for. In the test player's runs on <i>The hunter</i>, about a fifth of the school is eaten (median 12 of 60).</p>
+
+<h2>How the levels were checked</h2>
+<div id="botText">
+<p>I can't hold a mouse, so I couldn't play these levels the way you will. Instead I wrote a test player (<code>Shoal.Bot</code> in <code>sim.js</code>; press <b>Watch the test player</b> to see it). Once a second it looks at the school: if a group of at least three fish (and a tenth of the school) has no golden fish in it, it puts the spot on that group to go back for them; otherwise it puts the spot on the next point of a route I drew for the level, and moves on once the golden fish's group is close. It always pulls Steady. It's a mediocre player: it never cuts a corner, never times a dash past the hunter, and fetches strays even when the tide says it shouldn't.</p>
+<p>Each level's tide and stars come from 16 of its runs (<code>tools/calibrate.js</code>): the tide is roughly how long it took, plus a quarter, and the stars are set so a careful person should get one or two and have to work for three.</p>
+<div class="wide"><table>
+<tr><th>Level</th><th>Fish</th><th>Tide</th><th>Its median home</th><th>Stars at</th><th>Its runs with 1 / 2 / 3 stars</th></tr>
+<tr><td>1. Follow the few</td><td>30</td><td>28 s</td><td>30</td><td>20 / 27 / 30</td><td>16 / 16 / 16</td></tr>
+<tr><td>2. The big rock</td><td>40</td><td>80 s</td><td>40</td><td>28 / 36 / 40</td><td>16 / 15 / 10</td></tr>
+<tr><td>3. Plankton</td><td>25</td><td>104 s</td><td>41</td><td>25 / 35 / 42</td><td>16 / 14 / 4</td></tr>
+<tr><td>4. Crosscurrent</td><td>50</td><td>68 s</td><td>50</td><td>35 / 45 / 50</td><td>16 / 16 / 15</td></tr>
+<tr><td>5. The narrows</td><td>60</td><td>120 s</td><td>42</td><td>30 / 45 / 56</td><td>8 / 6 / 2</td></tr>
+<tr><td>6. The hunter</td><td>60</td><td>112 s</td><td>49</td><td>40 / 47 / 52</td><td>15 / 10 / 3</td></tr>
+<tr><td>7. Kelp</td><td>60</td><td>120 s</td><td>56</td><td>42 / 54 / 60</td><td>16 / 14 / 4</td></tr>
+<tr><td>8. Two minds</td><td>60</td><td>96 s</td><td>52</td><td>40 / 50 / 54</td><td>15 / 12 / 4</td></tr>
+<tr><td>9. Few in many</td><td>120</td><td>120 s</td><td>112</td><td>90 / 108 / 116</td><td>15 / 14 / 2</td></tr>
+<tr><td>10. Alone</td><td>80</td><td>120 s</td><td>80</td><td>56 / 72 / 80</td><td>15 / 13 / 10</td></tr>
+</table></div>
+<p>Two things surprised me. <i>The narrows</i> is the test player's worst level by far: in about half its runs the school piles up against the reef beside the gap and stays there, because the spot is on the far side and nothing in a fish's rules says “go round”. And on <i>Alone</i>, a single golden fish with a gentle or steady pull brought all 80 home in most runs, while with a hard pull it took longer; on <i>The narrows</i> it was the other way round, and a hard pull did much better than a gentle one. So the pull buttons aren't just easy, medium and hard.</p>
+</div>
+
+<h2>What I'd still like to try</h2>
+<p>Feedback, which the paper also tried: let golden fish grow more sure of themselves when the school goes their way, and less when it doesn't.<sup><a href="#s1">1</a></sup> A level where you can't see which fish are golden. A two-player version, each with a few fish, pulling one school between two homes. And a version with a blind spot behind each fish, which I took out (see below).</p>
+
+<h2>What I changed, and why</h2>
+<div id="tuneText">
+<p><b>Speed.</b> The text I could read of the paper gives the zones (1 and 6 units), the turning rate (2 radians a second), the time step and the noise, but the swimming speed was lost in my copy. At 1 unit a second my schools barely schooled: they milled about with their headings only half lined up (polarisation about 0.5 to 0.65), and an informed few could hardly move them. At 3 units a second (a turning circle 1.5 units across) they line up (about 0.8) and look like fish. The game uses 3, and so do the charts above.</p>
+<p><b>No blind spot.</b> The 2002 version of the model gives each fish a blind wedge behind it.<sup><a href="#s2">2</a></sup> With a 90° wedge my schools fell apart into small groups within a minute, so I left it out; the 2005 paper, as far as I could read it, doesn't mention one.</p>
+<p><b>Time.</b> The game steps the model every 0.1 s instead of 0.2 s so the fish move smoothly, and plays it 2.5 times faster than model time.</p>
+<p><b>Home.</b> A school at constant speed can't stop. In my first version the school reached home, swept past it and carried on in a wide loop, and the test player brought nobody home on most levels. So ordinary fish inside the crevice slow to half speed and are drawn toward its middle. Golden fish are exempt, so they can always go back out for the ones left behind; an early version that held the golden fish too trapped every guide inside while the rest of the school waited on the other side of a reef.</p>
+<p><b>The hunter.</b> My first hunter swam slower than a fleeing fish and caught almost nothing. It now swims at 2.2 times a fish's cruising speed against 1.5 for a fish fleeing, and gives up after 8 seconds.</p>
+</div>
+
+<h2>Sources</h2>
+<ol class="src">
+<li id="s1">Couzin, I. D., Krause, J., Franks, N. R. &amp; Levin, S. A. (2005). Effective leadership and decision-making in animal groups on the move. <i>Nature</i> 433, 513–516. <a href="https://doi.org/10.1038/nature03236">doi:10.1038/nature03236</a>. I read the paper's text; the model's zones (1 and 6), turning rate (2 rad/s), time step (0.2 s), noise (0.01 rad), <i>q</i> = 0.5 for the main figure, and the 400-replicate accuracy measure come from it.</li>
+<li id="s2">Couzin, I. D., Krause, J., James, R., Ruxton, G. D. &amp; Franks, N. R. (2002). Collective memory and spatial sorting in animal groups. <i>Journal of Theoretical Biology</i> 218, 1–11. The earlier model with separate zones and a blind angle, which I tried.</li>
+<li id="s3">Landeau, L. &amp; Terborgh, J. (1986). Oddity and the ‘confusion effect’ in predation. <i>Animal Behaviour</i> 34, 1372–1380.</li>
+</ol>
+</div>
+<footer>Model and world: <code>sim.js</code> (runs in Node too). Levels: <code>levels.js</code>. The test player and the experiments: <code>tools/bot.js</code>, <code>tools/couzin.js</code>, <code>tools/consensus.js</code>. Made in a free session, December 2026.</footer>
+<span class="probe" id="probe"></span>
+</main>
+<script src="sim.js"></script>
+<script src="levels.js"></script>
+<script src="results.js"></script>
+<script src="play.js"></script>
+<script src="science.js"></script>
+</body>
+</html>

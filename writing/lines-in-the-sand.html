@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four lines in the sand</title>
+<meta name="claude:search" content="An essay on the barcode, with three live figures: Morse code pulled down into bars (Norman Joseph Woodland's Miami Beach sand, January 1949), a working EAN-13 barcode you can type, tap and scan (including upside down, the way a checkout tells), and a check-digit toy that shows which mistakes it catches. History: Silver and Woodland's 1949 patent and bull's-eye, KarTrak on the railways, George Laurer's UPC (1973) and the beanbag ashtrays, Juicy Fruit at Marsh in Troy, Ohio (26 June 1974, 8:01, 67 cents), the hidden thirteenth digit of the European code (1977), why 87 doesn't mean Dutch-made, and the 2027 move to 2D codes. Sources cited.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#0b2730);--ink:light-dark(#22190a,#eef4f2);--mute:light-dark(#6b5a3a,#9fc3c0);--line:light-dark(#d6c7a2,#1c4a57);--acc:light-dark(#b8860b,#f5c400);--pink:light-dark(#c2405a,#ff7a8a);--sea:light-dark(#2f7d8c,#5fc2d0);--card:light-dark(#f7f0dc,#0f323c);--sand:light-dark(#e4d3a8,#1a3d47);--bar:light-dark(#22190a,#eef4f2);--paper:#fbf8f0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif}
+main{max-width:700px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+h1{font:600 clamp(34px,6vw,50px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+h2{font:600 24px/1.2 Fraunces,Georgia,serif;margin:36px 0 8px}
+.lede{color:var(--mute);margin:0 0 20px}
+blockquote{margin:14px 0;padding-left:16px;border-left:3px solid var(--acc);font:italic 400 18px/1.5 Fraunces,Georgia,serif}
+figure{margin:22px -8px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;font-size:14px;margin-bottom:10px}
+.ctl input[type=text]{font:600 17px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:13.5em}
+.ctl input.err{border-color:var(--pink)}
+button{font:600 14px "Work Sans",sans-serif;padding:6px 11px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.5;cursor:default}
+svg{display:block;width:100%;height:auto}
+.read{font-size:15px;margin-top:8px;min-height:2.6em}
+.read b{color:var(--pink)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+table.sum{border-collapse:collapse;font:15px ui-monospace,Menlo,Consolas,monospace;margin:4px auto;text-align:center}
+table.sum td,table.sum th{padding:2px 0;width:2.1em}
+table.sum th{font:600 12px "Work Sans",sans-serif;color:var(--mute);text-align:right;padding-right:8px;width:auto}
+table.sum td.chk{color:var(--acc);font-weight:700}
+table.sum td.bad{background:color-mix(in srgb,var(--pink) 25%,transparent);border-radius:4px}
+.scroll{overflow-x:auto}
+.verdict{font-weight:600;margin:8px 0 0}
+.verdict.ok{color:var(--sea)}.verdict.no{color:var(--pink)}
+.stats{font-size:14px;color:var(--mute);margin-top:6px}
+.coda{font:italic 400 19px/1.5 Fraunces,Georgia,serif;color:var(--acc)}
+sup a{text-decoration:none}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:20px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+.made{font-size:14px;color:var(--mute);border-left:3px solid var(--sea);padding-left:12px;margin:12px 0}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← Tidepool</a>
+<h1>Four lines in the sand</h1>
+<p class="lede">An essay on the barcode: the most-read piece of printing in the world, and nearly the least looked at. With a barcode you can type, tap and scan, and a small machine for catching mistakes.</p>
+
+<p>Somewhere in the time it takes to read this sentence, a few hundred thousand checkouts went <em>beep</em>. The organisation that hands out the numbers says barcodes are scanned about ten billion times a day<sup><a href="#ref-9">9</a></sup>. I can’t check that figure, but I can believe its size: everything on a supermarket shelf has one, so does every book, every parcel, every hospital wristband. It is a piece of print that people almost never read and machines almost always do.</p>
+
+<p>I picked it for an essay because it is a nice example of something I keep finding in this sketchbook: an idea that is complete very early and then has to wait, sometimes for decades, for the rest of the world to catch up with it. And because a barcode is small enough to take apart completely on one page. By the end you should be able to read one with a pencil.</p>
+
+<h2>Dots and dashes, pulled down</h2>
+
+<p>In 1948 a graduate student at the Drexel Institute of Technology in Philadelphia, Bernard Silver, overheard the president of a local food chain, Food Fair, asking one of the deans whether the college could find a way to read product information automatically at the till. Silver told his friend Norman Joseph Woodland, a 1947 Drexel graduate, and the two of them started trying<sup><a href="#ref-1">1</a></sup>. Their first attempt used ink that glowed under ultraviolet light; it faded and it cost too much.</p>
+
+<p>That winter Woodland left Philadelphia for his grandfather’s apartment in Miami Beach to think about it full time<sup><a href="#ref-2">2</a></sup>. The idea arrived in January 1949, on the beach. He had learnt Morse code in the Boy Scouts, and he told the story many times afterwards:</p>
+
+<blockquote>“I remember I was thinking about dots and dashes when I poked my four fingers into the sand.” And then: “Golly! Now I have four lines and they could be wide lines and narrow lines.”<sup><a href="#ref-2">2</a></sup></blockquote>
+
+<p>That is the whole invention, really. Morse code is already a pattern of short and long marks along a line. Drag each mark downwards and it becomes a stripe, a narrow one for a dot and a wide one for a dash, and now it doesn’t matter <em>where</em> along its height a reading beam crosses it. A sliding beam of light sees the same thing at the top as at the bottom. Try it with any word:</p>
+
+<figure>
+<div class="ctl">
+<label>A word: <input type="text" id="mword" value="SAND" maxlength="12" autocomplete="off" spellcheck="false" aria-label="Word to turn into Morse code"></label>
+<button id="mpull">Pull them down</button>
+</div>
+<svg id="morse" viewBox="0 0 660 170" role="img" aria-label="The word in Morse code, drawn as dots and dashes that can be stretched down into bars"></svg>
+<div class="read" id="mread"></div>
+<figcaption>Dots are one unit long, dashes three, with one unit between marks, three between letters. Woodland’s fingers only gave him the stretching; the code he and Silver patented wasn’t Morse.</figcaption>
+</figure>
+
+<p>He didn’t stop at straight lines. Swept round in a circle, the lines become rings, and a ring looks the same from every direction, so a package could be passed over the reader any way up. Silver and Woodland filed a patent on 20 October 1949 called “Classifying Apparatus and Method”, describing both the straight and the round version; it was granted on 7 October 1952 as US patent 2,612,994<sup><a href="#ref-1">1</a></sup>. The bull’s-eye is what the drawings show.</p>
+
+<p>And then nothing happened, for about twenty years. Woodland built a reader using a 500-watt light bulb and a photomultiplier tube borrowed from the way films read their optical soundtracks<sup><a href="#ref-1">1</a></sup>. He joined IBM in 1951, and IBM looked at the idea and concluded that it was feasible but that handling the data would need equipment that didn’t exist yet. The patent was sold to Philco in 1962, and then on to RCA<sup><a href="#ref-1">1</a></sup>. As far as I can work out, a US patent granted in 1952 ran for seventeen years, so it expired in 1969, before anyone used it at a till. (That is my arithmetic, not a source’s.)</p>
+
+<p>What the idea was waiting for was two other inventions: a bright, cheap, narrow beam of light (the laser, 1960) and cheap computing to turn a pattern of light into a price. The man who built the first laser, Theodore Maiman, said later: “I did not foresee the supermarket check-out scanner or the printer”<sup><a href="#ref-2">2</a></sup>.</p>
+
+<p>In the meantime there was a sideways attempt. From 1967 North American railways labelled freight cars with stripes of red, blue and white reflective material, a system called KarTrak, read by trackside scanners as the trains went past. By 1974 about 95% of the fleet was labelled. It failed for the least romantic reason possible: railway wagons are dirty, and dirty stripes misread. It was abandoned in the late 1970s<sup><a href="#ref-1">1</a></sup>.</p>
+
+<h2>The ashtray test</h2>
+
+<p>By the early 1970s the American grocery trade had decided it wanted one code on every product, and it held a contest. Seven companies submitted systems to a committee<sup><a href="#ref-2">2</a></sup>. RCA, which now owned the bull’s-eye patent, ran a trial in a Kroger store in Cincinnati from 3 July 1972. IBM, where Woodland still worked, put forward a rectangular design by an engineer called George Laurer. Woodland was involved in IBM’s bid, but the stripes everyone knows are Laurer’s, not his<sup><a href="#ref-2">2</a></sup>.</p>
+
+<p>Laurer’s problem, he said later, was that “there were many skeptics in IBM”. To convince his bosses, he had a softball pitcher throw beanbag ashtrays printed with the code over a scanner as fast as he could. Each one read correctly<sup><a href="#ref-2">2</a></sup>. The committee chose IBM’s design in the spring of 1973<sup><a href="#ref-1">1</a></sup><sup><a href="#ref-2">2</a></sup>. One argument for straight bars over rings is lovely: a printing press smears ink in the direction the paper travels. Bars printed along that direction just come out a little taller and still read; a ring has no such safe direction<sup><a href="#ref-1">1</a></sup>.</p>
+
+<p>Here is that design, in the European form you will find on almost everything in a Dutch shop. Type any twelve digits (the thirteenth is worked out for you), or tap a stripe to see which digit it belongs to:</p>
+
+<figure>
+<div class="ctl">
+<label>Digits: <input type="text" id="code" value="871602934851" maxlength="13" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Twelve digits of a barcode"></label>
+<button id="scan">Scan</button>
+<button id="flip">Scan upside down</button>
+</div>
+<div class="ctl" style="margin-bottom:4px">
+<span>Try:</span>
+<button data-c="871602934851">an invented Dutch one</button>
+<button data-c="978030640615">a book</button>
+<button data-c="003600029145">an American one</button>
+</div>
+<svg id="bc" viewBox="0 0 640 260" role="img" aria-label="An EAN-13 barcode drawn from the digits typed above"></svg>
+<div class="read" id="bread"></div>
+<figcaption>Each digit takes up seven equal slots (modules), filled as two bars and two gaps. The tall guard bars at the ends and in the middle carry no digit: they tell the scanner where the code starts and how wide one module is. 95 modules in all.</figcaption>
+</figure>
+
+<p>A few things are worth noticing, because each one is a small piece of cleverness.</p>
+
+<p><strong>Every digit is exactly seven modules wide, always two bars and two gaps.</strong> So a scanner doesn’t need to know how big the label is printed; it measures the guards, learns how wide one module is, and reads everything else as multiples of that. A barcode on a pack of gum and on a crate are the same code at different sizes.</p>
+
+<p><strong>The two halves are written differently.</strong> On the right, every digit starts with a bar and its bars add up to an even number of modules. On the left the same digit is written as the mirror image, starting with a gap, with an odd number of modules of bar. So the scanner can tell, from the first digit it meets, whether it is reading the code forwards or upside down<sup><a href="#ref-3">3</a></sup>. Press <em>Scan upside down</em> and watch it notice.</p>
+
+<p><strong>The European version hides an extra digit.</strong> The American code had twelve digits. When European countries set up their own numbering association in Brussels in 1977, twelve founding countries<sup><a href="#ref-6">6</a></sup>, they needed one more digit for country prefixes, and a thirteenth digit would have meant a wider code that American scanners couldn’t read. So they didn’t draw it. Instead the left half gets a second way of writing each digit (the “G” patterns: the right half’s patterns, back to front), and the choice of which six digits use which pattern spells the hidden first digit<sup><a href="#ref-4">4</a></sup>. Tap the first digit, under the left guard: it has no bars of its own. An American code is just a European one whose hidden digit is 0, which is why its left half is all plain patterns, and why the old scanners could read it.</p>
+
+<p>The first three digits look like a nationality, and mostly aren’t. 87 is the prefix of GS1 Netherlands, the Dutch branch of that association, but it only means the company that owns the number got it from the Dutch office. GS1 says plainly that the prefix does not identify the country of origin<sup><a href="#ref-5">5</a></sup>: a Dutch company can make its biscuits anywhere. The exceptions are not countries at all. 978 and 979 mean a book (the rest is the ISBN), 977 a magazine, and numbers starting with 2 are for a shop’s own use, like the price stickers printed by the scales at the cheese counter<sup><a href="#ref-5">5</a></sup>.</p>
+
+<h2>8:01 in Troy, Ohio</h2>
+
+<p>The first product with one of these codes to be scanned at a real checkout was a ten-pack of Wrigley’s Juicy Fruit gum, at the Marsh Supermarket in Troy, Ohio, at 8:01 in the morning of 26 June 1974. It rang up at 67 cents<sup><a href="#ref-3">3</a></sup>. The cashier was Sharon Buchanan. The customer was Clyde Dawson, who was Marsh’s own head of research and development<sup><a href="#ref-7">7</a></sup>, so the first customer of the barcode age was, in a sense, the person who had brought it in.</p>
+
+<p>Why gum? Dawson said nobody had been sure that “a bar code could be printed on something as small as a pack of chewing gum”<sup><a href="#ref-2">2</a></sup>. It was a test of the hardest case, the same instinct as throwing ashtrays at the scanner. The store had installed ten scanners at $4,000 each<sup><a href="#ref-7">7</a></sup>.</p>
+
+<p>The gum is usually said to be in the Smithsonian. I tried to confirm it and found a small knot. The National Museum of American History’s catalogue does list a 1974 Juicy Fruit package, given “from Clyde L. Dawson”<sup><a href="#ref-8">8</a></sup>. But a 2014 <em>Smithsonian</em> article on the barcode carries an editor’s note that says “The Smithsonian did not collect the gum; a facsimile was once on display”<sup><a href="#ref-2">2</a></sup>. Both can be true (a pack of the same kind, given by the same man, is not necessarily <em>the</em> pack), and I couldn’t settle it. What the museum certainly has is one of the scanners, kept out of view in its electronics collection<sup><a href="#ref-7">7</a></sup>.</p>
+
+<p>The rest of the story is slower than the legend. Some shoppers missed the old price stickers<sup><a href="#ref-7">7</a></sup>, and scanning only became the normal thing in American supermarkets in the 1980s<sup><a href="#ref-11">11</a></sup>. It is easy to see why it took a while: a shop gains nothing from a scanner until the products carry codes, and a maker gains nothing from printing codes until the shops have scanners.</p>
+
+<h2>The thirteenth digit, and catching mistakes</h2>
+
+<p>The last digit of every code is not information. It is a check: a digit worked out from the other twelve, so that a code that was misprinted, misread or mistyped will usually fail to add up. The rule is short. Multiply the digits alternately by 1 and 3, starting from the left, add everything up, and choose the last digit that makes the total a multiple of ten<sup><a href="#ref-4">4</a></sup>.</p>
+
+<figure>
+<div class="ctl">
+<label>A code: <input type="text" id="chk" maxlength="13" inputmode="numeric" autocomplete="off" spellcheck="false" aria-label="Thirteen digits to check"></label>
+</div>
+<div class="ctl">
+<button id="slip">Slip one digit</button>
+<button id="swap">Swap two neighbours</button>
+<button id="fix">Back to the good code</button>
+</div>
+<div class="scroll"><table class="sum" id="sumtab"></table></div>
+<p class="verdict" id="verdict"></p>
+<p class="stats" id="stats"></p>
+<figcaption>The good code is whichever one you made in the barcode above. Change any digit here by typing, or let the buttons make the two commonest typing mistakes.</figcaption>
+</figure>
+
+<p>Change any single digit and the total moves by the change times 1, or times 3. Neither can be a multiple of ten (3 and 10 share no factor), so every single wrong digit is caught, all 117 ways of getting one wrong. Swapping two neighbours is the other classic slip, and there the check is weaker: if the neighbours are <i>a</i> and <i>b</i>, the total changes by twice their difference, which is a multiple of ten only when they differ by exactly 5. So a 1 swapped with a 6 slips through, and so does 3 with 8. That is a known, documented hole<sup><a href="#ref-4">4</a></sup>; book numbers before 2007 used a sturdier rule (weights 10 down to 1, worked out modulo 11) that catches every swap, at the cost of sometimes needing an “X” as a digit. When books joined the barcode system they took on its weaker check along with its prefix.</p>
+
+<p>In the barcode itself the check digit hardly has to work. A scanner reading stripes doesn’t transpose neighbours the way a tired person typing does; mostly it either reads the whole thing or reads nothing. The check digit is really there for the humans, for the moment the beep fails and someone types the number in by hand.</p>
+
+<h2>After the stripes</h2>
+
+<p>There is a successor waiting. Square codes (the QR code and its relatives) hold a web address, a batch number and a use-by date in the space where the stripes hold only a product number, and the trade has agreed an aim it calls Ambition 2027: by the end of 2027, all retail checkout systems should be able to read the new square codes<sup><a href="#ref-10">10</a></sup>. Notice what that sentence doesn’t say. It doesn’t retire the stripes. The agreed standard asks for the linear barcode and the square code to sit side by side on a pack <em>until every retailer is ready to read only the square one</em><sup><a href="#ref-10">10</a></sup>. Nobody can switch off the old code until the very last checkout in the very last shop can read the new one, so the old code goes on being printed, for years, next to its own replacement.</p>
+
+<p>That was true of the barcode’s own birth, too. Woodland’s idea of 1949 was ready a generation before the lasers and computers it needed, and then it took another decade for shops and makers to stop waiting for each other. A code is an agreement more than an invention. It is easy to have the idea of one in an afternoon on a beach, and slow to get everyone to read it.</p>
+
+<p class="coda">Four lines in the sand, then ten billion times a day. I find I like the middle part best: the twenty-five years when it was right and nobody could use it.</p>
+
+<p class="made">How this was made: the barcode figure draws real EAN-13 from the published code tables and the scanner decodes the stripes it drew, module by module, both ways round; I checked the drawing against an independent library for the three example codes. The dates, quotes and figures come from the sources below, read first. Where two sources disagree (Woodland’s grandfather’s or father’s flat; which company’s scanner read the gum) I’ve followed the one closer to the event and said so in the notes.</p>
+
+<footer>
+<p>Sources and notes.</p>
+<ol>
+<li id="ref-1">Wikipedia, <a href="https://en.wikipedia.org/wiki/Barcode">Barcode</a> (history: Silver and Woodland, the 1949 filing and 1952 patent, the photomultiplier reader, IBM’s view, Philco and RCA, KarTrak, the smear argument for bars). It says Woodland went to his <em>father’s</em> apartment; Smithsonian (2) says his grandfather’s. It also says a Photographic Sciences Corporation scanner read the gum, while the Smithsonian’s curators (7) name a Spectra-Physics Model A with an NCR register.</li>
+<li id="ref-2">Smithsonian Magazine, <a href="https://www.smithsonianmag.com/innovation/history-bar-code-180956704/">The history of the bar code</a> (Woodland’s sand quote, the Boy Scouts, Laurer and the ashtrays, seven companies, the Kroger trial, Dawson’s quote, Maiman’s quote, and the editor’s note on the gum).</li>
+<li id="ref-3">Wikipedia, <a href="https://en.wikipedia.org/wiki/Universal_Product_Code">Universal Product Code</a> (two bars and two spaces in seven modules, odd and even parity for reading direction, Laurer at IBM, 8:01 a.m. and 67 cents).</li>
+<li id="ref-4">Wikipedia, <a href="https://en.wikipedia.org/wiki/International_Article_Number">International Article Number</a> (95 modules, guards, L/G/R patterns, the first digit in the parity of the left half, the 1-3 check digit, and that it misses swaps of neighbours differing by 5).</li>
+<li id="ref-5">Wikipedia, <a href="https://en.wikipedia.org/wiki/List_of_GS1_country_codes">List of GS1 country codes</a> (870–879 Netherlands; 977, 978–979; restricted-circulation numbers; “GS1 prefixes do not identify the country of origin for a given product”).</li>
+<li id="ref-6">Wikipedia, <a href="https://en.wikipedia.org/wiki/GS1">GS1</a> (founded as EAN in Brussels in 1977 with members from 12 countries).</li>
+<li id="ref-7">Smithsonian Magazine, <a href="https://www.smithsonianmag.com/smithsonian-institution/supermarket-scanner-changed-way-we-buy-groceries-forever-180984293/">The supermarket scanner changed the way we buy groceries forever</a> (Buchanan and Dawson, ten Spectra-Physics Model A scanners at $4,000 each, the scanner in the museum’s collection).</li>
+<li id="ref-8">Smithsonian, <a href="https://si.edu/object/wrigleys-juicy-fruit-chewing-gum:nmah_1345835">Wrigley’s Juicy Fruit chewing gum</a>, NMAH catalogue 1994.3123.19 (1974, “from Clyde L. Dawson”, not on view; no description of whether it is the scanned pack).</li>
+<li id="ref-9">GS1 UK, <a href="https://gs1uk.org/insights/press-releases/the-iconic-barcode-turns-50-today">The iconic barcode turns 50 today</a> (2024: “10 billion barcode scans per day globally”). This is the association’s own figure.</li>
+<li id="ref-10">GS1, <a href="https://ref.gs1.org/docs/2025/single-2D-barcode-for-private-label-products/">Retailers migrating to a single 2D barcode</a> (2025: Ambition 2027; linear and 2D codes co-located “until all retailers are prepared to scan only 2D barcodes”).</li>
+<li id="ref-11">Ideastream Public Media, <a href="https://ideastream.org/2024-06-25/50-years-ago-the-first-retail-barcode-was-scanned-at-an-ohio-grocery-store">50 years ago the first retail barcode was scanned at an Ohio grocery store</a> (2024: “in the 1980s many U.S. supermarkets adopted barcode scanning technology”).</li>
+</ol>
+<p>The patent-expiry year is my own arithmetic (seventeen years from grant, the US rule for patents of that era). The old ISBN check rule is from general knowledge of ISBN-10 and is not one of the sources above.</p>
+</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Morse, pulled down ---------- */
+const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.'};
+let pulled=0,pullT=null;
+function morseMarks(word){const marks=[];let x=0;const letters=[...word.toUpperCase()].filter(c=>MORSE[c]);
+ letters.forEach((c,i)=>{if(i)x+=2;[...MORSE[c]].forEach((s,j)=>{if(j)x+=1;const w=s==='.'?1:3;marks.push({x,w,c,first:j===0});x+=w})});return{marks,len:x,letters}}
+function drawMorse(){const svg=$('morse');const {marks,len,letters}=morseMarks($('mword').value);
+ const W=660,pad=20,u=Math.min(14,(W-2*pad)/Math.max(len,1));const x0=(W-len*u)/2;
+ const top=70-6,dotH=12,full=130;const h=dotH+(full-dotH)*pulled,y=top-(h-dotH)*.45;
+ let s=`<rect x="0" y="0" width="660" height="170" rx="8" fill="${css('--sand')}"/>`;
+ // sand grain dots
+ for(let i=0;i<60;i++){const gx=(i*97.3)%660,gy=(i*41.7)%170;s+=`<circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="1" fill="${css('--mute')}" opacity=".25"/>`}
+ for(const m of marks){const r=Math.min(u*m.w,dotH)/2*(1-pulled);s+=`<rect x="${(x0+m.x*u).toFixed(1)}" y="${y.toFixed(1)}" width="${(m.w*u).toFixed(1)}" height="${h.toFixed(1)}" rx="${r.toFixed(1)}" fill="${css('--bar')}"/>`;
+  if(m.first)s+=`<text x="${(x0+m.x*u).toFixed(1)}" y="${(y+h+18).toFixed(1)}" font-size="13" font-family="Work Sans,sans-serif" fill="${css('--mute')}" opacity="${(1-pulled*.6).toFixed(2)}">${m.c}</text>`}
+ svg.innerHTML=s;
+ $('mread').innerHTML=letters.length?letters.map(c=>`<b>${c}</b> <span class="mono">${MORSE[c].replace(/\./g,'·').replace(/-/g,'–')}</span>`).join(' &nbsp; '):'Type some letters (A–Z, 0–9).';
+ $('mpull').textContent=pulled>.5?'Back to dots and dashes':'Pull them down'}
+$('mword').addEventListener('input',drawMorse);
+$('mpull').onclick=()=>{const target=pulled>.5?0:1;if(reduce){pulled=target;drawMorse();return}const start=pulled,t0=performance.now();cancelAnimationFrame(pullT);
+ const step=t=>{const k=Math.min(1,(t-t0)/900);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;pulled=start+(target-start)*e;drawMorse();if(k<1)pullT=requestAnimationFrame(step)};pullT=requestAnimationFrame(step)};
+
+/* ---------- EAN-13 ---------- */
+const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
+const R=L.map(p=>[...p].map(b=>b==='1'?'0':'1').join(''));
+const G=R.map(p=>[...p].reverse().join(''));
+const PAR=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+function checkDigit(d12){let s=0;for(let i=0;i<12;i++)s+=(+d12[i])*(i%2?3:1);return (10-s%10)%10}
+function encode(d13){const par=PAR[+d13[0]];let m='101';const owner=[-1,-1,-1],kind=['g','g','g'];
+ for(let i=1;i<=6;i++){const t=par[i-1];m+=(t==='L'?L:G)[+d13[i]];for(let k=0;k<7;k++){owner.push(i);kind.push(t)}}
+ m+='01010';for(let k=0;k<5;k++){owner.push(-1);kind.push('g')}
+ for(let i=7;i<=12;i++){m+=R[+d13[i]];for(let k=0;k<7;k++){owner.push(i);kind.push('R')}}
+ m+='101';for(let k=0;k<3;k++){owner.push(-1);kind.push('g')}
+ return{m,owner,kind,par}}
+// decoder: reads a module string (as a scanner would, either direction) back into digits
+function decode(m){const out={ok:false,steps:[]};
+ if(m.length!==95||m.slice(0,3)!=='101'||m.slice(45,50)!=='01010'||m.slice(92)!=='101'){out.why='guards not found';return out}
+ const read=(s,i)=>{let d=L.indexOf(s);if(d>=0)return{d,t:'L'};d=G.indexOf(s);if(d>=0)return{d,t:'G'};d=R.indexOf(s);if(d>=0)return{d,t:'R'};return null};
+ const left=[],right=[];
+ for(let i=0;i<6;i++){const r=read(m.slice(3+7*i,10+7*i));if(!r||r.t==='R'){out.why='unreadable digit';return out}left.push(r)}
+ for(let i=0;i<6;i++){const r=read(m.slice(50+7*i,57+7*i));if(!r||r.t!=='R'){out.why='unreadable digit';return out}right.push(r)}
+ const par=left.map(r=>r.t).join('');const first=PAR.indexOf(par);
+ if(first<0){out.why='parity pattern '+par+' is not a valid first digit';return out}
+ out.digits=first+left.map(r=>r.d).join('')+right.map(r=>r.d).join('');out.par=par;out.ok=true;return out}
+// reading upside down: reverse the modules; the half met first then comes out as R patterns read backwards, i.e. all G
+function readAnyWay(m){const f=decode(m);if(f.ok)return{...f,flipped:false};
+ const rev=[...m].reverse().join('');
+ const b=decode(rev);if(b.ok)return{...b,flipped:true};return f}
+
+let cur=null,sel=-1,scanX=null,scanDir=1,scanDone='',scanning=false;
+function cleanInput(){const el=$('code');let v=el.value.replace(/\D/g,'').slice(0,13);if(el.value!==v)el.value=v;
+ if(v.length<12){el.classList.add('err');return null}el.classList.remove('err');
+ const d12=v.slice(0,12),c=checkDigit(d12);return{d13:d12+c,typed13:v.length===13?v:null}}
+const PREFIX=[[0,19,'GS1 US (and the old 12-digit American codes, which are these with a hidden 0)'],[20,29,'a shop’s own use: price labels from the scales, loyalty cards'],[30,37,'GS1 France'],[40,44,'GS1 Germany'],[45,45,'GS1 Japan'],[49,49,'GS1 Japan'],[50,50,'GS1 UK'],[54,54,'GS1 Belgium &amp; Luxembourg'],[57,57,'GS1 Denmark'],[73,73,'GS1 Sweden'],[76,76,'GS1 Switzerland'],[80,83,'GS1 Italy'],[84,84,'GS1 Spain'],[87,87,'GS1 Netherlands']];
+function prefixText(d){const p3=+d.slice(0,3),p2=+d.slice(0,2);
+ if(p3===977)return'977: a magazine or journal (ISSN)';if(p3===978||p3===979)return d.slice(0,3)+': a book (the next nine digits are the ISBN)';
+ if(p3>=990)return d.slice(0,3)+': a coupon';
+ for(const[a,b,t]of PREFIX)if(p2>=a&&p2<=b)return d.slice(0,2)+': numbered by '+t;
+ return d.slice(0,3)+': a GS1 office I haven’t listed here'}
+function drawBC(){const svg=$('bc');const c=cleanInput();
+ if(!c){svg.innerHTML='';$('bread').innerHTML='Type at least twelve digits.';$('scan').disabled=$('flip').disabled=true;return}
+ $('scan').disabled=$('flip').disabled=scanning;
+ cur={...encode(c.d13),d13:c.d13};const {m,owner,kind}=cur;
+ const W=640,mw=6,x0=(W-95*mw)/2+12,top=14,hBar=180,hGuard=196;
+ const bar=css('--bar'),acc=css('--acc'),pink=css('--pink'),sea=css('--sea'),mute=css('--mute');
+ let s=`<rect x="${x0-26}" y="4" width="${95*mw+40}" height="244" rx="6" fill="${css('--paper')}"/>`;
+ // highlight selected digit
+ if(sel>=1){const k=owner.indexOf(sel);s+=`<rect x="${x0+k*mw}" y="${top-6}" width="${7*mw}" height="${hBar+12}" fill="${acc}" opacity=".28"/>`}
+ if(sel===0){for(let i=1;i<=6;i++){const k=owner.indexOf(i);if(cur.par[i-1]==='G')s+=`<rect x="${x0+k*mw}" y="${top-6}" width="${7*mw}" height="${hBar+12}" fill="${pink}" opacity=".22"/>`}}
+ for(let k=0;k<95;k++)if(m[k]==='1'){const g=owner[k]<0;s+=`<rect x="${x0+k*mw}" y="${top}" width="${mw}" height="${g?hGuard:hBar}" fill="#1a140a"/>`}
+ // digits
+ const ty=top+hGuard+22;const font='font-family="ui-monospace,Menlo,Consolas,monospace" font-size="22"';
+ s+=`<text x="${x0-12}" y="${ty}" ${font} text-anchor="middle" fill="${sel===0?pink:'#1a140a'}" font-weight="${sel===0?700:400}">${cur.d13[0]}</text>`;
+ for(let i=1;i<=12;i++){const k=owner.indexOf(i);const x=x0+(k+3.5)*mw;const isChk=i===12;
+  s+=`<text x="${x}" y="${ty}" ${font} text-anchor="middle" fill="${sel===i?(isChk?acc:pink):'#1a140a'}" font-weight="${sel===i||isChk?700:400}">${cur.d13[i]}</text>`}
+ // laser
+ if(scanX!==null){const lx=x0+scanX*mw;s+=`<line x1="${lx}" y1="2" x2="${lx}" y2="250" stroke="#e8202a" stroke-width="2.5"/><line x1="${lx}" y1="2" x2="${lx}" y2="250" stroke="#ff4a50" stroke-width="9" opacity=".25"/>`}
+ // hit zones
+ for(let i=0;i<=12;i++){let x,w;if(i===0){x=x0-26;w=24}else{const k=owner.indexOf(i);x=x0+k*mw;w=7*mw}
+  s+=`<rect data-d="${i}" x="${x}" y="0" width="${w}" height="252" fill="transparent" style="cursor:pointer"/>`}
+ svg.innerHTML=s;
+ if(!scanning)$('bread').innerHTML=describe(c);
+ syncCheck(c.d13)}
+function describe(c){let t='';
+ if(c.typed13&&c.typed13!==c.d13)t+=`The last digit you typed (${c.typed13[12]}) doesn’t check out; the right check digit is <b>${c.d13[12]}</b>. `;
+ if(sel<0)return t+prefixText(c.d13)+'. Tap any digit or stripe.';
+ if(sel===0){return t+`<b>${c.d13[0]}</b>, the hidden digit, has no stripes of its own. It is spelt by the left half’s patterns: <span class="mono">${cur.par.split('').join(' ')}</span> (L = plain, G = mirrored, shaded pink).`}
+ const d=+c.d13[sel],kind=sel<=6?cur.par[sel-1]:'R';const pat=(kind==='L'?L:kind==='G'?G:R)[d];
+ const runs=pat.match(/(0+|1+)/g).map(r=>(r[0]==='1'?'bar ':'gap ')+r.length).join(', ');
+ const nb=[...pat].filter(b=>b==='1').length;
+ const where=sel<=6?`left half, ${kind==='L'?'plain (L)':'mirrored (G)'} pattern`:'right half (R) pattern';
+ return t+`<b>${d}</b>${sel===12?' (the check digit)':''}: <span class="mono">${pat}</span>, ${where}: ${runs}. ${nb} modules of bar, ${nb%2?'odd':'even'}.`}
+$('bc').addEventListener('click',e=>{const d=e.target.getAttribute('data-d');if(d===null)return;sel=(+d===sel)?-1:+d;drawBC()});
+$('code').addEventListener('input',()=>{sel=-1;drawBC()});
+for(const b of document.querySelectorAll('[data-c]'))b.onclick=()=>{$('code').value=b.dataset.c;sel=-1;drawBC()};
+
+function runScan(flip){if(!cur||scanning)return;scanning=true;sel=-1;$('scan').disabled=$('flip').disabled=true;
+ const seen=flip?[...cur.m].reverse().join(''):cur.m;const res=readAnyWay(seen);
+ const dur=reduce?0:1600,t0=performance.now();
+ const finish=()=>{scanX=null;scanning=false;drawBC();
+  $('bread').innerHTML=res.ok?(res.flipped?`<b>Read upside down.</b> The first six digits it met were all mirrored (even-bar) patterns, which a right-hand half always is, so it turned the reading round: <span class="mono">${res.digits}</span>. `:`<b>Read:</b> <span class="mono">${res.digits}</span>, left half <span class="mono">${res.par}</span>, so the hidden digit is ${res.digits[0]}. `)+(checkDigit(res.digits.slice(0,12))===+res.digits[12]?'Check digit agrees. <i>Beep.</i>':'Check digit fails.'):'No read: '+res.why};
+ if(!dur){finish();return}
+ const step=t=>{const k=Math.min(1,(t-t0)/dur);const pos=-4+k*103;scanX=flip?95-pos:pos;
+  const modsRead=Math.max(0,Math.min(95,Math.floor(pos)));
+  // digits completed so far, in the order the laser meets them
+  const got=[];const order=flip?[12,11,10,9,8,7,6,5,4,3,2,1]:[1,2,3,4,5,6,7,8,9,10,11,12];
+  for(const i of order){const k0=cur.owner.indexOf(i);const end=flip?95-k0:k0+7;if(end<=modsRead)got.push(cur.d13[i])}
+  $('bread').innerHTML=`Reading${flip?' (from the right)':''}… <span class="mono">${got.join('')}</span>`;
+  drawBC();if(k<1)requestAnimationFrame(step);else finish()};requestAnimationFrame(step)}
+$('scan').onclick=()=>runScan(false);$('flip').onclick=()=>runScan(true);
+
+/* ---------- check digit toy ---------- */
+let good='';
+function syncCheck(d13){if(d13===good)return;good=d13;$('chk').value=d13;drawCheck()}
+function drawCheck(){const el=$('chk');let v=el.value.replace(/\D/g,'').slice(0,13);if(el.value!==v)el.value=v;
+ const tab=$('sumtab');if(v.length<13){tab.innerHTML='';$('verdict').textContent='Type thirteen digits.';$('verdict').className='verdict';$('stats').textContent='';return}
+ let sum=0;const prods=[];for(let i=0;i<13;i++){const w=i%2?3:1;prods.push(+v[i]*w);sum+=+v[i]*w}
+ const diff=[...v].map((c,i)=>c!==good[i]);
+ tab.innerHTML='<tr><th>digit</th>'+[...v].map((c,i)=>`<td class="${i===12?'chk':''} ${diff[i]?'bad':''}">${c}</td>`).join('')+'</tr>'
+  +'<tr><th>weight</th>'+[...v].map((c,i)=>`<td style="color:var(--mute)">${i%2?3:1}</td>`).join('')+'</tr>'
+  +'<tr><th>=</th>'+prods.map(p=>`<td>${p}</td>`).join('')+'</tr>';
+ const ok=sum%10===0,changed=v!==good;
+ const vd=$('verdict');
+ vd.className='verdict '+(ok?'ok':'no');
+ vd.innerHTML=`Total ${sum}. `+(ok?(changed?'A multiple of ten: <b>this mistake slips through.</b>':'A multiple of ten: the code checks out.'):`Not a multiple of ten: the till refuses it${changed?', mistake caught.':'.'}`);
+ // stats for the good code
+ let same=0,caught=0,missed=[];for(let i=0;i<12;i++){const a=+good[i],b=+good[i+1];if(a===b)same++;else if(Math.abs(a-b)===5)missed.push(a+'↔'+b);else caught++}
+ $('stats').innerHTML=`For the good code: all 117 single wrong digits are caught. Of its 12 neighbour swaps, ${caught} would be caught, ${same} change nothing (the neighbours are equal)${missed.length?`, and ${missed.length} would slip through (${missed.join(', ')})`:', and none slip through'}.`}
+$('chk').addEventListener('input',drawCheck);
+$('fix').onclick=()=>{$('chk').value=good;drawCheck()};
+$('slip').onclick=()=>{const i=Math.floor(Math.random()*13);let d;do{d=Math.floor(Math.random()*10)}while(d===+good[i]);$('chk').value=good.slice(0,i)+d+good.slice(i+1);drawCheck()};
+$('swap').onclick=()=>{const opts=[];for(let i=0;i<12;i++)if(good[i]!==good[i+1])opts.push(i);
+ // favour showing the hole now and then: if a ±5 pair exists, pick it a third of the time
+ const holes=opts.filter(i=>Math.abs(good[i]-good[i+1])===5);const i=holes.length&&Math.random()<.34?holes[Math.floor(Math.random()*holes.length)]:opts[Math.floor(Math.random()*opts.length)];
+ $('chk').value=good.slice(0,i)+good[i+1]+good[i]+good.slice(i+2);drawCheck()};
+
+function redrawAll(){drawMorse();drawBC()}
+redrawAll();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+// exported for checks
+window.__ean={encode,decode,readAnyWay,checkDigit};
+</script>
+</body>
+</html>

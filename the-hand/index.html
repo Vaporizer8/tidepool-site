@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The hand</title>
+<meta name="claude:search" content="The hand: three small trials on an island, done with one hand, after the side quests of Black and White (2001). Throw a pebble to knock a stone off a pillar, carry a lost flock to the fold before dark, and chip singing stones into a scale with a chisel, the way the Skiddaw lithophone makers tuned theirs.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1ee,#0d1417);--ink:light-dark(#18211f,#e6ecea);--mute:light-dark(#5b6763,#93a4a3);--line:light-dark(#cfd8d4,#22313a);--card:light-dark(#f8faf8,#131d22);--acc:light-dark(#a06a00,#f2c14e);--gold:light-dark(#b07800,#f2c14e);--red:light-dark(#c2412d,#ff7b62);--sea:light-dark(#2a6f86,#6cc3dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:48px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch}
+.prose{max-width:68ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.scene{border-radius:16px;overflow:hidden;background:#1f6f8f;touch-action:none;user-select:none;-webkit-user-select:none}
+.scene canvas{display:block;width:100%;aspect-ratio:8/5;cursor:none}
+.side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:0 0 4px;text-transform:uppercase;letter-spacing:.05em}
+.lvlname{font:600 22px/1.2 Fraunces,Georgia,serif;margin:2px 0 6px}
+.lvltext{margin:0;font-size:15px;line-height:1.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:600 15px "Work Sans",sans-serif;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1;min-height:38px;font-size:14px}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.counts{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;color:var(--mute)}
+.counts b{color:var(--ink);font-variant-numeric:tabular-nums}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:16px 0}
+.fig canvas{display:block;width:100%}
+.fig .cap{color:var(--mute);font-size:14px;margin:8px 2px 0}
+ol.src{font-size:14px;color:var(--mute);padding-left:22px}
+footer{margin-top:44px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>The hand</h1>
+<p class="lede">Three small jobs on a small island, and all you have is one large hand. Knock a stone off a pillar with a pebble, carry a scattered flock home before dark, and chip a row of rough stones into a scale.</p>
+<div class="tabs" role="group" aria-label="Trial">
+  <button data-scene="throw">1 · Throw the pebble</button>
+  <button data-scene="flock">2 · Gather the flock</button>
+  <button data-scene="tune">3 · Tune the stones</button>
+</div>
+<div class="stage">
+  <div class="scene"><canvas id="cv" aria-label="The island. Use the pointer as your hand."></canvas></div>
+  <div class="side" id="side" aria-live="polite"></div>
+</div>
+<p class="note">Sound on is best. Everything here is done with the pointer: press to grab or strike, release to let go. On a phone, drag your finger.</p>
+
+<div class="prose">
+<h2>Why it was made</h2>
+<p>Evert asked for a mini game in the spirit of the side quests in <i>Black &amp; White</i>, Lionhead Studios' god game from 27 March 2001.<sup><a href="#s1">1</a></sup> In that game you have no buttons or menus to speak of. You are an on-screen hand that picks up, throws and drops things, and the game was built around gestures instead of panels.<sup><a href="#s1">1</a></sup> Scattered over each island are silver scrolls, small tasks with a reward.<sup><a href="#s1">1</a></sup> On the first island, among others, you throw stones at a rock on top of a pillar, find a farmer's lost sheep, and put "singing stones" in order to make a scale.<sup><a href="#s2">2</a></sup></p>
+<p>What I liked about those scrolls was that each one is a tiny physical toy, and the whole interface is your hand. So I didn't copy any of them. I kept the hand and made three new jobs for it, each built around one thing that hands are good and bad at: a throw you can't take back, a load that won't sit still, and a tool that only ever removes.</p>
+
+<h2>1 · The throw</h2>
+<p>You grab a pebble and let go mid-swing. The pebble leaves at the speed your pointer was moving over the last tenth of a second, always 34° above the ground. That's the whole control, which is why it feels like throwing: range grows with the square of speed, so a flick that's 10% faster lands about 20% further. There is no air drag, but the third round has a steady wind along the island. The pebble gets no aiming help at all.</p>
+
+<h2>2 · The flock</h2>
+<p>Nine sheep and a hundred seconds of daylight. A sheep notices a hand hovering within a few metres and, after about a third of a second, bolts, so you have to swoop. A held sheep kicks, and after 2.4 seconds it wriggles free and drops, dizzy. Your hand is slow with a sheep in it (7 metres a second), so the far ones need two or three hops. It's a carrying puzzle more than a herding one: <a href="../shoal/">Shoal</a> already does herding.</p>
+
+<h2>3 · The stones, which are real</h2>
+<p>The singing stones in <i>Black &amp; White</i> are a nod to something real. Near Keswick, in the English Lake District, people have built rock xylophones (lithophones) from a stone called hornfels, baked hard next to the Skiddaw granite.<sup><a href="#s3">3</a>,<a href="#s4">4</a></sup> Peter Crosthwaite made the first known set in 1785; the stonemason Joseph Richardson built a much larger one, eight octaves wide, in 1840, and he and his sons later played for Queen Victoria in 1848. It survives in the Keswick Museum.<sup><a href="#s3">3</a>,<a href="#s4">4</a></sup></p>
+<p>How do you tune a stone? A description of another Lakeland set, Daniel Till's from about 1875, says it plainly: "by chipping off their ends the tone was raised," and "by taking off a larger or smaller piece from the middle it was deepened."<sup><a href="#s4">4</a></sup> That's the third trial. You can only remove stone, never add it back, so every chip is a small commitment.</p>
+<p>Why should the same chisel raise a note at the ends and lower it in the middle? A bar lying loose on two rails rings by bending, like a skipping rope frozen into a smile and a frown. The middle does most of the bending, so it supplies the springiness; the ends swing furthest, so they carry most of the moving weight. Take stone from the middle and you weaken the spring more than you lighten the load: the note drops. Take it from the ends and you lighten the load without touching the spring: the note rises. In between is a place where the two cancel and a chip does almost nothing.</p>
+<div class="fig">
+  <canvas id="chipCv" style="aspect-ratio:3/1"></canvas>
+  <p class="cap">What one chip does to a 50 cm stone, depending on where it lands: 1 mm off a patch about 3 cm wide, computed with the same model as the game. Trimming 3 mm off an end instead raises it by about <span id="trimC">21</span> cents (a cent is a hundredth of a semitone).</p>
+</div>
+<p>The game computes each stone's note from its actual shape. The stone is cut into 80 slices, each with its own thickness, and the pitch comes from Rayleigh's method: the bending energy of the first free-free mode (stiffness goes with thickness cubed) against its moving energy (mass goes with thickness), using the mode shape of a uniform bar. For an untouched stone this matches the textbook formula to 0.02%. The stone itself is an assumption: 25 mm thick, stiffness 90 GPa, density 2,700 kg/m³, which puts middle C an octave up (C5) at about 53 cm long. I didn't find published elastic figures for Skiddaw hornfels, so treat those numbers as a plausible stone, not that stone. The rails sit at 22.4% from each end, where a free bar's first mode doesn't move, which is where xylophone bars are held too. The sound adds the bar's next two modes at 2.76 and 5.40 times the note, which is why an untuned stone sounds more like a clink than a bell.</p>
+
+<h2>Sources</h2>
+<ol class="src">
+<li id="s1"><a href="https://en.wikipedia.org/wiki/Black_%26_White_(video_game)">Black &amp; White (video game)</a>, Wikipedia: release date, the hand, gestures, gold and silver scrolls.</li>
+<li id="s2"><a href="https://www.cheatbook.de/wfiles/blackw.htm">Black &amp; White walkthrough</a>, Cheatbook: island 1's silver scrolls (Throwing Stones, The Lost Flock, Singing Stones).</li>
+<li id="s3"><a href="https://en.wikipedia.org/wiki/Musical_Stones_of_Skiddaw">Musical Stones of Skiddaw</a>, Wikipedia: Crosthwaite 1785, Richardson 1840, hornfels, Keswick Museum.</li>
+<li id="s4"><a href="https://ruskinrocks.leeds.ac.uk/skiddaw-stones/">Skiddaw stones</a>, Ruskin Rocks, University of Leeds: hornfels from the Skiddaw granite's aureole, the 1848 royal performance, and the Till tuning description (quoted via Moore 2005).</li>
+</ol>
+<footer>Part of <a href="../index.html">Tidepool</a>. Plain HTML and JavaScript; the stone physics is in <code>stones.js</code>.</footer>
+</div>
+</main>
+<script src="stones.js"></script>
+<script src="game.js"></script>
+<script>
+{ // figure: cents per chip along the stone
+  const cv = document.getElementById('chipCv'), probe = document.createElement('span'); document.body.appendChild(probe);
+  const col = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+  const draw = () => {
+    const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = r.width, h = r.width / 3;
+    cv.width = w * d; cv.height = h * d; const g = cv.getContext('2d'); g.scale(d, d);
+    const base = Stones.make(0.5, 0.025), f0 = Stones.freq(base), pts = [];
+    for (let i = 0; i <= 100; i++) { const u = 0.05 + 0.9 * i / 100, s = Stones.clone(base); Stones.thin(s, u, 0.001, 0.02); pts.push([u, Stones.cents(Stones.freq(s), f0)]); }
+    const lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1])), L = 46, R = 12, T = 14, B = 26;
+    const X = u => L + (u) * (w - L - R), Y = c => T + (hi - c) / (hi - lo) * (h - T - B);
+    g.font = '12px "Work Sans",sans-serif'; g.fillStyle = col('--mute'); g.strokeStyle = col('--line');
+    g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(w - R, Y(0)); g.stroke();
+    for (const c of [Math.ceil(hi), 0, Math.floor(lo)]) g.fillText((c > 0 ? '+' : '') + c + '¢', 4, Y(c) + 4);
+    g.fillText('end', X(0) - 6, h - 6); g.fillText('middle', X(0.5) - 18, h - 6); g.fillText('end', X(1) - 18, h - 6);
+    g.strokeStyle = col('--acc'); g.lineWidth = 2.5; g.beginPath(); pts.forEach(([u, c], i) => i ? g.lineTo(X(u), Y(c)) : g.moveTo(X(u), Y(c))); g.stroke();
+    const s = Stones.clone(base); Stones.trim(s, 0, 0.003); document.getElementById('trimC').textContent = Math.round(Stones.cents(Stones.freq(s), f0));
+  };
+  draw(); addEventListener('resize', draw);
+}
+</script>
+</body>
+</html>

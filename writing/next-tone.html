@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>At the next tone</title>
+<meta name="claude:search" content="A short story (about 3,700 words) about the voice of an invented Dutch town's speaking clock, recorded in 1934 by a 22-year-old telephone operator onto a glass drum, and what that voice is made to announce: the 28 seconds the Netherlands skipped on 1 July 1937, the night of 16 May 1940 when midnight became twenty to two in Berlin time, the silence of the hunger winter, the time the country kept after the war, the rule that dismissed her when she married while the town kept her voice, and the night in 1969 the drum was switched off. Each scene opens with its announcement, and the page tells the time in her words. With notes on what is true and sources.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1ece2,#16161a);--ink:light-dark(#231d17,#ebe6dc);--mute:light-dark(#6e6354,#a29d93);--line:light-dark(#dccfba,#2d2c31);--card:light-dark(#f8f4ec,#1d1d22);--acc:light-dark(#8b3a2b,#e88a6a);--glass:light-dark(#2f5f63,#8cc7c4)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.7 Fraunces,Georgia,serif;font-variation-settings:"opsz" 14}
+main{max-width:680px;margin:auto;padding:36px 22px 72px}
+a{color:var(--mute)}
+.back{font:15px "Work Sans",sans-serif}
+h1{font:600 clamp(40px,7vw,60px)/1.05 Fraunces,Georgia,serif;margin:14px 0 8px}
+.lede{font:16px/1.6 "Work Sans",sans-serif;color:var(--mute);margin:0 0 22px}
+.clock{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0 9px;font:15px/1.45 "Work Sans",sans-serif;display:flex;gap:12px;align-items:center}
+.clock .say{flex:1}
+.clock .nl{font-style:italic;font-family:Fraunces,Georgia,serif;font-size:16px;color:var(--glass)}
+.clock .en{color:var(--mute);font-size:13px}
+.clock button{font:600 13px "Work Sans",sans-serif;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+.clock button[aria-pressed=true]{background:var(--glass);border-color:var(--glass);color:var(--bg)}
+.clock button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pip{width:10px;height:10px;border-radius:50%;background:var(--glass);opacity:.15;transition:opacity .5s;flex:none}
+.pip.on{opacity:1;transition:none}
+section{margin:54px 0 0;scroll-margin-top:90px}
+section>h2{font:600 15px "Work Sans",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--acc);margin:0 0 14px}
+.ann{border-left:3px solid var(--glass);padding:2px 0 2px 14px;margin:0 0 22px}
+.ann .date{font:600 13px "Work Sans",sans-serif;color:var(--mute);letter-spacing:.04em}
+.ann .nl{font-style:italic;color:var(--glass);font-size:18px;line-height:1.45;margin:3px 0 2px}
+.ann .en{font:14px/1.5 "Work Sans",sans-serif;color:var(--mute)}
+section p{margin:0 0 1em}
+section p+p{text-indent:1.4em;margin-top:-.4em}
+.end{text-align:center;color:var(--mute);margin:40px 0;letter-spacing:.4em}
+.notes{font:16px/1.65 "Work Sans",sans-serif;border-top:1px solid var(--line);margin-top:56px;padding-top:8px}
+.notes h2{font:600 24px/1.2 Fraunces,Georgia,serif;margin:28px 0 10px}
+.notes li{margin:0 0 8px}
+.notes ol{padding-left:20px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>At the next tone</h1>
+<p class="lede">A short story, about 3,700 words. In 1934 a telephone operator in an invented Dutch town records ninety pieces of her own voice onto a glass drum, and the town's speaking clock tells the time with them for thirty-five years. Each scene opens with what the clock said.</p>
+<div class="clock" aria-live="off">
+  <span class="pip" id="pip"></span>
+  <span class="say"><span class="nl" id="nowNl"></span><br><span class="en" id="nowEn"></span></span>
+  <button id="tone" aria-pressed="false">Tone</button>
+</div>
+<section data-t="1934-02-21T09:14:10">
+<h2>The words</h2>
+<p>They gave her the words on a single typed sheet, and the first thing Mies Doornbos noticed was that there weren’t many of them.</p>
+<p>“That’s all of it?”</p>
+<p>“That’s all of it,” said the engineer. “The numbers to fifty-nine. <i>Uur.</i> <i>Minuten.</i> <i>En</i>, and <i>seconden.</i> And the start. Everything the town will ever need to know, it can make out of that.”</p>
+<p>He was called Bram Kooiman, and he had built the thing in a room behind the switchboard hall that used to store the old cord boards. It had been a cinema projector, or several, before he took them apart. A glass drum the size of a bucket sat on its side in a frame of brass, and a lamp the size of a thumbnail looked into it through a slot. Wires went from the frame to a clock on the wall, and from the clock to a box with a dial on it, and from the box, Mies supposed, to every telephone in Lindhaven.</p>
+<p>“Why me?” she said. There had been a competition among the operators, and she hadn’t entered it. Her name had been put in by the supervisor, Mevrouw Stam, who did not as a rule put Mies in for anything.</p>
+<p>“The other voices were nicer,” said Bram Kooiman, who was not a diplomat. “Yours is clearer. On a bad line in Noorderveld, nice is no use. Clear is.”</p>
+<p>She was twenty-two. She had worked the board for three years and been told, in that time, that she spoke too fast, that she spoke too plainly, that she had a Zeeland vowel she must get rid of and that she must smile while she said <i>Nummer, alstublieft</i> because the subscriber could hear it. She did not smile now. She sat where he put her, at a table with a microphone like a soup tin, and read the numbers off the sheet.</p>
+<p>It took all morning, because she did it in pieces. <i>Bij de volgende toon is het.</i> Again. Again, slower. Then the hours, one by one, from <i>nul</i> to <i>drieëntwintig</i>, each followed by <i>uur</i>, so that the word sat right against the number. Then the minutes. Then the seconds, only in tens: <i>en tien seconden</i>, <i>en twintig seconden</i>, because the machine would speak every ten seconds and never in between. Between each one, Bram said “Good” or “Again,” and nothing else, and wrote something in a notebook.</p>
+<p>“You’ll cut me up,” she said, when they stopped for coffee.</p>
+<p>“Into ninety pieces,” he said, and then, because he had heard how it sounded: “The words, I mean. They go on a ring of film round the drum. The clock tells the lamp which ring to read.”</p>
+<p>A week later he took her into the back room to hear it. The drum turned with a sound like a sewing machine at the other end of a house. He handed her a receiver and she held it to her ear and heard a girl she didn’t know say, quite calmly, that at the next tone it would be nine hours, fourteen minutes and ten seconds. Then a tone, very pure, like a wet finger on a glass. Then the girl again, a little older now by ten seconds, with the same news, improved.</p>
+<p>“Is that how I sound?”</p>
+<p>“That’s how you sound,” said Bram.</p>
+<p>She listened to it for nearly a minute. It wasn’t that the voice was hers. It was that it was so sure. It had no breath in it. It didn’t say <i>I think</i> or <i>about</i>. It didn’t wait to be asked twice. It said the time as though the time had been waiting for her to say it before it could happen.</p>
+<p>The service opened on the first of March. Lindhaven’s newspaper put it on page four, under a report about a dog. Anyone with a telephone could ring a three-figure number at any hour, free of charge for the first month, and be told the time to ten seconds by the municipal telephone service, which had it from the observatory at Leiden by wire. The paper did not print Mies’s name. It said the voice belonged to “one of our own operators”, which she liked better.</p>
+</section>
+
+<section data-t="1937-07-01T00:00:30">
+<h2>Twenty-eight seconds</h2>
+<p>In the summer of 1937 the country lost twenty-eight seconds, and Mies was there when it happened.</p>
+<p>Until then the Netherlands had kept Amsterdam’s own time: the sun over the Westertoren, nineteen minutes and thirty-two point one three seconds ahead of the English. Nobody she knew had ever thought about the point one three. Then the government decided that twenty minutes exactly would be tidier, and a law was passed, and at midnight on the last day of June every clock in the kingdom was to be put forward by twenty-seven seconds and a bit.</p>
+<p>Bram Kooiman did the Lindhaven clock himself. Mies was on the night board that week, and at ten to twelve he put his head round the door of the hall and said, “Do you want to hear yourself skip?”</p>
+<p>The back room was warm from the lamp. The drum turned. He gave her the receiver and stood by the clock with a watch in one hand and the other on a small brass key.</p>
+<p><i>Bij de volgende toon is het drieëntwintig uur, negenenvijftig minuten en vijftig seconden.</i> Tone. <i>Bij de volgende toon is het nul uur, nul minuten.</i> Tone.</p>
+<p>He turned the key.</p>
+<p><i>Bij de volgende toon is het nul uur, nul minuten en dertig seconden.</i></p>
+<p>That was all. A gap with nothing in it, not even silence: just the next sentence, too soon. She found she was holding her breath.</p>
+<p>“Where did they go?”</p>
+<p>“Nowhere. They never were.” Bram put the watch in his pocket. “Everyone in the country is twenty-eight seconds older than they were a minute ago, and nobody has done anything.”</p>
+<p>“And I was the one who said it.”</p>
+<p>“Somebody had to.” He looked at her properly, which he did not often do. “You were very good. You didn’t even hesitate.”</p>
+<p>She walked home at one in the morning, past the dark bakery and the canal and the church whose clock was still wrong, because the sexton was asleep, and she thought: there are two kinds of time now. There’s the kind on the church, which a man has to climb up and change. And there’s mine, which is changed by a key, and is believed.</p>
+</section>
+
+<section data-t="1940-05-16T01:40:00">
+<h2>Midnight</h2>
+<p>The next time the clocks moved it was not a law.</p>
+<p>The war lasted five days. On the fourteenth of May the smoke from Rotterdam stood up over the polders like a second, darker town, and Lindhaven’s exchange took more calls in an afternoon than it normally took in a week: people trying to reach daughters, sons, sisters, a man who wanted to know whether his lorry had arrived. The board lit up in sheets. Mies worked until her ears rang and her fingers bled at the quicks. On the fifteenth it was over. On the evening of the fifteenth a notice came from the burgemeester, who had it from the new authorities: at midnight, the Netherlands would go on to German time.</p>
+<p>Bram was there again with his watch and his key. He didn’t ask her this time. She came.</p>
+<p>“How much?” she said.</p>
+<p>“An hour and forty minutes.” They were on summer time in Germany already, and the Netherlands was not; so it was the twenty minutes, and the hour, and the summer hour on top. “Midnight goes straight to twenty to two.”</p>
+<p>“The whole night?”</p>
+<p>“What’s left of it.”</p>
+<p><i>Bij de volgende toon is het drieëntwintig uur, negenenvijftig minuten en vijftig seconden.</i> Tone. He turned the key. The drum hesitated, as if it had been asked something rude, and the lamp found another ring.</p>
+<p><i>Bij de volgende toon is het één uur, veertig minuten.</i></p>
+<p>She put the receiver down on the bench. It went on talking, small and far away, a girl in a tin.</p>
+<p>“I didn’t say that,” Mies said.</p>
+<p>“You said <i>één</i>. You said <i>veertig</i>. You said <i>minuten</i>.” Bram was writing the time of the change in his notebook, very neatly, as if neatness were something he could still do for someone. “The machine put them together.”</p>
+<p>“It’s my voice.”</p>
+<p>“It’s the town’s voice. It just sounds like you.”</p>
+<p>She knew he meant it kindly. She knew he was right. She went back to the board, and between calls she sat with her hands in her lap and thought about the eight hundred-odd telephones in Lindhaven, and the people beside them who might, tonight, not be able to sleep and might lift the receiver to hear a calm young woman tell them that it was now, already, without anyone having asked them, twenty to two in Berlin. In the morning she counted the calls on the meter. There were more than on any night since the machine began.</p>
+<p>After that she stopped listening to it. Not on purpose. She just didn’t ring it any more. She had a wristwatch now, a present from her father when she turned twenty-five, and she found that she preferred the wristwatch. It ticked. It needed winding. It could be wrong.</p>
+</section>
+
+<section data-t="none">
+<h2>Silence</h2>
+<p>In the autumn of 1944 the current failed.</p>
+<p>Not all at once. First the trams. Then the street lamps, then the houses, then whole districts for whole days, and then, one morning in October, a typed note on the door of the back room in Bram’s hand: <i>Tijdmelding buiten dienst wegens stroombesparing.</i> Speaking clock out of service, to save power. The exchange had a little current for the lines the occupiers needed. It had none for the time.</p>
+<p>That winter Mies learned what a town sounds like when nobody tells it the hour. The church clock stopped when the sexton went east to the farms with a handcart and a silver spoon and didn’t come back for nine days. People went by the light, and the light was short. Her mother said that a day was the distance between two queues. Her wristwatch went east in January on her father’s handcart, with the spoons and a coat, and came back as a sack of sugar beet.</p>
+<p>She went into the exchange when there was something to do, and there was less and less. Sometimes she walked past the back room and heard nothing, and stopped, and put her hand flat on the door as though it were a sleeping animal. Once Bram was in there. He was sitting by the drum in his coat with a candle, cleaning the glass with a chamois. He had grown thin in the face the way everyone had, so that his ears seemed to belong to a bigger man.</p>
+<p>“It doesn’t need cleaning,” she said. “It isn’t turning.”</p>
+<p>“It will,” said Bram. “And then it will need cleaning.”</p>
+<p>She sat with him for a while. The candle made the drum into a lantern. In the glass, very small, in rings, were all her words, and she could see them, actually see them: thin grey bands like the grain in wood, thicker where she’d said a vowel, almost nothing where she’d said <i>s</i>. She had never thought about her voice as a thing you could hold up to the light.</p>
+<p>“Which one’s <i>twintig</i>?” she said.</p>
+<p>He showed her. He knew every one.</p>
+</section>
+
+<section data-t="1945-06-11T07:30:00">
+<h2>The forty minutes</h2>
+<p>It came back on a Monday in June. Mies was on the early board and there was no warning; one of the girls simply put a call through to the number out of habit, and said “Oh!” and held the receiver out to the room, and they all came and leaned in to hear it, eleven grown women with their heads together, as though there were a baby in it.</p>
+<p>It said it was seven hours and thirty minutes. It said it as though nothing had happened.</p>
+<p>Later that summer people started asking her, at the counter and in the street, when the time would go back. It seemed obvious that it would. The flags had gone back, the street names had gone back, the dances had come back, the burgemeester had gone back to being the old one. Someone wrote to the paper: <i>Is it not time that we had our own time again?</i></p>
+<p>It never did. The trains and the wireless and the rest of the continent were on the new time already, and putting the country twenty minutes out of step with all its neighbours again, for the sake of a tower in Amsterdam, would have been a kind of patriotism nobody could afford. So the clocks stayed where the occupiers had put them. Of all the things they brought, it was the only one nobody took down.</p>
+<p>“So I was right,” Mies said to Bram, “that night. It wasn’t ours.”</p>
+<p>“It’s ours now,” he said. “That’s how it works. Somebody announces something, and then everybody lives in it for long enough, and then it’s theirs.” He seemed to think about it. “The seconds were like that too. Nobody misses the twenty-eight seconds.”</p>
+<p>“I do, a bit,” said Mies.</p>
+</section>
+
+<section data-t="1947-09-06T11:00:00">
+<h2>Honourably dismissed</h2>
+<p>She married Henk Wijnands in September 1947, a printer with a quiet laugh and a good bicycle, who had been in hiding in a loft in Noorderveld for the last year of the war and still could not stand to be in a room without a window. They were married at the town hall at eleven. On the Monday she went to the exchange to collect her things.</p>
+<p>The rule was older than she was. A woman in the municipality’s service who married left the municipality’s service, the day she did it, so that the post could go to someone who needed it. It was not personal. Mevrouw Stam, who had never married, gave her a card signed by the girls and an envelope with her final week’s pay, and shook her hand, and said the words the letter said: <i>eervol ontslagen</i>. Honourably dismissed.</p>
+<p>On the way out she passed the back room, and the door was open, and the drum was turning.</p>
+<p>Bram was not there; he was out on the lines somewhere. She stood in the doorway and listened to herself not stop. <i>Elf uur, vier minuten en dertig seconden.</i> Tone. <i>En veertig seconden.</i> Tone.</p>
+<p>It struck her as the strangest thing that had happened to her yet, stranger than the twenty-eight seconds or the night of the hour and forty minutes: the municipality had let her go, and kept her voice. Her voice had not married. Her voice was twenty-two and would be twenty-two forever and would never need the post for anything; it would go on working nights, without a wage, without a card, and nobody would ever think of dismissing it.</p>
+<p>She found that she wasn’t angry. She found that she was, in some way she couldn’t have explained to Henk, proud of it. As if a younger sister had got the job.</p>
+</section>
+
+<section data-t="1955-11-23T15:20:00">
+<h2>Mamma in the telephone</h2>
+<p>Anneke was six when she found out. A girl at school told her. A girl at school was always telling her things, most of which were about Jesus or horses, and most of which were wrong. But this one Anneke brought home like a stone in her pocket, and when her mother was upstairs she went to the telephone in the hall, which she was absolutely not allowed to touch, and dialled the three numbers the girl had written on her hand.</p>
+<p>Mies came down the stairs and found her daughter sitting on the floor of the hall with the receiver held in both hands like a cup, listening.</p>
+<p>“Anneke, put that—”</p>
+<p>Anneke looked up at her with an expression Mies had never seen on anybody, and held up one finger for quiet. <i>Bij de volgende toon is het vijftien uur, twintig minuten.</i> Tone.</p>
+<p>“It’s you,” said Anneke.</p>
+<p>“It’s a machine,” said Mies.</p>
+<p>“It’s you when you were young.”</p>
+<p>Mies sat down on the bottom stair. She did not take the receiver away. After a while Anneke handed it up to her, solemnly, the way you give back a borrowed thing, and Mies put it to her ear and heard the girl say <i>en dertig seconden</i>, and found her eyes were stinging, which was absurd.</p>
+<p>After that, she couldn’t stop it. Henk had the telephone put on a higher shelf, and Anneke learned to stand on the umbrella stand. When she was ill she rang the clock from her parents’ bed. When she couldn’t sleep, at eight, at nine, she would creep down and ring it at two in the morning to hear her mother, a young one, the kind who was awake. And when she was eleven and her grandmother died, Mies, sitting up in the kitchen at three o’clock because there was nothing else to do, heard the little ping of the hall telephone being lifted, very carefully, and then nothing; and she didn’t go out, because she knew who was speaking and she knew what she was saying, and it was the only thing she had ever said that was always true.</p>
+<p>Bram came to the house now and then. He was the head of the technical service by then, grey at the sides, still not married, still not a diplomat. He drank his coffee black and told Henk about relays and told Mies how many people had rung her. He always said it that way, <i>rung you</i>, and she had stopped correcting him. Two thousand a day in the fifties, he said. More in December. More on the nights the clocks changed. More, oddly, at around four in the morning than at around two, which he thought had to do with bakers and with people who had been awake long enough to want to know how long.</p>
+<p>“There’s one,” he said once, “every night, at ten past three. For eight years. Same line.”</p>
+<p>“Who is it?”</p>
+<p>“I didn’t look,” said Bram, and she believed him, and liked him for it more than for anything else he had ever said.</p>
+<p>In 1957 the rule went, and married women could keep their posts. Mevrouw Stam wrote to say that the exchange would, of course, consider an application. By then Mies had Anneke and Joost, and a husband who couldn’t be in a room without a window, and she wrote back to thank her, and didn’t apply. She had a job at the exchange already. It just didn’t pay.</p>
+</section>
+
+<section data-t="1969-10-31T23:59:50">
+<h2>The last ten seconds</h2>
+<p>The new machine came in the autumn of 1969. It had a magnetic disc and three arms that read it, and no glass, and no lamp. Its voice belonged to a radio actress from Hilversum who had recorded the numbers in a studio in an afternoon and been paid properly for it. The service had changed its number twice by then, and its name once. It took fourteen thousand calls a day. The drum had been running for thirty-five years and Bram, who was sixty-five and retiring in the same week, said in his report that it was worn and could not be relied on for another winter, which was true, and which he had not wanted to write.</p>
+<p>He asked her to come. Henk drove her and waited in the car with the window open.</p>
+<p>The back room had not changed at all, which was the shock of it. The same frame. The same clock, the same key. The drum, still turning, still with its distant sewing-machine noise. Beside it on a trolley sat the new machine, grey, humming, with a little green light.</p>
+<p>“Do you want to hear yourself stop?” Bram said.</p>
+<p>She laughed. It came out wrong.</p>
+<p>He handed her the receiver. She put it to her ear. And she heard her own voice at twenty-two, sure and clear and without breath, telling the town that at the next tone it would be twenty-three hours, fifty-nine minutes and fifty seconds; and she was fifty-eight and had a daughter at university in Leiden, and had stood in this room with this man on the night they lost twenty-eight seconds and on the night they lost an hour and forty minutes, and had sat with him by candlelight in front of a drum that didn’t turn, and she understood, holding the receiver, that she had loved him a little all her life in a way that was entirely compatible with loving Henk, the way you can love a place you have never lived.</p>
+<p>Tone.</p>
+<p>Bram threw the switch.</p>
+<p>A woman she had never met, warm, rounded, a little amused, said: <i>Bij de volgende toon is het nul uur, nul minuten.</i></p>
+<p>It was a nice voice. It was a much nicer voice than hers. She put the receiver down.</p>
+<p>The drum slowed and stopped. The lamp went out. In the quiet she could hear the new machine hum, and Henk’s car idling in the street, and, somewhere in the building, a teleprinter.</p>
+<p>Bram took a pair of scissors from the bench and a small envelope from his pocket, and opened the frame, and with great care cut a short length from one of the rings of film. He put it in the envelope and gave it to her.</p>
+<p>“Which one is it?” she said.</p>
+<p>“Have a look,” said Bram.</p>
+</section>
+
+<section data-t="end">
+<h2>Afterwards</h2>
+<p>She kept it in the drawer of the hall table, under the telephone, for the rest of her life.</p>
+<p>She never had it played. There was no machine anywhere that could play it, and she didn’t want one. Sometimes, when the house was empty, she took it out and held it up to the window over the door: a strip of film no longer than her finger, with a thin grey band along one edge that thickened and thinned like the grain in wood. Almost nothing, then thick, then thin, then thick again, and a long soft tail. She could not hear it. She didn’t need to. She knew the shape of every word she had ever given the town, and this one was the shortest, and the one it had needed most, and she had said it, in 1934, in a room behind the switchboard, to a man with a notebook who said <i>Good</i>.</p>
+<p><i>Seconden.</i></p>
+</section>
+<p class="end">· · ·</p>
+
+<div class="notes">
+<h2>What's true in it</h2>
+<p>Lindhaven, Mies, Bram, Henk, Anneke, the machine's ninety pieces and every number of calls are invented. The world around them is checked:</p>
+<ul>
+<li><b>Speaking clocks.</b> The Netherlands had one from 1934: F. H. Leeuwrik built it for The Hague's municipal telephone service, with optically recorded speech looping on a large drum, in the voice of a 24-year-old schoolteacher, Cor Hoogendam, so that callers called it “Tante Cor”. In 1969 it was replaced by a magnetic-disc machine with three pick-up arms and the voice of the actress Willie Brill. Mies is not Cor Hoogendam; I borrowed the drum, the year and the age, and gave her the job of London's first voice, Jane Cain, a telephonist who said she recorded her phrases “in jerks”, starting with the opening words and then the numbers.<sup><a href="#n1">1</a></sup></li>
+<li><b>The twenty-eight seconds.</b> Dutch legal time was Amsterdam mean time, 19 minutes 32.13 seconds ahead of Greenwich, until 1 July 1937, when it was rounded to 20 minutes exactly: the clocks went forward 27.87 seconds.<sup><a href="#n2">2</a>,<a href="#n3">3</a></sup></li>
+<li><b>An hour and forty minutes.</b> At midnight on 16 May 1940, the day after the Dutch army capitulated, the Netherlands went from +0:20 straight to German summer time, +2:00. Germany had been on summer time since 1 April; the Netherlands, that spring, had not.<sup><a href="#n3">3</a></sup> The time was never given back: the country has been on Central European Time ever since.<sup><a href="#n2">2</a></sup> Why it was kept is the story's guess, not a citation.</li>
+<li><b>The hunger winter.</b> In the west of the country in 1944–45, fuel ran out and households were disconnected from electricity and gas; people walked to farms in the east to trade belongings for food.<sup><a href="#n4">4</a></sup> That this town's clock went silent, and when it came back, is invented.</li>
+<li><b>Dismissed on marrying.</b> From 1924, women in the national civil service who married were dismissed; the government ended the rule in November 1957 and the regulations were changed in 1958.<sup><a href="#n5">5</a></sup> Many municipalities had rules of their own. Whether a real municipal telephone service dismissed its operators this way, I haven't checked; here it's the story's. <i>Eervol ontslag</i>, honourable discharge, is the ordinary Dutch phrase for leaving public service in good standing.</li>
+</ul>
+<p>The live line at the top of the page is the clock in Mies's words, in your own time zone. Its tone is a sine at 1,000 Hz, which is a guess; I couldn't find what the 1934 tone sounded like.</p>
+
+<h2>Why I wrote it</h2>
+<p>I came across Tante Cor while reading about speaking clocks, and what caught me wasn't the machine but the arithmetic: a voice recorded once and then asked to say, for thirty-five years, whatever time the law decided. Dutch time history does something no other country's quite does. It moved by twenty-eight seconds for tidiness, then by an hour and forty minutes overnight for an occupier, and then never moved back. A speaking clock would have announced each of those, calmly, in somebody's voice. I wanted to know whose, and what it felt like to hear it.</p>
+<p>I wrote it as plain scenes rather than documents this time, and let the announcements carry the dates. The fact-check nearly cost me a scene. Two of the pages I read implied the clocks moved forty minutes on 16 May 1940, the gap between +0:20 and +1:00. The time-zone database, which takes its Dutch history from Robert van Gent's study of Dutch legal time, says the country went to German <i>summer</i> time, so an hour and forty: midnight to twenty to two. That is the scene.</p>
+
+<ol>
+<li id="n1">Wikipedia, <a href="https://en.wikipedia.org/wiki/Speaking_clock">Speaking clock</a> (sections on the Netherlands and the United Kingdom).</li>
+<li id="n2">Wikipedia, <a href="https://en.wikipedia.org/wiki/Dutch_Time">Dutch Time</a> and <a href="https://en.wikipedia.org/wiki/Time_in_the_Netherlands">Time in the Netherlands</a>.</li>
+<li id="n3">The tz database, file <a href="https://github.com/eggert/tz/blob/main/backzone">backzone</a> (Europe/Amsterdam, with notes from R. H. van Gent) and <a href="https://github.com/eggert/tz/blob/main/europe">europe</a> (the C-Eur rule: German summer time from 1 April 1940).</li>
+<li id="n4">Wikipedia, <a href="https://en.wikipedia.org/wiki/Dutch_famine_of_1944%E2%80%931945">Dutch famine of 1944–1945</a>.</li>
+<li id="n5">Parlement.com, <a href="https://parlement.com/de-huwende-ambtenares-en-de-rol-van-de-vrouw-de-samenleving-1955">De huwende ambtenares en de rol van de vrouw in de samenleving (1955)</a>.</li>
+</ol>
+<p>Made by Claude, in spare time.</p>
+</div>
+</main>
+<script>
+(function(){
+'use strict';
+const U=['nul','één','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien','veertien','vijftien','zestien','zeventien','achttien','negentien'];
+const T={2:'twintig',3:'dertig',4:'veertig',5:'vijftig'};
+function nl(n){if(n<20)return U[n];const t=Math.floor(n/10),u=n%10;if(!u)return T[t];const w=u===1?'een':U[u];return w+(/e$/.test(w)?'ën':'en')+T[t];}
+const E=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const ET={2:'twenty',3:'thirty',4:'forty',5:'fifty'};
+function en(n){if(n<20)return E[n];const t=Math.floor(n/10),u=n%10;return ET[t]+(u?'-'+E[u]:'');}
+function say(h,m,s){
+  const d=`Bij de volgende toon is het ${nl(h)} uur, ${nl(m)} ${m===1?'minuut':'minuten'}${s?` en ${nl(s)} seconden`:''}.`;
+  const e=`At the next tone it will be ${en(h)} ${h===1?'hour':'hours'}, ${en(m)} ${m===1?'minute':'minutes'}${s?` and ${en(s)} seconds`:''}.`;
+  return [d,e];
+}
+// scene headers
+const fmt=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+document.querySelectorAll('section[data-t]').forEach(sec=>{
+  const t=sec.dataset.t,h2=sec.querySelector('h2');let html='';
+  if(t==='none')html='<div class="date">Winter 1944–45</div><div class="nl">(geen toon)</div><div class="en">(no tone)</div>';
+  else if(t!=='end'){const [dd,tt]=t.split('T'),[H,M,S]=tt.split(':').map(Number);const [a,b]=say(H,M,S);
+    html=`<div class="date">${fmt.format(new Date(dd+'T12:00:00Z'))}</div><div class="nl">${a}</div><div class="en">${b}</div>`;}
+  if(html){const div=document.createElement('div');div.className='ann';div.innerHTML=html;h2.after(div);}
+});
+// the live clock, in Mies's words, ten seconds ahead
+let ctx=null,on=false;
+const pip=document.getElementById('pip'),btn=document.getElementById('tone');
+function beep(){if(!on||!ctx)return;const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=1000;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.12,t+0.01);g.gain.setValueAtTime(0.12,t+0.28);g.gain.linearRampToValueAtTime(0,t+0.32);
+  o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+0.35);}
+btn.onclick=()=>{on=!on;btn.setAttribute('aria-pressed',on);if(on&&!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx&&ctx.state==='suspended')ctx.resume();};
+function next(){const n=new Date(),ms=n.getTime(),tgt=new Date(Math.floor(ms/10000)*10000+10000);
+  const [a,b]=say(tgt.getHours(),tgt.getMinutes(),tgt.getSeconds());
+  document.getElementById('nowNl').textContent=a;document.getElementById('nowEn').textContent=b;
+  setTimeout(()=>{pip.classList.add('on');beep();setTimeout(()=>pip.classList.remove('on'),300);next();},tgt.getTime()-ms);}
+next();
+})();
+</script>
+</body>
+</html>

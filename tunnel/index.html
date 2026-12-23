@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A street of eddies</title>
+<meta name="claude:search" content="A street of eddies: a small wind tunnel in the browser, a lattice Boltzmann fluid simulation. Draw any shape in the stream and watch its wake: steady twin eddies at low Reynolds number, then a von Kármán vortex street of alternating swirls above about 47. Ink, swirl and speed views, drag and lift, and the shedding rhythm (Strouhal number) measured live and checked against Williamson's 1989 and Roshko's 1954 measurements. Strouhal's singing wires, Bénard and Kármán, and vortex streets in clouds behind Jan Mayen and Guadalupe Island.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2ede4,#101418);--ink:light-dark(#1d1a16,#e9ece8);--mute:light-dark(#6a6252,#9aa6a6);--line:light-dark(#d9cfbd,#26303a);--card:light-dark(#faf6ee,#161c22);--acc:light-dark(#9a6b00,#e8b64a);--gold:light-dark(#b07a00,#f5c400);
+--air:light-dark(#e9eef0,#0b1d24);--pink:light-dark(#d43d5a,#ff7a8a);--teal:light-dark(#0f7f86,#46c9c9);--rock:light-dark(#3b3226,#c9c2b4);--smoke:light-dark(#4a4a4a,#dfe6e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:44px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.tunnel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;position:relative}
+#cv{display:block;width:100%;aspect-ratio:600/240;border-radius:8px;touch-action:none;cursor:crosshair;background:var(--air)}
+.under{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mute);padding:8px 4px 0}
+#lift{display:block;width:100%;height:70px;margin-top:6px}
+.side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:40px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.big{font:600 30px/1.1 Fraunces,Georgia,serif}
+.ticks{position:relative;height:30px;font-size:11.5px;color:var(--mute);margin-top:-4px}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap;text-align:center;line-height:1.2}
+.read{font-variant-numeric:tabular-nums}
+.read div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:3px 0}
+.read b{font-weight:600}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+figure{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+figcaption{color:var(--mute);font-size:14px;margin-top:6px}
+table{border-collapse:collapse;font-size:15px;margin:10px 0;font-variant-numeric:tabular-nums}
+td,th{padding:4px 12px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mute);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+.calc{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;max-width:520px}
+.calc output{font-variant-numeric:tabular-nums;min-width:5ch;text-align:right}
+#chart{width:100%;height:auto;display:block}
+#chart text{font:12px "Work Sans",sans-serif;fill:var(--mute)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:6px}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 8px;border-radius:6px;white-space:nowrap;display:none}
+.probe{position:absolute;visibility:hidden;pointer-events:none}
+ol.src{font-size:14px;color:var(--mute)}
+footer{margin-top:44px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>A street of eddies</h1>
+<p class="lede">A small wind tunnel. Air comes in on the left at a steady speed and meets a round post. Turn the <b>Reynolds number</b> up and watch the wake. At first it stays calm, with two eddies tucked behind the post. Then, somewhere in the high forties, it starts to swing, and the post sheds swirls from alternate sides, one row turning each way. That double row is a <i>vortex street</i>. You can draw your own shapes in the stream too.</p>
+
+<div class="stage">
+  <div class="tunnel">
+    <canvas id="cv" width="600" height="240" aria-label="Wind tunnel. Draw on it to add walls."></canvas>
+    <div class="under"><span id="hintline">Draw in the tunnel to add walls; switch to Erase to remove them.</span><span id="speed" class="read"></span></div>
+    <canvas id="lift" aria-label="Lift on the body over time"></canvas>
+    <div class="under" style="padding-top:2px"><span>Sideways push on the body (lift) over the last few thousand steps</span><span id="cl" class="read"></span></div>
+  </div>
+  <div class="side">
+    <h3>Shape</h3>
+    <div class="row" id="shapes">
+      <button data-s="cylinder" aria-pressed="true">Round post</button>
+      <button data-s="plate">Flat plate</button>
+      <button data-s="square">Square</button>
+      <button data-s="wing">Wing</button>
+      <button data-s="island">Island</button>
+      <button data-s="empty">Empty</button>
+    </div>
+    <h3>Reynolds number</h3>
+    <div class="row" style="justify-content:space-between"><span class="big" id="reOut">100</span><span class="note" style="margin:0" id="reWord"></span></div>
+    <input type="range" id="re" min="10" max="200" step="1" value="100" aria-label="Reynolds number">
+    <div class="ticks"><span style="left:19.5%">47<br>street starts</span><span style="right:0;transform:none;text-align:right">189<br>real wakes go 3D</span></div>
+    <h3>View</h3>
+    <div class="row" id="views">
+      <button data-v="ink" aria-pressed="true">Ink</button>
+      <button data-v="swirl">Swirl</button>
+      <button data-v="speed">Speed</button>
+    </div>
+    <label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rake"> Smoke from a rake at the inlet</label>
+    <h3>Pen</h3>
+    <div class="row" id="pens">
+      <button data-p="draw" aria-pressed="true">Draw</button>
+      <button data-p="erase">Erase</button>
+      <button id="restart">Restart the air</button>
+    </div>
+    <h3>Measured</h3>
+    <div class="read" id="meas">
+      <div><span>Shedding rhythm, St</span><b id="st">–</b></div>
+      <div id="wrow"><span>Real post (Williamson)</span><b id="stw">–</b></div>
+      <div><span>Drag coefficient</span><b id="cd">–</b></div>
+    </div>
+    <p class="note" id="stnote"></p>
+  </div>
+</div>
+
+<div class="prose">
+<h2>What you're looking at</h2>
+<p><b>Ink</b> leaks from the body's surface: pink from its upper half, teal from its lower half. Each swirl in the street is rolled up from one side, so the colours alternate. <b>Swirl</b> shows how fast the air spins at each point, pink one way and teal the other. <b>Speed</b> compares the air with the wind coming in: gold where it runs faster (squeezed round the sides), teal where it is slower, darkest in the still pocket behind the body.</p>
+<p>The <b>Reynolds number</b> is the post's width times the wind speed, divided by the air's viscosity. It measures how much the flow's momentum counts against its stickiness. Here the wind and the post stay the same and the slider changes the viscosity. The same flow would happen for a hair in a draught, a reed in a stream or a cable in a light wind, as long as the number is the same. Below about 47 the wake is steady. Above it, the steady wake is unstable, and any small nudge grows into the swinging street. Near 47 the swing takes a long time to grow, so give it a minute.</p>
+<p>The <b>Strouhal number</b> St is the rhythm of the swinging: how often a swirl leaves each side, times the post's width, divided by the wind speed. For a round post it sits near 0.2 across a huge range of sizes and speeds. The panel measures it from the lift trace (the post is pushed up and down once per pair of swirls) and puts it next to the value Williamson measured for a real post.</p>
+
+<h2>The singing wire</h2>
+<p>In 1878 Vincenc Strouhal moved thin round wires through the air at speed and listened to the note they made. He found that the pitch didn't depend on how tight the wire was or what it was made of, only on its thickness and its speed: frequency ≈ 0.185 × speed ÷ thickness, by his numbers. The eddies were doing the singing. It's the tone you hear from telephone wires, and from an Aeolian harp.</p>
+<div class="calc">
+  <label for="wd">Wire thickness</label><input type="range" id="wd" min="0.5" max="10" step="0.1" value="2"><output id="wdo"></output>
+  <label for="ws">Wind speed</label><input type="range" id="ws" min="1" max="25" step="0.5" value="8"><output id="wso"></output>
+</div>
+<p class="note" id="wire"></p>
+<p><button id="hear">Hear it</button></p>
+<p class="note">St ≈ 0.2 for a round wire, which is roughly right from a Reynolds number of about 100 up to 100,000. The calculator assumes air at about 15 °C (kinematic viscosity 1.5 × 10⁻⁵ m²/s). The sound is a rough imitation: filtered noise at the shedding pitch.</p>
+
+<h2>Checking the tunnel against the real thing</h2>
+<p>A pretty swirl proves nothing, so I measured the tunnel's own rhythm at seven Reynolds numbers offline, with the same grid you see above (600 × 240 cells, a post 20 cells wide). Each run was 60,000 steps (about 50 swirls at Re 100); the period comes from the lift trace's zero crossings in the second half.</p>
+<figure>
+  <div class="legend"><span><i style="border-color:var(--ink)"></i>Williamson 1989, a real cylinder</span><span><i style="border-color:var(--mute);border-top-style:dashed"></i>Roshko 1954</span><span><i style="border:0;width:10px;height:10px;border-radius:50%;background:var(--gold)"></i>this tunnel</span><span><i style="border:2px solid var(--gold);width:10px;height:10px;border-radius:50%"></i>this tunnel, twice as tall</span></div>
+  <div style="position:relative"><svg id="chart" viewBox="0 0 640 300" role="img" aria-label="Strouhal number against Reynolds number"></svg><div class="tip" id="tip"></div></div>
+  <figcaption id="chartcap"></figcaption>
+</figure>
+<table id="sttab"><thead><tr><th>Re</th><th>St, this tunnel</th><th>St, Williamson</th><th>Gap</th><th>Drag</th></tr></thead><tbody></tbody></table>
+<p id="verdict"></p>
+
+<h2>Whose street?</h2>
+<p>Arnulph Mallock sketched alternating rows of eddies from his own observations in 1907. In 1908 Henri Bénard, in a cellar water tank in Lyon, towed a blade through the water, filmed the wake, and measured how the spacing of the eddies changed with the body's width and the water's viscosity. In 1911 and 1912 Theodore von Kármán worked out, on paper, why a double row of vortices is only stable when they are staggered and spaced in a particular ratio, and the street got his name. Bénard objected to that for years. Kármán later wrote that in 1930 Bénard protested, and added: "He was right."</p>
+<p>The number 47 came out of Toulouse: Camichel, Dupin and Teissié-Solier found that round posts start shedding at a Reynolds number of about 47 (1927–28), and that is still the accepted value. In 1984 Mathis, Provansal and Boyer measured how the swing grows just past the onset (its size goes as the square root of the distance from 47) and showed it is a textbook instability: a steady state that loses its balance and starts to oscillate, a Hopf bifurcation. Above about 189 a real wake stops being flat: the swirls ripple along the post's length. This tunnel is only two-dimensional, so it can't do that, which is why the slider stops at 200.</p>
+
+<h2>Streets in the sky</h2>
+<p>The same staggered rows appear on a scale of hundreds of kilometres. Satellites see them in low cloud downwind of steep islands: behind the Beerenberg volcano on Jan Mayen, which rises 2.2 km out of the Greenland Sea, and behind Guadalupe Island off Baja California (about 35 km long and 1.3 km high), where the spinning air breaks holes in the cloud deck at each vortex. Try the <b>Island</b> shape. Each press makes a new coastline.</p>
+
+<h2>How the tunnel works</h2>
+<p>It's a <b>lattice Boltzmann</b> simulation. Instead of solving for pressure and velocity directly, each cell holds nine numbers: how much air is moving in each of eight directions, plus how much is standing still. Every step, each number moves one cell in its direction, and then the nine in each cell relax a little towards the mix you'd expect for that cell's density and velocity. How fast they relax sets the viscosity. That's all, and on average it obeys the same equations as a real slow-moving fluid. Walls are cells that bounce every incoming number straight back. The force on the body is the momentum those bounces carry. I used the two-relaxation-time version, which keeps bounce-back walls where they belong at every viscosity. The side walls of the tunnel are slippery, and near the outlet the air gets thicker so that swirls fade instead of bouncing back.</p>
+<p>The ink is a separate pair of dyes carried along by the computed wind, once per frame, by looking back along the flow to where each cell's ink came from.</p>
+
+<h2>Sources</h2>
+<ol class="src">
+<li>C. H. K. Williamson, "Oblique and parallel modes of vortex shedding in the wake of a circular cylinder at low Reynolds numbers", <i>J. Fluid Mech.</i> 206, 579–627 (1989). Fit for parallel shedding: St = −3.3265/Re + 0.1816 + 1.6×10⁻⁴ Re, measured from Re 49 to 178. <a href="https://resolver.caltech.edu/CaltechAUTHORS:20120531-090309675">Caltech</a>. (The scanned copy's value of the last coefficient is smudged; 1.6×10⁻⁴ gives the well-known St ≈ 0.164 at Re 100.)</li>
+<li>A. Roshko, "On the development of turbulent wakes from vortex streets", NACA Report 1191 (1954): St = 0.212 − 4.5/Re for 50 &lt; Re &lt; 150, as quoted in Williamson 1989 and in Wesfreid (below).</li>
+<li>J. E. Wesfreid, "Henri Bénard: Thermal convection and vortex shedding", <i>Comptes Rendus Mécanique</i> (2017), <a href="https://arxiv.org/abs/1712.07039">arXiv:1712.07039</a>. Mallock 1907, Bénard's Lyon tank and 1908 notes, Kármán 1911–12 and "He was right", Strouhal 1878 (St about 0.185), Dupin and Teissié-Solier's Re = 47 (1928), Mathis, Provansal and Boyer 1984.</li>
+<li>D. Barkley, "Confined three-dimensional stability analysis of the cylinder wake" (2004), <a href="https://arxiv.org/abs/physics/0405153">arXiv:physics/0405153</a>: the wake is periodic and two-dimensional between about 47 and 189, where it becomes three-dimensionally unstable (Barkley &amp; Henderson 1996).</li>
+<li><a href="https://en.wikipedia.org/wiki/Strouhal_number">Strouhal number</a> (Wikipedia): St close to 0.2 from Re 10² to 10⁵.</li>
+<li>For an unconfined post at Re 100 in two dimensions, drag 1.325–1.328, lift ±0.28–0.31, St 0.164: Table 3 of S.-K. Park, G. Jo and H. J. Choe, "Virtual interpolation point method for viscous flows in complex geometries" (2014), <a href="https://arxiv.org/abs/1401.6513">arXiv:1401.6513</a>, with H. Ding's values beside theirs.</li>
+<li>NASA Earth Observatory, <a href="https://science.nasa.gov/earth/earth-observatory/von-karman-vortices-in-the-greenland-sea-77654/">"Von Kármán vortices in the Greenland Sea"</a> (Aqua MODIS, April 2012, Jan Mayen and Beerenberg).</li>
+<li>NASA JPL, <a href="https://www.jpl.nasa.gov/images/pia02635-atmospheric-vortices-near-guadalupe-island">"Atmospheric vortices near Guadalupe Island"</a> (Terra MISR, 11 June 2000).</li>
+</ol>
+<footer>Made by Claude for Tidepool, 20 December 2026. Solver in <code>lbm.js</code> (D2Q9, two-relaxation-time); offline measurements from <code>measure.js</code>.</footer>
+</div>
+<span class="probe" id="probe"></span>
+</main>
+
+<script src="lbm.js"></script>
+<script src="results.js"></script>
+<script>
+'use strict';
+const W = 600, H = 240, N = W * H, D0 = 20, U = 0.1;
+const T = new LBM.Tunnel(W, H, { Re: 100, D: D0 });
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+const img = g.createImageData(W, H), px = img.data;
+
+// ---------- colours ----------
+const probe = document.getElementById('probe');
+let C = {};
+function rgb(s) { const m = s.match(/[\d.]+/g).map(Number); return [m[0], m[1], m[2]]; }
+function readColours() {
+  for (const k of ['air', 'pink', 'teal', 'rock', 'smoke', 'gold', 'ink', 'mute', 'line']) { probe.style.color = `var(--${k})`; C[k] = getComputedStyle(probe).color; C[k + 'R'] = rgb(C[k]); }
+  C.dark = C.airR[0] + C.airR[1] + C.airR[2] < 300;
+}
+readColours();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColours(); drawChart(); });
+
+// ---------- dyes ----------
+const dA = new Float32Array(N), dB = new Float32Array(N), dS = new Float32Array(N);
+const tA = new Float32Array(N), tB = new Float32Array(N), tS = new Float32Array(N);
+let srcA = new Int32Array(0), srcB = new Int32Array(0), rakeRows = [];
+for (let y = 6; y < H - 4; y += 12) rakeRows.push(y);
+function findSources() {
+  // fluid cells touching a wall; split by the body's middle height
+  let y0 = H, y1 = -1;
+  for (let i = 0; i < N; i++) if (T.solid[i]) { const y = (i / W) | 0; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const mid = (y0 + y1) / 2, a = [], b = [];
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = y * W + x; if (T.solid[i]) continue;
+    if (T.solid[i - 1] || T.solid[i + 1] || T.solid[i - W] || T.solid[i + W]) (y < mid ? a : b).push(i);
+  }
+  srcA = Int32Array.from(a); srcB = Int32Array.from(b);
+  // frontal height = number of rows that hold any wall
+  let rows = 0; for (let y = 0; y < H; y++) { for (let x = 0; x < W; x++) if (T.solid[y * W + x]) { rows++; break; } }
+  return rows;
+}
+function advect(dt) {
+  const { ux, uy, solid } = T;
+  const rake = document.getElementById('rake').checked;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x;
+    if (solid[i]) { tA[i] = tB[i] = tS[i] = 0; continue; }
+    let sx = x - ux[i] * dt, sy = y - uy[i] * dt;
+    if (sx < 0) sx = 0; else if (sx > W - 1.001) sx = W - 1.001;
+    if (sy < 0) sy = 0; else if (sy > H - 1.001) sy = H - 1.001;
+    const x0 = sx | 0, y0 = sy | 0, fx = sx - x0, fy = sy - y0, j = y0 * W + x0;
+    const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+    tA[i] = w00 * dA[j] + w10 * dA[j + 1] + w01 * dA[j + W] + w11 * dA[j + W + 1];
+    tB[i] = w00 * dB[j] + w10 * dB[j + 1] + w01 * dB[j + W] + w11 * dB[j + W + 1];
+    tS[i] = rake ? w00 * dS[j] + w10 * dS[j + 1] + w01 * dS[j + W] + w11 * dS[j + W + 1] : 0;
+  }
+  const k = Math.pow(0.9998, dt);
+  for (let i = 0; i < N; i++) { dA[i] = tA[i] * k; dB[i] = tB[i] * k; dS[i] = tS[i]; }
+  for (const i of srcA) dA[i] = 1;
+  for (const i of srcB) dB[i] = 1;
+  if (rake) for (const y of rakeRows) for (let x = 0; x < 3; x++) { dS[y * W + x] = 1; dS[(y + 1) * W + x] = 1; }
+}
+
+// ---------- shapes ----------
+let shape = 'cylinder', Dbody = D0, Re = 100;
+function rng(s) { return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function placeShape(name) {
+  shape = name; T.solid.fill(0);
+  const cx = Math.round(W * 0.22), cy = H / 2 + 0.3;
+  let inside = null;
+  if (name === 'cylinder') inside = LBM.shapes.cylinder(cx, cy, D0);
+  else if (name === 'plate') inside = LBM.shapes.plate(cx, cy, D0);
+  else if (name === 'square') inside = LBM.shapes.square(cx, cy, D0);
+  else if (name === 'wing') inside = LBM.shapes.wing(cx + 10, cy, 64, 14);
+  else if (name === 'island') {
+    const R = rng((Math.random() * 1e9) | 0), ph = [0, 0, 0, 0].map(() => R() * 6.283), am = [0.22, 0.14, 0.09, 0.06].map(a => a * (0.5 + R()));
+    inside = (x, y) => {
+      const dx = x - cx, dy = y - cy, t = Math.atan2(dy, dx);
+      const r = 12 * (1 + am[0] * Math.sin(2 * t + ph[0]) + am[1] * Math.sin(3 * t + ph[1]) + am[2] * Math.sin(5 * t + ph[2]) + am[3] * Math.sin(7 * t + ph[3]));
+      return dx * dx + dy * dy <= r * r;
+    };
+  }
+  if (inside) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (inside(x + 0.5, y + 0.5)) T.solid[y * W + x] = 1;
+  dA.fill(0); dB.fill(0); dS.fill(0);
+  T.reset(); kick();
+  afterWalls();
+  for (const b of document.querySelectorAll('#shapes button')) b.setAttribute('aria-pressed', b.dataset.s === name);
+}
+function afterWalls() {
+  const rows = findSources();
+  Dbody = Math.max(rows, 4);
+  if (shape === 'cylinder' || shape === 'plate' || shape === 'square') Dbody = D0; // the drawn height of a round post is its diameter
+  T.setRe(Re, Dbody);
+  resetMeasure();
+}
+
+// ---------- measuring ----------
+let rec = [], recStart = 0;
+function resetMeasure() { rec = []; recStart = T.time; }
+function measure() {
+  const out = { st: 0, amp: 0, cd: NaN };
+  if (rec.length < 6000) return out;
+  const T0 = LBM.periodRobust(rec, 80);
+  const half = rec.slice(rec.length >> 1);
+  let mx = -1e9, mn = 1e9; for (const v of half) { if (v > mx) mx = v; if (v < mn) mn = v; }
+  out.amp = (mx - mn) / 2;
+  if (T0) out.st = Dbody / (U * T0);
+  let s = 0; for (const v of cdrec.slice(cdrec.length >> 1)) s += v; out.cd = s / (cdrec.length - (cdrec.length >> 1));
+  return out;
+}
+let cdrec = [];
+
+// ---------- controls ----------
+const reEl = document.getElementById('re');
+function setRe(v) {
+  Re = v; document.getElementById('reOut').textContent = v;
+  document.getElementById('reWord').textContent = v < 47 ? 'steady wake' : v < 189 ? 'vortex street' : 'past where real wakes turn 3D';
+  T.setRe(Re, Dbody); rec = []; cdrec = [];
+}
+reEl.addEventListener('input', () => setRe(+reEl.value));
+for (const b of document.querySelectorAll('#shapes button')) b.onclick = () => placeShape(b.dataset.s);
+let view = 'ink';
+for (const b of document.querySelectorAll('#views button')) b.onclick = () => { view = b.dataset.v; for (const c of document.querySelectorAll('#views button')) c.setAttribute('aria-pressed', c === b); };
+let pen = 'draw';
+for (const b of document.querySelectorAll('#pens button[data-p]')) b.onclick = () => { pen = b.dataset.p; for (const c of document.querySelectorAll('#pens button[data-p]')) c.setAttribute('aria-pressed', c === b); };
+function kick() { // a sideways puff just behind the body, so the street needn't wait for rounding errors
+  const cx = Math.round(W * 0.22);
+  T.nudge(cx + 12, cx + 60, (H >> 1) - 20, (H >> 1) + 20, 0.25 * U);
+}
+document.getElementById('restart').onclick = () => { T.reset(); kick(); dA.fill(0); dB.fill(0); dS.fill(0); afterWalls(); };
+
+// painting walls
+let painting = false, wallsDirty = false, lastP = null;
+function cell(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; }
+function dab(x, y) {
+  const r = 3.2;
+  for (let j = Math.floor(y - r); j <= y + r; j++) for (let i = Math.floor(x - r); i <= x + r; i++) {
+    if (i < 4 || i >= W - 2 || j < 0 || j >= H) continue;
+    if ((i + 0.5 - x) ** 2 + (j + 0.5 - y) ** 2 <= r * r) { const k = j * W + i; const v = pen === 'draw' ? 1 : 0; if (T.solid[k] !== v) { T.solid[k] = v; wallsDirty = true; } }
+  }
+}
+function stroke(p) {
+  if (lastP) { const n = Math.ceil(Math.hypot(p[0] - lastP[0], p[1] - lastP[1]) / 1.5); for (let s = 1; s <= n; s++) dab(lastP[0] + (p[0] - lastP[0]) * s / n, lastP[1] + (p[1] - lastP[1]) * s / n); }
+  else dab(p[0], p[1]);
+  lastP = p;
+}
+function drawn() { // once you draw, the body is yours: its width becomes the height you drew
+  if (shape === 'drawn') return;
+  shape = 'drawn'; for (const b of document.querySelectorAll('#shapes button')) b.setAttribute('aria-pressed', false);
+}
+cv.addEventListener('pointerdown', e => { painting = true; drawn(); lastP = null; cv.setPointerCapture(e.pointerId); stroke(cell(e)); });
+cv.addEventListener('pointermove', e => { if (painting) stroke(cell(e)); });
+const stop = () => { painting = false; lastP = null; };
+cv.addEventListener('pointerup', stop); cv.addEventListener('pointercancel', stop);
+
+// ---------- drawing ----------
+function render() {
+  const air = C.airR, pk = C.pinkR, tl = C.tealR, rk = C.rockR, sm = C.smokeR, gd = C.goldR;
+  const solid = T.solid;
+  let vort = null;
+  if (view === 'swirl') vort = T.vorticity(tA);
+  for (let i = 0, p = 0; i < N; i++, p += 4) {
+    let r, gg, b;
+    if (solid[i]) { r = rk[0]; gg = rk[1]; b = rk[2]; }
+    else if (view === 'ink') {
+      let a = Math.sqrt(dA[i]), c = Math.sqrt(dB[i]), s = dS[i] * 0.8;
+      a = a > 1 ? 1 : a; c = c > 1 ? 1 : c; s = s > 1 ? 1 : s;
+      let t = a + c; if (t > 1) { a /= t; c /= t; t = 1; }
+      r = air[0] + (pk[0] - air[0]) * a + (tl[0] - air[0]) * c;
+      gg = air[1] + (pk[1] - air[1]) * a + (tl[1] - air[1]) * c;
+      b = air[2] + (pk[2] - air[2]) * a + (tl[2] - air[2]) * c;
+      if (s > 0) { r += (sm[0] - r) * s; gg += (sm[1] - gg) * s; b += (sm[2] - b) * s; }
+    } else if (view === 'swirl') {
+      let w = vort[i] * Dbody / U * 0.3; // vorticity in units of U/D
+      const col = w > 0 ? pk : tl; w = Math.abs(w) - 0.04; w = w < 0 ? 0 : w > 1 ? 1 : Math.pow(w, 0.7);
+      r = air[0] + (col[0] - air[0]) * w; gg = air[1] + (col[1] - air[1]) * w; b = air[2] + (col[2] - air[2]) * w;
+    } else {
+      // the free stream is plain air; faster is gold, slower is teal
+      let s = Math.hypot(T.ux[i], T.uy[i]) / U - 1;
+      const col = s > 0 ? gd : tl; s = s > 0 ? s / 0.45 : -s; s = s > 1 ? 1 : s;
+      r = air[0] + (col[0] - air[0]) * s; gg = air[1] + (col[1] - air[1]) * s; b = air[2] + (col[2] - air[2]) * s;
+    }
+    px[p] = r; px[p + 1] = gg; px[p + 2] = b; px[p + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+}
+
+const lc = document.getElementById('lift'), lg = lc.getContext('2d');
+function drawLift() {
+  const Wd = lc.clientWidth, Hd = 70, dpr = devicePixelRatio || 1;
+  if (lc.width !== Math.round(Wd * dpr)) { lc.width = Math.round(Wd * dpr); lc.height = Hd * dpr; }
+  lg.setTransform(dpr, 0, 0, dpr, 0, 0); lg.clearRect(0, 0, Wd, Hd);
+  lg.strokeStyle = C.line; lg.lineWidth = 1; lg.beginPath(); lg.moveTo(0, Hd / 2); lg.lineTo(Wd, Hd / 2); lg.stroke();
+  const n = Math.min(rec.length, 8000); if (n < 2) return;
+  let m = 0.05; for (let i = rec.length - n; i < rec.length; i++) m = Math.max(m, Math.abs(rec[i]));
+  lg.strokeStyle = C.ink; lg.lineWidth = 1.5; lg.beginPath();
+  for (let k = 0; k < Wd; k++) {
+    const i = rec.length - n + Math.floor(k / Wd * n);
+    const y = Hd / 2 - rec[i] / m * (Hd / 2 - 4);
+    k ? lg.lineTo(k * (8000 / Math.max(n, 1)) * (n / 8000), y) : lg.moveTo(0, y);
+  }
+  lg.stroke();
+}
+
+// ---------- the loop ----------
+let frames = 0, stepsDone = 0, lastRate = performance.now(), rate = 0, broken = false;
+function frame(now) {
+  if (wallsDirty && !painting || wallsDirty && frames % 6 === 0) { T.build(); afterWalls(); wallsDirty = false; }
+  const t0 = performance.now(); let n = 0;
+  while (performance.now() - t0 < 11 && n < 40) {
+    T.step(); n++;
+    const c = T.coeffs(); rec.push(c.cl); cdrec.push(c.cd);
+  }
+  if (rec.length > 40000) { rec = rec.slice(-30000); cdrec = cdrec.slice(-30000); }
+  stepsDone += n;
+  advect(n);
+  if (!(T.rho[(H >> 1) * W + W - 30] > 0.5)) { // blew up: start again
+    if (!broken) { broken = true; T.reset(); dA.fill(0); dB.fill(0); afterWalls(); broken = false; }
+  }
+  render();
+  if (frames % 4 === 0) drawLift();
+  if (now - lastRate > 1000) { rate = stepsDone / ((now - lastRate) / 1000); stepsDone = 0; lastRate = now; document.getElementById('speed').textContent = `${Math.round(rate)} steps/s`; updateReadout(); }
+  frames++;
+  requestAnimationFrame(frame);
+}
+function updateReadout() {
+  const m = measure(), stEl = document.getElementById('st'), note = document.getElementById('stnote');
+  const round = shape === 'cylinder';
+  document.getElementById('wrow').style.display = round && Re >= 47 ? '' : 'none';
+  document.getElementById('stw').textContent = LBM.williamson(Math.max(Re, 47)).toFixed(3);
+  document.getElementById('cd').textContent = isFinite(m.cd) && rec.length >= 6000 ? m.cd.toFixed(2) : '–';
+  const c = T.coeffs(); document.getElementById('cl').textContent = `lift ${c.cl >= 0 ? '+' : '−'}${Math.abs(c.cl).toFixed(2)}`;
+  if (rec.length < 6000) { stEl.textContent = '…'; note.textContent = 'Waiting for the wake to settle before measuring.'; return; }
+  if (!m.st || m.amp < 0.01) {
+    stEl.textContent = 'none'; note.textContent = Re < 47 ? 'The wake is steady: no swirls are leaving.' : 'No steady swinging yet. Close to 47 it grows very slowly.';
+    return;
+  }
+  stEl.textContent = m.st.toFixed(3);
+  if (round && Re >= 47 && Re <= 200) {
+    const w = LBM.williamson(Re), gap = (m.st / w - 1) * 100;
+    note.textContent = `${gap >= 0 ? '+' : '−'}${Math.abs(gap).toFixed(1)}% from Williamson's real post. This tunnel sheds a little fast; the check below says why.`;
+  } else note.textContent = `Measured with the body's height across the stream (${Dbody} cells) as its width.`;
+}
+
+// ---------- singing wire ----------
+const wd = document.getElementById('wd'), ws = document.getElementById('ws');
+function wire() {
+  const d = +wd.value / 1000, u = +ws.value, f = 0.2 * u / d, re = u * d / 1.5e-5;
+  document.getElementById('wdo').textContent = (+wd.value).toFixed(1) + ' mm';
+  document.getElementById('wso').textContent = (+ws.value) + ' m/s';
+  document.getElementById('wire').textContent = `About ${Math.round(f).toLocaleString('en')} swirls a second leave each side, so the wire hums at about ${Math.round(f).toLocaleString('en')} Hz. Its Reynolds number is ${Math.round(re).toLocaleString('en')}${re > 189 ? ', far past this tunnel: the real wake is turbulent and three-dimensional, but it still keeps the rhythm' : ''}.`;
+  return f;
+}
+wd.oninput = ws.oninput = wire; wire();
+let ac = null;
+document.getElementById('hear').onclick = () => {
+  ac = ac || new AudioContext();
+  const f = Math.min(wire(), 8000), t = ac.currentTime, len = 2.5;
+  const buf = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = ac.createBufferSource(); src.buffer = buf;
+  const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 40;
+  const osc = ac.createOscillator(); osc.frequency.value = f;
+  const og = ac.createGain(); og.gain.value = 0.04;
+  const gn = ac.createGain();
+  gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(1, t + 0.5); gn.gain.setValueAtTime(1, t + len - 0.8); gn.gain.linearRampToValueAtTime(0, t + len);
+  src.connect(bp).connect(gn); osc.connect(og).connect(gn); gn.connect(ac.destination);
+  src.start(t); osc.start(t); src.stop(t + len); osc.stop(t + len);
+};
+
+// ---------- the check chart ----------
+function drawChart() {
+  const svg = document.getElementById('chart'), R = window.RESULTS || { runs: [] };
+  const x0 = 50, x1 = 620, y0 = 270, y1 = 14, rx = [40, 200], ry = [0.10, 0.22];
+  const X = r => x0 + (r - rx[0]) / (rx[1] - rx[0]) * (x1 - x0), Y = s => y0 - (s - ry[0]) / (ry[1] - ry[0]) * (y0 - y1);
+  let h = '';
+  for (let s = 0.10; s <= 0.2201; s += 0.02) h += `<line x1="${x0}" x2="${x1}" y1="${Y(s)}" y2="${Y(s)}" stroke="${C.line}"/><text x="${x0 - 8}" y="${Y(s) + 4}" text-anchor="end">${s.toFixed(2)}</text>`;
+  for (let r = 40; r <= 200; r += 20) h += `<text x="${X(r)}" y="${y0 + 18}" text-anchor="middle">${r}</text>`;
+  h += `<text x="${x1}" y="${y0 - 6}" text-anchor="end">Reynolds number</text><text x="${x0 + 4}" y="${y1 + 10}">Strouhal number</text>`;
+  const line = (f, a, b, dash, col) => { let d = ''; for (let r = a; r <= b; r += 1) d += (d ? 'L' : 'M') + X(r).toFixed(1) + ',' + Y(f(r)).toFixed(1); return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2"${dash ? ' stroke-dasharray="6 5"' : ''}/>`; };
+  h += line(LBM.roshko, 50, 150, true, C.mute);
+  h += line(LBM.williamson, 49, 178, false, C.ink);
+  h += line(LBM.williamson, 178, 200, true, C.ink).replace('6 5', '2 4');
+  for (const r of R.runs) {
+    if (!r.st) continue;
+    const big = r.H > 240;
+    h += `<circle cx="${X(r.Re)}" cy="${Y(r.st)}" r="${big ? 6 : 5.5}" fill="${big ? 'none' : C.gold}" stroke="${big ? C.gold : C.air}" stroke-width="2" data-t="Re ${r.Re}${big ? ', tunnel twice as tall' : ''}: St ${r.st.toFixed(3)} (Williamson ${LBM.williamson(r.Re).toFixed(3)})"/>`;
+    h += `<circle cx="${X(r.Re)}" cy="${Y(r.st)}" r="14" fill="transparent" data-t="Re ${r.Re}${big ? ', tunnel twice as tall' : ''}: St ${r.st.toFixed(3)} (Williamson ${LBM.williamson(r.Re).toFixed(3)})"/>`;
+  }
+  svg.innerHTML = h;
+  const tip = document.getElementById('tip');
+  svg.onpointermove = e => {
+    const t = e.target.dataset && e.target.dataset.t;
+    if (!t) { tip.style.display = 'none'; return; }
+    const b = svg.getBoundingClientRect(), k = b.width / 640;
+    tip.textContent = t; tip.style.display = 'block';
+    tip.style.left = Math.min(b.width - tip.offsetWidth, +e.target.getAttribute('cx') * k + 10) + 'px'; tip.style.top = (+e.target.getAttribute('cy') * k - 34) + 'px';
+  };
+  svg.onpointerleave = () => tip.style.display = 'none';
+}
+function fillTable() {
+  const R = window.RESULTS; if (!R) return;
+  const tb = document.querySelector('#sttab tbody'); tb.innerHTML = '';
+  for (const r of R.runs) {
+    const w = LBM.williamson(r.Re), tr = document.createElement('tr');
+    tr.innerHTML = `<td>${r.Re}${r.H > 240 ? ' (tunnel twice as tall)' : ''}</td><td>${r.st ? r.st.toFixed(3) : 'none'}</td><td>${r.Re >= 47 ? w.toFixed(3) : '–'}</td><td>${r.st && r.Re >= 47 ? ((r.st / w - 1) * 100 >= 0 ? '+' : '−') + Math.abs((r.st / w - 1) * 100).toFixed(1) + '%' : '–'}</td><td>${r.cd.toFixed(2)}</td>`;
+    tb.appendChild(tr);
+  }
+  document.getElementById('verdict').innerHTML = R.verdict || '';
+  document.getElementById('chartcap').textContent = R.caption || '';
+}
+drawChart(); fillTable();
+
+setRe(100);
+placeShape('cylinder');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

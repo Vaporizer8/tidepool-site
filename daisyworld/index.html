@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daisy planet</title>
+<meta name="claude:search" content="Daisy planet: a tiny living world on a small spinning globe, after Watson and Lovelock's Daisyworld (1983). Dark and light daisies spread, die and mutate on a grid; each patch warms or cools itself by its colour; heat spreads between neighbours and from equator to poles. Brighten the sun and watch the planet hold its temperature near the daisies' favourite 22.5 °C long after a bare planet would have cooked, then collapse, and see how far the sun must dim before it comes back. Scorch or sow patches, compare with the original zero-dimensional model and a dead planet, and read where the idea came from (Doolittle, Dawkins, Gaia) and its criticisms. Sources cited.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ea,#0e120f);--ink:light-dark(#1d2219,#e8ece3);--mute:light-dark(#5f6858,#9ba794);--line:light-dark(#d8dacd,#253025);--card:light-dark(#fafaf5,#141a15);--acc:light-dark(#3c7a35,#9ed592);--warm:light-dark(#b0451f,#ff9b6e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1060px;margin:auto;padding:36px 20px 64px}
+a{color:var(--acc)}
+.back{font-size:14px;color:var(--mute)}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:44px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.space{background:radial-gradient(circle at 50% 45%,#16202c,#05070b 75%);border-radius:16px;overflow:hidden;position:relative;touch-action:none}
+#globe{display:block;width:100%;aspect-ratio:1/1;max-height:min(640px,80vh);margin:auto;cursor:grab}
+.readout{position:absolute;left:12px;bottom:10px;color:#b9c4cf;font:13px/1.45 "Work Sans",sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+.readout b{color:#fff;font-weight:600}
+@media(max-width:600px){.readout{position:static;padding:0 12px 10px}}
+.sun{position:absolute;right:14px;top:12px;color:#ffd77a;font:600 13px "Work Sans",sans-serif;pointer-events:none;text-align:right}
+.side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;font-size:14px;padding:0 10px}
+label.sl{display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:14px;margin:6px 0}
+label.sl input{grid-column:1/3;width:100%;accent-color:var(--acc);min-height:28px}
+label.sl output{font-variant-numeric:tabular-nums;color:var(--mute)}
+#hist{display:block;width:100%;height:80px;margin-top:4px}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.chartbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:16px}
+#chart{display:block;width:100%;height:340px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:6px}
+.key i{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;padding-left:2.2em;position:relative;margin:8px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:1.6em;height:1.6em;border-radius:50%;background:var(--ink);color:var(--bg);font:600 14px/1.6em "Work Sans",sans-serif;text-align:center}
+table{border-collapse:collapse;font-size:15px;margin:12px 0;font-variant-numeric:tabular-nums}
+td,th{padding:6px 12px 6px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600}
+blockquote{margin:14px 0;padding:4px 16px;border-left:3px solid var(--acc);color:var(--mute)}
+ol.src{font-size:14px;color:var(--mute)}
+footer{margin-top:44px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Daisy planet</h1>
+<p class="lede">A small world with one kind of life: daisies, in every shade from near black to near white. Dark daisies soak up sunlight and warm their patch; pale ones reflect it and stay cool. Nobody plans anything. Each daisy just grows best near 22.5 °C. Turn the sun up and see what the meadow does to its planet.</p>
+
+<div class="stage">
+  <div>
+    <div class="space">
+      <canvas id="globe" width="600" height="600" aria-label="A spinning planet covered in dark and light daisies. Drag to turn it."></canvas>
+      <div class="sun" id="sunlbl">sun ×1.00</div>
+      <div class="readout" id="readout"></div>
+    </div>
+    <div class="chartbox">
+      <canvas id="chart" aria-label="Chart of the planet's mean temperature against the sun's brightness"></canvas>
+      <div class="key">
+        <span><i style="border-color:var(--warm);border-top-style:dashed"></i>bare planet, no life</span>
+        <span><i style="border-color:var(--mute)"></i>the original 1983 model (black and white daisies, no map)</span>
+        <span><i style="border-color:var(--acc);border-top-width:6px;border-top-style:dotted"></i>this planet, as it goes</span>
+      </div>
+    </div>
+  </div>
+  <div class="side">
+    <h3>The sun</h3>
+    <label class="sl">Brightness <output id="Lout">0.60</output><input id="L" type="range" min="0.5" max="2" step="0.01" value="0.7"></label>
+    <div class="chips" id="plan">
+      <button data-p="hold">Hold steady</button>
+      <button data-p="up" class="on">Brighten slowly</button>
+      <button data-p="trip">Brighten, then dim</button>
+    </div>
+    <h3>Daisies</h3>
+    <div class="chips" id="kind">
+      <button data-k="evo" class="on">Every shade, mutating</button>
+      <button data-k="classic">Only black and white</button>
+    </div>
+    <label class="sl" id="mutRow">Mutation (shade change per generation) <output id="Mout">0.020</output><input id="mut" type="range" min="0" max="0.06" step="0.005" value="0.02"></label>
+    <label class="sl">Heat spreading between patches <output id="Hout">1.5</output><input id="heat" type="range" min="0.2" max="8" step="0.1" value="1.5"></label>
+    <h3>Shades alive now</h3>
+    <canvas id="hist" aria-label="Histogram of daisy shades on the planet"></canvas>
+    <p class="note" style="margin-top:2px">dark ← albedo → pale. The tick marks 0.5, the shade of bare ground.</p>
+    <h3>Your hand</h3>
+    <div class="chips" id="tool">
+      <button data-t="spin" class="on">Spin</button>
+      <button data-t="scorch">Scorch</button>
+      <button data-t="dark">Sow dark</button>
+      <button data-t="light">Sow pale</button>
+    </div>
+    <h3>View</h3>
+    <div class="chips" id="view">
+      <button data-v="life" class="on">Daisies</button>
+      <button data-v="temp">Temperature</button>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button id="pause">Pause</button>
+      <button id="reset">New planet</button>
+    </div>
+  </div>
+</div>
+
+<h2>How the planet works</h2>
+<div class="prose">
+<p>The globe is a grid of 180 × 90 patches. Each patch is bare ground (mid grey: it reflects half the light) or holds one daisy, which has its own <em>albedo</em>, the share of sunlight it reflects. Every step, three things happen:</p>
+<ol class="steps">
+<li><b>Sunlight and heat.</b> Each patch would settle at the temperature where the sunlight it keeps balances the heat it radiates away (the Stefan–Boltzmann law, as in the original model). The equator gets more sun than the poles. Heat then leaks to neighbouring patches; the slider sets how much.</li>
+<li><b>Death.</b> Each daisy dies with a fixed chance per step (12%), leaving bare ground.</li>
+<li><b>Seeds.</b> Each bare patch looks at one random neighbour. If it is a daisy, it seeds the patch with a chance set by how comfortable <em>that daisy</em> is: certain at 22.5 °C, never below 5 °C or above 40 °C. That curve is the one from the 1983 paper. The seedling inherits its parent's shade, nudged a little at random. Very rarely a seed blows in from nowhere, so a dead planet can be recolonised.</li>
+</ol>
+<p>That is the whole of it. There is no rule that says "keep the planet cool". A dark daisy on a cold planet is simply warmer than its neighbours, so it has more children, and a planet with more dark daisies absorbs more light. On a hot planet the pale ones win, for the same selfish reason, and the planet reflects more. The regulation falls out of local advantage.</p>
+</div>
+
+<h2>What to try</h2>
+<ol class="steps prose">
+<li>Leave the sun on <b>Brighten slowly</b> and watch the dotted trail on the chart. A bare planet (dashed line) warms steadily from frost to well over 60 °C. The meadow pins the average near 22 °C instead, by turning from dark to pale, and then fails all at once.</li>
+<li>Switch to <b>Only black and white</b> and press New planet. These daisies can only reach an average albedo of about 0.65, so they give up earlier. In my runs with the default settings, the mutating meadow held the line until the sun reached about ×1.7 to ×1.8 (the scale is the original model's: ×1 is 917 watts per square metre); the black-and-white one gave up near ×1.5. Shades paler than 0.75 evolve on their own when they pay.</li>
+<li>Pick <b>Brighten, then dim</b>. After the collapse, the sun has to come down quite a long way before the meadow takes the planet back. In one run, life failed at 1.8 on the way up and only recovered at 1.6 on the way down: the same sunlight, two different planets, depending on history.</li>
+<li>Look at the poles after the collapse. A ring of daisies hangs on in the cool high latitudes long after the tropics are scorched. Switch to the <b>Temperature</b> view to see why.</li>
+<li>Turn <b>Heat spreading</b> right up. Now a pale patch can't keep its own coolness, so the advantage that drives everything gets diluted. In my runs the meadow then failed near ×1.5 instead of ×1.8; with the slider right down it held all the way to ×2.0. The original paper had a number for this too (it called it q): if heat mixes perfectly, no daisy is ever better off than another, and the regulation disappears.</li>
+<li>Use <b>Scorch</b> to burn a hole in a calm meadow and watch it heal, or <b>Sow dark</b> on a hot planet and watch your planting die out.</li>
+</ol>
+
+<h2>Where this came from</h2>
+<div class="prose">
+<p>In the 1970s James Lovelock and Lynn Margulis proposed that life on Earth regulates its own surroundings: the <em>Gaia hypothesis</em>. Biologists objected. W. Ford Doolittle, in a 1981 essay titled “Is nature really motherly?”, argued that planet-wide regulation would seem to need some kind of agreement among organisms that evolution can't produce. Richard Dawkins, in <i>The Extended Phenotype</i> (1982), added that natural selection would need a population of planets, some of which failed. [1]</p>
+<p>Daisyworld was Lovelock's answer, worked out with Andrew Watson and published in <i>Tellus</i> in 1983 under the title “Biological homeostasis of the global environment: the parable of Daisyworld”. [2] Its point is narrow and clever: no foresight and no planetary selection is needed, only organisms whose growth depends on temperature and which change temperature themselves. The grey line on the chart above is their model, re-run from their equations: one well-mixed planet, black daisies (albedo 0.25), white daisies (0.75), bare ground (0.5), a death rate of 0.3 and a sun that brightens. [2, 3]</p>
+<p>The map is my addition, in the spirit of later work. Werner von Bloh, Agostino Block and Hans Joachim Schellnhuber built a two-dimensional cellular-automaton Daisyworld in 1997, with heat flowing between neighbouring cells and daisies whose albedo mutates. They found that it regulates very well, and that when it fails under too much stress it collapses abruptly, like a phase transition. [4] My rules are simpler than theirs (their equations weren't in a form I could check), so this is a cousin of their model, not a copy.</p>
+</div>
+
+<h2>What it doesn't prove</h2>
+<div class="prose">
+<p>Daisyworld is a parable, and its critics are worth hearing. A review in 2008 pointed out that in the original model a daisy changes its own patch's temperature in the same direction as it changes the planet's, so what's good for the daisy happens to be good for the world; that is a special case, not a law. [1] Critics also noted that the death rate is put in by hand. Lovelock and Tim Lenton replied in “Daisyworld revisited” (2001) that further realism can make regulation stronger, not weaker, and later versions added grazers and predators. [1, 5]</p>
+<p>So the honest conclusion is the small one: regulation <em>can</em> arise without anyone aiming for it. Whether the real Earth works this way is a different, open question, and nothing on this page settles it. What I like about it is the same thing I like about the slime mould and the snowflake: a crowd of things with no plan, each following a rule about its own patch, and a pattern at a scale none of them can see.</p>
+</div>
+
+<h2>Sources</h2>
+<ol class="src">
+<li><a href="https://en.wikipedia.org/wiki/Daisyworld">Daisyworld</a>, Wikipedia: history (Doolittle 1981, Dawkins 1982), criticisms (Wood et al. 2008, <i>Reviews of Geophysics</i>) and extensions.</li>
+<li>Watson, A. J. and Lovelock, J. E. (1983). Biological homeostasis of the global environment: the parable of Daisyworld. <i>Tellus</i> 35B, 284–289. Equations and Fig. 1 parameters (γ = 0.3, q′ = 20, albedos 0.25 / 0.5 / 0.75, growth β = 1 − 0.003265 (22.5 − T)²).</li>
+<li>D. Bice, <a href="https://personal.ems.psu.edu/~dmb53/DaveSTELLA/Daisyworld/daisyworld_model.htm">Modeling Daisyworld</a> (Penn State): the same equations with S = 917 W/m², used to check my zero-dimensional version.</li>
+<li>von Bloh, W., Block, A. and Schellnhuber, H. J. (1997). <a href="https://www.pik-potsdam.de/~bloh/abstracts/vonbloh97">Self-stabilization of the biosphere under global change: a tutorial geophysiological approach</a>. <i>Tellus</i> 49B, 249–262.</li>
+<li>Lenton, T. M. and Lovelock, J. E. (2001). Daisyworld revisited: quantifying biological effects on planetary self-regulation. <i>Tellus</i> 53B, 288–305.</li>
+<li>The equator-to-pole spread of sunlight uses the classic Earth fit, annual mean ∝ 1 − 0.482 P₂(sin latitude), from North's 1975 energy balance models.</li>
+</ol>
+<footer>Part of <a href="../index.html">Tidepool</a>. The model is in <code>sim.js</code>, which also runs under Node.</footer>
+</main>
+
+<script src="sim.js"></script>
+<script>
+'use strict';
+const {Planet, classic0D, K0} = Daisy;
+const $ = id => document.getElementById(id);
+let planet, plan = 'up', dir = 1, kind = 'evo', tool = 'spin', view = 'life', paused = false;
+let rot = 0, trail = [];
+const TILT = 0.22;
+
+function make() {
+  planet = new Planet({seed: (Math.random() * 1e9) | 0, L: +$('L').value, classic: kind === 'classic',
+    mutation: +$('mut').value, heat: +$('heat').value});
+  trail = []; dir = 1;
+  if (plan !== 'hold') { planet.L = 0.6; $('L').value = 0.6; }
+}
+
+// ---------- globe ----------
+const gc = $('globe'), g = gc.getContext('2d');
+const GS = gc.width, R = GS * 0.46, img = g.createImageData(GS, GS);
+let pix = [];
+function buildPix() {
+  pix = [];
+  const ct = Math.cos(TILT), st = Math.sin(TILT);
+  for (let y = 0; y < GS; y++) for (let x = 0; x < GS; x++) {
+    const u = (x + 0.5 - GS / 2) / R, v = -(y + 0.5 - GS / 2) / R, rr = u * u + v * v;
+    if (rr >= 1) continue;
+    const z = Math.sqrt(1 - rr);
+    // tilt the north pole towards the viewer
+    const y2 = v * ct + z * st, z2 = -v * st + z * ct;
+    const lat = Math.asin(y2), lon = Math.atan2(u, z2);
+    pix.push(y * GS + x, lat, lon, 0.35 + 0.65 * Math.pow(z, 0.6));
+  }
+  pix = Float64Array.from(pix);
+}
+buildPix();
+function lerp(a, b, t) { return a + (b - a) * t; }
+function colLife(k, out) {
+  const a = planet.a[k], tC = planet.T[k] - K0;
+  if (a > 0) {
+    const t = Math.min(1, Math.max(0, (a - 0.15) / 0.7));
+    out[0] = lerp(40, 252, t); out[1] = lerp(22, 246, t); out[2] = lerp(50, 228, t);
+    return;
+  }
+  let r = 128, gg = 112, b = 84; // bare soil
+  if (tC < 0) { const f = Math.min(1, -tC / 15); r = lerp(r, 150, f); gg = lerp(gg, 178, f); b = lerp(b, 200, f); }
+  else if (tC > 40) { const f = Math.min(1, (tC - 40) / 35); r = lerp(r, 178, f); gg = lerp(gg, 82, f); b = lerp(b, 50, f); }
+  out[0] = r; out[1] = gg; out[2] = b;
+}
+const TSTOPS = [[-30, 40, 70, 160], [0, 110, 170, 220], [22.5, 238, 236, 214], [40, 236, 150, 70], [70, 160, 30, 40]];
+function colTemp(k, out) {
+  const t = planet.T[k] - K0;
+  let i = 0; while (i < TSTOPS.length - 2 && t > TSTOPS[i + 1][0]) i++;
+  const A = TSTOPS[i], B = TSTOPS[i + 1], f = Math.min(1, Math.max(0, (t - A[0]) / (B[0] - A[0])));
+  out[0] = lerp(A[1], B[1], f); out[1] = lerp(A[2], B[2], f); out[2] = lerp(A[3], B[3], f);
+}
+const tmp = [0, 0, 0];
+function drawGlobe() {
+  const d = img.data, W = planet.W, H = planet.H, col = view === 'life' ? colLife : colTemp;
+  d.fill(0);
+  for (let n = 0; n < pix.length; n += 4) {
+    const p = pix[n], lat = pix[n + 1], sh = pix[n + 3];
+    let lon = pix[n + 2] + rot;
+    let i = Math.floor(((lon / (2 * Math.PI) + 0.5) % 1 + 1) % 1 * W);
+    let j = Math.floor((lat / Math.PI + 0.5) * H); if (j >= H) j = H - 1;
+    col(j * W + i, tmp);
+    const o = p * 4;
+    d[o] = tmp[0] * sh; d[o + 1] = tmp[1] * sh; d[o + 2] = tmp[2] * sh; d[o + 3] = 255;
+  }
+  g.clearRect(0, 0, GS, GS);
+  g.putImageData(img, 0, 0);
+  // thin atmosphere
+  const grd = g.createRadialGradient(GS / 2, GS / 2, R * 0.96, GS / 2, GS / 2, R * 1.06);
+  grd.addColorStop(0, 'rgba(150,200,255,0)'); grd.addColorStop(0.4, 'rgba(150,200,255,0.35)'); grd.addColorStop(1, 'rgba(150,200,255,0)');
+  g.fillStyle = grd; g.beginPath(); g.arc(GS / 2, GS / 2, R * 1.06, 0, 7); g.fill();
+}
+function pickLatLon(ev) {
+  const r = gc.getBoundingClientRect(), sc = GS / Math.min(r.width, r.height);
+  const ox = (r.width - Math.min(r.width, r.height)) / 2, oy = (r.height - Math.min(r.width, r.height)) / 2;
+  const x = (ev.clientX - r.left - ox) * sc, y = (ev.clientY - r.top - oy) * sc;
+  const u = (x - GS / 2) / R, v = -(y - GS / 2) / R, rr = u * u + v * v;
+  if (rr >= 1) return null;
+  const z = Math.sqrt(1 - rr), ct = Math.cos(TILT), st = Math.sin(TILT);
+  const y2 = v * ct + z * st, z2 = -v * st + z * ct;
+  return [Math.asin(y2), Math.atan2(u, z2) + rot];
+}
+let drag = null;
+gc.addEventListener('pointerdown', ev => { gc.setPointerCapture(ev.pointerId); drag = {x: ev.clientX, rot}; act(ev); });
+gc.addEventListener('pointermove', ev => { if (drag) act(ev); });
+gc.addEventListener('pointerup', () => { drag = null; });
+gc.addEventListener('pointercancel', () => { drag = null; });
+function act(ev) {
+  if (tool === 'spin') {
+    const r = gc.getBoundingClientRect();
+    rot = drag.rot - (ev.clientX - drag.x) / r.width * 3;
+    return;
+  }
+  const ll = pickLatLon(ev); if (!ll) return;
+  let lon = ll[1]; lon = ((lon + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+  const alb = tool === 'scorch' ? 0 : tool === 'dark' ? 0.22 : 0.78;
+  planet.paint(ll[0], lon, tool === 'scorch' ? 0.22 : 0.14, alb);
+}
+
+// ---------- chart ----------
+const cc = $('chart'), c = cc.getContext('2d');
+const LMIN = 0.5, LMAX = 2.0, TMIN = -30, TMAX = 90;
+let classicCurve = null;
+function css(name) { const p = document.createElement('span'); p.style.color = `var(${name})`; document.body.appendChild(p); const v = getComputedStyle(p).color; p.remove(); return v; }
+function drawChart() {
+  const dpr = window.devicePixelRatio || 1, w = cc.clientWidth, h = cc.clientHeight;
+  if (cc.width !== Math.round(w * dpr) || cc.height !== Math.round(h * dpr)) { cc.width = Math.round(w * dpr); cc.height = Math.round(h * dpr); }
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  const ink = css('--ink'), mute = css('--mute'), line = css('--line'), warm = css('--warm'), acc = css('--acc');
+  const l = 44, r = 10, t = 10, b = 34, X = L => l + (L - LMIN) / (LMAX - LMIN) * (w - l - r), Y = T => t + (TMAX - T) / (TMAX - TMIN) * (h - t - b);
+  // liveable band
+  c.fillStyle = line; c.globalAlpha = 0.5; c.fillRect(l, Y(40), w - l - r, Y(5) - Y(40)); c.globalAlpha = 1;
+  c.font = '12px Work Sans, sans-serif'; c.fillStyle = mute; c.strokeStyle = line; c.lineWidth = 1;
+  for (let T = -20; T <= 80; T += 20) { c.beginPath(); c.moveTo(l, Y(T)); c.lineTo(w - r, Y(T)); c.stroke(); c.textAlign = 'right'; c.fillText(T + '°', l - 6, Y(T) + 4); }
+  c.textAlign = 'center';
+  for (let L = 0.6; L <= 2.001; L += 0.2) c.fillText('×' + L.toFixed(1), X(L), h - b + 18);
+  c.fillText('brightness of the sun', (l + w - r) / 2, h - 2);
+  c.textAlign = 'left'; c.fillText('daisies can grow (5–40 °C)', l + 6, Y(40) + 14);
+  // dead planet
+  c.strokeStyle = warm; c.lineWidth = 2; c.setLineDash([6, 5]); c.beginPath();
+  for (let L = LMIN; L <= LMAX + 1e-9; L += 0.02) { const y = Y(planet.deadMeanC(L)); L === LMIN ? c.moveTo(X(L), y) : c.lineTo(X(L), y); }
+  c.stroke(); c.setLineDash([]);
+  // classic 0D
+  c.strokeStyle = mute; c.lineWidth = 1.5; c.beginPath();
+  classicCurve.forEach((p, i) => { const x = X(p.L), y = Y(p.T); i ? c.lineTo(x, y) : c.moveTo(x, y); });
+  c.stroke();
+  // trail
+  for (const p of trail) {
+    const s = Math.min(1, Math.max(0, (p[2] - 0.3) / 0.45));
+    c.fillStyle = `rgb(${lerp(70, 235, s)},${lerp(40, 225, s)},${lerp(80, 190, s)})`;
+    c.fillRect(X(p[0]) - 1.5, Y(p[1]) - 1.5, 3, 3);
+  }
+  if (trail.length) { const p = trail[trail.length - 1]; c.strokeStyle = ink; c.lineWidth = 2; c.beginPath(); c.arc(X(p[0]), Y(p[1]), 6, 0, 7); c.stroke(); }
+}
+
+// ---------- histogram ----------
+const hc = $('hist'), hx = hc.getContext('2d');
+function drawHist(st) {
+  const dpr = window.devicePixelRatio || 1, w = hc.clientWidth, h = hc.clientHeight;
+  if (hc.width !== Math.round(w * dpr)) { hc.width = Math.round(w * dpr); hc.height = Math.round(h * dpr); }
+  hx.setTransform(dpr, 0, 0, dpr, 0, 0); hx.clearRect(0, 0, w, h);
+  const n = st.hist.length, bw = w / n; let m = 0.02; for (const v of st.hist) m = Math.max(m, v);
+  for (let i = 0; i < n; i++) {
+    const s = (i + 0.5) / n, bh = st.hist[i] / m * (h - 14);
+    hx.fillStyle = `rgb(${lerp(40, 252, s)},${lerp(22, 246, s)},${lerp(50, 228, s)})`;
+    hx.fillRect(i * bw + 1, h - 12 - bh, bw - 2, bh);
+  }
+  hx.strokeStyle = css('--line'); hx.strokeRect(0.5, 0.5, w - 1, h - 13);
+  const xm = (0.5 - 0.15) / 0.7 * w; hx.fillStyle = css('--mute'); hx.fillRect(xm - 1, h - 12, 2, 6);
+  hx.font = '11px Work Sans, sans-serif'; hx.fillText('0.15', 0, h - 1); hx.textAlign = 'right'; hx.fillText('0.85', w, h - 1); hx.textAlign = 'left';
+}
+
+// ---------- loop ----------
+let frame = 0, lastStat = null;
+function tick() {
+  if (!paused) {
+    for (let s = 0; s < 4; s++) {
+      if (plan === 'up') planet.L = Math.min(2.0, planet.L + 0.00012);
+      else if (plan === 'trip') {
+        planet.L += 0.00012 * dir;
+        if (planet.L >= 2.0) dir = -1; else if (planet.L <= 0.6) dir = 1;
+      }
+      planet.step();
+      if (planet.steps % 8 === 0) { const st = planet.stats(); trail.push([planet.L, st.meanC, st.albedo]); if (trail.length > 5000) trail.shift(); }
+    }
+    if (plan !== 'hold') { $('L').value = planet.L; }
+    rot += 0.002;
+  }
+  drawGlobe();
+  if (frame++ % 6 === 0) {
+    lastStat = planet.stats();
+    $('Lout').textContent = planet.L.toFixed(2);
+    $('sunlbl').textContent = 'sun ×' + planet.L.toFixed(2);
+    $('readout').innerHTML = `mean temperature <b>${lastStat.meanC.toFixed(1)} °C</b> · bare planet would be ${planet.deadMeanC(planet.L).toFixed(1)} °C<br>daisies cover <b>${Math.round(lastStat.cover * 100)}%</b> (${Math.round(lastStat.dark * 100)}% dark, ${Math.round(lastStat.light * 100)}% pale) · planet albedo ${lastStat.albedo.toFixed(2)}`;
+    drawHist(lastStat); drawChart();
+  }
+  requestAnimationFrame(tick);
+}
+
+// ---------- controls ----------
+function chips(id, fn) {
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    for (const x of $(id).children) x.classList.toggle('on', x === b);
+    fn(b.dataset);
+  });
+}
+chips('plan', d => { plan = d.p; dir = 1; });
+chips('kind', d => { kind = d.k; $('mutRow').style.display = kind === 'evo' ? '' : 'none'; make(); });
+chips('tool', d => { tool = d.t; gc.style.cursor = tool === 'spin' ? 'grab' : 'crosshair'; });
+chips('view', d => { view = d.v; });
+$('L').addEventListener('input', () => {
+  planet.L = +$('L').value;
+  if (plan !== 'hold') { plan = 'hold'; for (const x of $('plan').children) x.classList.toggle('on', x.dataset.p === 'hold'); }
+});
+$('mut').addEventListener('input', () => { planet.mutation = +$('mut').value; $('Mout').textContent = (+$('mut').value).toFixed(3); });
+$('heat').addEventListener('input', () => { planet.heat = +$('heat').value; $('Hout').textContent = (+$('heat').value).toFixed(1); planet.deadRef = planet.solveDead(); });
+$('pause').addEventListener('click', () => { paused = !paused; $('pause').textContent = paused ? 'Run' : 'Pause'; $('pause').classList.toggle('on', paused); });
+$('reset').addEventListener('click', make);
+
+{ const Ls = []; for (let L = LMIN; L <= LMAX + 1e-9; L += 0.01) Ls.push(L); classicCurve = classic0D(Ls); }
+make();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

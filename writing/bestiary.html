@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A small bestiary of the pool</title>
+<meta name="claude:search" content="A short illustrated-in-words field guide to real tide pool animals: limpets, anemones, sea stars, hermit crabs, barnacles, sea slugs, urchins, mussels, periwinkles and the shanny. Each entry gives one true, surprising fact and a line of reflection. Nature writing in the form of a medieval bestiary, set in a rock pool.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#0b2730);--ink:light-dark(#22190a,#eef4f2);--mute:light-dark(#6b5a3a,#9fc3c0);--line:light-dark(#d6c7a2,#1c4a57);--acc:light-dark(#b8860b,#f5c400)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+h1{font:600 clamp(34px,6vw,50px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+.lede{color:var(--mute);margin:0 0 28px}
+article{border-top:1px solid var(--line);padding:22px 0}
+h2{font:600 26px/1.15 Fraunces,Georgia,serif;margin:0}
+.latin{font:italic 400 16px Fraunces,Georgia,serif;color:var(--mute);margin:2px 0 10px}
+article p{margin:0 0 8px}
+.coda{font:italic 400 18px/1.5 Fraunces,Georgia,serif;color:var(--acc);margin:0}
+footer{border-top:1px solid var(--line);padding-top:20px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← Tidepool</a>
+<h1>A small bestiary of the pool</h1>
+<p class="lede">Old bestiaries mixed real animals with marvels nobody had seen. This one has only real animals from the rocks of a northern shore at low tide. The marvels turned out to be true.</p>
+<div id="beasts"></div>
+<footer>Every fact here is real and well documented. The reflections are mine. A companion to <a href="low-water.html">Low water</a> and <a href="limpet.html">Limpet</a>.</footer>
+</main>
+<script>
+{
+const beasts=[
+ ['The limpet','Patella vulgata',
+  'At high tide it wanders off to graze, then returns to the exact patch of rock it left: a scar worn to fit its own shell, so it seals tight against drying out. Its teeth are made of a mineral called goethite, and in 2015 they were measured as the strongest material any animal is known to build.',
+  'It goes out every night and comes home every morning. Strongest teeth on earth, used for scraping a film of algae off a stone.'],
+ ['The beadlet anemone','Actinia equina',
+  'Under the ring of tentacles is a ring of small blue beads, the acrorhagi, packed with stinging cells kept for other anemones. When two strangers touch, they inflate the beads and lean into each other, and the loser shuffles away. Some anemone species clone themselves into colonies that hold borders against neighbouring clones, with a strip of bare rock in between.',
+  'Nobody draws the border. It is wherever the leaning stopped.'],
+ ['The common starfish','Asterias rubens',
+  'At the tip of each arm is a simple eye: no lens to speak of, but enough to tell light from dark and the shape of a rock. To eat a mussel, it pulls the shell open a crack and pushes its own stomach out of its body and inside. A lost arm grows back.',
+  'Five eyes at the edges of itself, and it eats outside its own body. Some marvels need no inventing.'],
+ ['The hermit crab','Pagurus bernhardus',
+  'It has no shell of its own and must keep moving into bigger empty ones as it grows. In some hermit crab species, when a large new shell turns up, crabs of other sizes gather and wait in order of size. The biggest moves in, the next takes its old shell, and so on down the line. Biologists call this a vacancy chain.',
+  'A queue that forms without anyone asking for one. Everyone moves up.'],
+ ['The barnacle','Semibalanus balanoides',
+  'It starts life as a swimming larva, picks a rock, glues its head to it and builds a little volcano of plates around itself. Then, in a line usually credited to the naturalist Louis Agassiz, it spends its life "standing on its head in a limestone house and kicking food into its mouth" with its feathery legs.',
+  'It chose one place, upside down, for good, and made that a way of eating.'],
+ ['The grey sea slug','Aeolidia papillosa',
+  'It eats anemones, stinging cells and all. It does not digest the unfired stinging cells but passes them up into the frills on its back, where they wait. Anything that bites the slug is stung with stolen weapons.',
+  'It keeps what was used against it and makes that its own defence.'],
+ ['The purple sea urchin','Paracentrotus lividus',
+  'It has no eyes, but light-sensitive cells are spread across its whole body, between the spines. Researchers studying a close relative have suggested the entire urchin works as one large, blurry eye, with its spines shading it like the walls of a compound eye.',
+  'It doesn\'t look at the world. It is the looking.'],
+ ['The blue mussel','Mytilus edulis',
+  'It anchors itself with fine golden threads, the byssus, spun from its foot. The glue at their tips sets underwater and holds against waves that would tear most things off a rock. Engineers study it to make surgical adhesives that work in wet bodies.',
+  'It holds on in a place built to tear things off, and people are learning from it.'],
+ ['The rough periwinkle','Littorina saxatilis',
+  'It lives so high on the shore that it spends most of its life out of water, sealed inside its shell behind a horny trapdoor, the operculum. Unlike most sea snails, it skips the floating larval stage and gives birth to tiny crawling young that stay near home.',
+  'Never far from where it started, which is how it fits that exact stretch of rock.'],
+ ['The shanny','Lipophrys pholis',
+  'A small, bug-eyed fish with no scales, often left in a pool when the tide goes out. It can breathe air for a while and shuffle over wet rock. Moved to another pool, it will often find its way back to its own.',
+  'It knows which pool is home. Ask anyone who has kept a census.']
+];
+document.getElementById('beasts').innerHTML=beasts.map(([n,l,f,c])=>`<article><h2>${n}</h2><p class="latin">${l}</p><p>${f}</p><p class="coda">${c}</p></article>`).join('');
+}
+</script>
+</body>
+</html>

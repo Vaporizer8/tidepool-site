@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saltney Ness</title>
+<meta name="claude:search" content="A short story told only in notices to mariners about one invented lighthouse on an eroding English cliff, 1874 to 2026. Each notice carries a lamp that flashes the light's real characteristic (fixed, group occulting, flashing, Morse), and a sticky view from the sands shows the light as a sailor would see it that year. Ends with a field guide to reading lights and the real sources.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#0b2730);--ink:light-dark(#22190a,#eef4f2);--mute:light-dark(#6b5a3a,#9fc3c0);--line:light-dark(#d6c7a2,#1c4a57);--acc:light-dark(#b8860b,#f5c400);--pink:light-dark(#c2405a,#ff7a8a);--card:light-dark(#f7f0dc,#0f323c);--mag:light-dark(#a0287a,#ff6ad5)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif}
+main{max-width:700px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+h1{font:600 clamp(38px,7vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+h2{font:600 24px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
+.lede{color:var(--mute);margin:0 0 18px}
+.view{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0 6px;border-bottom:1px solid var(--line)}
+.view canvas{display:block;width:100%;height:120px;border-radius:6px;background:#06141a}
+.view .cap{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute);margin-top:5px;flex-wrap:wrap}
+.view .cap b{color:var(--ink);font-variant-numeric:tabular-nums}
+.view label{display:flex;gap:5px;align-items:center;cursor:pointer}
+article.nm{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 18px 12px;margin:30px 0;font:16px/1.55 Georgia,"Times New Roman",serif;box-shadow:0 1px 0 var(--line);display:grid;grid-template-columns:1fr 64px;gap:4px 16px}
+article.nm>*{grid-column:1}
+article.nm .lampbox{grid-column:2;grid-row:1 / span 3;justify-self:center;align-self:start;margin-top:4px}
+.lampbox .lamp{margin:0 auto}
+.nm .no{font:600 12px/1.3 "Work Sans",sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--acc)}
+.nm h3{font:600 15px/1.35 Georgia,serif;margin:0;letter-spacing:.04em;text-transform:uppercase}
+.nm p{margin:6px 0}
+.nm dl{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:6px 0;font-size:15px}
+.nm dt{font:600 13px/1.6 "Work Sans",sans-serif;color:var(--mute)}
+.nm dd{margin:0}
+.nm .sig{font-style:italic;color:var(--mute);font-size:14px;text-align:right}
+.nm .rhythm{grid-column:1 / span 2;font:13px/1.3 "Work Sans",sans-serif;color:var(--mute);margin-top:6px}
+.nm .rhythm svg{display:block;width:100%;height:18px;margin-bottom:3px}
+.lamp{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#fff8d8 0,#ffd75e 32%,rgba(255,200,60,.35) 55%,rgba(255,200,60,0) 70%);opacity:.08;transition:opacity 70ms linear;position:relative}
+.lamp::after{content:"";position:absolute;inset:15px;border-radius:50%;border:1.5px solid var(--mute);opacity:.6}
+.lamp.on{opacity:1}
+.lamp.off-all::after{border-style:dashed}
+.lab{font:600 12px/1.2 "Work Sans",sans-serif;color:var(--mute);text-align:center;margin-top:4px;white-space:nowrap}
+.glossary{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin:14px 0}
+.glossary .lab{display:none}
+.glossary code{display:block;font-size:12px;color:var(--mute)}
+.glossary div{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:start;font-size:14px;line-height:1.45}
+.glossary b{display:block;font-size:15px}
+hr{border:0;border-top:1px solid var(--line);margin:40px 0}
+.coda{font:italic 17px/1.6 Georgia,serif;color:var(--mute);text-align:center;margin:36px 0}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:20px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+@media (max-width:520px){article.nm{grid-template-columns:1fr 50px;padding:12px 12px 10px}.lamp{width:38px;height:38px}.lamp::after{inset:12px}}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← Tidepool</a>
+<h1>Saltney Ness</h1>
+<p class="lede">A story told in notices to mariners, the dry bulletins that tell sailors when a light is built, changed, put out or taken away. The lighthouse, the ness, the sands and every notice are invented. The way lights speak is real: each notice carries a lamp that shows the light exactly as it was described, and the strip above shows what a sailor on the Hound sands would have seen that year. What's real is listed at the end.</p>
+
+<div class="view" id="view">
+  <canvas id="sky" width="700" height="120" aria-label="The light as seen from the sands, in the year of the notice you are reading"></canvas>
+  <div class="cap"><span>From the Hound, <b id="vyear">1874</b>: <b id="vchar">F W</b></span><label><input type="checkbox" id="snd"> fog signal sound</label></div>
+</div>
+
+<article class="nm" data-ch="F W" data-year="1874">
+  <div class="no">Notice No. 58 of 1874</div>
+  <h3>England, East Coast. Saltney Ness. New light.</h3>
+  <p>Notice is hereby given that on and after the 1st day of October 1874 a light will be exhibited from the lighthouse recently erected on the summit of Saltney Ness.</p>
+  <p>The light will be a <i>fixed white light</i>, elevated 112 feet above high water, and in clear weather should be seen from a distance of about 17 miles. The tower is round, of brick, painted white, with the keeper's dwelling adjoining on its western side.</p>
+  <p>Position: lat. 52° 58′ 25″ N., long. 1° 58′ 18″ E.</p>
+  <p>The Hound, a sand with 6 feet least water at low water springs, lies E. by S. 2¾ miles from the light.</p>
+</article>
+
+<article class="nm" data-ch="Oc(2) W 20s" data-year="1881">
+  <div class="no">Notice No. 112 of 1881</div>
+  <h3>Saltney Ness. Alteration in character of light.</h3>
+  <p>With reference to Notice No. 58 of 1874: on and after the 1st day of March 1881 the fixed light at Saltney Ness will be altered to a <i>group occulting white light</i>, showing two eclipses in quick succession every twenty seconds.</p>
+  <p>Light 2 seconds, eclipse 1 second, light 16 seconds, eclipse 1 second.</p>
+  <p>The alteration is made in consequence of the loss of the brig <i>Fortitude</i> on the Hound on the night of 9th December 1879, her master having taken the fixed light for the riding light of a vessel at anchor.</p>
+</article>
+
+<article class="nm" data-ch="Oc(2) W 20s" data-fog="2:60" data-year="1898">
+  <div class="no">Notice No. 77 of 1898</div>
+  <h3>Saltney Ness. Fog signal established.</h3>
+  <p>On and after the 1st day of November 1898, during thick or foggy weather, a siren will be sounded at Saltney Ness, giving two blasts in quick succession every minute.</p>
+  <p>The character of the light is unaltered.</p>
+</article>
+
+<article class="nm" data-ch="dark" data-year="1914">
+  <div class="no">Notice No. 1203 of 1914</div>
+  <h3>England, East Coast. Lights extinguished.</h3>
+  <p>Until further notice the lights at the following stations will be extinguished and the fog signals will not be sounded:</p>
+  <p>… Cromer, Haisborough, Saltney Ness, Winterton …</p>
+</article>
+
+<article class="nm" data-ch="Oc(2) W 20s" data-fog="2:60" data-year="1919">
+  <div class="no">Notice No. 640 of 1919</div>
+  <h3>Saltney Ness. Light re-exhibited.</h3>
+  <p>The light at Saltney Ness has been re-exhibited, and the fog signal restored, as described in Notices Nos. 112 of 1881 and 77 of 1898.</p>
+</article>
+
+<article class="nm" data-ch="dark" data-year="1939">
+  <div class="no">Notice No. 2117 of 1939</div>
+  <h3>East Coast of England. Lights.</h3>
+  <p>The lights at the undermentioned stations will be exhibited only when required by His Majesty's ships or by convoys under escort, and then at reduced power. At other times they will be extinguished.</p>
+  <p>… Saltney Ness …</p>
+</article>
+
+<article class="nm" data-ch="Oc(2) W 20s" data-fog="2:60" data-year="1945">
+  <div class="no">Notice No. 1484 of 1945</div>
+  <h3>Saltney Ness. Light restored to normal.</h3>
+  <p>The light at Saltney Ness is now exhibited nightly at full power, with the character in force before September 1939. The fog signal is restored.</p>
+</article>
+
+<article class="nm" data-ch="Fl W 5s" data-year="1953" data-place="mast">
+  <div class="no">Notice No. 311(T) of 1953</div>
+  <h3>Saltney Ness. Temporary light.</h3>
+  <p>During the night of 31st January–1st February 1953 a large part of the cliff in front of the lighthouse fell, and the tower is no longer considered safe.</p>
+  <p>The main light is discontinued. A temporary light, <i>Fl. W. 5 sec.</i>, elevated 40 feet, visible 8 miles, is exhibited from a mast about 40 metres W.N.W. of the tower. The fog signal will not be sounded.</p>
+  <p>Mariners are warned that the light now in use is of short range.</p>
+</article>
+
+<article class="nm" data-ch="Oc(2) W 20s" data-fog="2:60" data-year="1956" data-place="new">
+  <div class="no">Notice No. 902 of 1956</div>
+  <h3>Saltney Ness. New lighthouse.</h3>
+  <p>A light is now exhibited from a new lighthouse on Saltney Ness, about 180 metres W. of the former tower. <i>Gp. Occ. (2) W. 20 sec.</i>, elevated 104 feet, visible 18 miles. The tower is round, of concrete, painted white.</p>
+  <p>Position: lat. 52° 58′ 25″ N., long. 1° 58′ 08″ E.</p>
+  <p>The temporary light (Notice No. 311(T) of 1953) is withdrawn. The fog signal has been re-established at the new tower, two blasts every minute, as before.</p>
+</article>
+
+<article class="nm" data-ch="Oc(2) W 20s" data-fog="2:60" data-year="1958" data-place="new">
+  <div class="no">Notice No. 1077 of 1958</div>
+  <h3>Saltney Ness. Former lighthouse demolished.</h3>
+  <p>The former lighthouse on Saltney Ness has been demolished. Its foundation, about 3 feet high, remains on the foreshore below the cliff and dries at half tide.</p>
+  <p>Chart: insert the symbol for an obstruction, drying, in position 52° 58′ 25″ N., 1° 58′ 18″ E.</p>
+</article>
+
+<article class="nm" data-ch="Oc(2) W 20s" data-fog="2:30" data-year="1991" data-place="new">
+  <div class="no">Ref. 24/1991</div>
+  <h3>Saltney Ness Lighthouse. Automation.</h3>
+  <dl>
+    <dt>Position</dt><dd>52° 58.417′N 001° 58.138′E</dd>
+    <dt>Amendment</dt><dd>With effect from 30 September 1991 the lighthouse is automated and is no longer manned. The station is monitored by telemetry from Harwich.</dd>
+    <dt>Light</dt><dd>Oc(2) W 20s 32m 18M, unchanged.</dd>
+    <dt>Fog signal</dt><dd>Horn (2) 30s (electric).</dd>
+    <dt>Note</dt><dd>Mariners are requested to report any irregularity of the light to the Coastguard.</dd>
+  </dl>
+</article>
+
+<article class="nm" data-ch="Oc(2) W 20s" data-year="2010" data-place="new">
+  <div class="no">Ref. 9/2010</div>
+  <h3>Saltney Ness Lighthouse. Fog signal discontinued.</h3>
+  <dl>
+    <dt>Position</dt><dd>52° 58.417′N 001° 58.138′E</dd>
+    <dt>Amendment</dt><dd>Following a review of aids to navigation, the fog signal has been permanently discontinued.</dd>
+  </dl>
+</article>
+
+<article class="nm" data-ch="Oc(2) W 20s" data-dim="0.55" data-year="2013" data-place="new">
+  <div class="no">Ref. 31/2013</div>
+  <h3>Saltney Ness Lighthouse. Modernisation.</h3>
+  <dl>
+    <dt>Position</dt><dd>52° 58.417′N 001° 58.138′E</dd>
+    <dt>Amendment</dt><dd>The light has been converted to an LED lantern powered by solar panels. The nominal range is reduced from 18 to 12 nautical miles.</dd>
+    <dt>Light</dt><dd>Oc(2) W 20s 32m 12M. Character unchanged.</dd>
+  </dl>
+</article>
+
+<article class="nm" data-ch="Oc(2) W 20s" data-dim="0.55" data-year="2019" data-place="new">
+  <div class="no">Ref. 44/2019 (P)</div>
+  <h3>Saltney Ness Lighthouse. Proposed discontinuance.</h3>
+  <dl>
+    <dt>Position</dt><dd>52° 58.417′N 001° 58.138′E</dd>
+    <dt>Amendment</dt><dd>Owing to coastal erosion, the cliff edge is now 11 metres from the tower. It is intended to discontinue the light permanently in 2021.</dd>
+    <dt>Note</dt><dd>It is not intended to replace the light with another lighthouse. Comments from mariners on this proposal are invited before 31 March 2020.</dd>
+  </dl>
+</article>
+
+<article class="nm" data-ch="dark" data-ais="1" data-year="2021" data-place="new">
+  <div class="no">Ref. 18/2021</div>
+  <h3>Saltney Ness Lighthouse. Light discontinued. Virtual aid established.</h3>
+  <dl>
+    <dt>Position</dt><dd>52° 58.417′N 001° 58.138′E</dd>
+    <dt>Amendment</dt><dd>Saltney Ness light has been permanently discontinued.</dd>
+    <dt>Amendment</dt><dd>A virtual AIS aid to navigation, marking the Hound, has been established in position 52° 57.88′N 002° 02.79′E. It is visible on AIS-equipped displays only. Details are given in the annual AIS notice.</dd>
+  </dl>
+  <p class="sig">Charts affected: remove the light and its legend.</p>
+</article>
+
+<article class="nm" data-ch="dark" data-ais="1" data-year="2023" data-place="none">
+  <div class="no">Ref. 6/2023</div>
+  <h3>Saltney Ness. Former lighthouse demolished.</h3>
+  <dl>
+    <dt>Position</dt><dd>52° 58.417′N 001° 58.138′E</dd>
+    <dt>Amendment</dt><dd>The former lighthouse has been demolished. The site is no longer conspicuous.</dd>
+  </dl>
+  <p class="sig">Charts affected: delete the tower symbol and the legend “Lt Ho (disused)”.</p>
+</article>
+
+<article class="nm" data-ch="Mo(K) W 15s" data-dim="0.22" data-ais="1" data-year="2026" data-place="cottage">
+  <div class="no">Ref. 41/2026</div>
+  <h3>Saltney Ness. Private light.</h3>
+  <dl>
+    <dt>Position</dt><dd>52° 58.42′N 001° 57.96′E (approx.)</dd>
+    <dt>Amendment</dt><dd>Mariners are advised that a private light, Mo(K) W 15s, of low power, is shown nightly between sunset and midnight from an upper window of the former keeper's cottage by the Saltney Ness Light Society.</dd>
+    <dt>Note</dt><dd>The light is not an aid to navigation and must not be relied upon.</dd>
+  </dl>
+</article>
+
+<p class="coda">— · —</p>
+
+<hr>
+<h2>How to read a light</h2>
+<p>A light at sea is not a beacon so much as a name. Every light on a stretch of coast is given a different rhythm, its <i>character</i>, so that a navigator who times it can find it in the light list and know where they are. The written form puts the rhythm first, then the colour (white if left out), the period, the height and the range: <i>Oc(2) W 20s 32m 12M</i> is two eclipses every 20 seconds, white, 32 metres up, seen 12 nautical miles. The lamps below run on the same clock as the ones above; I chose the exact flash lengths inside each rule.</p>
+<div class="glossary" id="gloss"></div>
+
+<hr>
+<h2>Why I wrote it this way</h2>
+<p>I wanted a story in which nobody speaks. A notice to mariners is about the least emotional prose there is: it states a change and its position and stops. But read in a row, a light's notices are a life. It is born with a vague fixed glow, gets a voice after a wreck, is silenced twice by wars, nearly falls off a cliff, steps back from the sea, loses its keepers, its fog horn, a third of its range and then its tower, and ends as a dot that exists only on screens. Through all of that it keeps the same name, two eclipses every twenty seconds, until the last notice, where someone else picks it up and gives it a letter.</p>
+<p>The letter is the point. In 1873 William Thomson, the same Kelvin whose tide machine is <a href="../tide-machine/index.html">elsewhere in this sketchbook</a>, argued that every lighthouse should flash a Morse letter all night instead of a rhythm you have to time with a watch, and complained that the authorities had not taken up the idea. Morse characters did find a place, mostly on smaller marks: Mo(A) on safe-water buoys, and Mo(U) every 15 seconds on offshore platforms in British waters. K in Morse, dash dot dash, is the procedural signal for “over”: an invitation for anyone to transmit. It seemed the right thing for an unofficial light to say into the dark.</p>
+<p>Making the lamps flash was the other half. On the page a character like <i>Oc(2) W 20s</i> is a code; seeing it run for twenty seconds next to the 1874 fixed light shows why the brig's master was confused and the 1881 one is not.</p>
+
+<footer>
+<p><b>What's real.</b> The place, the people, the brig and every notice are invented, and written in the style of real ones rather than copied. The positions are made up and would put Saltney Ness in the open North Sea, about 45 km off Norfolk; there is no such ness. These things are real:</p>
+<ol>
+<li>The rhythms and their rules: a flashing light shows a flash under 2 s with dark at least three times as long; a long flash lasts at least 2 s; an occulting light is lit longer than it is dark; isophase is equal light and dark; quick is 50–79 flashes a minute. <a href="https://en.wikipedia.org/wiki/Light_characteristic">Light characteristic</a> (Wikipedia), after IALA's recommendation <a href="https://iala-aism.org/e-110-ed-4-rhythmic-characters-of-lights-on-aids-to-navigation_16dec2016-2">E-110, Rhythmic characters of lights</a>.</li>
+<li>Safe-water marks show Iso, Oc, LFl 10s or Mo(A). <a href="https://en.wikipedia.org/wiki/Safe_water_mark">Safe water mark</a> (Wikipedia).</li>
+<li>Offshore installations in UK waters show Morse U every 15 seconds. <a href="https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/208141/Standard_Marking_Schedule.pdf">Standard Marking Schedule for Offshore Installations</a> (UK government).</li>
+<li>K as “over, invitation to transmit”. <a href="https://en.wikipedia.org/wiki/Prosign">Prosigns for Morse code</a> (Wikipedia).</li>
+<li>William Thomson, “Lighthouses of the Future”, <i>Good Words</i>, 1873, pp. 217–224, which proposes that each light keep “repeating its number (or letter, as I should prefer) from sunset till sunrise”. <a href="https://www.zapatopi.net/kelvin/papers/lighthouses_of_the_future.html">Transcription</a>.</li>
+<li>The last keepers of Trinity House left North Foreland on 26 November 1998, ending nearly four centuries of keepers. <a href="https://trinityhouse.co.uk/articles/a-fine-farewell">Trinity House, “A fine farewell”</a>.</li>
+<li>Orfordness lighthouse, on the Suffolk coast, was monitored by telemetry from Harwich from 1964, discontinued on 27 June 2013 because of erosion, and demolished in 2020. Saltney Ness borrows its ending. <a href="https://en.wikipedia.org/wiki/Orfordness_Lighthouse">Orfordness Lighthouse</a> (Wikipedia).</li>
+<li>The 2010 review of aids to navigation by the UK and Irish lighthouse authorities called lights “a complementary but secondary system” to satellite navigation, reduced ranges at dozens of lighthouses and kept fog signals only as hazard warnings. <a href="https://www.pbo.co.uk/news/beachy-head-lighthouse-spared-6617">Practical Boat Owner, 2010</a>.</li>
+<li>The modern notice layout (Ref., Position, Amendment) follows real Trinity House notices such as <a href="https://trinityhouse.co.uk/notice-to-mariners/17/2024-bishop-rock-lighthouse">17/2024 Bishop Rock</a>; virtual AIS aids, which exist only as broadcast positions, are listed in annual notices such as <a href="https://irishlights.ie/safety-navigation/notices-to-mariners/2026-02-annual-ais-notice.aspx">Irish Lights 2026-02</a>.</li>
+<li>The storm surge of the night of 31 January to 1 February 1953 struck the English east coast and the Netherlands. <a href="https://en.wikipedia.org/wiki/North_Sea_flood_of_1953">North Sea flood of 1953</a> (Wikipedia).</li>
+</ol>
+</footer>
+</main>
+
+<script>
+// ---- characters: a light as a list of [lit, seconds] -----------------------
+const MORSE={A:'.-',K:'-.-',U:'..-',D:'-..',H:'....',N:'-.'};
+function phases(ch){
+  if(ch==='dark')return {P:1,ph:[[0,1]],steady:true};
+  const m=ch.match(/^(LFl|Fl|Oc|Iso|VQ|Q|Mo|F)(?:\((\w+)\))?(?:\s+W)?(?:\s+([\d.]+)s)?/);
+  if(!m)return {P:1,ph:[[1,1]],steady:true};
+  const [,t,g,p]=m, P=p?+p:0, n=g&&/^\d+$/.test(g)?+g:1, ph=[];
+  if(t==='F')return {P:1,ph:[[1,1]],steady:true};
+  if(t==='Q')return {P:1,ph:[[1,.3],[0,.7]]};
+  if(t==='VQ')return {P:.5,ph:[[1,.2],[0,.3]]};
+  if(t==='Iso'){ph.push([1,P/2],[0,P/2]);return {P,ph};}
+  if(t==='LFl'){ph.push([1,2],[0,P-2]);return {P,ph};}
+  if(t==='Fl'){let u=0;for(let i=0;i<n;i++){ph.push([1,.5]);u+=.5;if(i<n-1){ph.push([0,1.5]);u+=1.5;}}ph.push([0,P-u]);return {P,ph};}
+  if(t==='Oc')return {P,ph:ocOrder(n,P)};
+  if(t==='Mo'){let u=0;const code=MORSE[g]||'.';[...code].forEach((c,i)=>{const d=c==='.'?.5:1.5;ph.push([1,d]);u+=d;if(i<code.length-1){ph.push([0,.5]);u+=.5;}});ph.push([0,P-u]);return {P,ph};}
+  return {P:1,ph:[[1,1]],steady:true};
+}
+function ocOrder(n,P){ // light 2, eclipse 1, … , light (rest), eclipse 1  — as in the 1881 notice
+  const ph=[];let u=0;
+  for(let i=0;i<n-1;i++){ph.push([1,2],[0,1]);u+=3;}
+  ph.push([1,P-u-1],[0,1]);return ph;
+}
+function litAt(c,t){if(c.steady)return c.ph[0][0];let x=t%c.P;for(const[on,d]of c.ph){if(x<d)return on;x-=d;}return 0;}
+function describe(c,ch){
+  if(ch==='dark')return 'Dark.';
+  if(c.steady)return 'Steady: no rhythm at all.';
+  return 'One period: '+c.P+' s. '+c.ph.filter(p=>p[1]>0).map(([on,d])=>(on?'light ':'dark ')+(+d.toFixed(2))).join(' · ');
+}
+function bar(c){
+  const W=300,s=W/c.P;let x=0,r='';
+  for(const[on,d]of c.ph){if(on&&d>0)r+=`<rect x="${(x*s).toFixed(2)}" y="3" width="${(d*s).toFixed(2)}" height="12" fill="#f5c400"/>`;x+=d;}
+  return `<svg viewBox="0 0 ${W} 18" preserveAspectRatio="none"><rect x="0" y="3" width="${W}" height="12" fill="#0b1f26"/>${r}<line class="head" x1="0" x2="0" y1="0" y2="18" stroke="currentColor" stroke-width="2"/></svg>`;
+}
+
+// ---- lamps on each notice and in the glossary ------------------------------
+const lamps=[];
+function makeLamp(ch,dim){
+  const w=document.createElement('div');
+  const l=document.createElement('div');l.className='lamp'+(ch==='dark'?' off-all':'');
+  const lab=document.createElement('div');lab.className='lab';lab.textContent=ch==='dark'?'unlit':ch.replace(/ \d+m.*$/,'');
+  w.append(l,lab);
+  if(dim)l.style.filter=`brightness(${0.4+0.6*dim})`;
+  lamps.push({el:l,c:phases(ch),dim});
+  return w;
+}
+const notices=[...document.querySelectorAll('article.nm')];
+const heads=[];
+for(const a of notices){
+  const ch=a.dataset.ch,c=phases(ch);
+  const w=makeLamp(ch,a.dataset.dim?+a.dataset.dim:0);w.className='lampbox';a.insertBefore(w,a.firstChild);
+  if(ch!=='dark'&&!c.steady){
+    const r=document.createElement('div');r.className='rhythm';r.innerHTML=bar(c)+describe(c,ch);a.append(r);
+    heads.push({line:r.querySelector('.head'),c});
+  }else{
+    const r=document.createElement('div');r.className='rhythm';r.textContent=describe(c,ch);a.append(r);
+  }
+}
+
+const G=[['F W','Fixed','A steady light. Easy to build, easy to mistake for anything else.'],
+['Fl W 5s','Flashing','A short flash, dark at least three times as long.'],
+['Fl(3) W 15s','Group flashing','Three flashes together, then a long dark.'],
+['LFl W 10s','Long flash','A flash of at least 2 s. One of the safe-water rhythms.'],
+['Oc(2) W 20s','Group occulting','Lit longer than dark; the dark comes in pairs.'],
+['Iso W 4s','Isophase','Equal light and dark.'],
+['Q W','Quick','50 to 79 flashes a minute; here 60.'],
+['Mo(A) W 8s','Morse A','Dot dash: the safe-water mark.'],
+['Mo(K) W 15s','Morse K','Dash dot dash: “over”.']];
+const gl=document.getElementById('gloss');
+for(const[ch,name,txt]of G){const d=document.createElement('div');const t=document.createElement('span');t.innerHTML=`<b>${name}</b><code>${ch}</code>${txt}`;d.append(makeLamp(ch,0),t);gl.append(d);}
+
+// ---- the view from the Hound --------------------------------------------
+const cv=document.getElementById('sky'),cx=cv.getContext('2d');
+let cur=notices[0];
+function pick(){
+  const y=document.getElementById('view').getBoundingClientRect().bottom+60;
+  let best=notices[0];for(const a of notices){if(a.getBoundingClientRect().top<y)best=a;}
+  if(best!==cur){cur=best;document.getElementById('vyear').textContent=cur.dataset.year;
+    const ch=cur.dataset.ch;document.getElementById('vchar').textContent=ch==='dark'?(cur.dataset.year==='1939'?'shown only when required':cur.dataset.ais?'no light (virtual mark on screens only)':'extinguished'):ch;}
+}
+addEventListener('scroll',pick,{passive:true});addEventListener('resize',()=>{fit();pick()});
+function fit(){const r=cv.getBoundingClientRect(),k=devicePixelRatio||1;cv.width=Math.round(r.width*k);cv.height=Math.round(r.height*k);}
+fit();
+const stars=Array.from({length:70},(_,i)=>[(i*0.6180339887)%1,((i*0.7548776662)%1)*0.55,0.3+((i*0.5698402910)%1)*0.7]);
+function draw(t){
+  const W=cv.width,H=cv.height,k=W/700;
+  const sea=H*0.66;
+  const g=cx.createLinearGradient(0,0,0,sea);g.addColorStop(0,'#030a10');g.addColorStop(1,'#0d2530');
+  cx.fillStyle=g;cx.fillRect(0,0,W,sea);
+  for(const[x,y,b]of stars){cx.fillStyle=`rgba(220,235,255,${b*0.6})`;cx.fillRect(x*W,y*H,1.3*k,1.3*k);}
+  cx.fillStyle='#071820';cx.fillRect(0,sea,W,H-sea);
+  for(let i=0;i<9;i++){cx.fillStyle='rgba(120,170,190,0.06)';const yy=sea+6*k+i*5*k;cx.fillRect(((t*7*(i%3+1)+i*97)%W)-60*k,yy,120*k,1*k);}
+  // land: a low ness, the cliff on the right (seaward) end
+  const place=cur.dataset.place||'old', yr=+cur.dataset.year;
+  const nx=W*0.58, cliff=nx+(yr<1953?70:yr<2019?45:-14)*k;
+  cx.fillStyle='#050e12';cx.beginPath();cx.moveTo(0,sea);cx.lineTo(0,sea-16*k);
+  cx.bezierCurveTo(W*0.25,sea-20*k,W*0.45,sea-26*k,nx-40*k,sea-26*k);cx.lineTo(cliff,sea-26*k);cx.lineTo(cliff+4*k,sea);cx.closePath();cx.fill();
+  cx.strokeStyle='rgba(150,190,200,0.18)';cx.lineWidth=1*k;cx.stroke();
+  // structures
+  let lx=null,ly=null;
+  const base=sea-26*k;
+  const tower=(x,h,w)=>{cx.fillStyle='#24383f';cx.beginPath();cx.moveTo(x-w,base);cx.lineTo(x-w*0.7,base-h);cx.lineTo(x+w*0.7,base-h);cx.lineTo(x+w,base);cx.fill();cx.fillRect(x-w*0.9,base-h-6*k,w*1.8,6*k);lx=x;ly=base-h-3*k;};
+  const oldX=nx+40*k,newX=nx-25*k;
+  if(yr<1953){tower(oldX,36*k,5*k);cx.fillStyle='#24383f';cx.fillRect(oldX-18*k,base-10*k,12*k,10*k);}
+  else if(place==='mast'){cx.fillStyle='#24383f';cx.fillRect(oldX-9*k,base-14*k,1.6*k,14*k);lx=oldX-8*k;ly=base-15*k;
+    cx.save();cx.translate(oldX+4*k,base);cx.rotate(0.12);cx.fillRect(-5*k,-34*k,10*k,34*k);cx.restore();}
+  else if(place==='new'){tower(newX,32*k,5*k);cx.fillStyle='#24383f';cx.fillRect(newX-26*k,base-9*k,14*k,9*k);}
+  else if(place==='none'){cx.fillStyle='#24383f';cx.fillRect(newX-26*k,base-9*k,14*k,9*k);}
+  else if(place==='cottage'){cx.fillStyle='#24383f';cx.fillRect(newX-26*k,base-9*k,14*k,9*k);lx=newX-19*k;ly=base-6*k;}
+  if(yr>=1958&&yr<2023){cx.fillStyle='#24383f';cx.fillRect(oldX+6*k,sea-3*k,8*k,3*k);} // old foundation on the foreshore
+  // the light
+  const c=phases(cur.dataset.ch);
+  if(lx!==null&&cur.dataset.ch!=='dark'&&litAt(c,t)){
+    const dim=cur.dataset.dim?+cur.dataset.dim:1, R=(28+50*dim)*k;
+    const rg=cx.createRadialGradient(lx,ly,0,lx,ly,R);rg.addColorStop(0,`rgba(255,250,220,${0.95*Math.min(1,dim*1.6)})`);rg.addColorStop(0.15,`rgba(255,215,94,${0.6*dim+0.15})`);rg.addColorStop(1,'rgba(255,200,60,0)');
+    cx.fillStyle=rg;cx.beginPath();cx.arc(lx,ly,R,0,7);cx.fill();
+    cx.fillStyle=`rgba(255,220,120,${0.18*dim})`;cx.fillRect(lx,sea+1*k,W-lx,2*k); // glitter path toward the viewer
+  }else if(lx!==null&&cur.dataset.ch!=='dark'){cx.fillStyle='rgba(255,215,94,0.15)';cx.beginPath();cx.arc(lx,ly,1.6*k,0,7);cx.fill();}
+  if(cur.dataset.ais){ // the virtual mark: only a symbol on a screen
+    const ax=W*0.86,ay=sea+14*k;cx.strokeStyle='rgba(255,106,213,0.85)';cx.setLineDash([3*k,3*k]);cx.lineWidth=1.2*k;cx.beginPath();cx.arc(ax,ay,7*k,0,7);cx.stroke();cx.setLineDash([]);
+    cx.fillStyle='rgba(255,106,213,0.85)';cx.font=`${10*k}px "Work Sans",sans-serif`;cx.fillText('V-AIS',ax+11*k,ay+3.5*k);
+  }
+}
+
+// ---- fog signal ------------------------------------------------------------
+let ac=null,fogGain=null;
+function fogPhases(spec){const[n,P]=spec.split(':').map(Number);const ph=[];let u=0;for(let i=0;i<n;i++){ph.push([1,3]);u+=3;if(i<n-1){ph.push([0,2]);u+=2;}}ph.push([0,P-u]);return {P,ph};}
+document.getElementById('snd').addEventListener('change',e=>{
+  if(e.target.checked&&!ac){ac=new AudioContext();fogGain=ac.createGain();fogGain.gain.value=0;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;
+    for(const[f,a]of[[147,1],[294,.5],[441,.25]]){const o=ac.createOscillator();o.type='sawtooth';o.frequency.value=f;const g=ac.createGain();g.gain.value=a*0.12;o.connect(g).connect(lp);o.start();}
+    lp.connect(fogGain).connect(ac.destination);}
+  if(ac)(e.target.checked?ac.resume():ac.suspend());
+});
+
+// ---- clock -----------------------------------------------------------------
+function frame(ms){
+  const t=ms/1000;
+  for(const L of lamps){L.el.classList.toggle('on',!!litAt(L.c,t)&&!L.el.classList.contains('off-all'));}
+  for(const h of heads){const x=(t%h.c.P)/h.c.P*300;h.line.setAttribute('x1',x);h.line.setAttribute('x2',x);}
+  draw(t);
+  if(fogGain){const on=cur.dataset.fog&&document.getElementById('snd').checked?litAt(fogPhases(cur.dataset.fog),t):0;fogGain.gain.setTargetAtTime(on?0.5:0,ac.currentTime,0.08);}
+  requestAnimationFrame(frame);
+}
+pick();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

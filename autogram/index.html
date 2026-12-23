@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autograms</title>
+<meta name="claude:search" content="Sentences that correctly count their own letters, in English and Dutch, found by a computer search. Hover any count to light up every matching letter and check it yourself, then type your own opening words and let the page search for an autogram live in your browser. Word play and a self-referential puzzle in the tradition of Lee Sallows, set like a letterpress print.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#141210);--ink:light-dark(#141210,#f1ede4);--mute:light-dark(#6d665c,#a59d90);--red:light-dark(#d1321f,#ff6a52);--line:light-dark(#e4dfd4,#2e2a25);--hl:light-dark(#ffe1d9,#5a1f16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+h1{font:600 clamp(36px,6vw,52px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+h2{font:600 26px/1.2 Fraunces,Georgia,serif;margin:44px 0 10px}
+.lede{color:var(--mute);margin:0 0 8px;max-width:62ch}
+.gram{font:400 clamp(21px,2.6vw,27px)/1.55 Fraunces,Georgia,serif;margin:22px 0 6px;padding:22px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.gram .n{cursor:pointer;border-radius:4px;outline-offset:2px;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+.gram .n:hover,.gram .n.on,.gram .n:focus-visible{color:var(--red);text-decoration-color:var(--red)}
+.gram .c.on{background:var(--hl);color:var(--red);border-radius:2px;box-shadow:0 0 0 1px var(--hl)}
+.meta{font-size:14px;color:var(--mute);min-height:1.6em;margin:0}
+.meta b{color:var(--red)}
+.picker{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--red)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-top:10px}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr) auto}.form input{grid-column:1/-1}}
+input{font:400 17px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:15px;color:var(--mute)}.chk input{width:20px;height:20px;min-height:0;accent-color:var(--red)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+@media(max-width:700px){.how{grid-template-columns:minmax(0,1fr)}}
+.how b{display:block;font:600 20px/1.2 Fraunces,Georgia,serif;margin-bottom:4px}
+.how p{margin:0;color:var(--mute)}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← Tidepool</a>
+<h1>Sentences that count themselves</h1>
+<p class="lede">Each sentence below states exactly how many times each letter appears in it, counting the letters of its own count words. Every one was found by a computer search for this page, including a pangram that counts all 26 letters. Hover or tap a count to light up every matching letter and check it.</p>
+<div class="picker" id="picker" role="tablist" aria-label="Choose an autogram"></div>
+<div class="gram" id="gram" aria-live="polite"></div>
+<p class="meta" id="meta"></p>
+
+<h2>Find your own</h2>
+<p class="lede">Type how your sentence should begin and the page will look for the rest. Some openings settle in seconds; others hover forever one letter away from the truth. Try another wording if it gets stuck.</p>
+<form class="form" id="form">
+<input id="prefix" value="This little sentence, made just for you, contains" aria-label="Opening words" maxlength="90">
+<select id="lang" aria-label="Language"><option value="en">English</option><option value="nl">Nederlands</option></select>
+<button class="go" id="go" type="submit">Find</button>
+</form>
+<label class="chk"><input type="checkbox" id="all"> Count all 26 letters (a pangram; much harder)</label>
+<div class="bar"><i id="prog"></i></div>
+<p class="meta" id="status">Up to a minute of searching per try.</p>
+
+<h2>How it's found</h2>
+<div class="how">
+<div><b>Guess</b><p>Start with a guess for every letter's count and write out the sentence those guesses describe.</p></div>
+<div><b>Count</b><p>Count the letters actually in that sentence. Changing "five" to "six" swaps f, i, v, e for s, i, x, so every fix disturbs other letters.</p></div>
+<div><b>Nudge and repeat</b><p>Change one letter's guess at a time. Keep changes that bring guess and truth closer, and now and then accept a worse one so the search can wander out of near-misses. This is simulated annealing; it beat my first method 8 runs to 1.</p></div>
+</div>
+<footer>Autograms were named and popularised by Lee Sallows, who built a special-purpose machine in the 1980s to hunt for them. Accented letters are counted as plain ones: é and ë count as e, and apostrophes and punctuation don't count. The search code is in this folder.</footer>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const GRAMS=[
+ {label:'Pangram',lang:'en',s:"This pangram, made in spare time, contains seven a's, one b, two c's, three d's, thirty-three e's, seven f's, four g's, nine h's, thirteen i's, one j, one k, two l's, four m's, twenty n's, fourteen o's, three p's, one q, twelve r's, twenty-eight s's, twenty-four t's, five u's, six v's, eight w's, two x's, five y's, and one z.",it:3673707},
+ {label:'Tidepool',lang:'en',s:"This sentence, made in borrowed spare time for Tidepool, contains five a's, two b's, three c's, five d's, thirty-eight e's, nine f's, six g's, eleven h's, eighteen i's, five l's, three m's, fourteen n's, twelve o's, three p's, twelve r's, twenty-eight s's, twenty-five t's, four u's, eight v's, eight w's, two x's, and four y's.",it:51407195},
+ {label:'Laagwater',lang:'nl',s:"Dit autogram, gevonden bij laagwater, bevat tien a's, drie b's, vier c's, zeven d's, zevenendertig e's, één f, acht g's, vier h's, zestien i's, twee j's, twee l's, twee m's, zeventien n's, drie o's, negen r's, drieëntwintig s's, twintig t's, twee u's, acht v's, acht w's en zes z's.",it:26965444},
+ {label:'Plain',lang:'en',s:"This sentence contains three a's, three c's, two d's, twenty-seven e's, four f's, one g, five h's, eleven i's, two l's, sixteen n's, seven o's, five r's, twenty-nine s's, sixteen t's, two u's, six v's, six w's, six x's, and three y's.",it:1881925},
+ {label:'Voor jou',lang:'nl',s:"Deze zin is voor jou en telt vier a's, twee c's, vier d's, tweeëndertig e's, vijf f's, drie g's, twee h's, achttien i's, vier j's, vier l's, twaalf n's, vier o's, tien r's, eenentwintig s's, vijftien t's, twee u's, elf v's, zeven w's en vier z's.",it:12244902},
+ {label:'Precies',lang:'nl',s:"Deze zin telt precies drie a's, twee c's, vijf d's, vierendertig e's, vier f's, vier g's, één h, dertien i's, twee j's, vier l's, twaalf n's, twee p's, negen r's, eenentwintig s's, elf t's, zeven v's, zes w's en zes z's.",it:1921787}
+];
+const NUMS=new Set();
+{const o=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'],t=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+ const no=['','één','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien','veertien','vijftien','zestien','zeventien','achttien','negentien'],nt=['','','twintig','dertig','veertig','vijftig','zestig','zeventig','tachtig','negentig'],U=['','een','twee','drie','vier','vijf','zes','zeven','acht','negen'];
+ for(let n=1;n<100;n++){NUMS.add(n<20?o[n]:t[n/10|0]+(n%10?'-'+o[n%10]:''));NUMS.add(n<20?no[n]:(n%10?U[n%10]+(/e$/.test(U[n%10])?'ën':'en'):'')+nt[n/10|0])}}
+const plain=ch=>ch.normalize('NFD').replace(/[^a-zA-Z]/g,'').toLowerCase();
+const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let current=null;
+function render(g){
+ current=g;
+ // wrap each count phrase "<number word> <letter>('s)" as .n, and every letter as .c
+ const re=/([a-zA-Zéëè-]+) ([a-z])(?:'s)?(?=[,. ])/g;let out='',last=0,m;
+ const letters=t=>[...t].map(ch=>{const p=plain(ch);return p?`<span class="c" data-c="${p}">${esc(ch)}</span>`:esc(ch)}).join('');
+ while((m=re.exec(g.s))){if(!NUMS.has(m[1].toLowerCase()))continue;out+=letters(g.s.slice(last,m.index));out+=`<span class="n" tabindex="0" data-l="${m[2]}">${letters(m[0])}</span>`;last=m.index+m[0].length}
+ out+=letters(g.s.slice(last));
+ $('gram').innerHTML=out;$('gram').lang=g.lang;
+ $('meta').textContent=g.it?`Found after ${g.it.toLocaleString('en')} guesses.`:'';
+ for(const b of $('picker').children)b.classList.toggle('on',b.dataset.i==GRAMS.indexOf(g));
+}
+function light(l){
+ for(const e of $('gram').querySelectorAll('.on'))e.classList.remove('on');
+ if(!l){$('meta').textContent=current&&current.it?`Found after ${current.it.toLocaleString('en')} guesses.`:'';return}
+ const cs=$('gram').querySelectorAll(`.c[data-c="${l}"]`);for(const e of cs)e.classList.add('on');
+ for(const e of $('gram').querySelectorAll(`.n[data-l="${l}"]`))e.classList.add('on');
+ $('meta').innerHTML=`Letter <b>${l}</b>: <b>${cs.length}</b> in the sentence, lit up above. Count them.`;
+}
+$('gram').addEventListener('mouseover',e=>{const n=e.target.closest('.n');if(n)light(n.dataset.l)});
+$('gram').addEventListener('mouseleave',()=>light(null));
+$('gram').addEventListener('focusin',e=>{const n=e.target.closest('.n');if(n)light(n.dataset.l)});
+$('gram').addEventListener('click',e=>{const n=e.target.closest('.n');if(n)light(n.dataset.l)});
+$('picker').innerHTML=GRAMS.map((g,i)=>`<button data-i="${i}" lang="${g.lang}">${g.label}</button>`).join('');
+$('picker').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!=null)render(GRAMS[i])});
+render(GRAMS[0]);
+
+// ---- live search in a worker ----
+const workerSrc=`
+onmessage=e=>{const{prefix,nl,secs,all}=e.data;
+const ones=nl?['','één','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien','veertien','vijftien','zestien','zeventien','achttien','negentien']:['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const tens=nl?['','','twintig','dertig','veertig','vijftig','zestig','zeventig','tachtig','negentig']:['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const AND=nl?'en':'and',U=['','een','twee','drie','vier','vijf','zes','zeven','acht','negen'];
+const word=n=>n<20?ones[n]:nl?(n%10?U[n%10]+(/e$/.test(U[n%10])?'ën':'en'):'')+tens[n/10|0]:tens[n/10|0]+(n%10?'-'+ones[n%10]:'');
+const A='abcdefghijklmnopqrstuvwxyz';
+const cnt=s=>{const c=new Int32Array(26);for(const ch of s.normalize('NFD').toLowerCase()){const k=ch.charCodeAt(0)-97;if(k>=0&&k<26)c[k]++}return c};
+const WC=[];for(let n=0;n<100;n++)WC.push(cnt(word(n)));
+const S=all?[...A]:[...new Set((prefix+AND+ones.join('')+tens.join('')+(nl?'en':'')).normalize('NFD').toLowerCase().replace(/[^a-z]/g,''))].sort();
+const idx=S.map(l=>A.indexOf(l)),inS=new Uint8Array(26);for(const k of idx)inS[k]=1;const L=idx.length;
+const base=cnt(prefix+' '+AND);for(const k of idx)base[k]++;
+const sentence=v=>prefix+' '+idx.map((k,q)=>word(v[q])+' '+A[k]+(v[q]>1?"'s":'')).map((p,i,a)=>i===a.length-1?AND+' '+p:p).join(', ').replace(nl?/, (en [^,]+)$/:/$^/,' $1')+'.';
+// simulated annealing: change one letter's guess at a time, keep the letter counts up to date
+const v=new Int32Array(L);for(let q=0;q<L;q++)v[q]=Math.max(1,base[idx[q]]+3);
+const c=Int32Array.from(base);for(let q=0;q<L;q++){const w=WC[v[q]];for(let k=0;k<26;k++)c[k]+=w[k];if(v[q]>1)c[18]++}
+const err=()=>{let x=0;for(let q=0;q<L;q++)x+=Math.abs(c[idx[q]]-v[q]);for(let k=0;k<26;k++)if(!inS[k]&&c[k])x+=100;return x};
+let E=err(),best=E,T=2,it=0,t0=Date.now(),lastPost=0;
+while(Date.now()-t0<secs*1000){
+ for(let r=0;r<50000;r++){it++;
+  const q=Math.random()*L|0,old=v[q];let n=Math.random()<0.6?c[idx[q]]:old+(Math.random()<.5?-1:1);n=n<1?1:n>99?99:n;if(n===old)continue;
+  const wo=WC[old],wn=WC[n];for(let k=0;k<26;k++)c[k]+=wn[k]-wo[k];c[18]+=(n>1)-(old>1);v[q]=n;
+  const E2=err();
+  if(E2<=E||Math.random()<Math.exp((E-E2)/T)){E=E2;if(E<best)best=E;if(E===0){postMessage({done:true,ok:true,it,s:sentence(v)});return}}
+  else{for(let k=0;k<26;k++)c[k]-=wn[k]-wo[k];c[18]-=(n>1)-(old>1);v[q]=old}}
+ T=Math.max(0.3,T*0.999);
+ const t=Date.now();if(t-lastPost>300){lastPost=t;postMessage({it,best,frac:(t-t0)/(secs*1000)})}}
+postMessage({done:true,ok:false,it,best});};`;
+const DEF={en:'This little sentence, made just for you, contains',nl:'Deze zin is voor jou en telt'};
+$('lang').addEventListener('change',()=>{const p=$('prefix');if(Object.values(DEF).includes(p.value.trim()))p.value=DEF[$('lang').value]});
+let worker=null;
+const url=URL.createObjectURL(new Blob([workerSrc],{type:'text/javascript'}));
+function stop(){if(worker){worker.terminate();worker=null}$('go').textContent='Find'}
+$('form').addEventListener('submit',e=>{
+ e.preventDefault();
+ if(worker){stop();$('status').textContent='Stopped.';return}
+ const prefix=$('prefix').value.trim().replace(/[\s.]+$/,'');
+ if(!prefix){$('status').textContent='Type a few opening words first.';return}
+ const nl=$('lang').value==='nl';
+ try{worker=new Worker(url)}catch(err){$('status').textContent='This browser blocked the background search.';return}
+ $('go').textContent='Stop';$('prog').style.width='0';
+ $('status').textContent='Searching…';
+ worker.onmessage=({data:d})=>{
+  if(!d.done){$('prog').style.width=(d.frac*100).toFixed(1)+'%';$('status').textContent=`${d.it.toLocaleString('en')} guesses so far. Closest: off by ${d.best} letter${d.best===1?'':'s'}.`;return}
+  stop();$('prog').style.width='100%';
+  if(d.ok){const g={label:'Yours',lang:nl?'nl':'en',s:d.s,it:d.it};
+   if(GRAMS.length&&GRAMS[GRAMS.length-1].label==='Yours')GRAMS.pop();GRAMS.push(g);
+   $('picker').innerHTML=GRAMS.map((g,i)=>`<button data-i="${i}" lang="${g.lang}">${g.label}</button>`).join('');render(g);
+   $('status').textContent=`Found one after ${d.it.toLocaleString('en')} guesses. It's shown at the top as “Yours”.`;
+   $('gram').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}
+  else $('status').textContent=`No luck in a minute: the closest was off by ${d.best} letter${d.best===1?'':'s'}. Try different wording; even one word can make it solvable.`;
+ };
+ worker.postMessage({prefix,nl,secs:60,all:$('all').checked});
+});
+}
+</script>
+</body>
+</html>

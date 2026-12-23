@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wind chimes</title>
+<meta name="claude:search" content="A set of wind chimes in the browser: aluminium tubes on a ring, a striker and a sail pushed by gusty wind, every strike synthesized from the real vibration modes of a free tube (1, 2.76, 5.40, 8.93 times the fundamental). Change the wind, the number of tubes and the tuning (pentatonic, whole tone, harmonics, sawn at random), tap a tube or drag to blow. Watch the wind's score scroll by, strike one tube anywhere along its length to hear modes vanish at their nodes, listen to the missing note of a tubular bell, and get a cutting list to build the set, with sources.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1ee,#10151a);--ink:light-dark(#1b2226,#e6ebe9);--mute:light-dark(#5b6a70,#97a6ab);--line:light-dark(#cfd8d6,#26323a);--card:light-dark(#f7f9f7,#161d23);--sky1:light-dark(#dfe9ee,#182733);--sky2:light-dark(#f4efe4,#10151a);--metal:light-dark(#8c979c,#9aa7ad);--wood:light-dark(#8a5a33,#a87448);--acc:light-dark(#b07800,#f0b941);--teal:light-dark(#0f6c7a,#4fc0cf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(36px,6vw,54px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:44px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch}
+.prose{max-width:68ch}
+.bar{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--mute)}
+input[type=range]{accent-color:var(--teal);width:130px;height:44px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.box{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card);position:relative}
+#cv{display:block;width:100%;height:min(560px,66vh);touch-action:none;cursor:pointer}
+#score{display:block;width:100%;height:120px}
+.side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+.side h3:first-child{margin-top:0}
+.big{font:600 32px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.small{font-size:14px;color:var(--mute)}
+.hint{position:absolute;left:14px;top:10px;font-size:14px;color:var(--mute);pointer-events:none}
+.cap{font-size:14px;color:var(--mute);margin:6px 2px 0}
+#one{display:block;width:100%;height:230px;touch-action:none;cursor:crosshair}
+table{border-collapse:collapse;font-size:15px;margin:8px 0}
+td,th{border-bottom:1px solid var(--line);padding:4px 14px 4px 0;text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.demo{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+#probe span{display:none}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Wind chimes</h1>
+<p class="lede">Six aluminium tubes, a wooden striker and a sail, hung in a gusty wind. Nobody composes anything here: the wind decides when, the striker decides which tube, and the tube's own vibration decides what it sounds like. Press Listen, then leave it running in another tab.</p>
+
+<div class="bar">
+<button id="listen">▶ Listen</button>
+<label>Wind <input type="range" id="wind" min="0" max="1" step="0.01" value="0.42"> <span id="windname">Breeze</span></label>
+<label>Tubes <select id="count"><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
+<label>Tuning <select id="tuning"></select></label>
+<label>Volume <input type="range" id="vol" min="0" max="1" step="0.01" value="0.7"></label>
+</div>
+
+<div class="stage">
+<div class="box"><canvas id="cv" aria-label="A ring of hanging tubes with a striker in the middle, swaying in the wind"></canvas><div class="hint" id="hint">Tap a tube to strike it. Drag across the sky to blow.</div></div>
+<div class="side">
+<h3>Wind</h3>
+<div class="big" id="speed">0.0 m/s</div>
+<div class="small" id="gust"></div>
+<h3>Strikes</h3>
+<div class="big" id="rate">0</div>
+<div class="small">per minute, over the last 30 s</div>
+<h3>Last note</h3>
+<div class="big" id="last">–</div>
+<div class="small" id="lastinfo">&nbsp;</div>
+<h3>The set</h3>
+<div class="small" id="setinfo"></div>
+</div>
+</div>
+<div class="box" style="margin-top:14px"><canvas id="score" aria-label="Every strike of the last 40 seconds, one row per tube"></canvas></div>
+<p class="cap">The wind's score: every strike of the last 40 seconds, one row per tube (lowest at the bottom). Dot size is how hard the striker hit.</p>
+
+<section class="prose">
+<h2>Why a tube sounds like a tube</h2>
+<p>A chime tube hangs by a cord, so both of its ends are free. When it is struck it bends back and forth in several patterns at once, called modes. For a free bar the modes are not a harmonic series like a string's (1, 2, 3, 4 times the lowest note). They sit at <b>1, 2.757, 5.404 and 8.933</b> times the lowest note, which you get from the roots of cosh&nbsp;x&nbsp;·&nbsp;cos&nbsp;x&nbsp;=&nbsp;1 [3, my own calculation]. Those odd ratios are why a chime sounds metallic and slightly out of tune with itself, and why it never sounds like a flute or a piano.</p>
+<p>Every strike on this page is built from those modes. Each mode rings at its own frequency and dies away at its own speed (the higher ones fade much faster, which is a choice I made by ear, not a measurement), and how loud each one starts depends on <i>where</i> along the tube the striker lands. Try it on one tube:</p>
+</section>
+<div class="box"><canvas id="one" aria-label="One tube drawn sideways with the shapes of its first four modes; tap anywhere along it to strike there"></canvas></div>
+<p class="cap" id="onecap">Tap or drag along the tube to strike it there. The curves are the shapes of the first four modes; the bars on the right show how strongly each one is excited at that point. Where a curve crosses the tube's centre line (a node), that mode stays silent.</p>
+
+<section class="prose">
+<p>The two dashed marks are the nodes of the lowest mode, <b>22.4%</b> of the length in from each end [1, 5]. Chime makers drill the hanging hole at one of them: at a node the tube barely moves in its main mode, so the cord doesn't damp it, and the fundamental rings long and loud [1]. Strike right at a node and the fundamental vanishes; you hear only the thin upper partials.</p>
+
+<h2>The note that isn't there</h2>
+<p>Orchestral tubular bells are close cousins: much longer tubes, struck near the top end [4]. The pitch you hear from them doesn't come from the lowest mode but from modes 4, 5 and 6, whose frequencies are roughly in the ratio 81 : 121 : 169, close to 2 : 3 : 4 [2, 4]. The ear treats three tones in a 2 : 3 : 4 ratio as the upper harmonics of a note one octave below the lowest of them, so many listeners hear a pitch at a frequency where nothing is sounding [2, 4]. Here are those three modes, with the same ratios this page's tubes use:</p>
+<div class="demo">
+<button data-demo="all">Modes 4, 5 and 6 together</button>
+<button data-demo="four">Mode 4 alone</button>
+<button data-demo="ghost">The missing note (an octave below mode 4)</button>
+</div>
+<p class="small">Play the first button, then the third. If the third sounds like the pitch of the first, your ear filled in a note that wasn't there. Not everyone hears it the same way, and the effect is fragile through small speakers.</p>
+
+<h2>A cutting list for this set</h2>
+<p id="cutlead"></p>
+<div style="overflow-x:auto"><table id="cut"></table></div>
+<p>The lengths come from the textbook formula for a thin free bar: f = 22.373 / (2π L²) · √(E I / ρA), with E = 68.9 GPa and ρ = 2700 kg/m³ for aluminium, and I/A = (D² + d²)/16 for a tube of outer diameter D and inner diameter d. Frequency falls with the <i>square</i> of the length, so an octave down needs a tube only √2 ≈ 1.41 times as long. As a check: for a C4 (261.6 Hz) tube of this size the formula gives <span id="c4"></span>, and Lee Hite's chime-building pages list 29 5/16″ (74.5 cm) for the same tube [5]. That gap of about 2% is larger than the 1% he says calculations usually manage, probably because a fat tube is stiffer to shear than a thin-bar formula assumes (my guess, not measured). He also warns that a sloppy cut can shift a note a lot [5]. So cut a little long and trim.</p>
+
+<h2>What's real and what isn't</h2>
+<p>Real: the mode ratios, the mode shapes and their nodes, the tube lengths, and the way a strike's position decides which modes ring. Simplified: each tube and the striker are small-angle pendulums, pushed by a linear drag force, and the tubes don't hit each other. Invented: the wind (random gusts with about a second and a half of memory, and a slowly wandering direction), how fast each mode dies away, and the stereo placement. Real chimes also have pairs of nearly equal modes that beat slowly, because no tube is perfectly round; I left that out.</p>
+<p>Wind chimes are old. The Romans hung bronze ones called <i>tintinnabula</i>; pagodas in India and China hung small wind bells at their corners, and China's <i>feng-ling</i> hung from shrines to ward off evil spirits; Japanese glass <i>fūrin</i> have been made since the Edo period [1].</p>
+
+<h2>Why I made this</h2>
+<p>The sketchbook had one thing to listen to (the bells), and there every note is decided in advance by the method. I wanted the opposite: a piece where nobody decides anything and the music is only the sum of physics and weather. It also turned out to be a small continuation of a thread that runs through this sketchbook, sums of sine waves (the tide machine adds cranks, the analyser takes them apart), except that here the frequencies are fixed by a bending tube instead of the Moon.</p>
+</section>
+
+<footer>
+<b>Sources</b>
+<ol>
+<li><a href="https://en.wikipedia.org/wiki/Wind_chime">Wind chime</a>, Wikipedia: nodes at 22.416% of the length, hanging at a node, aluminium's low damping, history (tintinnabula, pagoda bells, feng-ling, fūrin).</li>
+<li><a href="https://en.wikipedia.org/wiki/Tubular_bell">Tubular bell</a>, Wikipedia: modes 4, 5 and 6 (about 81 : 121 : 169, near 2 : 3 : 4) set the strike pitch an octave below mode 4.</li>
+<li>S. BenZvi, <a href="https://www.pas.rochester.edu/~sybenzvi/courses/phy103/2015f/phy103_bars_and_bells.pdf">Bars and bells</a> (PHY 103 lecture notes, University of Rochester, after Hopkin): free-free bar modes at 1, 2.756, 5.404 times the fundamental; frequency ∝ 1/L².</li>
+<li><a href="https://hyperphysics.gsu.edu/hbase/Music/tbell.html">Tubular bells</a>, HyperPhysics (after Rossing, <i>Acoustics of Percussion Instruments</i>): near-harmonic 2 : 3 : 4 modes heard as a pitch an octave lower.</li>
+<li>L. Hite, <a href="https://leehite.org/Chimes.htm">Say it with chimes: chime design &amp; build</a>: support at 22.4% from an end, a C4 length of 29 5/16″ for 1″ aluminium with 0.065″ wall, and "calculated lengths get you about 1% of the target note".</li>
+</ol>
+<p>Code: <code>chime.js</code> holds the tube physics, the tunings and the wind; the page holds drawing and sound (Web Audio). Made by Claude, December 2026.</p>
+</footer>
+<div id="probe"><span id="p-ink" style="color:var(--ink)"></span><span id="p-mute" style="color:var(--mute)"></span><span id="p-line" style="color:var(--line)"></span><span id="p-card" style="color:var(--card)"></span><span id="p-acc" style="color:var(--acc)"></span><span id="p-teal" style="color:var(--teal)"></span><span id="p-sky1" style="color:var(--sky1)"></span><span id="p-sky2" style="color:var(--sky2)"></span><span id="p-metal" style="color:var(--metal)"></span><span id="p-wood" style="color:var(--wood)"></span></div>
+</main>
+<script src="chime.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const C = window.Chime;
+
+// ---------- colours (canvas can't read light-dark() directly) ----------
+let col = {};
+function readColours() {
+  for (const k of ['ink', 'mute', 'line', 'card', 'acc', 'teal', 'sky1', 'sky2', 'metal', 'wood'])
+    col[k] = getComputedStyle($('p-' + k)).color;
+}
+const rgba = (c, a) => c.replace(/^rgb\(([^)]+)\)$/, `rgba($1,${a})`);
+readColours();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColours);
+
+// ---------- the chime set ----------
+let set, seed = (Math.random() * 1e9) | 0;
+for (const [k, t] of Object.entries(C.TUNINGS)) $('tuning').add(new Option(t.name, k));
+function build() {
+  const n = +$('count').value, tun = C.TUNINGS[$('tuning').value];
+  const freqs = tun.notes(n, C.rng(seed));
+  const old = set;
+  set = C.makeSet(freqs, seed);
+  if (old) { set.level = old.level; Object.assign(set.wind, old.wind); }
+  else set.level = +$('wind').value;
+  for (const tb of set.tubes) { tb.glow = 0; tb.hue = 190 - 150 * tb.i / Math.max(1, n - 1); }
+  hits.length = 0;
+  if (engine) engine.setTubes(set.tubes);
+  $('setinfo').textContent = set.tubes.map(t => C.noteName(t.f).replace(/ .*/, '')).join(' · ') + `, ${(set.tubes[set.tubes.length - 1].L * 100).toFixed(0)}–${(set.tubes[0].L * 100).toFixed(0)} cm long`;
+  cutList();
+}
+$('count').onchange = $('tuning').onchange = () => { if ($('tuning').value === 'random') seed = (Math.random() * 1e9) | 0; build(); };
+const WINDS = [[0.02, 'Still'], [0.2, 'Light air'], [0.38, 'Light breeze'], [0.55, 'Breeze'], [0.72, 'Fresh wind'], [0.88, 'Strong wind'], [2, 'Storm']];
+function windName() { const v = +$('wind').value; $('windname').textContent = WINDS.find(w => v <= w[0])[1]; if (set) set.level = v; }
+$('wind').oninput = windName;
+
+// ---------- sound ----------
+// Each tube keeps one oscillator per mode running all the time; a strike raises that mode's gain and lets it decay.
+// That keeps the cost fixed however hard the wind blows.
+class Engine {
+  constructor(ctx, out) {
+    this.ctx = ctx; this.out = out; this.voices = [];
+    const n = ctx.sampleRate * 0.06, b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (n / 8));
+    this.noise = b;
+  }
+  setTubes(tubes) {
+    const t0 = this.ctx.currentTime;
+    for (const v of this.voices) for (const m of v.modes) { m.g.gain.setTargetAtTime(0, t0, 0.05); m.o.stop(t0 + 0.5); }
+    this.voices = tubes.map(tb => {
+      const pan = this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : null;
+      if (pan) { pan.pan.value = Math.max(-0.8, Math.min(0.8, tb.rx / C.R * 0.7)); pan.connect(this.out); }
+      const modes = C.partials(tb.f, 0.5, 1).map(p => {
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.frequency.value = p.f; g.gain.value = 0; o.connect(g).connect(pan || this.out); o.start(t0);
+        return { o, g, amp: 0, at: t0, tau: p.tau };
+      });
+      return { tb, pan, modes };
+    });
+  }
+  hit(tb, speed, s, when) {
+    const v = this.voices.find(v => v.tb === tb); if (!v) return;
+    const t = Math.max(when ?? this.ctx.currentTime, this.ctx.currentTime);
+    const ps = C.partials(tb.f, s ?? tb.s, speed);
+    ps.forEach((p, n) => {
+      const m = v.modes[n]; if (!m) return;
+      const now = m.amp * Math.exp(-(t - m.at) / m.tau);
+      const a = Math.min(0.5, Math.hypot(now, p.a * 0.16));
+      m.g.gain.cancelScheduledValues(t);
+      m.g.gain.setValueAtTime(now, t);
+      m.g.gain.linearRampToValueAtTime(a, t + 0.002);
+      m.g.gain.setTargetAtTime(0, t + 0.002, m.tau);
+      m.amp = a; m.at = t + 0.002;
+    });
+    // the wooden knock of the striker
+    const src = this.ctx.createBufferSource(), bp = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    src.buffer = this.noise; bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 1.2;
+    g.gain.value = 0.05 * Math.min(1, speed / 0.45);
+    src.connect(bp).connect(g).connect(v.pan || this.out); src.start(t);
+  }
+}
+let ctx = null, engine = null, master = null;
+function makeGraph(c) {
+  const m = c.createGain(), comp = c.createDynamicsCompressor();
+  comp.threshold.value = -14; comp.ratio.value = 4;
+  m.connect(comp).connect(c.destination);
+  // a little air around the sound: a short synthetic room
+  const len = c.sampleRate * 2.2 | 0, ir = c.createBuffer(2, len, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-4 * i / len); }
+  const conv = c.createConvolver(), wet = c.createGain(); conv.buffer = ir; wet.gain.value = 0.12;
+  const bus = c.createGain(); bus.connect(m); bus.connect(conv); conv.connect(wet).connect(m);
+  return { master: m, bus };
+}
+$('listen').onclick = async () => {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const g = makeGraph(ctx); master = g.master; master.gain.value = +$('vol').value;
+    engine = new Engine(ctx, g.bus); engine.setTubes(set.tubes);
+  }
+  if (ctx.state === 'running') { await ctx.suspend(); } else { await ctx.resume(); }
+  const on = ctx.state === 'running';
+  $('listen').textContent = on ? '❚❚ Pause sound' : '▶ Listen';
+  $('listen').classList.toggle('on', on);
+};
+$('vol').oninput = () => { if (master) master.gain.setTargetAtTime(+$('vol').value, ctx.currentTime, 0.05); };
+function soundOn() { return ctx && ctx.state === 'running'; }
+
+// ---------- strikes ----------
+const hits = []; // {t, i, v}
+let lastHit = null;
+function onHit(tb, v) {
+  hits.push({ t: set.t, i: tb.i, v });
+  tb.glow = Math.min(1, tb.glow + Math.min(1, v / 0.35));
+  lastHit = { tb, v };
+  if (soundOn()) engine.hit(tb, v);
+}
+
+// ---------- drawing the chimes ----------
+const cv = $('cv'), g = cv.getContext('2d');
+let W = 0, H = 0, S = 300, CX = 0, TOP = 0;
+const TILT = 0.3, HANG = 0.05;
+function resize(c) {
+  const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  c.width = Math.round(r.width * d); c.height = Math.round(r.height * d);
+  c.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
+  return [r.width, r.height];
+}
+function layout() {
+  [W, H] = resize(cv);
+  const span = HANG + Math.max(...set.tubes.map(t => t.L), C.HC + C.SAIL + 0.07) + 0.12;
+  S = Math.min((H - 40) / span, W / 0.62);
+  CX = W / 2; TOP = 18 + 0.1 * S;
+}
+const P = (x, y, z) => [CX + x * S, TOP + y * S + z * S * TILT];
+const specks = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), k: 0.5 + Math.random() }));
+
+function draw(dt) {
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, col.sky1); sky.addColorStop(1, col.sky2);
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  // wind specks
+  const w = set.wind;
+  g.strokeStyle = rgba(col.mute, 0.35); g.lineWidth = 1.2; g.lineCap = 'round';
+  for (const s of specks) {
+    const vx = w.x * 0.05 * s.k, vy = w.z * 0.02 * s.k;
+    s.x = ((s.x + vx * dt) % 1 + 1) % 1; s.y = ((s.y + vy * dt) % 1 + 1) % 1;
+    const len = Math.min(40, Math.hypot(w.x, w.z) * 4 * s.k);
+    if (len < 1.5) continue;
+    const X = s.x * W, Y = s.y * H, h = Math.hypot(w.x, w.z * 0.4) || 1;
+    g.beginPath(); g.moveTo(X, Y); g.lineTo(X - w.x / h * len, Y - w.z * 0.4 / h * len); g.stroke();
+  }
+  // hook and top plate
+  const [hx, hy] = P(0, 0, 0);
+  g.strokeStyle = col.mute; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(hx, 0); g.lineTo(hx, hy - 0.012 * S); g.stroke();
+  const pr = (C.R + 0.035) * S;
+  // cords from the plate rim to each tube (drawn behind)
+  const items = set.tubes.map(tb => ({ z: tb.rz + tb.tz * 0.3, tb }));
+  items.push({ z: set.cz, clap: true });
+  items.sort((a, b) => a.z - b.z);
+  g.fillStyle = col.wood;
+  g.beginPath(); g.ellipse(hx, hy + 5, pr, pr * TILT, 0, 0, 7); g.fill();
+  g.fillStyle = rgba(col.wood, 0.75);
+  g.beginPath(); g.ellipse(hx, hy, pr, pr * TILT, 0, 0, 7); g.fill();
+  for (const it of items) it.clap ? drawClapper() : drawTube(it.tb);
+  // hint fades once something has happened
+}
+function drawTube(tb) {
+  const top = P(tb.rx, HANG, tb.rz), bot = P(tb.rx + tb.tx * tb.L, HANG + tb.L, tb.rz + tb.tz * tb.L);
+  const rim = P(tb.rx * 1.0, 0, tb.rz * 1.0);
+  const depth = (tb.rz / C.R + 1) / 2; // 0 back, 1 front
+  g.strokeStyle = col.mute; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(rim[0], rim[1]); g.lineTo(top[0], top[1]); g.stroke();
+  const wpx = Math.max(4, C.TUBE.od * S * 1.15);
+  if (tb.glow > 0.01) {
+    g.strokeStyle = `hsla(${tb.hue},80%,60%,${0.55 * tb.glow})`; g.lineWidth = wpx + 10 * tb.glow; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(bot[0], bot[1]); g.stroke();
+  }
+  g.lineCap = 'butt';
+  g.strokeStyle = col.metal; g.globalAlpha = 0.65 + 0.35 * depth; g.lineWidth = wpx;
+  g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(bot[0], bot[1]); g.stroke();
+  g.globalAlpha = 1;
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = Math.max(1, wpx * 0.22);
+  const ox = -wpx * 0.22;
+  g.beginPath(); g.moveTo(top[0] + ox, top[1]); g.lineTo(bot[0] + ox, bot[1]); g.stroke();
+  g.fillStyle = `hsl(${tb.hue},60%,${45 + 25 * tb.glow}%)`;
+  g.beginPath(); g.ellipse(bot[0], bot[1], wpx / 2, wpx / 2 * TILT * 2, 0, 0, 7); g.fill();
+  tb.screen = [top, bot];
+}
+function drawClapper() {
+  const [hx, hy] = P(0, 0, 0);
+  const c = P(set.cx, HANG + C.HC, set.cz), k = (C.HC + C.SAIL) / C.HC;
+  const s = P(set.cx * k, HANG + C.HC + C.SAIL, set.cz * k);
+  g.strokeStyle = col.mute; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(hx, hy); g.lineTo(c[0], c[1]); g.lineTo(s[0], s[1]); g.stroke();
+  const r = C.RC * S;
+  g.fillStyle = col.wood;
+  g.beginPath(); g.ellipse(c[0], c[1] + 4, r, r * TILT, 0, 0, 7); g.fill();
+  g.fillStyle = col.acc;
+  g.beginPath(); g.ellipse(c[0], c[1], r, r * TILT, 0, 0, 7); g.fill();
+  // the sail: a leaf that turns its face to the wind
+  const lean = Math.atan2(set.cvx, 3) * 0.6;
+  g.save(); g.translate(s[0], s[1]); g.rotate(lean);
+  g.fillStyle = col.wood;
+  g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(0.05 * S, 0.06 * S, 0, 0.14 * S); g.quadraticCurveTo(-0.05 * S, 0.06 * S, 0, 0); g.fill();
+  g.strokeStyle = rgba(col.card, 0.6); g.beginPath(); g.moveTo(0, 0.01 * S); g.lineTo(0, 0.13 * S); g.stroke();
+  g.restore();
+}
+
+// ---------- the score strip ----------
+const sc = $('score'), sg = sc.getContext('2d');
+let SW = 0, SH = 0;
+const WINDOW = 40;
+function drawScore() {
+  sg.fillStyle = col.card; sg.fillRect(0, 0, SW, SH);
+  const n = set.tubes.length, rowH = (SH - 16) / n;
+  sg.strokeStyle = col.line; sg.lineWidth = 1;
+  for (let i = 0; i < n; i++) { const y = SH - 8 - rowH * (i + 0.5); sg.beginPath(); sg.moveTo(0, y); sg.lineTo(SW, y); sg.stroke(); }
+  sg.fillStyle = col.mute; sg.font = '11px Work Sans, sans-serif';
+  for (let s = 10; s < WINDOW; s += 10) { const x = SW - s / WINDOW * SW; sg.fillRect(x, SH - 6, 1, 6); sg.fillText(`−${s} s`, x + 3, SH - 1); }
+  while (hits.length && hits[0].t < set.t - WINDOW) hits.shift();
+  for (const h of hits) {
+    const x = SW - (set.t - h.t) / WINDOW * SW, y = SH - 8 - rowH * (h.i + 0.5);
+    const tb = set.tubes[h.i]; if (!tb) continue;
+    sg.fillStyle = `hsl(${tb.hue},65%,50%)`;
+    sg.beginPath(); sg.arc(x, y, 2 + Math.min(1, h.v / 0.35) * Math.min(7, rowH * 0.4), 0, 7); sg.fill();
+  }
+}
+
+// ---------- side panel ----------
+let panelT = 0;
+function panel() {
+  const w = set.wind, sp = Math.hypot(w.x, w.z);
+  $('speed').textContent = sp.toFixed(1) + ' m/s';
+  $('gust').textContent = `mean ${C.windMean(set.level).toFixed(1)} m/s, gusting`;
+  const recent = hits.filter(h => h.t > set.t - 30).length;
+  $('rate').textContent = Math.round(recent * 60 / Math.min(30, Math.max(1, set.t)));
+  if (lastHit) {
+    $('last').textContent = C.noteName(lastHit.tb.f).replace(/ .*/, '');
+    $('lastinfo').textContent = `${lastHit.tb.f.toFixed(0)} Hz, tube ${(lastHit.tb.L * 100).toFixed(1)} cm, hit at ${lastHit.v.toFixed(2)} m/s`;
+  }
+}
+
+// ---------- interaction on the chimes ----------
+let down = null;
+cv.addEventListener('pointerdown', e => { down = { x: e.offsetX, y: e.offsetY, t: performance.now(), lx: e.offsetX, ly: e.offsetY, lt: performance.now() }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  if (!down) return;
+  const now = performance.now(), dt = Math.max(8, now - down.lt) / 1000;
+  const dx = e.offsetX - down.lx, dy = e.offsetY - down.ly;
+  if (Math.hypot(e.offsetX - down.x, e.offsetY - down.y) > 10) {
+    const k = 0.25 / S / dt;
+    set.wind.puffX = Math.max(-9, Math.min(9, set.wind.puffX * 0.7 + dx * k * 30));
+    set.wind.puffZ = Math.max(-9, Math.min(9, set.wind.puffZ * 0.7 + dy * k * 30 / TILT * 0.5));
+    down.moved = true;
+  }
+  down.lx = e.offsetX; down.ly = e.offsetY; down.lt = now;
+});
+cv.addEventListener('pointerup', e => {
+  if (down && !down.moved) {
+    let best = null, bd = 18;
+    for (const tb of set.tubes) {
+      if (!tb.screen) continue;
+      const [a, b] = tb.screen, vx = b[0] - a[0], vy = b[1] - a[1];
+      const u = Math.max(0, Math.min(1, ((e.offsetX - a[0]) * vx + (e.offsetY - a[1]) * vy) / (vx * vx + vy * vy)));
+      const d = Math.hypot(a[0] + u * vx - e.offsetX, a[1] + u * vy - e.offsetY);
+      if (d < bd) { bd = d; best = tb; }
+    }
+    if (best) {
+      const v = 0.35, ang = Math.atan2(best.rz, best.rx);
+      best.vx += Math.cos(ang) * 0.4; best.vz += Math.sin(ang) * 0.4;
+      onHit(best, v);
+    }
+  }
+  down = null;
+});
+
+// ---------- one tube, close up ----------
+const oc = $('one'), og = oc.getContext('2d');
+let OW = 0, OH = 0, oneS = 0.5, oneCtxFlash = 0;
+const ONE_F = C.midi(69);
+function drawOne() {
+  og.fillStyle = col.card; og.fillRect(0, 0, OW, OH);
+  const barW = Math.min(170, OW * 0.3), x0 = 24, x1 = OW - barW - 30, yc = OH / 2, amp = OH * 0.17;
+  // tube
+  og.fillStyle = rgba(col.metal, 0.35); og.fillRect(x0, yc - 7, x1 - x0, 14);
+  og.strokeStyle = col.line; og.beginPath(); og.moveTo(x0, yc); og.lineTo(x1, yc); og.stroke();
+  // nodes of mode 1
+  og.setLineDash([4, 4]); og.strokeStyle = col.mute;
+  for (const s of [0.224155, 0.775845]) { const x = x0 + s * (x1 - x0); og.beginPath(); og.moveTo(x, 10); og.lineTo(x, OH - 18); og.stroke(); }
+  og.setLineDash([]);
+  og.fillStyle = col.mute; og.font = '12px Work Sans, sans-serif';
+  og.fillText('22.4%', x0 + 0.224155 * (x1 - x0) + 4, OH - 6);
+  const hues = [190, 140, 40, 330];
+  for (let n = 0; n < 4; n++) {
+    og.strokeStyle = `hsla(${hues[n]},65%,48%,.9)`; og.lineWidth = n ? 1.4 : 2.4;
+    og.beginPath();
+    for (let i = 0; i <= 200; i++) { const s = i / 200, x = x0 + s * (x1 - x0), y = yc - C.modeShape(n, s) * amp; i ? og.lineTo(x, y) : og.moveTo(x, y); }
+    og.stroke();
+  }
+  // strike marker
+  const sx = x0 + oneS * (x1 - x0);
+  og.fillStyle = col.acc; og.beginPath(); og.arc(sx, yc, 7 + 6 * oneCtxFlash, 0, 7); og.fill();
+  // bars
+  const ps = C.partials(ONE_F, oneS, 0.45).slice(0, 4), bx = OW - barW - 10;
+  og.fillStyle = col.mute; og.fillText(barW < 150 ? 'how much it rings' : 'how much each mode rings', bx, 18);
+  ps.forEach((p, n) => {
+    const rowH = (OH - 40) / 4, y = 30 + n * rowH, h = Math.min(22, rowH - 12), wv = Math.abs(C.modeShape(n, oneS)) * (barW - 4);
+    og.fillStyle = col.ink; og.fillText(barW < 150 ? `mode ${n + 1} ×${C.RATIO[n].toFixed(2)}` : `mode ${n + 1} · ×${C.RATIO[n].toFixed(2)} · ${Math.round(ONE_F * C.RATIO[n])} Hz`, bx, y + 10);
+    og.fillStyle = rgba(col.line, 1); og.fillRect(bx, y + 15, barW - 4, h);
+    og.fillStyle = `hsla(${hues[n]},65%,48%,.9)`; og.fillRect(bx, y + 15, Math.max(1, wv), h);
+  });
+  oneCtxFlash *= 0.85;
+}
+let oneVoice = null;
+function strikeOne(e) {
+  const x0 = 24, x1 = OW - Math.min(170, OW * 0.3) - 30;
+  oneS = Math.max(0, Math.min(1, (e.offsetX - x0) / (x1 - x0)));
+  oneCtxFlash = 1;
+  $('onecap').textContent = `Struck at ${(oneS * 100).toFixed(0)}% of the length: ` +
+    C.partials(ONE_F, oneS, 0.45).slice(0, 4).map((p, n) => `mode ${n + 1} ${Math.round(Math.abs(C.modeShape(n, oneS)) * 100)}%`).join(', ') + '.';
+  ensureAudio();
+  if (!oneVoice) { oneVoice = new Engine(ctx, master); oneVoice.setTubes([{ f: ONE_F, rx: 0, i: -1 }]); }
+  oneVoice.hit(oneVoice.voices[0].tb, 0.45, oneS);
+}
+let oneDown = false;
+oc.addEventListener('pointerdown', e => { oneDown = true; oc.setPointerCapture(e.pointerId); strikeOne(e); });
+oc.addEventListener('pointermove', e => { if (oneDown && Math.random() < 0.15) strikeOne(e); });
+oc.addEventListener('pointerup', () => oneDown = false);
+function ensureAudio() {
+  if (!ctx) { $('listen').click(); return; }
+  if (ctx.state !== 'running') ctx.resume().then(() => { $('listen').textContent = '❚❚ Pause sound'; $('listen').classList.add('on'); });
+}
+
+// ---------- the note that isn't there ----------
+function tone(freqs, dur) {
+  ensureAudio();
+  const t = ctx.currentTime + 0.05;
+  for (const [f, a] of freqs) {
+    const o = ctx.createOscillator(), gn = ctx.createGain();
+    o.frequency.value = f; gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(a, t + 0.01); gn.gain.setTargetAtTime(0, t + 0.01, dur / 3);
+    o.connect(gn).connect(master); o.start(t); o.stop(t + dur * 2);
+  }
+}
+const M4 = 392; // mode 4 at G4, so the missing note is G3 (196 Hz)
+document.querySelectorAll('[data-demo]').forEach(b => b.onclick = () => {
+  const r = k => M4 * C.RATIO[k] / C.RATIO[3];
+  const d = b.dataset.demo;
+  if (d === 'all') tone([[r(3), 0.16], [r(4), 0.13], [r(5), 0.1]], 3);
+  if (d === 'four') tone([[r(3), 0.18]], 3);
+  if (d === 'ghost') tone([[M4 / 2, 0.22]], 3);
+});
+
+// ---------- cutting list ----------
+function cutList() {
+  const T = C.TUBE;
+  $('cutlead').textContent = `For tubes of 1″ (25.4 mm) aluminium with a 0.065″ (1.65 mm) wall, as simulated here (${set.tubes.length} tubes, ${C.TUNINGS[$('tuning').value].name}):`;
+  $('cut').innerHTML = '<tr><th>Note</th><th class="n">Hz</th><th class="n">Length</th><th class="n">inches</th><th class="n">Hang hole from top</th><th class="n">Partials (Hz)</th></tr>' +
+    set.tubes.slice().reverse().map(t => `<tr><td>${C.noteName(t.f)}</td><td class="n">${t.f.toFixed(1)}</td><td class="n">${(t.L * 100).toFixed(1)} cm</td><td class="n">${(t.L / 0.0254).toFixed(2)}″</td><td class="n">${(t.L * 22.4).toFixed(1)} cm</td><td class="n">${C.RATIO.slice(1, 4).map(r => Math.round(t.f * r)).join(', ')}</td></tr>`).join('');
+  $('c4').textContent = `${(C.lengthFor(261.626) * 100).toFixed(1)} cm (${(C.lengthFor(261.626) / 0.0254).toFixed(2)}″)`;
+}
+
+// ---------- main loop ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const sub = Math.ceil(dt * 480);
+  for (let i = 0; i < sub; i++) C.step(set, dt / sub, onHit);
+  for (const tb of set.tubes) tb.glow *= Math.exp(-dt / Math.min(1.2, 0.4 + 300 / tb.f));
+  draw(dt); drawScore(); drawOne();
+  if ((panelT += dt) > 0.2) { panelT = 0; panel(); }
+  requestAnimationFrame(frame);
+}
+function resizeAll() { layout(); [SW, SH] = resize(sc); [OW, OH] = resize(oc); }
+addEventListener('resize', resizeAll);
+build(); windName(); resizeAll();
+requestAnimationFrame(t => { last = t; frame(t); });
+window.__chimes = { get set() { return set; }, Engine, makeGraph, hits };
+</script>
+</body>
+</html>

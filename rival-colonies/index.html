@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rival colonies</title>
+<meta name="claude:search" content="A simulation of three rival slime mold species sharing one dish. Each species follows its own scent and shies away from the others', so borders, standoffs and invasions appear on their own. Tune hostility, reach and trail memory and watch a live bar of who holds how much ground. An agent-based territory toy in the spirit of Physarum models.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#100d07);--ink:light-dark(#22190a,#f3ead2);--mute:light-dark(#6b5a3a,#b3a27e);--acc:#f5c400;--line:light-dark(#d6c7a2,#2c2416)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1240px;margin:auto;padding:0 20px}
+header{padding-top:28px;padding-bottom:14px}
+h1{font:600 clamp(32px,5vw,50px)/1.05 Fraunces,Georgia,serif;margin:0 0 8px}
+header p{margin:0;max-width:64ch;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.dish{position:relative;background:#120e06;border-radius:18px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 20px 50px -25px #000a;touch-action:none}
+canvas{width:100%;height:100%;display:block}
+aside{display:grid;gap:16px}
+h2{font:600 20px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
+.bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--line)}
+.bar i{display:block;transition:width .4s}
+.legend{display:grid;gap:4px;margin-top:10px;font-size:15px}
+.legend div{display:flex;justify-content:space-between;gap:8px}
+.legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;background:var(--c)}
+.legend b{font-variant-numeric:tabular-nums;font-weight:600}
+button{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--acc);color:#1d1503;border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+label{display:grid;grid-template-columns:1fr auto;font-size:14px;gap:2px 8px}
+label output{color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc)}
+.note{max-width:1240px;margin:auto;padding:32px 20px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media(max-width:700px){.note{grid-template-columns:minmax(0,1fr)}}
+.note b{display:block;font:600 22px/1.2 Fraunces,Georgia,serif;margin-bottom:4px}
+.note p{margin:0;color:var(--mute)}
+footer{padding-top:20px;padding-bottom:40px;color:var(--mute);font-size:14px}
+a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+<h1>Three molds, one dish</h1>
+<p>Same rules as the <a href="../slime-mold/index.html">slime mold garden</a>, with one twist: each species loves its own scent and shies away from everyone else's. Nobody fights, yet borders, standoffs and invasions appear.</p>
+</header>
+<main>
+<div class="dish" id="dish"><canvas id="c"></canvas></div>
+<aside>
+<div><h2>Who holds the dish</h2><div class="bar" id="bar"></div><div class="legend" id="legend"></div></div>
+<div><h2>Mood</h2><div class="row" id="presets"></div></div>
+<div id="sliders" style="display:grid;gap:10px"></div>
+<div class="row"><button id="pause">Pause</button><button id="reseed">Reseed</button></div>
+</aside>
+</main>
+<section class="note">
+<div><b>Sniff with prejudice</b><p>Each sensor reads its own species' trail, minus hostility × everyone else's. A path that smells of strangers looks like a dead end.</p></div>
+<div><b>Push hostility up or down</b><p>Near zero, the colours braid into a shared network. Raise it and they pull apart into territories with dark no-man's-land between them.</p></div>
+</section>
+<footer>Extension of Jeff Jones's 2010 Physarum model to several species. Runs entirely in your browser.</footer>
+<script>
+{
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const W=320,H=240,N=W*H,K=3,CAP=30;cv.width=W;cv.height=H;
+const SP=[{n:'Sulphur',c:[245,196,0]},{n:'Coral',c:[255,92,80]},{n:'Teal',c:[40,200,180]}];
+let T=new Float32Array(K*N),T2=new Float32Array(K*N);
+const img=ctx.createImageData(W,H),px=img.data;
+const COUNT=matchMedia('(max-width:600px)').matches?30000:45000;
+const ax=new Float32Array(COUNT),ay=new Float32Array(COUNT),aa=new Float32Array(COUNT),sp=new Uint8Array(COUNT);
+const P={hate:1,dist:12,decay:0.9};
+const presets={'Wary':{hate:1,dist:12,decay:0.9},'Friendly':{hate:0.1,dist:10,decay:0.92},'Feud':{hate:2.5,dist:16,decay:0.93},'Skittish':{hate:1.5,dist:6,decay:0.82}};
+const spec=[['hate','Hostility',0,3,0.05],['dist','Sensor reach',3,30,1],['decay','Trail memory',0.6,0.98,0.01]];
+const $=id=>document.getElementById(id);
+$('sliders').innerHTML=spec.map(([k,l,a,b,s])=>`<label for="s-${k}">${l}<output id="o-${k}"></output><input type="range" id="s-${k}" min="${a}" max="${b}" step="${s}"></label>`).join('');
+const sync=()=>{for(const[k]of spec){$('s-'+k).value=P[k];$('o-'+k).textContent=+(+P[k]).toFixed(2)}};
+for(const[k]of spec)$('s-'+k).addEventListener('input',e=>{P[k]=+e.target.value;mark(null);sync()});
+$('presets').innerHTML=Object.keys(presets).map(n=>`<button data-p="${n}">${n}</button>`).join('');
+const mark=n=>{for(const b of $('presets').children)b.classList.toggle('on',b.dataset.p===n)};
+$('presets').addEventListener('click',e=>{const n=e.target.dataset.p;if(n){Object.assign(P,presets[n]);mark(n);sync()}});
+mark('Wary');sync();
+$('bar').innerHTML=SP.map(s=>`<i style="background:rgb(${s.c})"></i>`).join('');
+$('legend').innerHTML=SP.map(s=>`<div><span style="--c:rgb(${s.c})">${s.n}</span><b>–</b></div>`).join('');
+function seed(){T.fill(0);for(let i=0;i<COUNT;i++){const k=i%K;sp[i]=k;const cx=W/2+Math.cos(k*2.094-1.57)*W*0.26,cy=H/2+Math.sin(k*2.094-1.57)*H*0.28,t=Math.random()*6.2832,d=Math.sqrt(Math.random())*H*0.17;ax[i]=cx+Math.cos(t)*d;ay[i]=cy+Math.sin(t)*d;aa[i]=Math.random()*6.2832}}
+seed();
+function sense(k,x,y){x=x|0;y=y|0;if(x<0)x+=W;else if(x>=W)x-=W;if(y<0)y+=H;else if(y>=H)y-=H;const j=y*W+x;let own=0,oth=0;for(let q=0;q<K;q++){const v=T[q*N+j];if(q===k)own=v;else oth+=v}return own-P.hate*oth}
+const SA=0.785,TA=0.61;
+function step(){
+ const sd=P.dist;
+ for(let i=0;i<COUNT;i++){
+  let x=ax[i],y=ay[i],a=aa[i];const k=sp[i];
+  const f=sense(k,x+Math.cos(a)*sd,y+Math.sin(a)*sd),l=sense(k,x+Math.cos(a-SA)*sd,y+Math.sin(a-SA)*sd),r=sense(k,x+Math.cos(a+SA)*sd,y+Math.sin(a+SA)*sd);
+  if(f>l&&f>r){}else if(f<l&&f<r)a+=(Math.random()<.5?-1:1)*TA;else if(l>r)a-=TA*Math.random();else if(r>l)a+=TA*Math.random();
+  x+=Math.cos(a);y+=Math.sin(a);
+  if(x<0)x+=W;else if(x>=W)x-=W;if(y<0)y+=H;else if(y>=H)y-=H;
+  ax[i]=x;ay[i]=y;aa[i]=a;T[k*N+(y|0)*W+(x|0)]+=5;
+ }
+ const d=P.decay/9;
+ for(let k=0;k<K;k++){const o=k*N;
+  for(let y=0;y<H;y++){const ym=o+(y?y-1:H-1)*W,y0=o+y*W,yp=o+(y<H-1?y+1:0)*W;
+   for(let x=0;x<W;x++){const xm=x?x-1:W-1,xp=x<W-1?x+1:0;
+    const v=(T[ym+xm]+T[ym+x]+T[ym+xp]+T[y0+xm]+T[y0+x]+T[y0+xp]+T[yp+xm]+T[yp+x]+T[yp+xp])*d;T2[y0+x]=v>CAP?CAP:v}}}
+ const t=T;T=T2;T2=t;
+}
+let frame=0;
+function draw(){
+ const own=[0,0,0];
+ for(let j=0;j<N;j++){let r=18,g=14,b=6,best=0,bk=-1;
+  for(let k=0;k<K;k++){const v=T[k*N+j];if(v>0){const s=Math.min(1,Math.sqrt(v)*0.2),c=SP[k].c;r+=c[0]*s;g+=c[1]*s;b+=c[2]*s;if(v>best){best=v;bk=k}}}
+  const p=j*4;px[p]=r>255?255:r;px[p+1]=g>255?255:g;px[p+2]=b>255?255:b;px[p+3]=255;
+  if(best>2)own[bk]++}
+ ctx.putImageData(img,0,0);
+ if(frame++%20===0){const tot=own[0]+own[1]+own[2]||1;
+  [...$('bar').children].forEach((e,k)=>e.style.width=own[k]/tot*100+'%');
+  [...$('legend').querySelectorAll('b')].forEach((e,k)=>e.textContent=Math.round(own[k]/tot*100)+'%')}
+}
+let paused=false;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(){if(!paused&&(!reduce||frame%3===0))step();draw();requestAnimationFrame(loop)}
+loop();
+$('pause').addEventListener('click',e=>{paused=!paused;e.target.textContent=paused?'Resume':'Pause';e.target.classList.toggle('on',paused)});
+$('reseed').addEventListener('click',seed);
+}
+</script>
+</body>
+</html>

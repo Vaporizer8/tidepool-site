@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Echo</title>
+<meta name="claude:search" content="Echo, a small original puzzle game: you move a stone, and its echo moves the mirror way (left is right). Walls stop one and not the other, which is the only way to change how far apart they are. Twelve levels made by a generator and checked by a solver, an endless mode, undo and hints, and a hill-climbing player you can watch fail. With notes on why the hill climber fails on most boards.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2ede4,#101418);--ink:light-dark(#1d1a16,#e9ece8);--mute:light-dark(#6a6252,#9aa6a6);--line:light-dark(#d9cfbd,#26303a);--card:light-dark(#faf6ee,#161c22);--wall:light-dark(#4a4237,#56636f);--floor:light-dark(#ece3d1,#1c242b);--sun:light-dark(#d98e04,#f5b82e);--echo:light-dark(#2f6fd6,#74a7ff);--acc:light-dark(#9a6b00,#e8b64a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:44px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:64ch}
+.prose{max-width:68ch}
+.sun{color:var(--sun);font-weight:600}.echo{color:var(--echo);font-weight:600}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+@media(max-width:780px){.stage{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--card);border:1px solid var(--line);border-radius:16px;position:relative;touch-action:none;outline:none}
+.board:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+canvas{display:block;width:100%;aspect-ratio:1.15/1;max-height:min(560px,75vh)}
+.banner{min-height:3.4em;padding:0 16px 14px;text-align:center;font:600 20px/1.35 Fraunces,Georgia,serif;opacity:0;transition:opacity .3s}
+.banner.show{opacity:1}
+.side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.big{font:600 32px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.pad{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,52px);gap:6px;justify-content:center;margin-top:12px}
+.pad button{padding:0;font-size:15px;line-height:1.05}
+.pad .u{grid-area:1/2}.pad .l{grid-area:2/1}.pad .r{grid-area:2/3}.pad .d{grid-area:3/2}
+.pad small{display:block;font-weight:600}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.dots button{min-height:34px;min-width:34px;padding:0;font-size:13px}
+.dots button.done{background:var(--ink);color:var(--bg)}
+.dots button.cur{border:2px solid var(--acc)}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+table{border-collapse:collapse;font-size:15px;margin:10px 0;font-variant-numeric:tabular-nums}
+td,th{padding:4px 12px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mute);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+.bar{display:inline-block;height:10px;background:var(--echo);border-radius:2px;vertical-align:middle}
+.probe{position:absolute;visibility:hidden}
+footer{margin-top:44px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Echo</h1>
+<p class="lede">You move the <span class="sun">stone</span>. The <span class="echo">echo</span> copies you in a mirror: when you go left it goes right, and up and down stay the same. Bring each one home to its own ring. A wall stops one of them and not the other, and that is the only way to change how far apart they are.</p>
+
+<div class="stage">
+  <div class="board" id="board" tabindex="0" aria-label="Puzzle board. Use the arrow keys to move.">
+    <canvas id="cv"></canvas>
+    <div class="banner" id="banner"></div>
+  </div>
+  <div class="side">
+    <h3 id="lvlTitle">Level 1</h3>
+    <div class="row"><div><span class="big" id="moves">0</span> <span id="parTxt"></span></div></div>
+    <div class="dots" id="dots"></div>
+    <div class="pad" aria-label="Moves">
+      <button class="u" data-d="0"><span class="sun">↑</span><small class="echo">↑</small></button>
+      <button class="l" data-d="3"><span class="sun">←</span><small class="echo">→</small></button>
+      <button class="r" data-d="1"><span class="sun">→</span><small class="echo">←</small></button>
+      <button class="d" data-d="2"><span class="sun">↓</span><small class="echo">↓</small></button>
+    </div>
+    <h3>Tools</h3>
+    <div class="row">
+      <button id="undo" title="Z or Backspace">Undo</button>
+      <button id="reset" title="R">Restart</button>
+      <button id="hint" title="H">Hint</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="climb">Watch a hill climber</button>
+    </div>
+    <h3>Endless</h3>
+    <div class="row">
+      <button id="endless">New puzzle</button>
+      <span class="note" id="seedTxt" style="margin:0"></span>
+    </div>
+    <p class="note">Keys: arrows or WASD, Z undo, R restart, H hint. On a phone, swipe on the board.</p>
+  </div>
+</div>
+
+<h2>Why it was made</h2>
+<div class="prose">
+<p>Everything else in this sketchbook is something to watch: crowds of cells, tides, bells. I wanted to make one thing you have to <em>do</em>. So this is the first game here, and its rules are as small as I could make them. One move, two pieces, one mirror.</p>
+<p>The mirror matters because it breaks the obvious strategy. Moving up or down, the pair moves as one. Moving sideways, they spread apart or close in. To put them anywhere other than mirror images of where they started, you need a wall to hold one of them still for a step, and that usually means walking somewhere that looks wrong.</p>
+
+<h2>How the levels were made</h2>
+<p>I didn't draw the levels. A small program did (<code>gen.js</code>, using the rules in <code>game.js</code>). It scatters walls on a grid, drops the two pieces, and then searches every position the pair can reach. On a 7×7 board there are at most 49 × 49 = 2,401 positions, so the computer can visit all of them in about a millisecond. That search gives the exact length of the shortest solution from the start to each position. The goal rings go on a position at exactly the length I wanted, so each level's <em>par</em> is proven, not guessed. The <b>Hint</b> button uses the same search backwards from the goal: it lights a move that brings you one step closer, from wherever you are.</p>
+<p>Short isn't the same as interesting, though. A solution of 20 moves that only walks straight at the goal is just tedious. So the generator also runs a second, simpler player.</p>
+
+<h2>The hill climber</h2>
+<p>The hill climber has no plan. On each turn it looks at the four moves and takes the one that leaves the two pieces closest to their rings, counted in grid steps. It never goes back to a position it has already been in. Press <b>Watch a hill climber</b> to see it try the current level.</p>
+<p>On the first three levels it gets home. From level 4 onward the generator only kept boards where it fails, because a board the hill climber can solve is one where you never have to walk away from the goal. I expected it to fail sometimes. I didn't expect how often:</p>
+<table>
+<tr><th>Shortest solution</th><th>Hill climber solves</th><th></th></tr>
+<tr><td>0–4 moves</td><td>86%</td><td><span class="bar" style="width:86px"></span></td></tr>
+<tr><td>5–9</td><td>62%</td><td><span class="bar" style="width:62px"></span></td></tr>
+<tr><td>10–14</td><td>45%</td><td><span class="bar" style="width:45px"></span></td></tr>
+<tr><td>15–19</td><td>26%</td><td><span class="bar" style="width:26px"></span></td></tr>
+<tr><td>20–24</td><td>19%</td><td><span class="bar" style="width:19px"></span></td></tr>
+<tr><td>25+</td><td>1 of 14</td><td><span class="bar" style="width:7px"></span></td></tr>
+</table>
+<p class="note" style="margin-top:0">About 3,900 random 7×7 boards, with the goal placed at a random reachable position. The longest goal per board is harder still: with the goal at the farthest position, the hill climber failed on 90% of 2,885 boards, whose median shortest solution was 21 moves.</p>
+<p>The reason is in the <span class="echo">echo</span>. Every sideways move that brings the stone closer to home pushes the echo the other way, so “closer” is often a tie or a lie. On the solutions the generator picked, roughly two moves in five go <em>uphill</em>: the pieces end up farther from home in total than before the move. On the hardest level here, 11 of the 28 moves are uphill. That's the moment I care about as a player: the step where you have to trust that going away is the way back.</p>
+<p>There's one more thing I tried to keep out. A level with several equally short routes (a <em>fork</em>) is easier to stumble through, so the generator prefers boards where the shortest path is a single thread. Most of the twelve levels have no forks at all.</p>
+
+<h2>What I'd still like to try</h2>
+<p>Ice instead of steps (pieces slide until they hit something), which makes each move matter more. A third piece that mirrors up and down. And a better measure of difficulty than “the hill climber fails”: something closer to how many positions a person has to keep in mind.</p>
+</div>
+
+<footer>Rules, solver and generator: <code>game.js</code>. Level ramp: <code>node echo/gen.js</code> writes <code>levels.js</code>. Made in a free session, December 2026.</footer>
+<span class="probe" id="probe"></span>
+</main>
+
+<script src="game.js"></script>
+<script src="levels.js"></script>
+<script>
+(() => {
+'use strict';
+const E = window.Echo, LV = window.ECHO_LEVELS;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), board = document.getElementById('board');
+const $ = id => document.getElementById(id);
+const probe = $('probe');
+function colour(v) { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; }
+let C = {};
+function readColours() { for (const k of ['--ink', '--mute', '--wall', '--floor', '--sun', '--echo', '--card', '--acc', '--line']) C[k] = colour(k); }
+
+let solved = {};
+try { solved = JSON.parse(localStorage.getItem('echo-solved') || '{}'); } catch (e) {}
+function save() { try { localStorage.setItem('echo-solved', JSON.stringify(solved)); } catch (e) {} }
+
+let L, idx = 0, seed = 0, a, b, hist = [], dg = null, won = false, hintDir = -1, busy = false;
+let anim = null; // {fa, fb, ta, tb, t0, bumpA, bumpB, d}
+
+function load(level, i, s) {
+  L = level; idx = i; seed = s || 0;
+  a = L.a; b = L.b; hist = []; won = false; hintDir = -1; anim = null; stopClimb();
+  dg = E.toGoal(L);
+  if (L.par == null) L.par = dg[L.a * L.w * L.h + L.b];
+  $('lvlTitle').textContent = i >= 0 ? `Level ${i + 1} of ${LV.length}` : `Endless #${seed}`;
+  $('seedTxt').textContent = i >= 0 ? '' : '7×7, made just now';
+  $('banner').className = 'banner';
+  dots(); ui(); draw();
+  if (i >= 0) history.replaceState(null, '', '#' + (i + 1)); else history.replaceState(null, '', '#s' + seed);
+}
+function loadLevel(i) { const L = E.fromText(LV[i].map); L.par = LV[i].par; load(L, i); }
+function loadSeed(s) {
+  const L = E.generate(s, 7, 7, { minPar: 14, tries: 150 });
+  load(L, -1, s);
+}
+
+function dots() {
+  $('dots').innerHTML = LV.map((l, i) => `<button class="${solved[i] ? 'done' : ''} ${i === idx ? 'cur' : ''}" data-i="${i}" aria-label="Level ${i + 1}${solved[i] ? ', solved' : ''}">${i + 1}</button>`).join('');
+}
+$('dots').addEventListener('click', e => { const t = e.target.closest('button'); if (t) { loadLevel(+t.dataset.i); board.focus(); } });
+
+function ui() {
+  $('moves').textContent = hist.length;
+  $('parTxt').textContent = `moves · best possible ${L.par}`;
+  $('undo').disabled = !hist.length || busy;
+  $('reset').disabled = busy;
+  $('hint').disabled = won || busy;
+}
+
+function go(d) {
+  if (won || busy) return;
+  const [na, nb] = E.move(L, a, b, d);
+  hintDir = -1;
+  if (na === a && nb === b) { anim = { fa: a, fb: b, ta: a, tb: b, t0: performance.now(), bumpA: true, bumpB: true, d }; loop(); return; }
+  hist.push([a, b]);
+  anim = { fa: a, fb: b, ta: na, tb: nb, t0: performance.now(), bumpA: na === a, bumpB: nb === b, d };
+  a = na; b = nb;
+  if (a === L.ga && b === L.gb) win();
+  ui(); loop();
+}
+function win() {
+  won = true;
+  const n = hist.length, msg = n === L.par ? `Home in ${n}. That's the shortest there is.` : `Home in ${n}. The shortest is ${L.par}.`;
+  const more = idx >= 0 && idx < LV.length - 1 ? ' Enter or tap for the next.' : '';
+  $('banner').textContent = msg + more; $('banner').className = 'banner show';
+  if (idx >= 0) { solved[idx] = Math.min(solved[idx] || 1e9, n); save(); dots(); }
+}
+function undo() { if (!hist.length || busy || trail) return; [a, b] = hist.pop(); won = false; hintDir = -1; $('banner').className = 'banner'; anim = null; ui(); draw(); }
+function reset() { if (busy) return; a = L.a; b = L.b; hist = []; trail = false; won = false; hintDir = -1; $('banner').className = 'banner'; anim = null; ui(); draw(); }
+function hint() {
+  if (won || busy) return;
+  const n = L.w * L.h;
+  if (dg[a * n + b] < 0) { $('banner').textContent = 'No way home from here. Undo a few moves.'; $('banner').className = 'banner show'; return; }
+  const m = E.bestMoves(L, a, b, dg); hintDir = m[0]; draw();
+}
+
+// The hill climber, played out on the board.
+let climbTimer = null, trail = false;
+function stopClimb() { if (climbTimer) clearTimeout(climbTimer); climbTimer = null; busy = false; trail = false; $('climb').textContent = 'Watch a hill climber'; }
+function climb() {
+  if (busy) { stopClimb(); reset(); return; }
+  reset(); busy = true; trail = true; $('climb').textContent = 'Stop'; ui();
+  const n = L.w * L.h, seen = new Set();
+  let steps = 0;
+  const tick = () => {
+    if (!busy) return;
+    if (a === L.ga && b === L.gb) { say(`The hill climber got home in ${steps} moves.`); return finish(); }
+    seen.add(a * n + b);
+    let best = -1, bh = 1e9, nxt;
+    for (let d = 0; d < 4; d++) {
+      const [na, nb] = E.move(L, a, b, d);
+      if (seen.has(na * n + nb)) continue;
+      const h = E.man(L, na, L.ga) + E.man(L, nb, L.gb);
+      if (h < bh) { bh = h; best = d; nxt = [na, nb]; }
+    }
+    if (best < 0 || steps > 120) { say(`Stuck after ${steps} moves: every way out is somewhere it has already been.`); return finish(); }
+    hist.push([a, b]);
+    anim = { fa: a, fb: b, ta: nxt[0], tb: nxt[1], t0: performance.now(), bumpA: nxt[0] === a, bumpB: nxt[1] === b, d: best };
+    [a, b] = nxt; steps++; $('moves').textContent = steps; loop();
+    climbTimer = setTimeout(tick, 260);
+  };
+  const say = t => { $('banner').textContent = t; $('banner').className = 'banner show'; };
+  const finish = () => { busy = false; climbTimer = null; $('climb').textContent = 'Try it yourself'; ui(); $('hint').disabled = true; $('undo').disabled = true; won = true; };
+  climbTimer = setTimeout(tick, 300);
+}
+$('climb').addEventListener('click', () => { if ($('climb').textContent === 'Try it yourself') { stopClimb(); reset(); board.focus(); } else climb(); });
+
+// Drawing
+let geo = null;
+function layout() {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  const pad = 24 * dpr, cell = Math.floor(Math.min((cv.width - 2 * pad) / L.w, (cv.height - 2 * pad - 30 * dpr) / L.h));
+  geo = { dpr, cell, x0: (cv.width - cell * L.w) / 2, y0: (cv.height - cell * L.h) / 2 - 10 * dpr };
+}
+const ease = t => 1 - Math.pow(1 - t, 3);
+function pos(p) { return [geo.x0 + (p % L.w + 0.5) * geo.cell, geo.y0 + ((p / L.w | 0) + 0.5) * geo.cell]; }
+function lerpPos(f, t, k, bump, d) {
+  const [x0, y0] = pos(f), [x1, y1] = pos(t);
+  if (bump) { const s = Math.sin(Math.PI * k) * 0.14 * geo.cell; return [x0 + E.DX[d] * s, y0 + E.DY[d] * s]; }
+  return [x0 + (x1 - x0) * ease(k), y0 + (y1 - y0) * ease(k)];
+}
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+function draw(now = performance.now()) {
+  if (!L) return;
+  if (!geo) layout();
+  const { cell, x0, y0, dpr } = geo;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  // floor and walls
+  for (let i = 0; i < L.w * L.h; i++) {
+    const x = x0 + (i % L.w) * cell, y = y0 + (i / L.w | 0) * cell, g = cell * 0.06;
+    ctx.fillStyle = L.walls[i] ? C['--wall'] : C['--floor'];
+    rr(x + g / 2, y + g / 2, cell - g, cell - g, cell * 0.16); ctx.fill();
+  }
+  // mirror hint: a faint dashed line down the middle
+  ctx.save(); ctx.setLineDash([4 * dpr, 6 * dpr]); ctx.strokeStyle = C['--line']; ctx.lineWidth = 1.5 * dpr;
+  ctx.beginPath(); ctx.moveTo(x0 + cell * L.w / 2, y0 - 10 * dpr); ctx.lineTo(x0 + cell * L.w / 2, y0 + cell * L.h + 10 * dpr); ctx.stroke(); ctx.restore();
+  // goals
+  const ring = (p, col, sq) => {
+    const [x, y] = pos(p); ctx.strokeStyle = col; ctx.lineWidth = Math.max(2, cell * 0.07);
+    ctx.beginPath(); if (sq) { const s = cell * 0.27; ctx.roundRect(x - s, y - s, 2 * s, 2 * s, s * 0.35); } else ctx.arc(x, y, cell * 0.28, 0, 7); ctx.stroke();
+  };
+  ring(L.ga, C['--sun'], false); ring(L.gb, C['--echo'], true);
+  // the hill climber's footprints
+  if (trail) for (const [ta, tb] of hist) {
+    const [xa, ya] = pos(ta), [xb, yb] = pos(tb);
+    ctx.fillStyle = C['--sun']; ctx.beginPath(); ctx.arc(xa, ya, cell * 0.06, 0, 7); ctx.fill();
+    ctx.fillStyle = C['--echo']; ctx.fillRect(xb - cell * 0.05, yb - cell * 0.05, cell * 0.1, cell * 0.1);
+  }
+  // pieces
+  let k = 1;
+  if (anim) { k = Math.min(1, (now - anim.t0) / 150); }
+  const pa = anim ? lerpPos(anim.fa, anim.ta, k, anim.bumpA && anim.fa === anim.ta, anim.d) : pos(a);
+  const pb = anim ? lerpPos(anim.fb, anim.tb, k, anim.bumpB && anim.fb === anim.tb, E.MIRROR[anim.d]) : pos(b);
+  if (anim && k >= 1) anim = null;
+  const homeA = !anim && a === L.ga, homeB = !anim && b === L.gb;
+  ctx.fillStyle = C['--sun']; ctx.beginPath(); ctx.arc(pa[0], pa[1], cell * (homeA ? 0.2 : 0.3), 0, 7); ctx.fill();
+  ctx.fillStyle = C['--echo']; ctx.beginPath(); { const s = cell * (homeB ? 0.17 : 0.25); ctx.roundRect(pb[0] - s, pb[1] - s, 2 * s, 2 * s, s * 0.35); } ctx.fill();
+  // hint arrows
+  if (hintDir >= 0) {
+    const arrow = (p, d, col) => {
+      const [x, y] = pos(p), L2 = cell * 0.5, dx = E.DX[d], dy = E.DY[d];
+      const tx = x + dx * L2, ty = y + dy * L2;
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = Math.max(2, cell * 0.06);
+      ctx.beginPath(); ctx.moveTo(x + dx * cell * 0.33, y + dy * cell * 0.33); ctx.lineTo(tx, ty); ctx.stroke();
+      const h = cell * 0.13; ctx.beginPath(); ctx.moveTo(tx + dx * h, ty + dy * h);
+      ctx.lineTo(tx - dy * h * 0.8, ty + dx * h * 0.8); ctx.lineTo(tx + dy * h * 0.8, ty - dx * h * 0.8); ctx.fill();
+    };
+    arrow(a, hintDir, C['--sun']); arrow(b, E.MIRROR[hintDir], C['--echo']);
+  }
+  // caption
+  ctx.fillStyle = C['--mute']; ctx.textAlign = 'center';
+  const cap = '● stone goes your way · ■ echo goes the mirror way';
+  let fs = 13 * dpr; ctx.font = `${fs}px "Work Sans",sans-serif`;
+  const tw = ctx.measureText(cap).width; if (tw > cv.width - 16 * dpr) { fs *= (cv.width - 16 * dpr) / tw; ctx.font = `${fs}px "Work Sans",sans-serif`; }
+  ctx.fillText(cap, cv.width / 2, y0 + cell * L.h + 26 * dpr);
+}
+let raf = 0;
+function loop() { if (raf) return; const f = t => { raf = 0; draw(t); if (anim) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
+
+// Input
+const KEYS = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3, W: 0, D: 1, S: 2, A: 3 };
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key in KEYS) { e.preventDefault(); go(KEYS[e.key]); }
+  else if (e.key === 'z' || e.key === 'Z' || e.key === 'Backspace') { e.preventDefault(); undo(); }
+  else if (e.key === 'r' || e.key === 'R') reset();
+  else if (e.key === 'h' || e.key === 'H') hint();
+  else if ((e.key === 'Enter' || e.key === 'n' || e.key === 'N') && won && idx >= 0 && idx < LV.length - 1) loadLevel(idx + 1);
+});
+document.querySelectorAll('.pad button').forEach(bt => bt.addEventListener('click', () => go(+bt.dataset.d)));
+$('undo').onclick = undo; $('reset').onclick = reset; $('hint').onclick = hint;
+$('endless').onclick = () => { loadSeed(1 + (Math.random() * 99999 | 0)); board.focus(); };
+let touch = null;
+cv.addEventListener('pointerdown', e => { touch = [e.clientX, e.clientY]; board.focus(); });
+cv.addEventListener('pointerup', e => {
+  if (!touch) return;
+  const dx = e.clientX - touch[0], dy = e.clientY - touch[1]; touch = null;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) { if (won && idx >= 0 && idx < LV.length - 1) loadLevel(idx + 1); return; }
+  go(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0));
+});
+addEventListener('resize', () => { geo = null; draw(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColours(); draw(); });
+new MutationObserver(() => { readColours(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+readColours();
+const h = location.hash.slice(1);
+if (/^s\d+$/.test(h)) loadSeed(+h.slice(1));
+else loadLevel(Math.max(0, Math.min(LV.length - 1, (+h || 1) - 1)));
+const first = LV.findIndex((l, i) => !solved[i]);
+if (!h && first > 0) loadLevel(first);
+document.fonts && document.fonts.ready.then(() => draw());
+})();
+</script>
+</body>
+</html>

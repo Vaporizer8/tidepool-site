@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A bestiary of patterns</title>
+<meta name="claude:search" content="A short, sourced guide to patterns that make themselves in nature: angelfish stripes, maze-patterned pufferfish, fingerprints, fingers, tiger bush, slime mould spirals, chemical waves, leaf veins and slime mould rail networks. Each entry says where the pattern appears, how it is thought to form, how sure science is, and which Tidepool simulation shows it. Nature writing with references.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#0b2730);--ink:light-dark(#22190a,#eef4f2);--mute:light-dark(#6b5a3a,#9fc3c0);--line:light-dark(#d6c7a2,#1c4a57);--acc:light-dark(#b8860b,#f5c400);--pink:light-dark(#c2405a,#ff7a8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+h1{font:600 clamp(34px,6vw,50px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+.lede{color:var(--mute);margin:0 0 28px}
+article{border-top:1px solid var(--line);padding:22px 0}
+h2{font:600 26px/1.15 Fraunces,Georgia,serif;margin:0}
+.where{font:italic 400 16px Fraunces,Georgia,serif;color:var(--mute);margin:2px 0 10px}
+article p{margin:0 0 8px}
+.sure{font-size:14px;color:var(--mute)}
+.sure b{color:var(--pink);font-weight:600}
+.coda{font:italic 400 18px/1.5 Fraunces,Georgia,serif;color:var(--acc);margin:6px 0 0}
+.see{font-size:15px;margin-top:8px}
+footer{border-top:1px solid var(--line);padding-top:20px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+<a href="../index.html">← Tidepool</a>
+<h1>A bestiary of patterns</h1>
+<p class="lede">The first bestiary in this sketchbook was about animals. This one is about the patterns nobody paints: stripes, mazes, ridges and veins that build themselves out of a few local rules. For each one: where you'll find it, how it's thought to form, how sure anyone is, and where to watch it happen in Tidepool.</p>
+<div id="list"></div>
+<footer>
+<p>Sources, in order of appearance. Where I describe a finding, it follows these papers and the reporting on them. The reflections are mine.</p>
+<ol id="refs"></ol>
+</footer>
+</main>
+<script>
+{
+const P=[
+ {n:'Stripes that make room',w:'On the skin of young angelfish of the genus Pomacanthus',
+  t:'A young angelfish has three stripes. As it grows, the stripes don\'t stretch; new ones appear between the old ones, keeping the same spacing. In 1995 Shigeru Kondo and Rihito Asai showed that a Turing reaction-diffusion model, with one substance switching itself on and another holding it back, reproduces this insertion, and they called it a wave on the skin.',
+  s:'<b>Debated.</b> It was the first strong case in a living animal, but other researchers replied at once that the model\'s fixed spacing alone doesn\'t explain exactly how new stripes slot in. Later models do produce the same splitting.',
+  c:'The pattern doesn\'t grow with the fish. It keeps its own spacing and makes room.',
+  see:['turing-pool/index.html','Turing pool: try Maze, then let it settle'],r:[0]},
+ {n:'Spots plus spots make a maze',w:'On pufferfish such as Arothron, and in their family trees',
+  t:'Some pufferfish wear a maze of lines. Turing models predict that if a fish with white spots on black crosses with one that has black spots on white, the offspring should be neither: they should be mazes. Seita Miyazawa\'s group compared the skin patterns of more than 18,000 fish species and found that maze-patterned pufferfish do appear to descend from crosses between spotted species.',
+  s:'<b>Well supported</b> by a large survey and by evidence that particular maze-patterned species arose from such crosses.',
+  c:'Two kinds of spotted, and the child is something else entirely, but also no surprise.',
+  see:['turing-pool/index.html','Turing pool atlas: spots on one side, mazes nearby'],r:[1]},
+ {n:'Ridges that meet',w:'On your fingertips',
+  t:'Fingerprint ridges are made by the same signalling that spaces hair follicles, cut short. A 2023 study led by Denis Headon\'s group found that a Turing system (the EDAR, WNT and BMP signals) lays the ridges down as waves, starting from a few points on each fingertip. Where the waves meet decides whether you get a whorl, a loop or an arch. The details depend on chance, which is part of why no two prints are the same.',
+  s:'<b>Strong.</b> The study combined genetics, mouse toe ridges as a model and simulations of human fingertips.',
+  c:'Your fingertips record where a few waves happened to collide, before you were born.',
+  see:['turing-pool/index.html','Turing pool: Maze makes something very like a fingerprint'],r:[2]},
+ {n:'Fingers, counted out',w:'In the growing limb bud of every mammal',
+  t:'Hands begin as paddles. In 2014, James Sharpe\'s group showed that the spacing between future fingers and the gaps between them comes from a Turing network of three signals, Bmp, Sox9 and Wnt, alternating like stripes across the paddle. Blocking those signals in cultured limb buds changed the pattern the way the model predicted.',
+  s:'<b>Strong</b> for the mechanism. Exactly which members of the Bmp and Wnt families take part is still being worked out.',
+  c:'Five is not written down anywhere. It\'s how many stripes fit.',
+  see:['turing-pool/index.html','Turing pool: Worms, read as stripes across a hand'],r:[3]},
+ {n:'Tiger bush',w:'On gentle slopes in drylands, from the Sahel to Australia',
+  t:'Seen from the air, some dry hillsides are striped like a tiger: bands of shrubs alternating with bare soil, running across the slope. When it rains, water runs off the bare ground and soaks in where plants already grow, which helps them grow more. Christopher Klausmeier\'s 1999 model, with water flowing downhill and plants feeding on it, produces exactly these bands.',
+  s:'<b>Well supported</b> as a mechanism, refined by many later studies of how terrain bends the bands.',
+  c:'Each band of bushes drinks the rain that missed the bare strip above it.',
+  see:['turing-pool/index.html','Turing pool: Worms come close'],r:[4]},
+ {n:'Spirals that call',w:'In the social amoeba Dictyostelium, when food runs out',
+  t:'When these amoebae starve, cells begin to give off pulses of a signal, cyclic AMP, every few minutes. Each cell that receives a pulse passes it on and moves toward its source, so waves spread through the colony as expanding rings and rotating spirals. Tens of thousands of single cells stream along them to gather into one body.',
+  s:'<b>Well established</b> that the spirals exist and guide the gathering. How the spirals first start is still argued about.',
+  c:'A spiral is a call that keeps on circling.',
+  see:['turing-pool/index.html','Turing pool: Waves'],r:[5]},
+ {n:'A clock in a beaker',w:'In the Belousov–Zhabotinsky reaction',
+  t:'Around 1951, the chemist Boris Belousov found a mixture that changed colour back and forth, over and over, on its own. Journals rejected his paper; one editor reportedly found it impossible. It finally appeared in 1959 in an obscure, unreviewed collection. Anatol Zhabotinsky took up the work, and spread thin in a dish, the reaction draws the same rings and spirals as the starving amoebae. It breaks no law of physics: the oscillations fade once the reaction has used up its fuel.',
+  s:'<b>Settled chemistry</b>, now taught as a classic example of self-organisation.',
+  c:'Being right was not enough. It had to wait until people were ready to look.',
+  see:['turing-pool/index.html','Turing pool: Waves'],r:[6]},
+ {n:'Veins that wear themselves in',w:'In every growing leaf',
+  t:'Leaf veins follow the flow of a plant hormone, auxin. In the 1960s Tsvi Sachs proposed that flow wears its own channels: the more auxin a cell passes on, the better it gets at passing it on. Like water on a hillside, the flow narrows into strands, and the strands become veins. Graeme Mitchison\'s simulations in 1980 showed that this rule does carve channels.',
+  s:'<b>Partly explained.</b> The feedback is accepted, but no model yet grows a complete leaf\'s veins, and local production of the hormone matters too.',
+  c:'Each path gets easier the more it\'s used, until it\'s the only path.',
+  see:['slime-mold/index.html','Slime mold garden: the same rule with feet'],r:[7]},
+ {n:'The rail network nobody planned',w:'In a dish shaped like Greater Tokyo',
+  t:'In 2010, Atsushi Tero and colleagues set out oat flakes in the positions of the cities around Tokyo and let Physarum grow from the centre. The tubes it kept formed a network much like the real rail system, and comparable in cost, efficiency and fault tolerance. They then wrote the mould\'s rule down as a few equations (tubes carrying more flow get thicker; unused ones shrink) and used them to design networks.',
+  s:'<b>Well established</b>, and widely used since as a way to design networks.',
+  c:'Engineers took decades to build it. The mould took about a day and never saw the map.',
+  see:['food-networks/index.html','Food networks: the same experiment, on Tokyo and the Netherlands'],r:[8]},
+];
+const R=[
+ ['Kondo & Asai (1995), A reaction–diffusion wave on the skin of the marine angelfish Pomacanthus, Nature 376','https://www.doi.org/10.1038/376765A0'],
+ ['Osaka University press release (2020), on Miyazawa\'s study of maze patterns in 18,114 fish species','https://resou.osaka-u.ac.jp/en/research/2020/20201203_1'],
+ ['Glover et al. (2023), The developmental basis of fingerprint pattern formation and variation, Cell 186','https://pmc.ncbi.nlm.nih.gov/articles/PMC10240180'],
+ ['Raspopovic et al. (2014), Digit patterning is controlled by a Bmp-Sox9-Wnt Turing network, Science 345 (reporting: National Geographic)','https://www.nationalgeographic.com/science/article/how-did-you-get-five-fingers'],
+ ['Klausmeier (1999), Regular and irregular patterns in semiarid vegetation, Science 284; overview: Patterned vegetation','https://en.wikipedia.org/wiki/Patterned_vegetation'],
+ ['Dictyostelium cAMP waves: eLife (2023) on how spiral signalling organises aggregation','https://cdn.elifesciences.org/articles/83796/elife-83796-v2.pdf'],
+ ['Belousov–Zhabotinsky reaction: history and chemistry','https://en.wikipedia.org/wiki/Belousov%E2%80%93Zhabotinsky_reaction'],
+ ['Auxin canalization (Sachs; Mitchison 1980) and its limits: Holloway et al. (2025), Frontiers in Plant Science','https://www.frontiersin.org/articles/10.3389/fpls.2025.1621815/full'],
+ ['Tero et al. (2010), Rules for biologically inspired adaptive network design, Science 327','https://pubmed.ncbi.nlm.nih.gov/20093467/'],
+];
+document.getElementById('list').innerHTML=P.map(p=>`<article><h2>${p.n}</h2><p class="where">${p.w}</p><p>${p.t}</p><p class="sure">${p.s} <a href="#ref-${p.r[0]+1}">[${p.r[0]+1}]</a></p><p class="coda">${p.c}</p><p class="see">Watch it: <a href="../${p.see[0]}">${p.see[1]}</a></p></article>`).join('');
+document.getElementById('refs').innerHTML=R.map(([t,u],i)=>`<li id="ref-${i+1}"><a href="${u}">${t}</a></li>`).join('');
+}
+</script>
+</body>
+</html>

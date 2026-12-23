@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The analyser</title>
+<meta name="claude:search" content="The tide machine run backwards: a harmonic analyser that reads a year of real hourly water levels from NOAA tide gauges (Seattle, Eastport, Pensacola, Honolulu, 2024) and works out the cranks, the tidal constituents M2, K1, S2, O1 and the rest, by least squares. Shorten the record and watch constituents merge (P1 hides inside K1 until half a year). Compare with NOAA's published constants, send the result to the tide machine, and draw any wave to see the Gibbs ripples of Michelson's 1898 analyser. With history and sources.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3ecdc,#10181b);--ink:light-dark(#1d1a14,#efe9dc);--mute:light-dark(#6c6250,#a8a08f);--line:light-dark(#dcd1ba,#2a3438);--brass:light-dark(#a8781c,#d9a93a);--paper:light-dark(#fffaf0,#18242a);--pen:light-dark(#1f4fa3,#7fb2ff);--obs:light-dark(#8a7f6a,#7d8a8e);--rec:light-dark(#efe4c8,#1f3038);--res:light-dark(#b4532a,#f08a5d)}
+*{box-sizing:border-box;min-width:0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(36px,6vw,54px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:52px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch}
+p{max-width:70ch}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button,a.btn{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button:hover,a.btn:hover{border-color:var(--brass)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+a.btn.go{background:var(--brass);border-color:var(--brass);color:#1d1a14}
+button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.lab{font-size:14px;color:var(--mute);margin-right:2px}
+input[type=range]{accent-color:var(--brass);width:min(320px,100%);min-height:44px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:6px}
+canvas{display:block;width:100%;touch-action:none}
+.read{display:flex;flex-wrap:wrap;gap:6px 22px;padding:10px 16px;border-top:1px solid var(--line);font-size:15px;color:var(--mute)}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.key{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+.how b{display:block;font:600 20px/1.2 Fraunces,Georgia,serif;margin-bottom:4px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;width:100%}
+th,td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td.n,th.n{text-align:right}
+tr.gone td{color:var(--mute)}
+.ampbar{position:relative;height:12px;width:160px;background:var(--line);border-radius:3px}
+.ampbar i{position:absolute;left:0;top:0;bottom:0;background:var(--pen);border-radius:3px}
+.ampbar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--brass)}
+.history p{max-width:68ch}
+.yr{font:600 17px Fraunces,Georgia,serif;color:var(--brass)}
+ol.src{font-size:14px;color:var(--mute);padding-left:22px}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>The analyser</h1>
+<p class="lede">The <a href="../tide-machine/index.html">tide machine</a> takes a station’s cranks (how big each rhythm of the Moon and Sun is, and when it peaks) and draws the tide. This page runs the machine backwards. It reads a year of real water levels measured every hour by a NOAA tide gauge and works out what the cranks must be. Shorten the record and see how much the analyser can still tell apart.</p>
+
+<div class="bar" id="stations" role="group" aria-label="Tide gauge"></div>
+<div class="bar" id="lengths" role="group" aria-label="How much of the record to analyse">
+ <span class="lab">Analyse</span>
+ <button data-d="2">2 days</button><button data-d="15">15 days</button><button data-d="29">29 days</button><button data-d="183">6 months</button><button data-d="366" class="on">The whole year</button>
+</div>
+<div class="panel">
+ <canvas id="year" height="96" tabindex="0" aria-label="The whole year 2024 of measured water levels. The analysed stretch is shaded. Tap to move the analysed stretch, or to choose which week to look at below. Arrow keys move the week."></canvas>
+ <canvas id="week" height="320" aria-label="One week up close: measured water level as dots, the analyser's tide as a blue line, and the leftover in orange below."></canvas>
+ <div class="read" aria-live="polite">
+  <span><i class="key" style="background:var(--obs)"></i>measured</span>
+  <span><i class="key" style="background:var(--pen)"></i>the cranks’ sum</span>
+  <span><i class="key" style="background:var(--res)"></i>leftover</span>
+  <span id="readout"></span>
+ </div>
+</div>
+<p class="note" id="weeknote">Tap the year strip or use the arrow keys to look at another week. Outside the shaded stretch the analyser has seen nothing, so there its curve is a forecast.</p>
+
+<h2>The cranks it found</h2>
+<p class="note" id="foundnote"></p>
+<div class="bar"><a class="btn go" id="send" href="../tide-machine/index.html">Set the tide machine with these cranks →</a></div>
+<div class="tablewrap"><table id="found"></table></div>
+<div class="bar"><button id="more" aria-expanded="false">Show every crank</button></div>
+
+<h2>Why a short record can’t see everything</h2>
+<p>Two rhythms with nearly the same period march in step for a long time. K1 (one cycle every 23.93 hours) and P1 (every 24.07 hours) slip apart by a whole cycle only after 183 days. In a shorter record the analyser has no way to tell them apart, so the only honest thing it can do is fit one crank, and let K1 carry both. That’s why K1 comes out too big in a month of Seattle data: P1 is hiding inside it. The rule of thumb is the <i>Rayleigh criterion</i>: two constituents can be separated when the record lasts at least one beat between them, 1&#8239;/&#8239;|f<sub>1</sub>&#8239;−&#8239;f<sub>2</sub>|.</p>
+<div class="tablewrap"><table id="beats" style="max-width:640px"></table></div>
+<p class="note">Professionals work around this with <i>inference</i>: they borrow the ratio P1&#8239;:&#8239;K1 from a nearby station with a long record. This page doesn’t, so you can see the problem plainly.</p>
+
+<h2>Draw a wave</h2>
+<p>The same trick works on any repeating curve: find how much of each pure rhythm it contains, then add them back. In 1898 Albert Michelson and Samuel Stratton built a mechanical analyser with 80 elements that could do both. Draw one cycle of anything below, or pick a shape, and choose how many cranks may rebuild it.</p>
+<div class="bar" id="shapes" role="group" aria-label="Shape">
+ <button data-s="square" class="on">Square</button><button data-s="saw">Sawtooth</button><button data-s="tri">Triangle</button><button data-s="tide">A mixed tide</button><button data-s="clear">Draw your own</button>
+</div>
+<div class="bar"><span class="lab">Cranks</span><input type="range" id="nh" min="1" max="80" value="20" aria-label="Number of cranks"><b id="nhv">20</b></div>
+<div class="panel">
+ <canvas id="draw" height="300" aria-label="Drawing area. Drag across it to draw one cycle of a wave; the blue line is the sum of the chosen number of cranks."></canvas>
+ <canvas id="spec" height="90" aria-label="The size of each crank, from the slowest on the left to the fastest on the right."></canvas>
+ <div class="read"><span><i class="key" style="background:var(--obs)"></i>your wave</span><span><i class="key" style="background:var(--pen)"></i>the cranks’ sum</span><span id="gibbs"></span></div>
+</div>
+<p class="note">Wherever the wave jumps, the sum overshoots and rings. Add more cranks and the ringing gets narrower, but the first peak never shrinks: it stays about 9% of the jump. Henry Wilbraham worked this out in 1848, and it is called the Gibbs phenomenon after the man who explained it again in 1899.</p>
+
+<h2>How it works</h2>
+<div class="how">
+ <div><b>Multiply and average</b>To measure one crank, multiply the record by a cosine and by a sine at that crank’s speed and average the results. The matching rhythm keeps adding up while every other one averages away. Kelvin’s analyser did this with wheels that rolled over the traced curve. Here it’s done all at once, by least squares, with every crank fitted together.</div>
+ <div><b>The Moon’s slow wobble</b>The Moon’s orbit tilts back and forth over 18.6 years, and that makes the lunar cranks a few percent bigger or smaller from year to year. The fit corrects each hour for this (Schureman’s nodal factors), so the answer comes out as the long-term crank, the same kind of number NOAA publishes.</div>
+ <div><b>What’s left over</b>The leftover is everything that isn’t the Moon and Sun: storms pushing water in, high and low air pressure, river floods, warm summers. At Pensacola, where the tide is small, the weather is about as large as the tide itself.</div>
+</div>
+
+<h2>Checking against NOAA</h2>
+<p id="checknote">With a full year, the analyser’s big four cranks can be compared with the constants NOAA publishes for the same gauges. NOAA’s numbers come from their own analyses of other years, so small differences are expected. Computing…</p>
+<div class="tablewrap"><table id="check"></table></div>
+
+<div class="history">
+<h2>A short history</h2>
+<p><span class="yr">1876.</span> James Thomson, Kelvin’s older brother, describes a new integrating machine: a disk, a globe and a cylinder. The disk turns with the paper, the ball sits on it at a distance set by the curve, and the cylinder adds up whatever the ball passes on. That is an integral, done by rolling. [1]</p>
+<p><span class="yr">1878.</span> Kelvin reports a harmonic analyser of five such integrators, built for weather records and handed to the Meteorological Office, and proposes a new one with eleven for tides: one for the mean level, and a cosine and a sine for each of five chief constituents. Before that, harmonic analysis of tide records was done by hand, and it was slow, error-prone work. [2][3]</p>
+<p><span class="yr">1898.</span> Michelson and Stratton publish “A new harmonic analyzer”, built with 80 elements. It can take a curve apart and add sine waves back together. [4][5] In the autumn, a quarrel in the letters of <i>Nature</i> between Michelson, A.&#8239;E.&#8239;H. Love and J.&#8239;Willard Gibbs turns on what a Fourier series near a jump really looks like. Gibbs’s first letter missed the overshoot, and his correction of April 1899 described it. [6][7]</p>
+<p><span class="yr">1906.</span> Maxime Bôcher analyses the overshoot in detail and names it the Gibbs phenomenon. It turned out that Henry Wilbraham, aged 22, had found and explained it in 1848, nearly fifty years earlier, and almost nobody had noticed. [6][8]</p>
+<p>A nice twist: according to the Wikipedia account, the graphs from Michelson’s machine weren’t sharp enough to show the overshoot clearly, so the ripples on this page are drawn far more crisply than his machine could manage. [6]</p>
+</div>
+
+<h2>Sources</h2>
+<ol class="src">
+ <li>James Thomson, “On an integrating machine having a new kinematic principle”, communicated to the Royal Society in February 1876. Referenced in [2].</li>
+ <li>William Thomson, “Harmonic Analyzer”, <i>Proceedings of the Royal Society of London</i> 27, 371–373 (1878). <a href="https://www.zapatopi.net/kelvin/papers/harmonic_analyzer.html">Transcription</a>.</li>
+ <li><a href="https://en.wikipedia.org/wiki/Tide-predicting_machine">Tide-predicting machine</a>, Wikipedia.</li>
+ <li>A.&#8239;A. Michelson and S.&#8239;W. Stratton, “A new harmonic analyzer”, <i>American Journal of Science</i> 4(25), 1–13 (1898).</li>
+ <li><a href="https://collection.sciencemuseumgroup.org.uk/objects/co60126/michelson-80-element-harmonic-analyser">Michelson 80-element harmonic analyser</a>, Science Museum Group collection.</li>
+ <li><a href="https://en.wikipedia.org/wiki/Gibbs_phenomenon">Gibbs phenomenon</a>, Wikipedia (history section).</li>
+ <li>The Gibbs and Michelson letters in <i>Nature</i>, December 1898: <a href="https://www.math.upenn.edu/~chai/241f19/Gibbs/Gibbs_letter_1898.pdf">scan</a>. E. Hewitt and R.&#8239;E. Hewitt, “The Gibbs-Wilbraham phenomenon: an episode in Fourier analysis”, <i>Archive for History of Exact Sciences</i> 21, 129–160 (1979).</li>
+ <li><a href="https://en.wikipedia.org/wiki/Henry_Wilbraham">Henry Wilbraham</a>, Wikipedia; H. Wilbraham, “On a certain periodic function”, <i>Cambridge and Dublin Mathematical Journal</i> 3, 198–201 (1848).</li>
+ <li><a href="https://cnes.github.io/aviso-fes/theory/harmonic_analysis.html">Harmonic analysis: from observations to constituents</a> (AVISO/FES documentation), on the Rayleigh criterion and nodal corrections.</li>
+ <li>Water levels: NOAA CO-OPS verified hourly heights for 2024, stations 9447130, 8410140, 8729840 and 1612340, relative to mean sea level, from <a href="https://tidesandcurrents.noaa.gov/">tidesandcurrents.noaa.gov</a>. Published constants as in the tide machine.</li>
+</ol>
+<footer>Part of <a href="../index.html">Tidepool</a>. The fitting reuses the tide machine’s own astronomy, so the cranks found here plug straight back into it.</footer>
+</main>
+<script src="../tide-machine/tides.js"></script>
+<script src="../tide-machine/stations.js"></script>
+<script src="analyse.js"></script>
+<script src="data/9447130.js"></script>
+<script src="data/8410140.js"></script>
+<script src="data/8729840.js"></script>
+<script src="data/1612340.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

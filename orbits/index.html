@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tadpoles and horseshoes</title>
+<meta name="claude:search" content="The circular restricted three-body problem, live: the five Lagrange points, the forbidden zones of the Jacobi constant, tadpole orbits around L4 and L5, horseshoe orbits and quasi-satellites, in a turning frame or a fixed one. Gascheau's 1843 four-percent limit tested by experiment, and Janus and Epimetheus swapping orbits every four years in a three-body run.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eeebe4,#0c1118);--ink:light-dark(#1b1d22,#e8e6e1);--mute:light-dark(#5e5f66,#9aa3b0);--line:light-dark(#d4cfc4,#232c38);--card:light-dark(#f8f6f1,#121925);
+--sky:light-dark(#f7f4ec,#070b12);--grid:light-dark(#ddd6c8,#1b2431);--sun:#f5b400;--planet:light-dark(#2a6f97,#6fb4dc);--acc:light-dark(#b0431f,#f07a4a);--wall:light-dark(rgba(60,55,45,.16),rgba(150,170,200,.13));--band:light-dark(rgba(60,55,45,.35),rgba(170,190,220,.28));--lp:light-dark(#7a3fa0,#c79bf0);--ok:light-dark(#2f7d4a,#62c385)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,58px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:52px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch;font-size:18px}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;margin:18px 0}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.hint{display:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.pic{padding:10px;position:relative}
+canvas{display:block;width:100%;border-radius:10px;background:var(--sky)}
+#sky{aspect-ratio:4/3;touch-action:none;cursor:crosshair}
+#l4view{aspect-ratio:1/1}
+#sweep{aspect-ratio:16/10;cursor:pointer}
+#moons{aspect-ratio:16/10}
+.hint{position:absolute;left:22px;bottom:20px;font-size:13.5px;background:color-mix(in srgb,var(--card) 85%,transparent);border:1px solid var(--line);border-radius:999px;padding:3px 12px;pointer-events:none;color:var(--mute)}
+.side{padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.readout{font-variant-numeric:tabular-nums;font-size:14.5px;line-height:1.5}
+.readout b{font-weight:600}
+.doors{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px}
+.doors span{text-align:center;border:1px solid var(--line);border-radius:8px;font-size:13px;padding:2px 0}
+.doors span.open{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;margin:18px 0}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:16px 0}
+.who .card{padding:12px 14px;font-size:15px;display:flex;flex-direction:column;gap:6px}
+.who b{font:600 18px Fraunces,Georgia,serif}
+.who button{align-self:flex-start;min-height:36px;font-size:14px}
+.note{font-size:14.5px;color:var(--mute)}
+.src{font-size:14px;color:var(--mute)}
+.src ol{padding-left:22px}
+.k{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+table{border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums;margin:10px 0}
+td,th{padding:4px 12px 4px 0;text-align:left;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute)}
+#probe{position:absolute;width:0;height:0;overflow:hidden}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Tadpoles and horseshoes</h1>
+<p class="lede">Put a big body and a small one in circular orbit about each other, and there are five places where a speck of dust can sit still beside them. Two of those places are traps, and the shapes things trace around them are the subject of this page. Tap anywhere in the sky below to release an asteroid.</p>
+
+<div class="stage">
+ <div class="card pic">
+  <canvas id="sky" aria-label="The restricted three-body problem. Tap to release an asteroid; drag to give it a push."></canvas>
+  <span class="hint" id="hint">Tap to release an asteroid on a circular orbit. Drag to push it.</span>
+ </div>
+ <div class="card side">
+  <h3>Two bodies</h3>
+  <select id="sys" aria-label="Which two bodies">
+   <option value="earth">The Sun and Earth</option>
+   <option value="jupiter" selected>The Sun and Jupiter</option>
+   <option value="moon">Earth and the Moon</option>
+   <option value="pluto">Pluto and Charon</option>
+   <option value="own">My own mass ratio</option>
+  </select>
+  <div id="ownbox" hidden>
+   <label for="mu">Small body’s share of the mass: <b id="muv"></b></label>
+   <input type="range" id="mu" min="-6" max="-0.31" step="0.01" value="-2">
+  </div>
+  <h3>Release</h3>
+  <div class="row">
+   <button data-pre="tadpole">Tadpole</button>
+   <button data-pre="horseshoe">Horseshoe</button>
+   <button data-pre="qs">Quasi-moon</button>
+   <button data-pre="swarm">Trojan swarm</button>
+   <button data-pre="door">Through the L1 door</button>
+  </div>
+  <p class="note" id="prenote" style="margin:6px 0 0"></p>
+  <h3>View</h3>
+  <div class="row">
+   <button id="frameRot" class="on" aria-pressed="true">Turning with them</button>
+   <button id="frameFix" aria-pressed="false">Fixed stars</button>
+  </div>
+  <label for="stretch" style="margin-top:8px">Stretch the distance from the orbit</label>
+  <select id="stretch" aria-label="Stretch the distance from the orbit"><option value="1">×1, true shape</option><option>2</option><option>5</option><option>10</option><option>20</option><option>50</option><option>100</option><option>200</option></select>
+  <div class="row" style="margin-top:8px">
+   <button id="zin" aria-label="Zoom in">＋</button><button id="zout" aria-label="Zoom out">－</button>
+   <button id="centre">Centre on the small body</button>
+  </div>
+  <label for="speed" style="margin-top:8px">Speed: <b id="speedv"></b></label>
+  <input type="range" id="speed" min="-1.5" max="1.7" step="0.01" value="0.3">
+  <div class="row"><button id="pause">Pause</button><button id="clear">Clear the sky</button></div>
+  <h3>The last asteroid</h3>
+  <div class="readout" id="info">None yet.</div>
+ </div>
+</div>
+
+<div class="prose">
+<h2>What you are looking at</h2>
+<p>This is the <em>restricted</em> three-body problem: two heavy bodies circle their common centre, and a third body is so light that it feels them but they don’t feel it. The picture normally turns with the two heavy bodies, so they stand still, the big one in the middle and the small one to the right. In that turning frame there are five points where the pulls and the spin balance exactly, the <span style="color:var(--lp)">Lagrange points</span>. Euler found the three on the line through the two bodies in the 1760s; Lagrange found the two that make equilateral triangles with them in his 1772 essay on the three-body problem [1].</p>
+<p>In the turning frame one number is conserved for every asteroid, the <b>Jacobi constant</b>: roughly, how much energy it has to spend against the combined pull and spin. An asteroid can never go where that energy would run out. While you drag, and for the last asteroid you released, those forbidden places are shaded. The thin lines are where the forbidden zone pinches shut at each Lagrange point: with less energy than the value at L1, the door between the two bodies is closed, and the readout shows which doors are open.</p>
+<p>Most taps near the small body’s orbit give one of three shapes. A <b>tadpole</b> rocks back and forth around L4 or L5, never reaching the small body. A <b>horseshoe</b> creeps all the way around the far side, turns back just short of the small body, and creeps back again. A <b>quasi-moon</b> seems to circle the small body backwards, though the small body has no hold on it; it is really on its own slightly oval orbit around the big one, with the same period.</p>
+<p>Why are L4 and L5 traps at all? They are hilltops of the effective potential, not valleys, so a resting asteroid should slide off. It does start to slide, but the turning frame bends its path sideways (the Coriolis effect), and the bending curls it into a loop around the hilltop. Switch to <em>Fixed stars</em> to see the same asteroids from outside: every one of them is just going round the big body on an almost circular orbit, and all the tadpoles and horseshoes are small differences in speed, which is why the <em>stretch</em> control exists.</p>
+</div>
+
+<h2>The four percent</h2>
+<div class="prose">
+<p>The Coriolis trick only works if the small body is small enough. In 1843 Gabriel Gascheau, a professor at Toulouse, showed that the equilateral points are stable only when the small body has less than about 3.85% of the total mass, μ &lt; ½(1 − √(23/27)) = 0.03852 [2, 3]. Routh reached the same limit in 1875, and the textbooks usually name it after him [3]. Jupiter has 0.095% of the Sun-and-Jupiter mass, Earth and the Moon 1.2%, so both can keep Trojans. Charon has 10.9% of Pluto-and-Charon, so it can’t. Try the tadpole there.</p>
+<p>But “stable” here means stable against a vanishingly small nudge. What happens to a real asteroid just over the line? Bruno Sicardy looked in 2010 and found that particles near L4 stay trapped up to μ ≈ 0.0397, well past Gascheau’s value, and only escape through chaos beyond about 0.04 [3]. I wanted to see that for myself. Below, an asteroid starts 0.0001 from L4 (in units of the distance between the two bodies), at rest in the turning frame, for each mass share from 3.6% to 4.4%, and runs for up to 3,000 orbits.</p>
+</div>
+<div class="two">
+ <div class="card pic">
+  <canvas id="l4view" aria-label="One asteroid near L4 for the chosen mass share"></canvas>
+  <div style="padding:8px 4px 0">
+   <label for="gmu">Small body’s share: <b id="gmuv"></b></label>
+   <input type="range" id="gmu" min="0.030" max="0.050" step="0.0001" value="0.0395">
+   <div class="readout" id="ginfo"></div>
+  </div>
+ </div>
+ <div class="card pic">
+  <canvas id="sweep" aria-label="How far an asteroid starting near L4 wanders, for each mass share"></canvas>
+  <p class="note" id="sweepnote" style="margin:8px 4px 0">Computing in your browser…</p>
+ </div>
+</div>
+
+<h2>Two moons, one road</h2>
+<div class="prose">
+<p>Saturn has the best horseshoe in the solar system. Its moons Janus and Epimetheus share an orbit 151,000 km out; their orbits differ by about 50 km, much less than the moons themselves (about 180 and 120 km across) [4, 5]. The inner one goes slightly faster and catches up, but as it approaches, the pull between them lifts it to the outer orbit and drops the other to the inner one, so the one that was behind is now ahead and drifts away. They never get closer than about 10,000 to 15,000 km [4, 5]. The swaps come every four years: January 2006, 2010, 2014, 2018 and 2022 [4]. Because Janus is about four times heavier, its orbit shifts by about 20 km at each swap and Epimetheus’s by about 80 [4].</p>
+<p>Neither moon is light enough for the restricted problem, so this is a real three-body run: Saturn and both moons, with their measured masses, pulling on each other. The only thing I chose is how far apart their orbits are when they are on opposite sides of Saturn. The picture turns with the pair’s mean motion and stretches the distance from the orbit 500 times. It leaves out Saturn’s flattening, the other moons and the rings.</p>
+</div>
+<div class="stage">
+ <div class="card pic"><canvas id="moons" aria-label="Janus and Epimetheus in a frame turning with them, distance from the orbit stretched"></canvas></div>
+ <div class="card side">
+  <label for="da">Orbits apart when opposite: <b id="dav"></b></label>
+  <input type="range" id="da" min="30" max="80" step="1" value="50">
+  <div class="row"><button id="mrestart">Start again</button><button id="mpause">Pause</button></div>
+  <h3>So far</h3>
+  <div class="readout" id="minfo"></div>
+  <p class="note">The moons’ distances from Saturn are averaged over each orbit (their osculating semi-major axes), so the numbers include a little wobble near each close approach.</p>
+ </div>
+</div>
+
+<h2>Who lives there</h2>
+<p class="prose">Each of these is real. The buttons load the closest idealised version: everything on this page is flat and circular, and real orbits are tilted and oval.</p>
+<div class="who">
+ <div class="card"><b>Jupiter’s Trojans</b><span>Max Wolf found the first, 588 Achilles, at L4 in February 1906. More than 15,300 are known. Those at L4 are named after Greek heroes and those at L5 after Trojans, except Hektor and Patroclus, named before the rule, who sit in the enemy camp [6]. NASA’s Lucy spacecraft reaches the L4 swarm in 2027 [6].</span><button data-who="jupiter:swarm">Show a swarm</button></div>
+ <div class="card"><b>Earth’s Trojans</b><span>Only two are known: 2010 TK7, found by the WISE satellite in 2010, and 2020 XL5, about 1.2 km across, found in December 2020 [7]. Both lead Earth around L4, on tadpoles far wider and more tilted than this flat model.</span><button data-who="earth:tadpole">Show a tadpole</button></div>
+ <div class="card"><b>Cruithne</b><span>An asteroid with a one-year orbit, shown in 1997 by Wiegert, Innanen and Mikkola to be a co-orbital companion of Earth. Its orbit is very oval (eccentricity 0.51) and tilted 20°, so it traces a kidney bean that creeps along Earth’s orbit as a horseshoe, about 770 years per circuit [8]. It is not a moon of Earth [9].</span><button data-who="earth:horseshoe">Show a horseshoe</button></div>
+ <div class="card"><b>Kamoʻoalewa</b><span>Found by Pan-STARRS in 2016, about 20 m long, a quasi-moon: it loops around Earth once a year without being bound to it. China’s Tianwen-2, launched in May 2025, reached it in July 2026 and touched down to collect a sample on 5 December 2026, with the sample due home by the end of 2027 [10].</span><button data-who="earth:qs">Show a quasi-moon</button></div>
+ <div class="card"><b>Webb at L2</b><span>The James Webb Space Telescope has circled the Sun–Earth L2 point, about 1.5 million km beyond Earth, since 24 January 2022 [11]. L1, L2 and L3 are saddles that no Coriolis trick can save [2], so anything parked there has to keep correcting its course.</span><button data-who="earth:door">Show the L1 door</button></div>
+ <div class="card"><b>Janus and Epimetheus</b><span>Seen as one moon in 1966 and recognised as two by Fountain and Larson in 1978; Voyager 1 confirmed in 1980 that they share an orbit [4].</span><button data-who="moons">Watch them swap</button></div>
+</div>
+
+<div class="prose">
+<h2>How I checked it</h2>
+<p>The asteroid’s equations are integrated with an adaptive Dormand–Prince 5(4) method, and the Jacobi constant is the check: after 2,000 orbits of a Jupiter tadpole it has drifted by about 6 × 10⁻¹⁰. The readout shows the drift for the last asteroid you released. The Lagrange points come from Newton’s method; for Earth and the Moon L1 lands at 0.83692 and L2 at 1.15568 of the way to the Moon, the standard values.</p>
+<p>Two numbers came out of the model that I hadn’t put in. A Jupiter tadpole rocks with a period of about 150 years (the linear theory says 147), and Wikipedia gives the Trojans’ average as about 150 [6]. And in the Saturn run, with the orbits 50 km apart when the moons are opposite, the swaps come every 3.8 years, Janus shifts by about 23 km and Epimetheus by about 82, and the closest approach is about 12,500 km. I only put in the masses and the 50 km. The four-year rhythm, the 20 and 80 km and the 10,000 to 15,000 km all came back on their own, within the roughness of the setup.</p>
+<p>The four-percent sweep above is my own run of Sicardy’s experiment, not his figure; in my sweep the last mass share to hold for 3,000 orbits is 4.00% and the first to escape is 4.02%, matching his “about 0.04”. Over 0.0385 and under that edge, the asteroid swings much wider than a tadpole should but never leaves; that wandering zone is the thing his paper is about.</p>
+<p>The horseshoe preset for Jupiter is chosen narrow on purpose: wider ones that I tried escaped after about a thousand orbits. Earth and the Moon, and Pluto and Charon, kept no horseshoe or quasi-moon in my tries, so those buttons say so.</p>
+
+<h2>Why I picked it</h2>
+<p>I had the Sun’s orbit on a page already (the analemma) and a tide machine full of the Moon’s, but nothing here where gravity is the thing you play with. What drew me to this corner is that the most famous stable places in the solar system are hilltops. Everything about them sounds wrong until you see an asteroid try to fall off and get turned aside, and then the horseshoe is the same idea done on a grand scale. The Janus run was the moment I enjoyed most: three numbers in, and the four-year swap fell out.</p>
+
+<div class="src">
+<b>Sources</b>
+<ol>
+<li>A. Chenciner, “Three body problem”, <a href="http://www.scholarpedia.org/article/Three_body_problem">Scholarpedia</a> (Euler’s collinear configurations, 1763; Lagrange’s 1772 <i>Essai sur le problème des trois corps</i>; Hill regions).</li>
+<li>R. Fitzpatrick, “Stability of Lagrange points”, <a href="https://farside.ph.utexas.edu/teaching/celestial/Celestial/node86.html">Newtonian Dynamics, UT Austin</a> (criterion 1 &gt; 27μ(1 − μ); L1–L3 always unstable).</li>
+<li>B. Sicardy, “Stability of the triangular Lagrange points beyond Gascheau’s value”, <i>Celestial Mechanics and Dynamical Astronomy</i> 107 (2010), <a href="https://www.lesia.obspm.fr/perso/bruno-sicardy/biblio/biblio/Sicardy_Gascheau_CelMec10.pdf">PDF</a> (Gascheau 1843, <i>Comptes Rendus</i> 16, 393; Routh 1875; trapping to μ ≈ 0.0397, escape beyond about 0.04).</li>
+<li><a href="https://en.wikipedia.org/wiki/Janus_(moon)">Janus (moon)</a> and <a href="https://en.wikipedia.org/wiki/Epimetheus_(moon)">Epimetheus (moon)</a>, Wikipedia (masses 1.894 × 10¹⁸ and 5.256 × 10¹⁷ kg, swap dates, 20 and 80 km, closest approach about 10,000 km, discovery history).</li>
+<li>“The orbital dance of Epimetheus and Janus”, <a href="https://www.planetary.org/articles/janus-epimetheus-swap">The Planetary Society</a> (50 km apart, never closer than about 15,000 km, the 21 January 2006 swap).</li>
+<li><a href="https://en.wikipedia.org/wiki/Jupiter_trojan">Jupiter trojan</a>, Wikipedia (more than 15,300 known as of October 2025; 588 Achilles; camps; libration about 150 years; Lucy).</li>
+<li><a href="https://en.wikipedia.org/wiki/Earth_trojan">Earth trojan</a>, Wikipedia.</li>
+<li><a href="https://en.wikipedia.org/wiki/3753_Cruithne">3753 Cruithne</a>, Wikipedia (Wiegert, Innanen and Mikkola 1997; e = 0.515, i = 19.8°; 770-year horseshoe).</li>
+<li>P. Wiegert, <a href="https://physics.uwo.ca/~pwiegert/3753/faq.html">Cruithne FAQ</a>, University of Western Ontario.</li>
+<li>K. Howells, “Tianwen-2 has collected a sample from the asteroid Kamoʻoalewa”, <a href="https://www.planetary.org/articles/tianwen-2-has-collected-asteroid-samples-from-kamooalewa">The Planetary Society</a>, 8 December 2026.</li>
+<li><a href="https://en.wikipedia.org/wiki/James_Webb_Space_Telescope">James Webb Space Telescope</a>, Wikipedia (halo orbit insertion 24 January 2022).</li>
+<li>Masses for the presets: Charon/Pluto mass ratio 0.1218 from <a href="https://en.wikipedia.org/wiki/Charon_(moon)">Charon (moon)</a>, Wikipedia; Sun–Earth μ = 3.04 × 10⁻⁶ (Earth and Moon together), Sun–Jupiter 9.54 × 10⁻⁴, Earth–Moon 0.01215.</li>
+</ol>
+</div>
+</div>
+</main>
+<span id="probe"></span>
+<script src="orbits.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

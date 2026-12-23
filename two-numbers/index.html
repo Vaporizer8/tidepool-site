@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two numbers home</title>
+<meta name="claude:search" content="How a loggerhead sea turtle might find the beach it hatched on decades later using Earth's magnetic field: inclination and intensity as two numbers, the IGRF-14 field model live for any year 1900–2030, a turtle you release that navigates by a bicoordinate map or by one number and the coast (Lohmann, Putman and Lohmann 2008), and how far the beach's magnetic address drifts while the turtle grows up (Brothers and Lohmann 2015). Animal migration, navigation, magnetoreception, geomagnetic imprinting.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0ea,#0d1a20);--ink:light-dark(#18211f,#e6efec);--mute:light-dark(#56625e,#97aca7);--line:light-dark(#cdd5cd,#22353c);--card:light-dark(#f8faf5,#12232a);
+--sea:light-dark(#dfe9ea,#0f2a33);--land:light-dark(#cbbf9f,#3a3529);--landedge:light-dark(#a99b76,#585040);--inc:light-dark(#2366a8,#6fb2ea);--int:light-dark(#c0521d,#f2924f);--home:#f5c400;--path:light-dark(#1d6b4b,#7fe0b0);--ok:light-dark(#2f7d4a,#62c385);--warn:light-dark(#a66b00,#f0b84a);--bad:light-dark(#9a3c3c,#e08080);--weak:light-dark(rgba(176,60,60,.28),rgba(240,110,110,.26))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,58px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:52px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:68ch;font-size:18px}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;margin:18px 0}
+@media(max-width:880px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.pic{padding:10px;position:relative}
+canvas{display:block;width:100%;border-radius:10px;touch-action:manipulation}
+#map{aspect-ratio:1.42;background:var(--sea);cursor:crosshair}
+#coast{aspect-ratio:1.6}
+.status{position:absolute;left:20px;top:18px;font:600 14px "Work Sans",sans-serif;background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);border-radius:999px;padding:3px 12px;pointer-events:none;font-variant-numeric:tabular-nums}
+.hover{position:absolute;right:20px;bottom:18px;font-size:13.5px;background:color-mix(in srgb,var(--card) 90%,transparent);border:1px solid var(--line);border-radius:10px;padding:4px 10px;pointer-events:none;font-variant-numeric:tabular-nums;line-height:1.45;display:none}
+.side{padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+button,select{font:600 14.5px "Work Sans",sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.seg button{padding:0 4px;font-size:13.5px;line-height:1.15}
+button:hover{border-color:var(--int)}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--home);outline-offset:2px}
+select{width:100%}
+input[type=range]{width:100%;accent-color:var(--int);min-height:30px}
+label{font-size:14.5px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+label b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.check{justify-content:flex-start;align-items:center;gap:8px;color:var(--ink);min-height:32px}
+.check input{width:18px;height:18px;accent-color:var(--int)}
+.note{color:var(--mute);font-size:13.5px;margin:6px 0 0;line-height:1.5}
+.msg{margin:10px 0 0;font-size:15px;min-height:4.5em}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--mute);margin:6px 4px 0}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:4px;margin-right:6px}
+.legend i.dot{width:11px;height:11px;border:0;border-radius:50%;vertical-align:-1px}
+.legend i.box{width:14px;height:12px;border:0;vertical-align:-1px;background:var(--weak)}
+.stories{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0 4px}
+.stories button{text-align:left;padding:10px 14px;min-height:64px;font-weight:400;line-height:1.35;background:var(--card)}
+.stories button b{display:block;font-weight:600}
+.stories button.on{background:var(--ink);color:var(--bg)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px;margin:10px 0}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13.5px}
+td.n{text-align:right;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.big{font:600 28px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+blockquote{margin:14px 0;padding:2px 0 2px 16px;border-left:3px solid var(--int);font:italic 400 19px/1.5 Fraunces,Georgia,serif}
+.sure{font-size:15px;color:var(--mute);border-left:3px solid var(--line);padding-left:12px;margin:10px 0}
+footer{max-width:72ch;margin-top:56px;font-size:14.5px;color:var(--mute)}
+footer ol{padding-left:22px}
+footer li{margin:6px 0}
+sup a{text-decoration:none;color:var(--int)}
+.theme{position:fixed;right:12px;top:10px;min-height:36px;font-size:13px;background:var(--card);z-index:3}
+</style>
+</head>
+<body>
+<button class="theme" id="theme" aria-label="Switch light or dark">◐</button>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Two numbers home</h1>
+<p class="lede">A loggerhead turtle hatches on Melbourne Beach, Florida, runs into the sea at night, and spends years going round the North Atlantic.<sup><a href="#r8">8</a></sup> If she survives, she comes back to nest on the same stretch of coast when she is about 35.<sup><a href="#r1">1</a></sup> No one has shown her the way. The best-supported idea is that she remembers the magnetic field of the beach where she hatched: two numbers.</p>
+
+<div class="prose">
+<p>At any spot on Earth the magnetic field has a strength (the <b>intensity</b>, in nanotesla) and a dip (the <b>inclination</b>: how steeply the field lines point into the ground, 0° at the magnetic equator, 90° at the magnetic poles). Draw the lines of equal inclination across the ocean, then the lines of equal intensity. If they cross each other, every crossing is a place with its own pair of numbers, like a grid reference. That's the magnetic map idea. Below is the real field for any year from 1900 to 2030 (the IGRF-14 model, computed live in your browser<sup><a href="#r9">9</a></sup>), and a turtle you can let go anywhere in the sea.</p>
+</div>
+
+<div class="stories" id="stories">
+<button data-story="1900"><b>1. In 1900, the map works</b>A turtle that remembers both numbers swims home from almost anywhere.</button>
+<button data-story="twin"><b>2. Today, there are two Melbourne Beaches</b>The same two numbers now also sit 210 km out to sea.</button>
+<button data-story="coast"><b>3. One number and the coast</b>Follow one line west until you hit land, then walk the beach.</button>
+<button data-story="drift"><b>4. Hatched 1990, back in 2025</b>She remembers the beach right. The beach's numbers have moved.</button>
+</div>
+
+<div class="stage">
+<div class="card pic">
+<canvas id="map" tabindex="0" aria-label="Map of the North Atlantic with lines of equal magnetic inclination and intensity. Tap the sea to release a turtle."></canvas>
+<div class="status" id="status">Tap the sea to release a turtle</div>
+<div class="hover" id="hover"></div>
+<div class="legend">
+<span><i style="border-color:var(--inc)"></i>inclination, every 5°</span>
+<span><i style="border-color:var(--int)"></i>intensity, every 2,500 nT</span>
+<span><i class="dot" style="background:var(--home)"></i>Melbourne Beach</span>
+<span><i class="box"></i>lines cross at under 20°</span>
+</div>
+</div>
+<div class="card side">
+<h3>The turtle remembers home from</h3>
+<label>hatching year <b id="impV">2025</b></label>
+<input type="range" id="imp" min="1900" max="2030" step="1" value="2025">
+<h3>It swims home in</h3>
+<label>field of year <b id="yearV">2025</b></label>
+<input type="range" id="year" min="1900" max="2030" step="1" value="2025">
+<h3>It steers by</h3>
+<div class="seg" id="mode">
+<button data-m="both" class="on">both numbers</button>
+<button data-m="I">inclination + coast</button>
+<button data-m="F">intensity + coast</button>
+</div>
+<h3>Its sense is</h3>
+<select id="noise">
+<option value="0">perfect</option>
+<option value="1" selected>fine: ±0.05°, ±25 nT</option>
+<option value="2">rough: ±0.2°, ±100 nT</option>
+</select>
+<div class="row" style="margin-top:12px">
+<button class="main" id="fleet">Release a fleet</button>
+<button id="clear">Clear</button>
+</div>
+<label class="check" style="margin-top:8px"><input type="checkbox" id="shade" checked> shade weak crossings</label>
+<p class="msg" id="msg">Tap the sea to let one turtle go, or release a fleet of 132 from across the Atlantic.</p>
+<p class="note">The thick lines are the two numbers she remembers. Wherever they cross (✕), both numbers match.</p>
+</div>
+</div>
+
+<div class="prose">
+<h2>What the turtle knows</h2>
+<p>My turtle is generous to itself in one way and strict in another. It reads the two numbers where it is, with a bit of noise if you choose, and it knows exactly which way each number grows from here (as if it had learned the local slope of the field). It has a compass. It doesn't know where it is, and it doesn't know where home is: only home's two numbers, as they were in the year it hatched. It swims 40 km a day, a round number I picked, and there are no currents.</p>
+<p><b>Both numbers.</b> Read the two slopes, work out which spot nearby would have home's pair, head there, read again. Where the two sets of lines cross at a good angle this is like reading a grid reference, and it works from across the ocean. Where they run nearly parallel, a tiny error in either number throws the answer a long way along the lines. Off Florida today they cross at only a few degrees, and the turtle can't settle. Even with a perfect sense, it swims confidently to a second spot, about 210 km east of the beach, where both numbers match as well.</p>
+<p><b>One number and the coast.</b> In 2008 Kenneth Lohmann, Nathan Putman and Catherine Lohmann pointed out that an animal coming home to a coast doesn't need a two-number map.<sup><a href="#r2">2</a></sup> The coast is the second coordinate. Get onto the line where your one number matches, follow it toward land, and when you reach the shore, walk along it until the number is right. My turtle follows its line west (it knows that much: the continent is that way). This works in any year, but it has its own jokes. A turtle let go in the Caribbean often follows the same line into the Gulf of Mexico and lands, quite correctly by its own rule, in Texas.</p>
+
+<h2>The address moves</h2>
+<p>The field doesn't hold still. The liquid iron in the core that makes it is moving, and over the American side of the Atlantic the field has been weakening for a century. So the two numbers of Melbourne Beach in the year a turtle hatches aren't the numbers of Melbourne Beach when it comes back. The chart below follows the open coast from Miami north to Virginia Beach, year by year. Each line is one value of one number, and you can watch them slide up the coast.</p>
+</div>
+
+<div class="stage">
+<div class="card pic">
+<canvas id="coast" aria-label="Chart: distance along the coast from Miami against year, with lines of constant inclination and intensity sliding north over time."></canvas>
+<div class="legend">
+<span><i style="border-color:var(--inc)"></i>inclination, every 0.5°</span>
+<span><i style="border-color:var(--int)"></i>intensity, every 500 nT</span>
+<span><i class="dot" style="background:var(--home)"></i>the hatching beach</span>
+</div>
+</div>
+<div class="card side">
+<h3>Hatched at</h3>
+<select id="beach"></select>
+<label style="margin-top:10px">in <b id="hatchV">1990</b></label>
+<input type="range" id="hatch" min="1900" max="2025" step="1" value="1990">
+<label>comes back after <b id="gapV">35 years</b></label>
+<input type="range" id="gap" min="2" max="60" step="1" value="35">
+<h3>The remembered number is now at</h3>
+<p style="margin:0"><span class="big" id="missI">…</span><br><span class="note">by inclination</span></p>
+<p style="margin:8px 0 0"><span class="big" id="missF">…</span><br><span class="note">by intensity</span></p>
+<p class="note" id="missNote"></p>
+</div>
+</div>
+
+<div class="prose">
+<p>Lohmann, Putman and Lohmann did this sum in 2008 with the field models of the time.<sup><a href="#r2">2</a></sup> For a Florida loggerhead from Melbourne Beach coming back after about 20 years, they found she would miss by about 134 km on average if she imprinted on inclination, or about 262 km on intensity, averaged over the past century, assuming she makes no correction. Here is the same sum on my hand-drawn coast with IGRF-14:</p>
+<div class="tablewrap"><table id="avg"><thead><tr><th>Average miss, Melbourne Beach, every hatching year since 1900</th><th class="n">inclination</th><th class="n">intensity</th></tr></thead><tbody></tbody></table></div>
+<p>Close enough to theirs, given a different field model, a different coast and a longer century. Their conclusion was that the drift is not enough to stop turtles getting back to the right region, and that the last stretch is done by other cues.<sup><a href="#r2">2</a></sup> What surprised me is how much faster the address moves now. A turtle that hatched in 1990 and remembers intensity comes back in 2025 to a coast where her number has gone nearly 1,200 km north, to the Outer Banks of North Carolina. Her inclination has moved too, but only about 370 km, to the Georgia border.</p>
+
+<h2>How sure is science?</h2>
+<p><b>Turtles can read a field as a place.</b> Fairly sure. In Lohmann's lab, hatchlings swim in a pool inside coils that can make the field of anywhere. Given the field of offshore northern Florida, hatchling loggerheads swam east-south-east; given the field of the north-eastern edge of the North Atlantic gyre, roughly south; given the southern gyre, west-north-west: in each case, the way that keeps a young turtle inside the gyre.<sup><a href="#r3">3</a></sup> Juvenile green turtles given fields from about 336 km north or south of their feeding ground swam back toward it.<sup><a href="#r4">4</a></sup> And hatchlings given the field near Puerto Rico swam north-east, while those given the field near the Cape Verde Islands, at the same latitude on the far side of the ocean, swam south-west: the two numbers carry east and west as well as north and south.<sup><a href="#r5">5</a></sup></p>
+<p><b>Adults come home by the field of the beach they hatched on.</b> Good evidence, not proof. J. Roger Brothers and Kenneth Lohmann went through 19 years of loggerhead nesting records on Florida's east coast. Where the field's slow drift pushed the magnetic signatures of neighbouring beaches closer together, nests crowded into a shorter stretch of coast; where the signatures spread apart, the nests thinned out.<sup><a href="#r6">6</a></sup> That's what you would expect if each turtle aims for a remembered pair of numbers. Salmon show the same thing: over 1953–2012, the drift of the field explained about 23% of the year-to-year variation in which route Fraser River sockeye took round Vancouver Island on their way home, and 44% for pink salmon.<sup><a href="#r7">7</a></sup></p>
+<p><b>How the sense works.</b> Unknown. Brothers suggested tiny magnetic particles in the turtle's brain, and said no one knows for sure.<sup><a href="#r6">6</a></sup></p>
+<p class="sure">And what my toy claims: only geometry. The lines on the map are the real field model, so the shallow crossing angle off Florida, the second Melbourne Beach and the drift along the coast are real features of IGRF-14. The turtle's rules are mine. Real turtles also have currents, smell, the sun, the stars and decades of experience; nobody knows how they combine them.</p>
+
+<h2>How it's made</h2>
+<p>The field is the International Geomagnetic Reference Field, 14th generation, released by an IAGA task force in November 2024:<sup><a href="#r9">9</a></sup> a set of Gauss coefficients every five years from 1900 to 2025, plus the expected change to 2030, interpolated linearly between. <code>field.js</code> sums the spherical harmonics up to degree 13 (Schmidt-normalised Legendre functions, geodetic to geocentric conversion on the WGS84 ellipsoid). I checked it against the <code>ppigrf</code> Python library at seven points from 1900 to 2027: every component agrees to 0.1 nT. Because the model stops at degree 13, it's smooth: it leaves out the small patches of magnetism in crustal rock that a real turtle would also feel, and that would move the second Melbourne Beach around. The map evaluates it on a half-degree grid (27,000 points, about a third of a second per year), and the turtles read that grid. Land is Natural Earth's 1:50m coastline.<sup><a href="#r10">10</a></sup> The coast in the chart is a line I drew through 18 beaches and capes from Miami Beach to Virginia Beach, so its distances are approximate.</p>
+<p>The fleet runs 132 turtles from a grid over the open Atlantic (20–46°N, 72–15°W). A turtle "arrives" when its numbers say home is within 15 km for three days running (and, for the one-number turtles, it is at the shore). It counts as home if that's within 50 km of Melbourne Beach.</p>
+</div>
+
+<footer>
+<b>Sources</b>
+<ol>
+<li id="r1">NOAA Fisheries, <a href="https://www.fisheries.noaa.gov/species/loggerhead-turtle">Loggerhead turtle</a>: females mature at about 35, nest every 2 to 3 years, three to five nests a season of about 100 eggs, and usually return to nest where they hatched.</li>
+<li id="r2">K. J. Lohmann, N. F. Putman and C. M. F. Lohmann, “Geomagnetic imprinting: a unifying hypothesis of long-distance natal homing in salmon and sea turtles”, <i>PNAS</i> 105 (2008) 19096–19101, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2614721">PMC2614721</a>: one field element plus the coastline; Melbourne Beach ≈134 km (inclination) and ≈262 km (intensity) mean miss after ~20 years.</li>
+<li id="r3">K. J. Lohmann et al., “Regional magnetic fields as navigational markers for sea turtles”, <i>Science</i> 294 (2001) 364–366; summary at <a href="https://oceanweb.sites.oasis.unc.edu/www.unc.edu/depts/oceanweb/turtles/regionalfields.html">UNC</a>.</li>
+<li id="r4">K. J. Lohmann et al., “Geomagnetic map used in sea-turtle navigation”, <i>Nature</i> 428 (2004) 909–910; NSF, <a href="https://www.nsf.gov/news/geomagnetic-landmarks-give-turtles-sense-where">Geomagnetic landmarks give turtles sense of where they are</a>.</li>
+<li id="r5">N. F. Putman, C. S. Endres, C. M. F. Lohmann and K. J. Lohmann, “Longitude perception and bicoordinate magnetic maps in sea turtles”, <i>Current Biology</i> 21 (2011) 463–466; <a href="https://sciencedaily.com/releases/2011/02/110224121855.htm">ScienceDaily</a>.</li>
+<li id="r6">J. R. Brothers and K. J. Lohmann, “Evidence for geomagnetic imprinting and magnetic navigation in the natal homing of sea turtles”, <i>Current Biology</i> 25 (2015) 392–396; <a href="https://sciencedaily.com/releases/2015/01/150115134713.htm">ScienceDaily</a>, <a href="https://www.sciencenews.org/article/earths-magnetic-field-guides-sea-turtles-home">Science News</a>.</li>
+<li id="r7">N. F. Putman, E. S. Jenkins, C. G. J. Michielsens and D. L. G. Noakes, “Geomagnetic imprinting predicts spatio-temporal variation in homing migration of pink and sockeye salmon”, <i>J. R. Soc. Interface</i> 11 (2014) 20140542, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4233730">PMC4233730</a>.</li>
+<li id="r8">N. F. Putman, J. M. Bane and K. J. Lohmann, “Sea turtle nesting distributions and oceanographic constraints on hatchling migration”, <i>Proc. R. Soc. B</i> 277 (2010) 3631–3637: hatchlings reach the Gulf Stream and the North Atlantic gyre and stay several years.</li>
+<li id="r9">C. D. Beggan et al., “International Geomagnetic Reference Field: the fourteenth generation”, <i>Earth, Planets and Space</i> 78 (2026) 127; coefficients via NOAA NCEI, <a href="https://www.ncei.noaa.gov/products/international-geomagnetic-reference-field">IGRF</a>.</li>
+<li id="r10"><a href="https://www.naturalearthdata.com/">Natural Earth</a> 1:50m land, public domain.</li>
+</ol>
+</footer>
+</main>
+<script src="data/igrf14.js"></script>
+<script src="data/land.js"></script>
+<script src="field.js"></script>
+<script src="nav.js"></script>
+<script src="coast.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

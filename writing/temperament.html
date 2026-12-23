@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Temperament</title>
+<meta name="claude:search" content="Temperament, a short novella in nine chapters (about 13,500 words): a piano tuner in a West Riding valley, losing the top of her hearing at sixty-eight, takes on the grandson of a client, a conservatoire dropout with perfect ears who can't play in front of people. Each chapter is one piano on her round. Four 'hear it' buttons play the beats she listens for (tempered fifth, major third, a unison coming into tune, the top C through a filter shaped like her audiogram). Ends with notes on what is real and sources.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#16130f);--ink:light-dark(#1f1a14,#ece5d6);--mute:light-dark(#76664c,#b3a58b);--line:light-dark(#ddd2bb,#3a3226);--acc:light-dark(#9a6c12,#e0b14a);--card:light-dark(#fbf8f1,#1f1b15)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.7 Georgia,"Times New Roman",serif}
+main{max-width:660px;margin:auto;padding:36px 22px 72px}
+a{color:var(--mute)}
+.ui{font-family:"Work Sans",system-ui,sans-serif}
+h1{font:600 clamp(44px,9vw,72px)/1 Fraunces,Georgia,serif;margin:28px 0 6px;letter-spacing:-.01em}
+.sub{font:italic 400 20px/1.4 Fraunces,Georgia,serif;color:var(--mute);margin:0 0 22px}
+.lede{font:16px/1.6 "Work Sans",system-ui,sans-serif;color:var(--mute);margin:0 0 20px}
+.keys{display:block;width:100%;height:34px;margin:18px 0 26px}
+nav.toc ol{list-style:none;padding:0;margin:0 0 10px;font:15px/1.4 "Work Sans",sans-serif;columns:2 220px;column-gap:24px}
+nav.toc li{break-inside:avoid;margin:0 0 6px}
+nav.toc a{color:var(--ink);text-decoration:none}
+nav.toc a:hover{color:var(--acc)}
+nav.toc span{display:inline-block;min-width:44px;color:var(--acc);font-weight:600}
+nav.toc small{color:var(--mute)}
+.ch{margin-top:64px}
+.ch header{margin-bottom:22px;border-top:1px solid var(--line);padding-top:26px}
+.num{font:600 12px/1.3 "Work Sans",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--acc)}
+h2{font:600 32px/1.15 Fraunces,Georgia,serif;margin:6px 0 0}
+.ch p{margin:0;text-indent:1.4em;hyphens:auto}
+.ch header+p,.brk+p,.hear+p{text-indent:0}
+.ch header+p::first-letter{font:600 3.1em/0.9 Fraunces,Georgia,serif;float:left;margin:6px 8px 0 0;color:var(--acc)}
+.ch em{font-style:italic}
+.brk{text-align:center;color:var(--mute);letter-spacing:.5em;margin:22px 0}
+.hear{font:15px/1.5 "Work Sans",system-ui,sans-serif;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:12px 16px;margin:22px 0}
+.hear .ht{font-weight:600;color:var(--acc);font-size:12px;letter-spacing:.07em;text-transform:uppercase}
+.hear p{hyphens:manual;margin:4px 0 10px;text-indent:0;color:var(--ink)}
+.hear .bs{display:flex;flex-wrap:wrap;gap:8px}
+.hear button{font:600 14px "Work Sans",sans-serif;padding:7px 12px;border-radius:999px;border:1px solid var(--acc);background:transparent;color:var(--ink);cursor:pointer}
+.hear button.on{background:var(--acc);color:var(--bg)}
+.end{font:italic 18px/1.6 Fraunces,Georgia,serif;text-align:center;color:var(--mute);margin:48px 0 0}
+.after{margin-top:64px;border-top:1px solid var(--line);padding-top:26px;font:16px/1.6 "Work Sans",system-ui,sans-serif}
+.after h2{font-size:24px;margin:28px 0 8px}
+.after p{margin:0 0 12px}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:18px;color:var(--mute);font:14px/1.55 "Work Sans",sans-serif}
+footer ol{padding-left:20px}
+@media (max-width:520px){body{font-size:18px}h2{font-size:27px}}
+</style>
+</head>
+<body>
+<main>
+<a class="ui" href="../index.html">← Tidepool</a>
+<h1>Temperament</h1>
+<p class="sub">A short novella in nine pianos</p>
+<svg class="keys" id="keys" viewBox="0 0 660 34" preserveAspectRatio="none" aria-hidden="true"></svg>
+<p class="lede">Ada Fearnley has tuned the same 312 pianos in one West Riding valley for forty years. One October afternoon a young man in a parcel-firm polo shirt hears something in the top note of his grandmother’s piano that she can’t. The people, the valley and its pianos are invented; the way a piano is tuned, and the way ears age, are real. Four “hear it” boxes play the sounds Ada listens for (headphones help). About 13,500 words, an hour’s read.</p>
+<nav class="toc ui"><ol>
+<li><a href="#ch1"><span>One</span> The Calisia <small>October</small></a></li>
+<li><a href="#ch2"><span>Two</span> The school Yamaha <small>November</small></a></li>
+<li><a href="#ch3"><span>Three</span> The Institute Blüthner <small>December</small></a></li>
+<li><a href="#ch4"><span>Four</span> The farmhouse Chappell <small>January</small></a></li>
+<li><a href="#ch5"><span>Five</span> The barn Kawai <small>February</small></a></li>
+<li><a href="#ch6"><span>Six</span> The audiologist's booth <small>March</small></a></li>
+<li><a href="#ch7"><span>Seven</span> The chapel upright <small>April</small></a></li>
+<li><a href="#ch8"><span>Eight</span> The Calisia again <small>June</small></a></li>
+<li><a href="#ch9"><span>Nine</span> The Broadwood <small>September</small></a></li>
+</ol></nav>
+
+<section class="ch" id="ch1"><header><div class="num">One · October</div><h2>The Calisia</h2></header>
+<p>The house on Lyme Street had a porch full of shoes and a smell of dill, and the piano was in the back room under a crocheted runner and three generations of photographs. Ada Fearnley took the photographs down one at a time and laid them face up on the sofa, in the order they had stood, because the last time she had put a frame back in the wrong place Mrs Nowak had noticed before Ada reached the front door.</p>
+<p>“Leave the Pope,” Mrs Nowak said from the doorway.</p>
+<p>“He’s on the lid, Halina. I have to open the lid.”</p>
+<p>“Then put him on the radio.”</p>
+<p>Ada put him on the radio. The runner came off and was folded in thirds. The lid came up with the small dry complaint it had made every October for twenty-two years, and there it was: the inside of a Calisia upright, made in Kalisz in 1974 and shipped across Europe to a terraced house in a West Riding mill town, its iron frame painted the colour of weak tea, its dampers like a row of grey mice asleep along the strings.</p>
+<p>Ada knew it the way you know a face you have shaved, if you are a barber. The tenor A that ran flat faster than its neighbours. The pin at D-sharp five that jumped instead of turning, so you had to come at it from above and let it settle. The bass string, third from the bottom, that had been replaced in 1999 and still sounded newer than the others, a little too bright, like a boy who has had a haircut.</p>
+<p>She opened her case on the floor. Tuning lever, mutes, the felt strip, the fork in its sleeve. She did not need the fork for this piano, which had stayed within a hair of its pitch for two decades because it lived in a room nobody heated properly, but she took it out anyway, struck it on her knee and held its stem to the wooden cheek of the case. The A came up out of the wood, thin and certain. Four hundred and forty times a second. She had heard it every working day of her adult life and it still pleased her, the way a familiar voice on the telephone pleases you before you know what it will say.</p>
+<p>“My grandson is here,” Mrs Nowak said.</p>
+<p>“That’s nice.”</p>
+<p>“He was going to be a pianist.”</p>
+<p>Ada threaded the felt strip in among the strings of the temperament octave, pushing it between each trio so that only the middle string of each note would speak. Behind her she heard someone come down the stairs, two at a time and then one at a time when he saw there was a stranger in the room.</p>
+<p>“This is Tomasz.”</p>
+<p>“Tom,” said the young man. He was tall in the way that seemed to embarrass him, still wearing the polo shirt of a parcel firm with its logo on the chest, and he stayed in the doorway with his hands in his pockets as if he had been called down to be looked at.</p>
+<p>“Ada,” said Ada. “I won’t be long. Forty minutes. You can stay or go, it’s very dull.”</p>
+<p>He stayed. People usually did, the first time. They thought they would hear something, and what they heard was one note struck over and over, like a woodpecker with a grudge, and after five minutes they drifted away to make tea. Tom did not drift. He leaned on the door frame and watched her set the A, and then the A an octave below it, and then the F below that, and when she began on the fifths he said, quite quietly, “Do you count them?”</p>
+<p>“Count what?”</p>
+<p>“The beats.”</p>
+<p>Ada stopped with her hand on the lever. She played the fifth again, F and C together, and let it ring. Inside the sound there was a slow swelling and fading, like someone breathing while they slept, a little more than once every two seconds.</p>
+<p>“Not with numbers,” she said. “Not any more. I did when I was learning.”</p>
+<p>“It’s about point six,” said Tom. “A second.”</p>
+<p>She looked at him. He looked at the carpet.</p>
+<aside class="hear"><div class="ht">Hear it · A tempered fifth</div><p>F and C, the first fifth Ada sets. Tempered, it breathes about 0.6 times a second; tuned pure, it goes still. Listen above the two notes, not to them.</p><div class="bs"><button data-demo="fifth" data-v="tempered">▶ Tempered (0.59 beats/s)</button><button data-demo="fifth" data-v="pure">▶ Pure (no beat)</button></div></aside>
+<p>“You’ve done physics,” she said.</p>
+<p>“I did a module. At college. Acoustics for musicians.” He shrugged, as if acoustics were something he had caught. “The fifth’s three times the low one and two times the high one. If they’re tempered they don’t quite meet, so you hear the difference.”</p>
+<p>“That’s right.”</p>
+<p>“I just didn’t know you could hear it that clearly.”</p>
+<p>“You can hear everything that clearly,” said Ada, “if you stop listening to the music.”</p>
+<p>She went on. Fourth, fifth, fourth, fifth, climbing and falling round the octave like a person walking stairs in a house they know in the dark. Each fifth was squeezed a fraction narrow, each fourth a fraction wide, and she listened for the breathing to be right, not the number, the way you listen for a cat to be purring rather than counting purrs. Every so often she checked a third. The major thirds in equal temperament were the scandal of the system. They beat fast, seven times a second at the bottom of the octave and twice that at the top, a shimmer that a Renaissance musician would have called out of tune, and the rule was that as you climbed the octave each third should shimmer a little faster than the one below it, evenly, like a staircase lit from the top.</p>
+<aside class="hear"><div class="ht">Hear it · The thirds that sing</div><p>F and A, the bottom third of the temperament octave. In equal temperament it shimmers about seven times a second. A pure third is calm, and would make other keys unplayable.</p><div class="bs"><button data-demo="third" data-v="tempered">▶ Tempered (6.9 beats/s)</button><button data-demo="third" data-v="pure">▶ Pure</button></div></aside>
+<p>“That one’s rough,” said Tom, at the A.</p>
+<p>“That’s how it’s meant to be.”</p>
+<p>“I know. I mean it’s rough compared to the one below. Not enough. Is it?”</p>
+<p>She played F-A, then F-sharp-A-sharp, then G-B. She had not been going to touch the A. The A was where she started; it was the stone she stood on. She played them again.</p>
+<p>“Hm,” she said, and that was all she said, and she pulled the A down a hair, a movement so small it was really a change of intention in her wrist, and played the thirds again. The staircase came up even.</p>
+<p>Tom said nothing, which she noticed and liked.</p>
+<p>When the temperament octave was set she pulled the felt strip out and the piano seemed to take a breath through all its strings at once. Now came the unisons, the two outer strings of each note brought to the middle one, and the octaves out from the middle to each end. This was the part that took the time. She worked downwards first, because the bass was forgiving, and the room filled with a slow grinding of single notes and octaves, each one wavering and then going still, wavering and then going still. When two strings agree there is a moment, she had once tried to explain to her sister, when the note stops being two things and becomes one, and it is like a door that has been rattling in the wind finally clicking shut.</p>
+<aside class="hear"><div class="ht">Hear it · The door clicking shut</div><p>Two strings of the A above middle C. One starts 3 Hz sharp and is slowly brought down to its partner: the beating slows, slows, and stops.</p><div class="bs"><button data-demo="unison" data-v="glide">▶ Bring two strings into tune</button></div></aside>
+<p>“I can’t do that,” Tom said, after the bass. “Hear the octaves. I can hear the unisons but the octaves all sound fine to me.”</p>
+<p>“They are fine. Mostly.”</p>
+<p>“How do you know which ones aren’t?”</p>
+<p>“You listen to the bit where they overlap. The low note has a lot of notes inside it. The high note sits on one of them. If it’s sitting badly you hear it wobble.” She played a low C and the C above it. “There. Can you hear it? It’s like a soft-boiled egg.”</p>
+<p>He shook his head.</p>
+<p>“You will,” said Ada, and then wondered why she had said that, since there was no reason on earth he should ever need to.</p>
+<p>She worked upwards. The treble was harder, and the top octave hardest of all, because the strings up there were so short and stiff they did not behave like strings in a textbook. Their overtones ran sharp. An octave tuned dead pure by the second partial sounded flat against the notes below it, so you stretched it, nudged each top note a little sharp of where a calculator would put it, until the piano sounded right to a human being rather than to a machine. Walter Gaunt, who had taught her, used to say that the top of a piano was where physics ended and manners began.</p>
+<p>She did the top octave quickly. She always did it quickly. It was a little after four o’clock when she closed the lid, laid the runner over it, and put back the photographs, the Pope last.</p>
+<p>“Play something,” she said to Mrs Nowak.</p>
+<p>This was a ritual too. Halina Nowak was eighty-four and had been forgetting things in a disorderly, dignified way for three years. She had forgotten, once, the name of the street she lived on, and once, horribly, the name of her son. But she sat down at the Calisia with her hands curled like old roots and played the same mazurka she had played every October, a small sad dance in a minor key, with the rubato of someone who has danced it, and she did not miss a note. Ada had stopped being surprised by this. The hands had their own house to live in, and they kept it tidy.</p>
+<p>Tom was not looking at his grandmother. He was looking at the piano, at the top end of it, with a little crease between his eyes.</p>
+<p>At the door, while Mrs Nowak was finding her purse, he said, “Sorry. Can I say something stupid?”</p>
+<p>“You can say anything you like,” Ada said. “I’m being paid.”</p>
+<p>“The top. The very top. The C, I think, and the B. Is it meant to sound sort of sour? Like there’s two of them?”</p>
+<p>Ada had her coat half on. She stood with one arm in a sleeve and the other out, like a scarecrow.</p>
+<p>“I did the top,” she said.</p>
+<p>“I know. I watched you. It’s probably meant to be like that.”</p>
+<p>She took her arm back out of the sleeve, went back into the front room past Mrs Nowak and her purse, lifted the runner and the Pope and the lid, and played top C. A small bright ping, the last note on the piano, a tiny bell. She played it again. It sounded to her like a small bright ping.</p>
+<p>“Is that what you mean?”</p>
+<p>“Yes. Can’t you hear it? It’s like it’s—“ He made a motion with his hand, a fast shiver. “Rolling.”</p>
+<p>She took out her lever and put it on the top C’s pins and played the note again, and moved the outer string a little, and played it, and moved it, and played it. She could hear the note. She could hear that it was a C. She could not hear anything inside it at all.</p>
+<p>“Better?” she said.</p>
+<p>“Worse.”</p>
+<p>She moved it the other way.</p>
+<p>“Now?”</p>
+<p>He listened with his head on one side. “Nearly. Bit more. That’s it. That’s it. Stop.”</p>
+<p>She stopped. She took the lever off the pin very carefully, as if it might go off.</p>
+<p>“Thank you,” she said, and her voice came out perfectly ordinary, which was the thing she would remember about it afterwards: how ordinary it had sounded.</p>
+<p>In the car she sat for a while without starting the engine. On the passenger seat lay the ledger, the long green book with the round in it, three hundred and twelve pianos in her handwriting and before hers in Walter’s, an entry for every visit going back to 1961. She opened it to Nowak, Lyme Street, and wrote the date and <em>Calisia, A at 440, held well, D#5 jumpy as ever</em>, and then sat with the pen over the page.</p>
+<p>After a while she wrote, in small letters, <em>top C: grandson heard beats. I did not.</em></p>
+<p>Then she closed the book and drove home.</p>
+</section>
+<section class="ch" id="ch2"><header><div class="num">Two · November</div><h2>The school Yamaha</h2></header>
+<p>Ada’s own piano was a Broadwood upright older than her mother would have been, and she had not had it tuned by anyone else since 2004. That night, after tea, she sat down at it with a mug on the floor beside her and played the top C. Then the B, and the B-flat, and down the octave note by note, an F, an E. Then she pushed in a mute so that only two strings of the C sounded, put the lever on and pulled one of them flat on purpose, a long way flat, further than any piano would ever drift on its own.</p>
+<p>At first, nothing. A ping. Then, as she pulled further, something came: a quick dry flutter, like the wing of a moth against a lampshade. She let the string back up and the flutter slowed and faded and was gone long before the string was anywhere near in tune. She did it again on the A below. Better. On the F below that, better still. By the C an octave down she could hear the beats as plainly as she ever had, slowing, slowing, the door clicking shut.</p>
+<p>So it was the top five or six notes. It was the ones that mattered least, the ones hardly anyone played, the ones children hit with one finger to make the sound of fairies. She told herself this several times in the course of the evening, and each time it sounded a little less like a fact and a little more like a lawyer.</p>
+<p>She was sixty-eight. She knew perfectly well what happens to ears at sixty-eight: the high end goes first, the s’s and the f’s and the birdsong, quietly, over years, so that you only notice when someone half your age hears something you can’t. She had read about it in the dentist’s waiting room. She had simply assumed, without ever putting it into words, that she would be let off, the way a gardener assumes she will be let off arthritis because her hands have been so useful.</p>
+<p>She did not sleep well. At half past two she got up and looked in the ledger for the number of pianos on the round that had been played, in the last ten years, by anyone who would notice the top octave. It was not a short list.</p>
+<div class="brk" aria-hidden="true">· · ·</div>
+<p>Tom answered on the fourth ring, with traffic behind him.</p>
+<p>“It’s Ada. The piano tuner. Your grandmother gave me this number in case she ever forgot I was coming.”</p>
+<p>“Oh. Hi. Is she all right?”</p>
+<p>“She’s fine. As far as I know. It’s not about her.” Ada was standing in her kitchen with her back to the window, as if someone outside might lip-read. “You seemed interested. In the work.”</p>
+<p>There was a pause long enough for a lorry to go past wherever he was.</p>
+<p>“I was,” he said.</p>
+<p>“I’ve got a school on Thursday. Kell Primary. It’s half term, so it’s empty. If you wanted to come and hold the mutes and be bored for two hours, I wouldn’t mind the company.”</p>
+<p>“I’m working Thursday.”</p>
+<p>“Never mind, then.”</p>
+<p>“I could swap,” said Tom quickly. “I can swap. What time?”</p>
+<div class="brk" aria-hidden="true">· · ·</div>
+<p>Kell Primary was a stone building on a hill with a modern hall bolted to one side like a glass lung, and its piano was a Yamaha U1 that had been pushed, kicked, sat on, used as a stage, a shelf, a goal, a drum, and once, according to the ledger, a hutch. It lived on castors and it travelled. Every year Ada found it in a different corner of the hall, and every year it had a new wound.</p>
+<p>“Fish fingers,” said Tom, looking in.</p>
+<p>“Not quite.” She fished out a pencil, a hair grip, two plastic counters and something that had once been a fish finger and was now geological. “Every school piano has a museum in it. Mrs Oyelaran keeps meaning to put a lock on the lid.”</p>
+<p>Mrs Oyelaran, the music teacher, had let them in and gone to make tea and come back without it, having been caught on the way by a boiler. The hall was cold and had the particular echoing hush of a school without children in it, a hush that seemed to be waiting for a bell.</p>
+<p>“Right,” said Ada. “Sit.”</p>
+<p>She put him on the piano stool and stood behind him and had him play F and C together, the same fifth she had played in his grandmother’s back room. “Don’t listen to the notes. Listen to the space above them. There’s a third sound. It’s very quiet. It sounds a bit like someone singing the C an octave up, but wobbling.”</p>
+<p>“Yes.”</p>
+<p>“How fast?”</p>
+<p>“Slow. Once every two seconds. A bit faster.”</p>
+<p>“Good.” She reached over his shoulder and put the lever on the C’s pin and turned it a fraction. “Again.”</p>
+<p>“Slower. Nearly stopped.”</p>
+<p>“That’s pure. That’s the fifth the way God and Pythagoras wanted it. It doesn’t beat because the F’s third partial and the C’s second” — she stopped herself — “you know all that.”</p>
+<p>“Sort of.”</p>
+<p>“The point is, you can’t have it. If you tune every fifth pure, twelve of them, all the way round, you don’t come back to where you started. You overshoot. By about a quarter of a semitone.” She turned the pin back and the slow breathing returned. “So every fifth gives up a little. A tiny bit narrow. Every one of the twelve gives up the same amount, and then the circle closes. That’s equal temperament. Nobody gets what they want, and everybody gets to play in every key.”</p>
+<p>“That’s quite sad,” said Tom.</p>
+<p>“It’s quite civilised,” said Ada.</p>
+<p>She went through it with him, the whole sequence, and he struck the notes while she turned the pins, and every so often she made him tell her what he heard before she said anything, and every time he was right. He was not right in the way that a student is right, guessing what the teacher wants. He was right in the way a thermometer is right. He heard the beats as if they were written on the air.</p>
+<p>“You’ve got good ears,” she said, which was not something she said.</p>
+<p>“Everybody says that.” He said it flatly, not as a boast. He was staring at the fallboard where the maker’s name was printed in gold. “My teacher used to say I had good ears and good hands and nothing to say.”</p>
+<p>“That’s a horrible thing to say to someone.”</p>
+<p>“It’s quite civilised,” said Tom, and she laughed, which surprised both of them.</p>
+<p>They did the unisons together. She had him listen to each pair and tell her flat or sharp, and then she pulled the string, and then he listened again. After half an hour she let him take the lever.</p>
+<p>It is impossible to describe to someone who has not done it how small the movements are. The tuning pin sits in a block of laminated hardwood so tight that it takes a real twist of the wrist to move it at all, and then it moves too far, and the string beyond it, held by friction at three or four places along its length, does not move when the pin moves but a moment later, all at once, like a cat deciding to jump. Tuners talk about <em>setting the pin</em>: not just bringing the note to pitch but leaving the pin and the string at rest, unstrained, so that the first child to bang the note does not knock it straight back out. You learn it in your forearm, over years. There is no shortcut.</p>
+<p>Tom’s first unison took him six minutes and when he played it the note sounded like a wasp in a jar.</p>
+<p>“Again,” said Ada.</p>
+<p>His second took four minutes and was merely out.</p>
+<p>His seventh was nearly right, and he looked up at her with the ruthless face of a boy at a fruit machine, and she thought: oh dear.</p>
+<p>At the top of the piano she stopped him.</p>
+<p>“I’ll do these.”</p>
+<p>“Can I listen?”</p>
+<p>“If you like.”</p>
+<p>She went up the top octave unison by unison, and he stood beside her, and when she had done each one she played it and waited. She did not ask him. She just waited. Twice, he said, “Bit more,” and once he said, “Other way,” and the rest of the time he said nothing at all, and she understood that silence was going to be the most useful thing anyone said to her for some time.</p>
+<p>Mrs Oyelaran came back as they were packing up, with two mugs and an apology.</p>
+<p>“How is it?”</p>
+<p>“It’s had a hard year,” said Ada. “It’ll hold till Easter if nobody uses it as a hutch.”</p>
+<p>Mrs Oyelaran played a scale. She was a good, plain pianist who played hymns and pop songs and the theme from a film about dragons, all with the same benign competence, and at the top of the scale she smiled and said, “Oh, that’s lovely, the top’s so clear.” Ada and Tom did not look at each other.</p>
+<p>In the car park he said, “Can I come again?”</p>
+<p>“It doesn’t pay,” said Ada. “I can’t pay you.”</p>
+<p>“I don’t want paying.”</p>
+<p>“Everyone wants paying.”</p>
+<p>“Saturdays,” said Tom. “I don’t work Saturdays.”</p>
+<p>She wrote in the ledger, under <em>Kell Primary, Yamaha U1, half-term</em>, <em>Fish finger (fossil)</em>, and then, after a moment, <em>T.N. assisting.</em></p>
+</section>
+<section class="ch" id="ch3"><header><div class="num">Three · December</div><h2>The Institute Blüthner</h2></header>
+<p>The Mechanics’ Institute in Holloway Bridge had been built in 1857 so that mill hands could improve themselves with lectures on electricity and the Holy Land, and it still had the lecture hall, a long room with a coffered ceiling and tall windows that let in a grey light even in summer. Once a year, in the week before Christmas, the Holloway Bridge Music Society hired a real pianist from somewhere far away and put her on its stage with the Institute’s grand, a Blüthner from 1931 that had been given by a mill owner’s widow and had outlived the mill, the owner, the widow and most of the people who had heard it first.</p>
+<p>It was the best piano on the round. Ada tuned it twice a year and once more on concert day, and she always came early so that the hall would be silent, and she always brought a flask.</p>
+<p>This year she brought Tom.</p>
+<p>“Don’t touch anything,” she said, at the door.</p>
+<p>“I’ve touched things before.”</p>
+<p>“Not this. This is the one.”</p>
+<p>He did not touch anything. He stood at a respectful distance while she folded back the lid and propped it, and when the inside of the Blüthner was open to the light he made a small sound, involuntary, like someone stepping into cold water. The strings ran away from them in a long gold fan. The soundboard under them was the colour of honey. Blüthner had a peculiar habit, in their grands, of adding a fourth string to each note in the treble, a string that was never struck at all but sang along in sympathy with the others when they rang, and Ada had always loved this extravagance: a string that exists only to listen.</p>
+<p>“You said this was the one,” Tom said.</p>
+<p>“I tuned my first unison on this piano,” Ada said. “Walter Gaunt put the lever in my hand on the third of March, 1976, and said, if you break it I’ll break you.” She found the strip and began to thread it. “He was a very gentle man.”</p>
+<p>She set the temperament. The hall gave it back to her a fraction late, a soft halo around every note, and she found that she was enjoying herself more than she had in weeks, in the middle of the piano where every beat came to her plain and slow and countable. Tom held the mutes when she wanted them and passed the lever and said nothing at all, as instructed, for an hour and a half.</p>
+<p>When she got to the top octave she stood up and stretched her back.</p>
+<p>“I want you to do the top unisons,” she said, without turning round. “I’ll set the centre strings. You bring the others to them. I’ll check them after.”</p>
+<p>It was a reasonable thing to ask an apprentice. It was the kind of thing Walter had asked her, at the end of a long day, so that she could feel the work without being trusted with anything that mattered. Tom took the lever as if it were made of glass. He did them slowly. Each time, he played the note, listened, moved the pin, played it, and stopped when the note went still, and each time Ada played it after him and listened as hard as she had ever listened to anything, and heard a small bright ping.</p>
+<p>“Good,” she said, each time.</p>
+<div class="brk" aria-hidden="true">· · ·</div>
+<p>Clara Voss came at four. She was a German pianist of about forty with an Austrian husband and a Japanese record label, and she arrived in the sort of long black coat that is designed to be taken off in front of people. She shook Ada’s hand, said “Mrs Fearnley, I have heard about you,” which Ada doubted, and sat down at the Blüthner and played a scale in octaves from the bottom to the top so fast it sounded like a curtain being opened.</p>
+<p>Then she played the top three notes again, by themselves. Then she played them in octaves with the notes below. She turned on the stool.</p>
+<p>“It is very bright up here.”</p>
+<p>“It’s a bright piano,” said Ada.</p>
+<p>“Yes. Of course. It is beautiful in the middle. Up here it is—“ Voss made a face, polite, apologetic, as if she were describing someone’s child. “Shrill? It sounds a little sharp to me. Do you stretch a great deal?”</p>
+<p>“I stretch what the piano needs.”</p>
+<p>“Of course.”</p>
+<p>Ada played the top octave herself, carefully, the way she would have tested it any time in the last forty years. It sounded to her exactly as a top octave should sound: bright, a little hard, a tiny hammer on a tiny bell. She did not hear it as sharp. She was aware of Tom, by the side door, standing very still.</p>
+<p>“I can bring it down a touch,” she said. “We’ve got time.”</p>
+<p>“Only if you think,” said Voss, and went to find her dressing room, and Ada stood at the piano with the lever in her hand and did not know which way to move it, because she could no longer tell where it was.</p>
+<p>“It’s sharp,” said Tom.</p>
+<p>She did not turn round.</p>
+<p>“The octaves,” he said. “The top two octaves. They’re wider than the ones lower down. Not loads. But they are. I thought it was on purpose. I thought that was the stretch. But it’s more than the Institute’s was last time, I heard it at the Christmas concert last year, I came with my gran—“</p>
+<p>“You heard it last year.”</p>
+<p>“It was fine last year.”</p>
+<p>“And you remember it.” She heard her own voice and did not like it. “You remember how wide the octaves were on a piano you heard once, a year ago, from the back of a hall.”</p>
+<p>“Yes,” said Tom. “Sorry.”</p>
+<p>She could have said many things. She could have said: there is a thing that happens to the ear, where high notes sound flat to it, so tuners stretch them; and there is another thing that happens, where the part of the ear that hears the overtones goes quiet with age, and you lose the partials you used to tune the octave by, and you are left with only the sense of pitch, which pulls flat, so you correct it, and you correct it a little more the next year, and the next, until a German pianist in a coat tells you your piano is shrill. She had worked most of this out in the last ten minutes. It made a great deal of sense. It was almost elegant.</p>
+<p>What she said was, “I’m sure you know best.”</p>
+<p>He went white. Then red. Then he said, “That’s not fair.”</p>
+<p>“You’re the one with the good ears.”</p>
+<p>“I didn’t ask to have them.”</p>
+<p>They brought the top octave down together, with her hand on the lever and his voice telling her when to stop, octave by octave, in a silence like a wet towel. It took forty minutes. When Clara Voss came back and played her scale again she said, “Ah, wonderful, thank you,” and kissed Ada on both cheeks, which Ada endured.</p>
+<div class="brk" aria-hidden="true">· · ·</div>
+<p>The concert was Schubert and Ravel and, after the interval, a set of Chopin mazurkas, and Ada sat at the back as she always did, so that she could slip out to the piano at the interval if anything had gone. Tom did not sit with her. She could see the back of his head, three rows from the front, next to his grandmother, who had insisted on coming and who wore a hat with a feather that bobbed slightly in time.</p>
+<p>When the mazurkas began, Halina Nowak’s head came up like a dog’s hearing its name. During the third one, which was not the one she played but was its cousin, she lifted her hand from her lap and her fingers moved against the air, and Tom took the hand and held it, and Ada looked at her programme for some time.</p>
+<p>At the end there was the kind of applause a small town gives when it has been surprised by beauty and is slightly ashamed of how much it minds. Voss played an encore, something quiet. The last note was very high and she held it, and let it go, and lifted her hands and held them up off the keys so that everyone would know to wait, and the hall waited, and the note went on ringing in the Blüthner’s fourth strings after the struck strings had stopped, a soft ghost in the gold.</p>
+<p>Ada did not hear the ghost. She saw people hear it. She saw two hundred faces in the half-light go still and listen to something, and she watched them listen to it the way you watch someone across the street read a letter.</p>
+<p>On the way out, Tom was waiting by her car.</p>
+<p>“I’m sorry,” he said. “About before.”</p>
+<p>“You’ve nothing to be sorry for.”</p>
+<p>“Is it your hearing?”</p>
+<p>She unlocked the car. She put her case on the back seat. She stood with the door open and her hand on the top of it.</p>
+<p>“Good night, Tom.”</p>
+<p>She drove home with the radio off, and at home she opened the ledger to <em>Institute, Blüthner 1931</em>, and wrote the date and <em>Concert. Top octave lowered after rehearsal at pianist’s request</em>, and looked at the words for a while, and then, under them, made herself write <em>and T.N.’s.</em></p>
+</section>
+<section class="ch" id="ch4"><header><div class="num">Four · January</div><h2>The farmhouse Chappell</h2></header>
+<p>High Cote stood at the top of the valley where the road gave up and became a track, and the track gave up and became a wall with a gate in it, and the gate opened on to a yard where a sheepdog lay with its chin on its paws and watched Ada park the way a magistrate watches a defendant.</p>
+<p>“She’ll not bother you,” called Mr Ellery from the doorway.</p>
+<p>“She never has.”</p>
+<p>“She’s not the same dog.”</p>
+<p>“No,” said Ada. “I suppose she isn’t.”</p>
+<p>She had been coming to High Cote every January since 1985, and the first year she had come Mrs Ellery had been alive and had played the piano, a Chappell upright with candle sconces on its front and a fretwork panel of silk behind it, faded from red to the colour of a tongue. Mrs Ellery had played hymns and Scottish songs and once, memorably, a whole Beatles album from a book of arrangements, with her husband turning the pages and singing the wrong words. She had died in 2003. Nobody had played the Chappell since. Every January Mr Ellery rang to book the tuning, and every January Ada drove up the track and tuned a piano that would be closed the moment she left, and stay closed for a year, and every January he paid her in cash from a jar, and gave her a slice of a fruit cake he did not bake, and she did not ask.</p>
+<p>Today he put the kettle on and sat down at the kitchen table with the paper while she worked in the front room, which was colder than outside. Her breath showed. The dog came in and lay down by the door of the front room, not in it, as if there were a rule.</p>
+<p>The Chappell had been a cheap piano in 1910 and was still a cheap piano, but it had a sweet tenor and a kind of shy dignity, and Ada liked it more than its quality deserved. Its pins were loose in the block, which was cracked somewhere she had never been able to find, so that the strings crept flat all year in the damp and she had to pull them up every January almost a quarter of a tone, and then go round again to catch the ones that had sagged while she pulled the others. It took most of a morning. She did the top last, as always, and as always the top was the worst, the strings so stiff and short and the pins so loose that each note felt like trying to tune a teaspoon.</p>
+<p>She did it as well as she could. She did not know how well that was.</p>
+<p>When she came into the kitchen to get warm Mr Ellery folded his paper and pushed a slice of cake across the table on a plate with a picture of Whitby on it.</p>
+<p>“All right?”</p>
+<p>“It’s crept again. It always creeps. You should think about a new block, one of these years. Or a new piano.”</p>
+<p>“I’ll not do either,” he said comfortably, and she knew that, and he knew she knew it, and it was a sentence they said every year, like a toast.</p>
+<p>She ate the cake. It was a good cake. Outside the window the fell went up white and the sky came down white to meet it, and there was no line where one became the other.</p>
+<p>“Can I ask you something,” she said, “Mr Ellery?”</p>
+<p>He looked surprised. In nearly forty years she had not asked him anything except whether he wanted the A at 440 or left where it was.</p>
+<p>“Why do you have it done? If nobody plays it.”</p>
+<p>He thought about this for long enough that she wondered whether she had been rude.</p>
+<p>“I can’t play it,” he said. “Never could. I can’t tell if it’s in tune or out of it. I can’t tell much of anything, by ear. Doris used to say I sang like a gate.” He turned his mug round on the table. “But I like to know it is. That it’s right. In there. If she came in and sat down, I mean. It’d be ready.”</p>
+<p>Ada looked at her plate.</p>
+<p>“Daft,” he said.</p>
+<p>“It’s not daft.”</p>
+<p>“It’s daft. It’s a bit daft. I know that.” He drank his tea. “But you can’t tell, can you? Whether a thing’s in tune. Not if you’re me. You’ve got to trust somebody.” He gestured at her with the mug, a small blunt gesture, as if he were pointing out a sheep. “So I trust you.”</p>
+<p>She drove down the track very slowly, in first gear, because of the ice, and because she was crying, which was something she had not done in the car since her mother died. At the bottom of the track, where the road began again, she pulled into a gateway and sat with the engine running and the heater roaring and blew her nose and felt foolish and furious and sixty-eight.</p>
+<p>The thing about trust, she thought, is that it doesn’t care whether you deserve it. It just sits there, on a plate with Whitby on it, and waits for you to be the person it thinks you are.</p>
+<p>She took out her phone. She had his number under <em>Nowak, Tom (grandson)</em>, as if he might otherwise be confused with some other Nowak. She looked at it for a while.</p>
+<p>He answered on the first ring, which meant he had been looking at his phone, which meant nothing.</p>
+<p>“It’s Ada.”</p>
+<p>“Hi.”</p>
+<p>“It is my hearing,” she said. “Yes. The top. I can’t hear the beats above about C seven. I don’t know how long it’s been going. I think a while. I think I’ve been stretching the top more and more to make up for it and not known I was doing it. That’s what Voss heard. That’s what you heard.” She said it all in one breath, the way you would swallow something you didn’t like. “I should have said. I’m sorry I was unkind.”</p>
+<p>There was a long pause. She could hear a television somewhere behind him, and a kettle.</p>
+<p>“Okay,” Tom said.</p>
+<p>“Is that all?”</p>
+<p>“I don’t know what else to say. I’m glad you said. I’m sorry about your ears.”</p>
+<p>“So am I.”</p>
+<p>“Are you going to stop?”</p>
+<p>She had not thought he would ask that, and she found that she had no answer, and that the question had been sitting in her for two months like a stone in a shoe.</p>
+<p>“I’ve got a farmhouse piano up at High Cote,” she said, “that I’ve just tuned for the forty-first time for a man who can’t tell whether it’s in tune. I don’t know whether I’ve done the top right. I don’t think I’ve done it badly. I don’t know. I’d like someone to tell me.”</p>
+<p>“I can come up.”</p>
+<p>“It’s iced. And it’s a long way, and he’s not expecting—“</p>
+<p>“Saturday,” said Tom. “I’ll come up Saturday. You can introduce me.”</p>
+<div class="brk" aria-hidden="true">· · ·</div>
+<p>On Saturday they went up together in Tom’s van, which had better tyres, and the new dog watched them come in through the gate and decided after some thought that Tom was acceptable. Mr Ellery shook his hand and said, “So you’re the ears,” and Tom went red and said he supposed he was.</p>
+<p>Tom played the top octave of the Chappell, note by note, with his head bent over the keys, and said, “Two of them are a bit out. The B and the top C. Not badly.”</p>
+<p>So Ada put the lever on them, and Tom told her when to stop, and then it was done, and Mr Ellery gave them both cake.</p>
+<p>In the ledger she wrote, <em>High Cote, Chappell. Crept as usual (¼ tone). Top C, B: corrected with T.N. on a second visit, no charge.</em> And then, because it seemed important to put down, and because nobody would ever read it but her and whoever came after: <em>He trusts us.</em></p>
+</section>
+<section class="ch" id="ch5"><header><div class="num">Five · February</div><h2>The barn Kawai</h2></header>
+<p>The snow started at eleven, as the forecast had said it would, and by one the forecast had been proved wrong about everything else.</p>
+<p>They were at Scarth Laithe, a barn at the top of the Scarth road that a couple from Leeds had converted into a holiday let with glass where the cart doors had been and a baby grand in the middle of a great slate floor, for guests who liked to imagine themselves playing it. The owners were in Lanzarote. The key had been under a pot. Ada had tuned the Kawai once before, a year ago, and remembered it as a dull, honest, characterless piano, like a hotel bed, and found it unchanged.</p>
+<p>By the time they had finished the temperament the glass wall was white. By the time they had finished the bass the white had become a kind of moving grey, and the Scarth road, which Ada could see from the stool if she leaned, had gone from a road to a suggestion of a road to nothing.</p>
+<p>“That’s us, then,” she said.</p>
+<p>Tom went out to look and came back in with snow on his shoulders and his hair. “Your car’s a hump.”</p>
+<p>“The van?”</p>
+<p>“The van’s a hump with wheels.”</p>
+<p>She rang the farm at the bottom of the hill, the Haighs, who had a tractor and a plough on the front of it and had dug her out once before, in 2010. Mrs Haigh said Ian was out at the sheep and would come up when he could and they weren’t to try the road, and Ada said they wouldn’t dream of it, and Mrs Haigh said that’s what you said last time, and Ada conceded that it was.</p>
+<p>So they finished the Kawai, because there was nothing else to do. Tom did the top octave on his own, start to finish, while Ada sat on the bottom stair with her coat on and watched the snow. When he had done it he played the top C for her and she heard a ping and said, “Is it right?”</p>
+<p>“I think so.”</p>
+<p>He had his phone on the music desk. She had noticed it there earlier and decided not to say anything, and now she said something.</p>
+<p>“What’s that?”</p>
+<p>“An app.” He went a bit red. “It’s a tuning app. It’s not a proper one. It shows you the partials. I just wanted to see if it agreed with me.”</p>
+<p>“And does it?”</p>
+<p>“Mostly. It thinks I’ve stretched the top a bit more than it wants. I think it’s wrong.”</p>
+<p>“Why do you think it’s wrong?”</p>
+<p>He thought about this. “Because the piano sounds better,” he said. “The way I’ve done it. It wants the C to match a number. I want it to match the other Cs.”</p>
+<p>Ada had spent forty years being rude about electronic tuning devices, at conferences and in kitchens and once, unforgivably, in a letter to a trade magazine, and she found now that she could not remember any of the arguments. A box that listens for you. A friend with good ears. A man at a farmhouse table who can’t tell, and trusts you. Everybody, it turned out, was leaning on somebody.</p>
+<p>“Leave it on,” she said. “If it bothers you, it’s worth knowing why.”</p>
+<div class="brk" aria-hidden="true">· · ·</div>
+<p>The power went at three. The barn had a wood burner and a basket of logs, so they lit it, and Ada found candles in a drawer marked CANDLES in the fierce handwriting of a person who lets out barns, and they sat in front of the fire in two expensive armchairs and ate the sandwiches Ada had brought and the chocolate Tom had brought and listened to the wind try the glass.</p>
+<p>“Why did you stop?” Ada said. “Playing.”</p>
+<p>He was quiet so long she thought he wouldn’t answer, and she didn’t mind; she’d asked a question she would have hated being asked.</p>
+<p>“I didn’t stop,” he said eventually. “I play. On my own. At gran’s, when she’s asleep, I play for hours. I’m fine on my own.”</p>
+<p>“But.”</p>
+<p>“I did two years at the conservatoire in Manchester. The first year was all right. The second year we had a recital, end of term, just for the department. Twenty people. Bach and a Beethoven sonata. I knew it backwards. I sat down and put my hands on the keys and I couldn’t remember how anything started.” He turned a chocolate wrapper over and over in his fingers. “Not just the piece. Anything. How you start a piece. Which hand. It was like the floor had gone. I sat there for — I don’t know. They told me after it was about a minute. Then I got up and went out. I sat in the toilets for an hour. And then I tried again, in the spring, a different piece, and it happened again before I’d even sat down. I couldn’t go through the door.”</p>
+<p>“And they said you had nothing to say.”</p>
+<p>“No. That was before. My teacher said that in first year. She wasn’t wrong, probably. I played really — tidy.” He made the word sound like a disease. “She meant I played like a person checking things. Everything right. Nothing <em>in</em> it.” He laughed, not very convincingly. “So then I didn’t have anything to say and I couldn’t say it either.”</p>
+<p>“What does your grandmother think?”</p>
+<p>“She thinks I’m still there. Some days. Some days she knows I left. She was really angry, when I told her. She said, <em>we came here so you could do this</em>.” He was looking at the fire. “She came over in 1959, to marry my grandad. He was in the Polish army in the war and stayed. She was nineteen. She played in a dance band in Bradford for ten years, on a piano with half the keys sticking. She didn’t have lessons after she was twelve. And I’m the one who got to go.”</p>
+<p>Ada said nothing for a while. The fire ticked. Outside, the snow had stopped moving sideways and was coming straight down now, soft and enormous, as if the sky had decided to take its time.</p>
+<p>“I was going to be a nurse,” she said. “My mother wanted it. I was at the carpet mill in Holloway Bridge from sixteen, in the office, saving. Walter Gaunt came in to tune the owner’s piano. Mr Tetley had a piano in his office, for some reason, a horrible little square thing he’d bought for his daughter and she hadn’t wanted. I took Walter his tea. I stood in the door and watched him. Just like you did.”</p>
+<p>“And he asked if you counted them?”</p>
+<p>“No. I asked him what he was listening to. And he said, <em>the bit that’s wrong</em>. And I said, how do you know which bit’s wrong. And he said, <em>you listen to the space between the notes</em>.” She smiled at the fire. “I didn’t understand a word. I went back the next week and asked if he wanted help carrying his bag. He said it was a very small bag. I said I’d carry it anyway.”</p>
+<p>“How long did you work with him?”</p>
+<p>“Thirty-one years. His hands went, near the end. Arthritis. He did the listening, at the end, and I did the turning.” She heard herself say it, and stopped, and Tom looked up, and for a moment neither of them said anything.</p>
+<p>“Oh,” said Tom.</p>
+<p>“Yes,” said Ada. “I’d forgotten that. Isn’t that strange.”</p>
+<p>“It’s not strange.”</p>
+<p>“It’s very strange. Twelve years I was his hands. And I’ve been sitting here for three months feeling like the first woman ever to need help.”</p>
+<p>The wind came up again, briefly, and threw a handful of snow against the glass like gravel, and then dropped.</p>
+<p>“I could do that,” Tom said. “Be the ears. For the top. Not all the time. Just the top octave and the checks. And you do the rest and teach me the rest, and then, I don’t know. See.”</p>
+<p>“You’ve got a job.”</p>
+<p>“I hate my job.”</p>
+<p>“You’d be poor.”</p>
+<p>“I’m poor now. I’d be poor and not hate it.”</p>
+<p>“It’s three hundred and twelve pianos,” said Ada. “Most of them are bad. Most of the people are kind and some of them are not. You’d spend your life in front rooms that smell of other people’s dinners, listening to one note over and over, and you’d never once be on a stage.” She hadn’t meant that last part to come out the way it did, and she saw it land.</p>
+<p>“Yeah,” said Tom. “I know.”</p>
+<div class="brk" aria-hidden="true">· · ·</div>
+<p>Ian Haigh came up the hill at eight, a great yellow light in the dark with the snow pouring off its blade in two white waves, and dug out the car and the van and led them down in convoy at the speed of a funeral. At the bottom Mrs Haigh gave them soup.</p>
+<p>In the ledger, which she had brought into the barn and written in by candlelight, Ada’s entry for Scarth Laithe ran over onto a second line for the first time in its history: <em>Kawai GB1. Snowed in 1–8 pm. Top octave by T.N. entirely; his app disagreed with him. I believe his ears.</em> And below that, in a different pen, written later at home: <em>Proposed: partnership. Unresolved.</em></p>
+</section>
+<section class="ch" id="ch6"><header><div class="num">Six · March</div><h2>The audiologist&#x27;s booth</h2></header>
+<p>The booth was the size of a wardrobe and lined with grey foam, and the silence inside it was so complete that Ada could hear her own blood, a soft surf in each ear, and the tiny creak of the chair when she breathed. The audiologist, whose name was Priya and who looked about fifteen, shut the door on her and sat outside behind a window with a laptop, and Ada put on the headphones and held the button and waited for the beeps.</p>
+<p>They came low first, a hum, a hoot, a note like a ship far off. Then higher, a whistle, a sharp clear peep. She pressed the button for every one, and after a while she found she was pressing it for beeps she was not sure she had heard, out of a kind of hope, and made herself stop. Then there was a long stretch of nothing. She sat in the foam and the surf with her thumb on the button and waited for the next beep, and it did not come, and did not come, and she understood after a while that it was coming, that it had been coming for some time, and that it was simply not arriving.</p>
+<p>Afterwards Priya showed her the chart. It was the shape of a ski slope. Flat across the low frequencies, at the top of the chart where normal hearing lived, and then, from about two thousand cycles a second, sliding away down the page, further and further, until at eight thousand it was most of the way to the bottom.</p>
+<p>“This is very typical,” said Priya kindly. “For your age.”</p>
+<p>“I tune pianos.”</p>
+<p>“Oh.” Priya looked at the chart again, as if it might have changed. “Oh, that’s — what’s the top note on a piano?”</p>
+<p>“About four thousand. Four thousand one hundred and eighty-six.”</p>
+<p>“So that’s, here.” Priya put her pen on the slope. “You’ll hear the note. The fundamental. But anything above it, the harmonics, the brightness—“</p>
+<p>“Yes,” said Ada. “I know.”</p>
+<aside class="hear"><div class="ht">Hear it · Ada’s top C</div><p>The last note on the piano, two strings four beats apart. Then the same sound through a filter shaped roughly like Ada’s audiogram. A filter can only make it quieter and duller for you; it can’t take away what your own ears do, so imagine the second one fainter still.</p><div class="bs"><button data-demo="top" data-v="full">▶ Top C, two strings (4 beats/s)</button><button data-demo="top" data-v="ada">▶ The same, through Ada’s chart</button></div></aside>
+<p>They talked about hearing aids. Priya said modern ones were very good, and they were, for what they were for, which was speech. Ada learned more in the next half hour than she had wanted to know about compression and feedback cancellers and noise reduction, about how a hearing aid squeezes loud sounds down and lifts soft ones up so that a voice across a table stays clear, and about how the same cleverness does strange things to a piano, which is loud and soft at once and rings for a long time and has, from the aid’s point of view, a regrettable resemblance to the whistle of feedback.</p>
+<p>“We can do a music programme,” said Priya. “Turn some of that off. It helps. People say it helps. But I’ll be honest with you, nobody’s going to give you back what you had at twenty.”</p>
+<p>“I didn’t have it at twenty,” said Ada. “At twenty I didn’t know what to listen for.”</p>
+<div class="brk" aria-hidden="true">· · ·</div>
+<p>The aids were small and beige and sat behind her ears like two curled shrimp. In Priya’s room, with Priya talking, they were a marvel. The world came up bright and close, every consonant sharp as a pin, the hiss of the air-conditioning, the click of a biro, a man coughing three rooms away. Ada walked out into the car park and heard her own footsteps on the tarmac as if they belonged to somebody wearing tap shoes, and a blackbird on a fence post said something to her that she had not heard a blackbird say in years, and she sat in the car with her hand over her mouth.</p>
+<p>At home she sat down at the Broadwood and played a chord, and it was terrible.</p>
+<p>It was not that it was too loud or too quiet. It was that it was wrong in a way she had no words for: thin and glassy, with a faint warble riding on top of it like a cheap synthesiser, and when she held the chord down and let it fade, the fade did not fade. The sound sank and then was lifted, sank and was lifted, as if someone were turning a dial behind her to keep it at a polite level. She played a single top C and something in the aid caught it and made a tiny electronic chirp, a little cough of confusion, and the C came out of it sounding like a smoke alarm.</p>
+<p>She took them out and put them in their case and sat for a while with the case in her lap.</p>
+<p>Then she put them back in, and pressed the button behind her left ear twice, as Priya had shown her, to bring up the programme they had called MUSIC. The warble went. The thin glassiness stayed, a little. The fade was a fade again. She played the top C, and it was a ping, a different ping, brighter, more like the ping she remembered and less like the truth.</p>
+<p>She put the lever on the top C’s pins and pulled one string flat, as she had done in October, and listened. The flutter came sooner. Not much sooner. A little.</p>
+<p>She worked on it for an hour, pulling strings flat and bringing them back, with and without the aids, in MUSIC and out of it, writing down on the back of an envelope where the flutter appeared and where it went. In the middle of the piano the aids added nothing she needed and took away nothing she could not do without. At the very top they gave her back perhaps a note and a half. Above that, a ping was a ping.</p>
+<p>She sat back on the stool.</p>
+<p>It was not a cure, and she had not expected one. What surprised her was how little she minded. She had thought, for five months, that the question was whether she could still do the work. She saw now that this had never been the question. Walter had not been able to do the work, at the end, and the work had been done, by four hands and two pairs of ears, for twelve years, and the pianos had not known or cared whose ears they were. The question was only whether she would let someone help her, and she had answered that, she realised, in a gateway at the bottom of the High Cote track, with the heater roaring.</p>
+<p>She rang Tom.</p>
+<p>“I’ve got hearing aids,” she said.</p>
+<p>“Oh! Are they—“</p>
+<p>“They’re very good for blackbirds. They make pianos sound like a hotel lift.” She looked at the envelope. “They get me a note and a half at the top. It’s not enough.”</p>
+<p>“Okay.”</p>
+<p>“So, yes,” said Ada. “If you meant it. In the barn. Yes.”</p>
+<p>There was a silence on the line, and then a sound she did not identify at first, through the aids, and then realised was a young man trying not to make a noise.</p>
+<p>“I meant it,” said Tom.</p>
+<p>“You’ll have to give notice.”</p>
+<p>“I gave notice,” said Tom. “Three weeks ago.”</p>
+<p>“Before I said yes?”</p>
+<p>“I hated it,” he said. “I told you. Whatever you said.”</p>
+<p>In the ledger, which was not the place for it, since the ledger was for pianos, Ada wrote on the inside back cover: <em>Audiogram 14 March. Loss from 2 kHz, steep above 4. Aids help speech, not tuning. T.N. starts 7 April. Terms to be agreed.</em> And then she crossed out <em>Terms to be agreed</em>, because she couldn’t think what they would be, and wrote: <em>Same as Walter’s to me.</em></p>
+</section>
+<section class="ch" id="ch7"><header><div class="num">Seven · April</div><h2>The chapel upright</h2></header>
+<p>The Church of the Living Water met on the second floor of Pickles Mill, in a room that had once held two hundred looms and now held two hundred folding chairs, a drum kit behind a perspex screen, a lectern with a cross cut into the front, and an upright piano that had been donated by a member who had found it in her late mother’s house in Huddersfield and brought it over in the back of a builder’s van. Nobody knew what make it was. The name on the fallboard had been worn off by decades of hands. Inside, on the frame, Tom found a stamp that said <em>Made in Berlin</em> and a serial number, and Ada, when he described it to her that morning, said it was probably a Zimmermann and probably older than the mill’s last loom.</p>
+<p>It was his first piano alone. Ada had planned it carefully: a weekday morning, an empty building, a forgiving instrument. She was at the other end of the valley doing two uprights in a care home, a job that needed no one’s ears but her own.</p>
+<p>“Ring me if you need me,” she had said. “You won’t need me.”</p>
+<p>The pastor, a broad soft-spoken man called Mensah who had been an engineer in Kumasi before he came to Yorkshire, let him in and showed him the light switches and said, “We have a rehearsal at four. The choir. You will be finished?”</p>
+<p>“Long before,” said Tom.</p>
+<p>It was half past nine.</p>
+<p>The piano was a semitone flat. Not a little flat, the way a piano in a cold room drifts; a whole semitone, as if it had been left in a shed for a decade, which perhaps it had. Ada had told him what to do about that: a rough pass first, a pitch raise, pulling every string up most of the way so the frame could take the strain, and then a fine tuning on top. He had watched her do it once, at a farmhouse in March. She had made it look like ironing.</p>
+<p>He started the rough pass at ten. By twelve he had done it and his forearm ached and the piano, which had sounded like a tired drunk at the start, now sounded like an alert drunk. He ate a sandwich standing up by the window looking down on the canal. Then he set the strip and struck the fork on his knee and began the temperament.</p>
+<p>It went wrong at once, and he did not notice.</p>
+<p>That is the thing about a temperament: it is a chain, and a link that is a little wrong does not look wrong on its own. He set the A from the fork, and the A below, and the F. He set the fifths and the fourths, each one by its beat rate, and they sounded right. He checked a third and it was a bit fast. He adjusted it. He checked another, and it was a bit slow. He adjusted the note between them, and the first one went wrong again. He went back round. He went back round again.</p>
+<p>By half past one he had gone round the octave six times and every time he closed one gap another opened, and he knew in a hollow, sliding way exactly what had happened: the strings he had just pitch-raised were still settling, creeping flat behind him as he worked, so that every note he tuned was moving under him while he tuned the next. Ada would have known that. Ada would have waited, or gone round a second time with the rough pass, or felt it in the pin. He had read about it. He had not felt it. He went round again, faster, and made it worse.</p>
+<p>By three he could no longer hear what was a fifth and what was a fourth. Everything beat. Everything sounded wrong. He played a C major chord and it sounded like something being sick.</p>
+<p>At ten past three the first two members of the choir came in, women in coats with carrier bags, and sat down at the back to wait, and said hello, and one of them said, “Don’t mind us, love.”</p>
+<p>He sat at the piano with his hands on his knees. The floor went. It went exactly as it had gone in Manchester, the same sliding, the same white noise rising behind his ears, the knowledge that his hands no longer knew anything they had known an hour ago and there were people watching. He thought: I will get up and walk out. He could see himself doing it. He could see the door.</p>
+<p>He took out his phone instead.</p>
+<p>Ada answered on the second ring. “How’s the Zimmermann?”</p>
+<p>“I’ve broken it,” said Tom.</p>
+<p>“You haven’t broken it.”</p>
+<p>“I can’t — everything’s out. I pitch-raised it and it’s creeping and I’ve been round the temperament I don’t know how many times and now I can’t hear anything and there’s people here and they’ve got a rehearsal at four.” He heard his own voice. It sounded about eleven.</p>
+<p>“Right,” said Ada, in exactly the voice she used for a pin that jumped. “Put me on the music desk.”</p>
+<p>“What?”</p>
+<p>“Put the phone on the piano. On speaker. Lean it up against the music desk. I’ll listen.”</p>
+<p>“You can’t hear on a phone. Phones cut the top off.”</p>
+<p>“Phones cut the top off,” Ada agreed. “Which is the bit I can’t hear anyway. And your temperament is in the middle. So you and I are about equal now, aren’t we? Put me on the desk.”</p>
+<p>He put her on the desk.</p>
+<p>“Pull the strip out,” she said, small and tinny from the phone. “All of it. Then put it back in. You’ve been staring at it so long you can’t see it. Start again from the A.”</p>
+<p>“From the fork?”</p>
+<p>“From the fork. Play me the A.”</p>
+<p>He struck the fork, and held it to the case, and played the A. There was a short pause.</p>
+<p>“Good,” said Ada. “Play me the A and the A below.”</p>
+<p>He played it.</p>
+<p>“Do you hear anything?”</p>
+<p>“It’s beating. Slowly.”</p>
+<p>“Then it’s flat. It’s crept. Bring it up till it stops.”</p>
+<p>He brought it up till it stopped. “There.”</p>
+<p>“I believe you. Now the F.”</p>
+<p>They went round the octave together, note by note. It took an hour. He played each interval and she listened through however many miles of wires and masts a phone call went through, at the other end of the valley, sitting, he supposed, in the car outside a care home with the phone pressed to the better of her two bad ears, and she said <em>again</em>, or <em>wait</em>, or <em>that’s crept, go back</em>, or <em>good</em>, and he found that between her saying <em>good</em> and him playing the next note, there was a space, and in that space the floor came back.</p>
+<p>At some point he noticed that there were eleven women and three men at the back of the room now, sitting on folding chairs in their coats, not talking, listening. At some point after that, he stopped noticing.</p>
+<p>“Play me the thirds,” said Ada. “From the bottom. Slowly.”</p>
+<p>He played them. They climbed, F-A, F-sharp-A-sharp, G-B, each one shimmering a little faster than the last, a staircase lit from the top.</p>
+<p>The phone was silent for so long he thought she’d been cut off.</p>
+<p>“Ada?”</p>
+<p>“That’s lovely,” she said. “That’s a lovely temperament. Do the rest yourself.”</p>
+<div class="brk" aria-hidden="true">· · ·</div>
+<p>He finished at ten to five. He did the top octave alone, with his phone in his pocket, and the choir waited, because Pastor Mensah told them to, and nobody seemed to mind. When he closed the lid and stood up, a woman in a purple coat began to clap and the others joined her, the way you might clap a bus driver after a hard landing, and Tom stood there with his lever in his hand and did not know where to look.</p>
+<p>“You play?” said Pastor Mensah. “You will play something?”</p>
+<p>“I don’t — I’m the tuner.”</p>
+<p>“Something small.”</p>
+<p>So he sat down again. And he did not think about it, which was the trick, he would decide later: there was no door to walk through and no stage to walk on and no time to be frightened in. He played the first thing his hands found, which was his grandmother’s mazurka, the small sad dance, on a piano from Berlin in a weaving shed in Yorkshire in front of fourteen members of a Ghanaian church, and it was not tidy. He played it as if he had something to say, and he said it, and then he stopped.</p>
+<p>They clapped again. Then they had their rehearsal, and he stayed and listened, in the back row, with his coat on.</p>
+<p>He rang Ada from the car. She had already gone home. “How was it?”</p>
+<p>“I played,” said Tom. “After. They asked me to.”</p>
+<p>“I know,” said Ada. “I could hear you. You left me on the desk.”</p>
+<p>In the ledger that night, in a new hand, bigger and rounder than hers and much less certain of itself, there appeared the first entry Ada had not written: <em>Living Water, Pickles Mill. Zimmermann (prob.), Berlin. ½ tone flat: pitch raise + fine. Temperament crept; redone by phone with A.F. Played after.</em> Underneath it, in the familiar small hand: <em>Countersigned. A.F.</em></p>
+</section>
+<section class="ch" id="ch8"><header><div class="num">Eight · June</div><h2>The Calisia again</h2></header>
+<p>Halina Nowak died on the second Sunday in May, in the hospital at Halifax, of a pneumonia that had come for her quietly after a fall, and the funeral was at the Polish church in Bradford, where she had been married sixty-six years before. Ada went. She sat near the back, as she did at concerts, among old women in black who sang every hymn without books in a language she did not know, and she watched Tom in the front pew, between his father and an aunt from Leicester, standing very straight.</p>
+<p>Afterwards there was food at Lyme Street. The house was full of people and the porch was full of shoes. Ada stood in the back room with a paper plate and a cup of tea and looked at the Calisia under its runner, with the photographs on it, and the Pope.</p>
+<p>“It’s going to Tom’s,” said a voice beside her. It was Tom’s father, Marek, a tired man in his fifties who drove a bus and had his mother’s eyes. “The house is going. I can’t keep it. But Tom wants the piano.”</p>
+<p>“Has he got room?”</p>
+<p>“No,” said Marek. “He’s got a flat over a chip shop in Holloway Bridge. He says he’ll put it where the sofa is. He says he doesn’t need a sofa.” He shook his head. “He says you’re teaching him.”</p>
+<p>“He’s teaching me,” said Ada. “Half the time.”</p>
+<p>Marek looked at her as if he wanted to ask something and did not know how. Then he said, “She was angry with him, you know. For leaving. The music college.”</p>
+<p>“He told me.”</p>
+<p>“She got over it. At the end. She told everybody he was a piano doctor.” He smiled, briefly. “She told the nurses. Piano doctor. She said, like his grandfather was a soldier and his father is a bus driver and he is a piano doctor. As if it was a line of kings.”</p>
+<p>There was a lull, later, the way there is at every funeral tea, when the first wave of people has gone and the second has not yet decided to, and the room goes quiet, and somebody’s aunt says, a little too loud, “Did she not used to play, Halina?”</p>
+<p>Everyone looked at the piano. Then everyone looked at Tom.</p>
+<p>Ada watched him. She saw him see the door. She saw him, quite clearly, decide where it was and how many steps it would take, and she saw the white come into his face, and she set down her tea, not sure what she was going to do, and then he went to the piano instead. He took the photographs off the lid one by one and laid them face up on the sofa in the order they had stood. He handed the Pope to his aunt. He folded the runner in thirds.</p>
+<p>He played the mazurka.</p>
+<p>He played it the way she had played it, not the way the book said: with the rubato of someone who had danced it, with the small hesitation before the turn of the phrase as if waiting for a partner’s foot. He had listened to her play it every Sunday of his life, Ada thought, and to her alone in an empty room on a hundred nights when she thought he was asleep. It was a perfect imitation and it was nothing like an imitation. It was a translation.</p>
+<p>The old women from the church did not clap. One of them said something in Polish, softly, and another one answered her, and then a third one started to sing — not the mazurka, something else, a song Ada did not know, in a high thin voice that cracked — and Tom, after two bars, found the key and played under it. And so for a few minutes, in a terraced back room in a West Riding mill town, a dozen people sang a song from a country most of them had never lived in, to a piano made there, played by a boy who had been born here, and Ada stood by the door and listened and found that she could hear every note of it.</p>
+<div class="brk" aria-hidden="true">· · ·</div>
+<p>The movers came a fortnight later, two men called Gaz and Robbo with a trolley and a set of webbing straps and the indifferent tenderness of men who have carried a great many pianos up a great many stairs. The flat above the chip shop was up one steep flight and round a turn, and there was a moment at the turn when the Calisia hung on its strap at an angle no piano should hang at, and Gaz said, “Steady,” and Robbo said, “I am steady,” and Tom, at the bottom, made a sound like a man watching a vase fall. Then it was up, and through, and against the wall where the sofa had been, and the floor of the flat sloped very slightly towards it, as if it had always expected it.</p>
+<p>A piano that has been moved goes out of tune. It has been jolted and tipped and carried from one climate to another, from a cold back room to a warm flat over a fryer. You wait two weeks, until it has settled, and then you tune it.</p>
+<p>They waited two weeks. Then they tuned it together, on a Saturday, with the window open and the smell of vinegar coming up from below. Tom set the temperament and Ada listened to it, and said <em>good</em>, which she had stopped saying sparingly. She did the bass and the middle. He did the top. She did not check the top. She found she had no wish to.</p>
+<p>When they were done he went to put the photographs back on the lid, from a box, and stopped with the Pope in his hand.</p>
+<p>“I don’t know where they go,” he said. “I didn’t — I never looked. She always did it. You always did it.”</p>
+<p>Ada looked at the box. Then she took out the ledger and opened it at <em>Nowak, Lyme Street</em>, and turned back through the years, October after October, until she found an entry from 2006 in her own hand: <em>Calisia. Photos on lid: 1. wedding (Bradford, 1959), 2. Marek christening, 3. Bolesław in uniform, 4. Tomasz w/ cup (school music prize), 5. Pope on top. Mrs N. very particular.</em></p>
+<p>“You wrote it down,” said Tom.</p>
+<p>“I put one back wrong in 2005,” said Ada. “She noticed before I got to the door.”</p>
+<p>He put them back in order. The wedding, the christening, the grandfather in his uniform, the boy with the cup. The Pope on top.</p>
+<p>“I’m going to change the address,” Ada said. “In the book.”</p>
+<p>She crossed out <em>Lyme Street</em> and wrote above it the name of the chip shop, because she did not know the number of the flat, and then she looked at the next line, where the name of the household was, and wrote nothing, because it was already right.</p>
+</section>
+<section class="ch" id="ch9"><header><div class="num">Nine · September</div><h2>The Broadwood</h2></header>
+<p>In September Ada did a thing she had never done before. She sat down with the ledger and a pad of paper at her kitchen table and counted the round, piano by piano, and wrote down beside each one which of them would go.</p>
+<p>It was not a hard list to make, once she had started. There were the pianos that needed her and the pianos that needed him, and there were a great many more that needed both, and when she had finished she found that the ones that needed only her were mostly pianos like the Chappell at High Cote, whose owners would have been bewildered by a stranger. She wrote beside those: <em>introduce T.N. this year. Next year, T.N. leads.</em></p>
+<p>She was not stopping. She had decided that in March, in front of the Broadwood with an envelope full of numbers, and decided it again in April, sitting in her car outside a care home with a phone pressed to her ear, listening to a temperament come right in a weaving shed eight miles away. But she was sixty-nine now, and her hands were her mother’s hands, and she had watched Walter go from the turning to the listening to neither, and she had no intention of pretending that a year was the same as a year had been. The round would not be hers forever. It had not been Walter’s.</p>
+<p>At the back of the ledger, inside the cover, there was a list she had never shown anyone: the pianos she had lost. Not to other tuners; the valley had never had another tuner worth the name. Lost the other way. <em>Tetley’s square, to the skip, 1979. Ackroyd’s Bechstein, sold to a dealer, 1988. Methodist Sunday school, fire, 1994.</em> Sixty-one lines over sixty-four years, in two hands. The last entry was <em>Nowak, Lyme Street, Calisia,</em> with a line through it, and an arrow to the front of the book where the Calisia now lived over a chip shop.</p>
+<p>She looked at that arrow for some time. It seemed to her a very good arrow.</p>
+<div class="brk" aria-hidden="true">· · ·</div>
+<p>“It’s yours,” Tom said, on the doorstep, at nine o’clock on the last Saturday of the month. “You know that, right? I’ve never done yours.”</p>
+<p>“I know whose it is.”</p>
+<p>“I mean you could do it. The middle. I’ll just do—“</p>
+<p>“No,” said Ada. “You do it. All of it. I want to listen.”</p>
+<p>She had not had the Broadwood tuned by anyone else since 2004. Walter had done it last, his own last tuning, with his hands so bad by then that she had held the lever and he had laid two fingers on top of hers to feel the pin, and it had taken them four hours, and when it was done he had played <em>Abide with Me</em> on it with one finger and pronounced it adequate. It was a piano from 1890-something, rosewood, with a cracked bridge that had been mended in 1950 by a man whose name was pencilled on the inside of the case. It had been tuned by Ada alone perhaps forty times since, twice a year, and in all that time it had never been tuned by anyone who did not know it.</p>
+<p>She made tea and did not offer to help. She sat in the armchair by the window, which she had never done while her own piano was being tuned, because she had never not been the one tuning it, and she listened.</p>
+<p>He struck the fork on his knee and held it to the case.</p>
+<p>He set the A, and the A below, and the F. He set the temperament without the app, because she had told him once that the Broadwood did not like apps and he had laughed and then seen that she meant it in a way, and he went round the octave once, carefully, with his head bent, fourths and fifths, and checked the thirds, and checked them again, and the staircase came up even. She heard all of it. Every beat in the middle of the piano came to her as plain as it ever had, slow and breathing, the soft-boiled-egg wobble, the door clicking shut. She sat with her tea going cold and heard a temperament being set on her own piano by somebody else and found it was like being sung to.</p>
+<p>The bass took an hour. The treble took longer. Then he got to the top, and she heard him slow down.</p>
+<p>She could not hear what he heard. She knew that. She heard the notes go ping, and ping, and ping, each one a little brighter or a little less bright, and in between she heard the creak of the pins, which she would have known anywhere, and the small thoughtful sounds he made in his throat, which she was coming to know. She heard him stop and listen and move the lever and listen and stop. She heard him stop for a long time over the top C.</p>
+<p>There was a time, not long ago, when this would have been the worst part. When she would have sat in this chair and been unable to bear it: the most private sound in her life, her own piano’s top octave, settling under someone else’s hand into a place she could not reach or check or know. It would have felt like being told what she looked like by someone who could see her back.</p>
+<p>It did not feel like that. It felt, she thought, like being Mr Ellery. It felt like a piano in a cold front room at the top of a valley, tuned every January for someone who would not come in and play it. You could not tell, by yourself, whether a thing was in tune. Not really. Not even if you were her. Not even at twenty. You leaned on the fork, and the fork had been leaned on by someone who made it, and they had leaned on someone who had settled what an A was, and the whole thing was a long chain of people each a little narrow so the circle would close. You trusted somebody. And then, if you were very lucky, you got to be the one they trusted for a while.</p>
+<p>“Done,” Tom said.</p>
+<p>“Play something.”</p>
+<p>“What?”</p>
+<p>“Anything. Not the mazurka. Something of yours.”</p>
+<p>He looked at her for a moment as if she had asked him to take off his shirt. Then he sat back down. He thought for a long time with his hands in his lap. Then he played something she did not know, which turned out to be nothing, which turned out to be a thing he was making up as he went: slow, in the middle of the piano at first, a few chords that leaned on each other, and then a tune in the right hand that wandered up the keyboard as if it were looking for something, up and up, past where the beats were plain to her, into the top octave, where it found a high C and stopped and held it.</p>
+<p>She heard the C. A ping. Bright, and small, and ordinary.</p>
+<p>She watched his face as he listened to it ring, to whatever was inside it that she could no longer hear. He was smiling, not at her, at the note. It must be right, she thought. It must be very right. And she found that knowing it from his face was not worse than knowing it from the string. It was a different kind of knowing. It was the kind she would have from now on, and it would do.</p>
+<p>“Well?” he said.</p>
+<p>“It’s well,” said Ada.</p>
+<div class="brk" aria-hidden="true">· · ·</div>
+<p>That night she opened the ledger to <em>Fearnley, Holme Lane, Broadwood c.1895</em>, which was the only entry in the book with no name of a customer, because there had never been a customer, and she wrote the date. Then she held out the pen.</p>
+<p>Tom looked at it.</p>
+<p>“Go on,” she said. “It’s your tuning.”</p>
+<p>He wrote, in his big round hand that was getting smaller: <em>Broadwood. Held well. Cracked bridge quiet. Top C: very slightly sharp of the app; I like it there. — T.N.</em></p>
+<p>Underneath it, in the small hand, she wrote the last thing she wrote in the book that year, though not the last thing she would ever write in it:</p>
+<p><em>Heard everything that mattered. A.F.</em></p>
+</section>
+
+<p class="end">End</p>
+
+<div class="after">
+<h2>What’s real</h2>
+<p><b>The tuning.</b> Tuners set a “temperament octave” first, usually F3 to F4, from an A440 fork, with a felt strip muting the outer strings of each note so only the middle one speaks; then they tune the unisons and work outward by octaves.<sup>1</sup> The beat rates in the story are arithmetic, not guesses: a fifth beats at |3f<sub>low</sub> − 2f<sub>high</sub>|, so the equal-tempered F3–C4 (174.61 and 261.63 Hz) beats 0.59 times a second, and the third F3–A3 (|5×174.61 − 4×220|) beats 6.9 times, rising to 13.9 at F4–A4. Twelve pure fifths overshoot seven octaves by the Pythagorean comma, about 23.5 cents, a little under a quarter of a semitone; equal temperament shares that out.<sup>2</sup></p>
+<p><b>The stretch.</b> Piano strings are stiff, so their overtones run sharp of whole-number multiples (inharmonicity), and octaves are tuned wider than 2:1 to match them, most of all at the ends of the keyboard (the Railsback curve).<sup>1,3</sup> Wikipedia notes that tuners may stretch the top further still because the ear hears high notes as flat;<sup>1</sup> Ada’s creeping stretch, once she can no longer hear the partials, is my extrapolation from that, not a documented case.</p>
+<p><b>The ears.</b> Age-related hearing loss usually takes the high frequencies first and comes on gradually,<sup>4</sup> and Ada’s audiogram, sloping from about 2 kHz, is a common shape. The top note of a piano is about 4,186 Hz. Hearing aids are tuned for speech, and their compression, feedback management and noise reduction can make music sound wrong; audiologists set up a separate music programme with some of those turned down or off.<sup>5</sup></p>
+<p><b>The pianos.</b> Blüthner’s aliquot system, patented in 1873, really does add a fourth, unstruck string to each note in the top three octaves, to ring in sympathy.<sup>6</sup> Calisia pianos were made in Kalisz, Poland. A piano should settle for a while after a move before it is tuned; two weeks is Ada’s habit, not a rule.</p>
+<p><b>The rest.</b> Holloway Bridge, Kell, High Cote, Scarth Laithe, Pickles Mill and everyone in them are invented. The Polish community in the West Riding and the post-war soldiers who settled there are real, as is the Polish church in Bradford, though the funeral in it is not.</p>
+
+<h2>Why I wrote it this way</h2>
+<p>Every story in this sketchbook so far has been a document: a census notebook, a copied instruction sheet, a run of notices to mariners. I like that form, because the document does the pacing, but I wanted to try the harder thing for once: ordinary continuous prose, with people talking in rooms, long enough to have an arc. A novella seemed the right size to find out whether I could keep two people alive for that long.</p>
+<p>The subject came from the sounds. The bells and chimes in this sketchbook are about how a struck object rings; the three-gaps piece ends on the Pythagorean comma. A piano tuner is the person who lives inside those facts for a living, and equal temperament, where every fifth gives up a little so the circle closes, turned out to be the story’s whole argument: nobody gets pure, everybody leans on someone. I didn’t plan the ledger. It kept turning up at the end of each chapter, and by chapter three I understood that it was the thread, a document after all, tucked inside the prose.</p>
+<p>The hardest thing to get honest was the hearing. My first idea was that Ada simply can’t hear the top note; but she can hear it, so the story had to be about what’s inside the note. And the “hear it” boxes can’t really let you hear as she does: a filter makes a sound quieter, it doesn’t take away what your ears add. I said so on the box rather than pretend.</p>
+
+<footer>
+<ol>
+<li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Piano_tuning">Piano tuning</a> (temperament octave, felt strip, fifths beating “from little more than one beat every two seconds to about one per second”, stretch, electronic tuning devices).</li>
+<li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Pythagorean_comma">Pythagorean comma</a>; beat rates computed from equal temperament with A4 = 440 Hz.</li>
+<li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Stretched_tuning">Stretched tuning</a> and <a href="https://en.wikipedia.org/wiki/Inharmonicity">Inharmonicity</a>.</li>
+<li>NIDCD (US National Institutes of Health), <a href="https://www.nidcd.nih.gov/health/age-related-hearing-loss">Age-related hearing loss</a>.</li>
+<li>HearingTracker, <a href="https://www.hearingtracker.com/resources/optimizing-hearing-aids-for-music">Optimizing hearing aids for music</a> (music programmes; compression, feedback manager, noise reduction; top piano note about 4,186 Hz).</li>
+<li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Aliquot_stringing">Aliquot stringing</a>.</li>
+</ol>
+<p>The sounds are synthesised in your browser: each note is a handful of sine partials with their own decay, one string per note in the temperament demos, as if the felt strip were in.</p>
+</footer>
+</div>
+</main>
+<script>
+// keyboard strip
+(function(){const s=document.getElementById('keys');let h='';const W=660/52;let x=0;for(let i=0;i<52;i++){h+=`<rect x="${(i*W).toFixed(2)}" y="0" width="${(W-1).toFixed(2)}" height="34" rx="1.5" fill="none" stroke="currentColor" stroke-opacity=".35"/>`}
+const blackAfter=[1,0,1,1,0,1,1];// pattern from A: A#,-,C#,D#,-,F#,G# relative to white index
+for(let i=0;i<51;i++){if(blackAfter[i%7])h+=`<rect x="${((i+1)*W-W*0.3).toFixed(2)}" y="0" width="${(W*0.6).toFixed(2)}" height="20" rx="1" fill="currentColor" fill-opacity=".55"/>`}
+s.innerHTML=h;s.style.color='var(--mute)'})();
+
+let ctx=null,cur=null;
+function ac(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();const comp=ctx.createDynamicsCompressor();comp.threshold.value=-10;comp.connect(ctx.destination);ctx.out=comp}return ctx}
+// one string: sine partials with their own decays; f may be a [start,end,glideSeconds]
+function string(dest,f,t0,dur,{np=8,tau=4,amp=.18,glide=null}={}){
+  const nodes=[];
+  for(let n=1;n<=np;n++){
+    const fn=n*f;if(fn>16000)break;
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.setValueAtTime(fn,t0);
+    if(glide){o.frequency.setValueAtTime(n*glide[0],t0);o.frequency.linearRampToValueAtTime(n*glide[1],t0+glide[2])}
+    const a=amp/Math.pow(n,1.25),tn=tau/(1+.35*(n-1));
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(a,t0+.006);
+    g.gain.setTargetAtTime(0,t0+.006,tn);
+    o.connect(g);g.connect(dest);o.start(t0);o.stop(t0+dur);nodes.push(o);
+  }
+  return nodes;
+}
+const F3=174.614,C4=261.626,A3=220,A4=440,C8=4186.01;
+function play(k,v){
+  ac();if(ctx.state==='suspended')ctx.resume();
+  if(cur){cur.bus.gain.setTargetAtTime(0,ctx.currentTime,.03);const c=cur;setTimeout(()=>c.bus.disconnect(),300)}
+  const bus=ctx.createGain();bus.connect(ctx.out);const t=ctx.currentTime+.05;let dur=7;
+  if(k==='fifth'){string(bus,F3,t,8,{tau:5});string(bus,v==='pure'?F3*1.5:C4,t,8,{tau:5});dur=8}
+  if(k==='third'){string(bus,F3,t,6,{tau:4});string(bus,v==='pure'?F3*1.25:A3,t,6,{tau:4});dur=6}
+  if(k==='unison'){string(bus,A4,t,9,{tau:6,np:6});string(bus,A4,t,9,{tau:6,np:6,glide:[A4+3,A4,6]});dur=9}
+  if(k==='top'){let d=bus;if(v==='ada'){const l1=ctx.createBiquadFilter(),l2=ctx.createBiquadFilter(),g=ctx.createGain();for(const l of[l1,l2]){l.type='lowpass';l.frequency.value=2000;l.Q.value=.7}g.gain.value=4;l1.connect(l2);l2.connect(g);g.connect(bus);d=l1}
+    string(d,C8,t,3,{tau:1.3,np:3,amp:.22});string(d,C8+4,t,3,{tau:1.3,np:3,amp:.22});dur=3}
+  cur={bus};
+  document.querySelectorAll('.hear button').forEach(b=>b.classList.toggle('on',b.dataset.demo===k&&b.dataset.v===v));
+  const me=cur;setTimeout(()=>{if(cur===me)document.querySelectorAll('.hear button.on').forEach(b=>b.classList.remove('on'))},dur*1000);
+}
+document.querySelectorAll('.hear button').forEach(b=>b.addEventListener('click',()=>play(b.dataset.demo,b.dataset.v)));
+</script>
+</body>
+</html>

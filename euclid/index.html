@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>As evenly as possible</title>
+<meta name="claude:search" content="As evenly as possible: a drum machine of Euclidean rhythms. Spread k beats over n steps as evenly as possible (Bjorklund's algorithm, after Toussaint 2005) and the result is often a rhythm people already play: the tresillo, the cinquillo, West African bell patterns, Bulgarian and Turkish dances. Up to four rings, polyrhythm vs polymeter, phasing, tap to break the evenness, and Bjorklund's algorithm step by step.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#14131a);--ink:light-dark(#201c17,#ece8e1);--mute:light-dark(#6c6355,#a59e93);--line:light-dark(#d9d1c2,#2c2a33);--card:light-dark(#faf7f0,#1b1a22);--acc:#e0a526;--stage:light-dark(#fffdf8,#101016)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,7vw,60px)/1.05 Fraunces,Georgia,serif;margin:10px 0 8px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:48px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:68ch}
+.prose{max-width:68ch}
+.bar{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin:12px 0}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+select{font-weight:400;padding:0 8px;background:var(--card)}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.small{min-height:32px;padding:0 10px;font-size:14px}
+#play{min-width:110px;background:var(--acc);border-color:var(--acc);color:#201c17}
+label.tempo{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+input[type=range]{accent-color:var(--acc)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.stage{display:grid;grid-template-columns:minmax(280px,1fr) minmax(300px,420px);gap:18px;align-items:start}
+@media (max-width:760px){.stage{grid-template-columns:1fr}}
+.box{border-radius:16px;border:1px solid var(--line);background:var(--stage);position:relative}
+#wheel{display:block;width:100%;aspect-ratio:1;cursor:pointer;touch-action:manipulation}
+.readout{font-size:14px;color:var(--mute);padding:8px 14px 12px;border-top:1px solid var(--line);min-height:3.2em}
+.rings{display:flex;flex-direction:column;gap:10px}
+.ring{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:10px 12px}
+.ring.muted{opacity:.55}
+.ring .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ring .title{font:600 18px Fraunces,Georgia,serif;flex:1;white-space:nowrap}
+.ring .grid{display:grid;grid-template-columns:auto 1fr 2.6em;gap:2px 8px;align-items:center;font-size:14px;color:var(--mute);margin:6px 0}
+.ring .grid output{font-variant-numeric:tabular-nums;color:var(--ink);text-align:right}
+.ring .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
+.ring .pat{font:15px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--ink);overflow-wrap:anywhere;margin:4px 0 2px}
+.ring .about{font-size:14px;color:var(--mute);line-height:1.4}
+.ring .about b{color:var(--ink);font-weight:600}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font-weight:400;font-size:14px;min-height:36px}
+.groups{display:flex;flex-direction:column;gap:6px;margin:12px 0;font:15px ui-monospace,Menlo,Consolas,monospace}
+.groups .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.groups .r small{font-family:"Work Sans",sans-serif;color:var(--mute);width:5.5em;font-size:13px}
+.g{border:2px solid var(--acc);border-radius:7px;padding:1px 5px;letter-spacing:.12em;background:var(--card)}
+.g.rest{border-style:dashed;border-color:var(--mute)}
+table{border-collapse:collapse;font-size:15px;margin:8px 0;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:6px 12px 6px 0;text-align:left;vertical-align:top}
+td.p{font:14px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+.note{background:var(--card);border-left:4px solid var(--acc);padding:10px 14px;border-radius:0 10px 10px 0;font-size:15px;max-width:68ch}
+footer{border-top:1px solid var(--line);margin-top:44px;padding-top:18px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+sup a{text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>As evenly as possible</h1>
+<p class="lede">Take a loop of <i>n</i> steps and <i>k</i> beats, and spread the beats out as evenly as they will go. Three beats in eight gives <b>x..x..x.</b>, the Cuban tresillo. Five in eight gives the cinquillo, seven in twelve a West African bell pattern. Godfried Toussaint noticed in 2005 that this one rule, done with the same steps as Euclid’s algorithm, finds a surprising number of the rhythms people already play.<sup><a href="#s1">1</a></sup> This is a drum machine that only knows that rule, until you break it.</p>
+
+<div class="bar">
+  <button id="play">▶ Play</button>
+  <label class="tempo">Tempo <input id="bpm" type="range" min="50" max="200" value="104"> <output id="bpmv">104</output> bpm</label>
+  <span class="seg" role="group" aria-label="Timing">
+    <button id="mBar" class="on" title="Every ring takes one bar, however many steps it has: polyrhythm">Same bar</button>
+    <button id="mPulse" title="Every step lasts the same time, so rings of different lengths drift: polymeter">Same step</button>
+  </span>
+</div>
+
+<div class="stage">
+  <div class="box">
+    <canvas id="wheel" aria-label="Rhythm rings. Tap a step to add or remove a beat."></canvas>
+    <div class="readout" id="readout"></div>
+  </div>
+  <div>
+    <div class="rings" id="rings"></div>
+    <div class="bar"><button id="add" class="small">+ Add a ring</button><button id="rand" class="small">Surprise me</button><button id="share" class="small">Copy link to this beat</button></div>
+  </div>
+</div>
+
+<p class="bar" style="margin-top:18px;font-size:14px;color:var(--mute)">Try one:</p>
+<div class="presets" id="presets"></div>
+
+<h2>How the even ones are made</h2>
+<div class="prose">
+<p>Eric Bjorklund needed this for a particle accelerator, not a drum. The timing system of the Spallation Neutron Source had to switch equipment on <i>k</i> times in a window of <i>n</i> slots, as evenly as possible, and in 2003 he wrote up an algorithm for it.<sup><a href="#s2">2</a></sup> Toussaint saw that it is Euclid’s algorithm for the greatest common divisor wearing a disguise. Start with the beats in one pile and the rests in another. Deal the leftovers out one each onto the front groups, then do it again with whatever is left over, until at most one leftover group remains:</p>
+</div>
+<div class="bar">
+  <label class="tempo">beats <input id="bk" type="range" min="1" max="16" value="5"> <output id="bkv">5</output></label>
+  <label class="tempo">steps <input id="bn" type="range" min="2" max="24" value="13"> <output id="bnv">13</output></label>
+  <button id="bload" class="small">Load into the first ring</button>
+</div>
+<div class="groups" id="groups"></div>
+<div class="prose">
+<p id="bgaps"></p>
+<p>The gaps between beats only ever come in two sizes, one step apart. That is the same thing the <a href="../three-gaps/">three-gap theorem</a> says about cutting a cake by a fixed angle, seen from the other side: Bjorklund’s pattern is a rotation of “put beat <i>i</i> at step ⌊<i>i·n/k</i>⌋”, the rule computers use to draw a straight line on a grid of pixels.<sup><a href="#s3">3</a></sup> I checked all 528 pairs up to 32 steps in <code>check.js</code>.</p>
+<p>“As evenly as possible” has a precise meaning. Put the steps round a circle and add up the straight-line distances between every pair of beats: the bigger the total, the more even the rhythm. Demaine, Toussaint and six coauthors proved that the maximum is reached by one pattern only, up to rotation, and that it is this one.<sup><a href="#s4">4</a></sup> (My check script also tries all 2<sup>n</sup> patterns up to 16 steps and agrees.) So when you tap a ring and move a beat, the page can tell you exactly how far from perfect you are.</p>
+</div>
+
+<h2>Rhythms people already play</h2>
+<p class="prose">Toussaint’s paper lists these, with the music he found each in.<sup><a href="#s1">1</a></sup> A rhythm that goes round and round has no fixed first beat, and he sometimes notes that the traditional version starts on a later beat of the same loop (a “necklace”); turn the first ring’s rotation to hear those.</p>
+<div class="tablewrap"><table id="named"><thead><tr><th></th><th>Rhythm</th><th>Pattern</th><th>Where Toussaint found it</th></tr></thead><tbody></tbody></table></div>
+
+<h2>Same bar, or same step?</h2>
+<div class="prose">
+<p>Put three beats in one ring and four in another. With <b>Same bar</b>, both rings take one bar, so the threes are longer than the fours: three against four, a <i>polyrhythm</i>. With <b>Same step</b>, every step lasts the same, so a ring of 3 comes round before a ring of 4 does and the two slide against each other: a <i>polymeter</i>. They only start together again after the least common multiple of their lengths; the readout under the wheel counts it. Three rings of 8, 13 and 16 steps need 208 steps to line up again.</p>
+<p><b>Drift</b> slides a ring one step earlier every few turns, the way the second player does in Steve Reich’s <i>Clapping Music</i> (1972): both clap the same twelve-step pattern, one keeps jumping ahead by an eighth note, and after twelve jumps they are back in unison.<sup><a href="#s5">5</a></sup> The “Phasing” preset does this with Toussaint’s Venda clapping rhythm, not Reich’s pattern. Listen for the moments when the two hands seem to make a third rhythm between them.</p>
+</div>
+<p class="note">Everything is synthesized in the browser: six small drums built from oscillators and filtered noise (<code>drums.js</code>). Nothing is recorded. If you hear nothing, check that your phone isn’t on silent.</p>
+
+<footer>
+<p>Sources</p>
+<ol>
+<li id="s1">G. T. Toussaint, <a href="https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf">“The Euclidean algorithm generates traditional musical rhythms”</a>, <i>Proceedings of BRIDGES: Mathematical Connections in Art, Music and Science</i>, Banff, 2005, pp. 47–56 (<a href="https://archive.bridgesmathart.org/2005/bridges2005-47.html">Bridges archive</a>). The list of rhythms and where they are found, the E(5,13) walk-through, and the “Hound Dog” example are from here. The copy I read had a stray extra rest in E(5,16); I used his definition (5 beats in 16 steps).</li>
+<li id="s2">E. Bjorklund, “The theory of rep-rate pattern generation in the SNS timing system”, SNS ASD Technical Note SNS-NOTE-CNTRL-99, Los Alamos National Laboratory, 2003; and “A metric for measuring the evenness of timing system rep-rate patterns”, SNS-NOTE-CNTRL-100, 2003. Cited via Toussaint; I have not read the notes themselves.</li>
+<li id="s3"><a href="https://en.wikipedia.org/wiki/Euclidean_rhythm">Euclidean rhythm</a>, Wikipedia: the equivalence with Bresenham’s line algorithm.</li>
+<li id="s4">E. D. Demaine, F. Gomez-Martin, H. Meijer, D. Rappaport, P. Taslakian, G. T. Toussaint, T. Winograd and D. R. Wood, <a href="https://arxiv.org/abs/0705.4085">“The distance geometry of music”</a>, arXiv:0705.4085 (2007), Theorem 4.1: evenness as the sum of chord lengths, maximized exactly by rotations of the Euclidean rhythm, which is unique up to rotation.</li>
+<li id="s5"><a href="https://en.wikipedia.org/wiki/Clapping_Music">Clapping Music</a>, Wikipedia: 1972; one performer shifts ahead by an eighth note every eight or twelve bars until, twelve shifts later, the two are in unison again.</li>
+</ol>
+<p>Code: <code>euclid/rhythm.js</code> (Bjorklund, rotations, evenness), <code>euclid/drums.js</code> (the drums), <code>node euclid/check.js</code> (the checks above). Made for Tidepool, December 2026.</p>
+</footer>
+</main>
+
+<script src="rhythm.js"></script>
+<script src="drums.js"></script>
+<script>
+'use strict';
+const R = Rhythm;
+const COLORS = ['#e0a526', '#2f9e8f', '#d0587e', '#6b7fd7'];
+const SOUNDS = Object.keys(Drums.NAMES);
+const $ = id => document.getElementById(id);
+const toBits = s => [...s].map(c => c === 'x' ? 1 : 0);
+const toStr = p => p.map(v => v ? 'x' : '.').join('');
+
+// ----- state -----
+let rings = [], mode = 'bar', bpm = 104;
+function ring(n, k, sound, opts = {}) {
+  return { n, k, sound, rot: opts.rot || 0, drift: opts.drift || 0, mute: false,
+           base: opts.pat ? toBits(opts.pat) : R.bjorklund(k, n), custom: !!opts.pat };
+}
+const shown = r => R.rotate(r.base, r.rot);
+
+// Toussaint's starting points where they differ from Bjorklund's output
+function toussaint(k, n) { const p = R.PRINTED[k + ',' + n]; return p && p.length === n ? p : toStr(R.bjorklund(k, n)); }
+
+const PRESETS = [
+  { name: 'Tresillo and cinquillo', bpm: 100, mode: 'bar', why: 'Toussaint’s example: “Hound Dog” has the tresillo in the bass and the cinquillo in the hand-claps.',
+    rings: () => [ring(8, 3, 'low'), ring(8, 5, 'clap'), ring(8, 8, 'shaker')] },
+  { name: 'West African bell, 12 steps', bpm: 88, mode: 'bar', why: 'E(7,12) on the bell over four dotted beats, with three against them on the hand drum.',
+    rings: () => [ring(12, 7, 'bell'), ring(12, 4, 'low'), ring(12, 3, 'tom'), ring(12, 12, 'shaker')] },
+  { name: 'Bossa nova necklace', bpm: 128, mode: 'bar', why: 'E(5,16) turned to start on its third beat: x..x..x...x..x.. on the wood block.',
+    rings: () => [ring(16, 5, 'wood', { rot: 6 }), ring(16, 4, 'low'), ring(16, 8, 'shaker')] },
+  { name: 'Samba cowbell', bpm: 104, mode: 'bar', why: 'E(9,16) on the bell and E(7,16) on the hand drum, two of Toussaint’s Brazilian necklaces together.',
+    rings: () => [ring(16, 9, 'bell'), ring(16, 7, 'tom'), ring(16, 2, 'low'), ring(16, 16, 'shaker')] },
+  { name: 'Aksak in 9', bpm: 120, mode: 'bar', why: 'E(4,9): 2+2+2+3, the Turkish aksak (“limping”) rhythm.',
+    rings: () => [ring(9, 4, 'low'), ring(9, 9, 'shaker'), ring(9, 2, 'clap', { rot: 0 })] },
+  { name: 'Aka Pygmies, 24 steps', bpm: 70, mode: 'bar', why: 'E(13,24) on the bell over a four-beat drum.',
+    rings: () => [ring(24, 13, 'bell', { pat: toussaint(13, 24) }), ring(24, 4, 'low'), ring(24, 11, 'wood', { pat: toussaint(11, 24) })] },
+  { name: '3 against 4 against 5', bpm: 60, mode: 'bar', why: 'One beat per step, three ring lengths, one bar: a polyrhythm.',
+    rings: () => [ring(3, 3, 'tom'), ring(4, 4, 'wood'), ring(5, 5, 'bell'), ring(1, 1, 'low')] },
+  { name: 'Polymeter 8 / 13 / 16', bpm: 112, mode: 'pulse', why: 'Same step length, three loop lengths: they start together again after 208 steps.',
+    rings: () => [ring(8, 3, 'bell'), ring(13, 5, 'wood'), ring(16, 4, 'low')] },
+  { name: 'Phasing', bpm: 150, mode: 'pulse', why: 'Two hands clap Venda E(5,12); the second jumps one step ahead every 4 turns, back in unison after 48.',
+    rings: () => [ring(12, 5, 'clap'), ring(12, 5, 'wood', { drift: 4 })] }
+];
+
+// ----- audio -----
+let ctx = null, out = null, playing = false, t0 = 0, timer = null;
+const hits = []; // {ring, step, time}
+const state = []; // per ring: {s, next}
+function audio() {
+  if (ctx) return;
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+  out = ctx.createGain(); out.gain.value = 0.8; out.connect(comp).connect(ctx.destination);
+}
+function stepDur(r) { return mode === 'bar' ? (240 / bpm) / r.n : 15 / bpm; }
+function resync(i, from) {
+  const r = rings[i], d = stepDur(r);
+  const s = Math.max(0, Math.ceil((from - t0) / d - 1e-9));
+  state[i] = { s, next: t0 + s * d };
+}
+function resyncAll() { if (!playing) return; const now = ctx.currentTime + 0.03; rings.forEach((_, i) => resync(i, now)); }
+function schedule() {
+  const ahead = ctx.currentTime + 0.12;
+  rings.forEach((r, i) => {
+    if (!state[i]) resync(i, ctx.currentTime + 0.03);
+    const st = state[i], d = stepDur(r);
+    while (st.next < ahead) {
+      const step = st.s % r.n;
+      if (step === 0 && st.s > 0 && r.drift && (st.s / r.n) % r.drift === 0) { r.rot = (r.rot + 1) % r.n; renderRing(i); }
+      const p = shown(r);
+      if (p[step] && !r.mute) { Drums.play(ctx, out, r.sound, st.next, step === 0 ? 1 : 0.8); }
+      hits.push({ ring: i, step, time: st.next, on: !!p[step] && !r.mute });
+      st.s++; st.next = t0 + st.s * d;
+    }
+  });
+  while (hits.length > 400) hits.shift();
+}
+function start() {
+  audio(); ctx.resume();
+  playing = true; t0 = ctx.currentTime + 0.08; state.length = 0;
+  rings.forEach((r, i) => { state[i] = { s: 0, next: t0 }; });
+  timer = setInterval(schedule, 25); schedule();
+  $('play').textContent = '■ Stop';
+}
+function stop() { playing = false; clearInterval(timer); $('play').textContent = '▶ Play'; hits.length = 0; }
+$('play').onclick = () => playing ? stop() : start();
+
+// ----- ring cards -----
+function describe(r) {
+  const p = shown(r), k = p.reduce((a, b) => a + b, 0), n = r.n;
+  if (k === 0) return 'No beats: a ring of rests.';
+  const euc = R.bjorklund(k, n), rot = R.rotationOf(euc, p);
+  const nm = R.named(k, n);
+  const gs = R.gaps(p), sizes = [...new Set(gs)].sort((a, b) => a - b);
+  if (rot >= 0) {
+    if (k === n) return `<b>E(${k},${n})</b>: every step. A steady pulse.`;
+    if (k === 1) return `<b>E(1,${n})</b>: one beat a turn.`;
+    let s = `<b>E(${k},${n})</b>${rot ? ', rotated' : ''}: as even as ${k} in ${n} can be. Gaps of ${sizes.join(' and ')}.`;
+    if (nm) s += ` Toussaint: ${nm.name}.`;
+    return s;
+  }
+  const e = R.evenness(p) / R.evenness(euc);
+  return `<b>Not Euclidean.</b> ${k} beats in ${n}, gaps of ${sizes.join(', ')}; evenness ${(e * 100).toFixed(1)}% of E(${k},${n}). <button class="small" data-even>Make it even</button>`;
+}
+function renderRings() {
+  const box = $('rings'); box.innerHTML = '';
+  rings.forEach((r, i) => {
+    const el = document.createElement('div'); el.className = 'ring' + (r.mute ? ' muted' : ''); el.style.setProperty('--c', COLORS[i]);
+    el.innerHTML = `<div class="top"><span class="title">Ring ${i + 1}</span>
+      <select aria-label="Sound for ring ${i + 1}">${SOUNDS.map(s => `<option value="${s}"${s === r.sound ? ' selected' : ''}>${Drums.NAMES[s]}</option>`).join('')}</select>
+      <button class="small" data-mute title="Mute">${r.mute ? 'Unmute' : 'Mute'}</button>
+      ${rings.length > 1 ? '<button class="small" data-del title="Remove this ring" aria-label="Remove ring">✕</button>' : ''}</div>
+      <div class="grid"><span>steps</span><input type="range" min="1" max="32" value="${r.n}" data-n aria-label="Steps"><output>${r.n}</output>
+      <span>beats</span><input type="range" min="0" max="${r.n}" value="${r.k}" data-k aria-label="Beats"><output>${r.k}</output></div>
+      <div class="row">rotate <button class="small" data-rot="1" title="Every beat one step earlier">◀</button><button class="small" data-rot="-1" title="Every beat one step later">▶</button>
+      drift <select data-drift aria-label="Drift">${[[0, 'off'], [1, 'every turn'], [2, 'every 2 turns'], [4, 'every 4 turns'], [8, 'every 8 turns']].map(([v, t]) => `<option value="${v}"${v === r.drift ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+      <div class="pat"></div><div class="about"></div>`;
+    el.querySelector('select').onchange = e => { r.sound = e.target.value; saveHash(); };
+    el.querySelector('[data-mute]').onclick = () => { r.mute = !r.mute; renderRings(); };
+    const del = el.querySelector('[data-del]'); if (del) del.onclick = () => { rings.splice(i, 1); state.splice(i, 1); renderRings(); };
+    const nI = el.querySelector('[data-n]'), kI = el.querySelector('[data-k]');
+    nI.oninput = () => { r.n = +nI.value; r.k = Math.min(r.k, r.n); r.base = R.bjorklund(r.k, r.n); r.custom = false; r.rot %= r.n; renderRings(); if (playing) resync(i, ctx.currentTime + 0.03); };
+    kI.oninput = () => { r.k = +kI.value; r.base = R.bjorklund(r.k, r.n); r.custom = false; renderRing(i); el.querySelectorAll('output')[1].textContent = r.k; };
+    el.querySelectorAll('[data-rot]').forEach(b => b.onclick = () => { r.rot = ((r.rot + +b.dataset.rot) % r.n + r.n) % r.n; renderRing(i); });
+    el.querySelector('[data-drift]').onchange = e => { r.drift = +e.target.value; saveHash(); readout(); };
+    box.appendChild(el);
+    renderRing(i, el);
+  });
+  $('add').disabled = rings.length >= 4;
+  readout(); saveHash();
+}
+function renderRing(i, el) {
+  el = el || $('rings').children[i]; if (!el) return;
+  const r = rings[i];
+  el.querySelector('.pat').textContent = toStr(shown(r));
+  const ab = el.querySelector('.about'); ab.innerHTML = describe(r);
+  const ev = ab.querySelector('[data-even]');
+  if (ev) ev.onclick = () => { const p = shown(r), k = p.reduce((a, b) => a + b, 0); r.k = k; r.base = R.bjorklund(k, r.n); r.custom = false; r.rot = 0; renderRings(); };
+  saveHash(); readout();
+}
+$('add').onclick = () => {
+  if (rings.length >= 4) return;
+  const used = new Set(rings.map(r => r.sound));
+  rings.push(ring(rings[0] ? rings[0].n : 8, 3, SOUNDS.find(s => !used.has(s)) || 'wood'));
+  renderRings(); if (playing) resync(rings.length - 1, ctx.currentTime + 0.03);
+};
+$('rand').onclick = () => {
+  const ns = [8, 9, 12, 16, 7, 5, 6, 10, 13, 24];
+  const n = ns[Math.floor(Math.random() * ns.length)], m = 2 + Math.floor(Math.random() * 3);
+  const snd = SOUNDS.slice().sort(() => Math.random() - 0.5);
+  rings = [];
+  for (let i = 0; i < m; i++) { const k = 1 + Math.floor(Math.random() * (n - 1)); rings.push(ring(n, k, snd[i], { rot: Math.floor(Math.random() * n) })); }
+  rings[0].sound = 'low'; rings[0].k = Math.max(1, Math.round(n / 4)); rings[0].base = R.bjorklund(rings[0].k, n); rings[0].rot = 0;
+  setMode('bar'); renderRings(); if (playing) start();
+};
+
+// ----- presets -----
+$('presets').innerHTML = PRESETS.map((p, i) => `<button data-p="${i}" title="${p.why}">${p.name}</button>`).join('');
+let presetNote = '';
+$('presets').onclick = e => {
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  const p = PRESETS[+b.dataset.p];
+  rings = p.rings(); bpm = p.bpm; $('bpm').value = bpm; $('bpmv').textContent = bpm; presetNote = p.why;
+  setMode(p.mode); renderRings(); start();
+};
+
+// ----- tempo, mode -----
+$('bpm').oninput = () => {
+  const old = bpm; bpm = +$('bpm').value; $('bpmv').textContent = bpm;
+  if (playing) { const now = ctx.currentTime + 0.03; t0 = now - (now - t0) * old / bpm; resyncAll(); } // keep every ring's place
+  readout(); saveHash();
+};
+function setMode(m) { mode = m; $('mBar').classList.toggle('on', m === 'bar'); $('mPulse').classList.toggle('on', m === 'pulse'); if (playing) { t0 = ctx.currentTime + 0.05; state.length = 0; rings.forEach((r, i) => state[i] = { s: 0, next: t0 }); } readout(); saveHash(); }
+$('mBar').onclick = () => setMode('bar');
+$('mPulse').onclick = () => setMode('pulse');
+
+function fmtTime(s) { return s < 60 ? s.toFixed(1) + ' s' : Math.floor(s / 60) + ' min ' + Math.round(s % 60) + ' s'; }
+function readout() {
+  const live = rings.filter(r => !r.mute && r.base.some(v => v));
+  let s = '';
+  if (presetNote) s += presetNote + ' ';
+  if (live.length) {
+    const ns = [...new Set(live.map(r => r.n))].sort((a, b) => a - b);
+    const L = ns.reduce(R.lcm, 1);
+    if (mode === 'bar') {
+      s += ns.length > 1 ? `Polyrhythm ${ns.join(' : ')} in one bar of ${fmtTime(240 / bpm)}; the smallest grid that holds every ring has ${L} steps.` : `Every ring has ${ns[0]} steps in a bar of ${fmtTime(240 / bpm)}.`;
+    } else {
+      s += ns.length > 1 ? `Polymeter: loops of ${ns.join(', ')} steps start together again every ${L} steps (${fmtTime(L * 15 / bpm)}).` : `Every loop is ${ns[0]} steps, so without drift the rings stay in step.`;
+    }
+    const dr = live.filter(r => r.drift);
+    if (dr.length) s += ' ' + dr.map(r => `A ring drifts one step every ${r.drift} turn${r.drift > 1 ? 's' : ''}; it is back where it began after ${r.n * r.drift} turns.`).join(' ');
+  }
+  $('readout').textContent = s;
+}
+
+// ----- the wheel -----
+const cv = $('wheel'), g = cv.getContext('2d');
+let W = 0, geom = [];
+function size() { const d = devicePixelRatio || 1, w = cv.clientWidth; cv.width = Math.round(w * d); cv.height = Math.round(w * d); W = w; g.setTransform(d, 0, 0, d, 0, 0); }
+new ResizeObserver(size).observe(cv);
+const darkQ = matchMedia('(prefers-color-scheme: dark)');
+function pal() { return darkQ.matches ? { ink: '#ece8e1', line: '#3a3742', mute: '#a59e93' } : { ink: '#201c17', line: '#d9d1c2', mute: '#9a917f' }; }
+function draw() {
+  requestAnimationFrame(draw);
+  if (!W) return;
+  const c = W / 2, { ink, line, mute } = pal();
+  g.clearRect(0, 0, W, W);
+  const m = rings.length, outer = c * 0.9, inner = c * (m > 2 ? 0.26 : 0.34);
+  const now = ctx && playing ? ctx.currentTime : -1;
+  geom = [];
+  // flashes
+  const flash = new Map();
+  for (const h of hits) if (now >= h.time && now - h.time < 0.18) flash.set(h.ring + ':' + h.step, { a: 1 - (now - h.time) / 0.18, on: h.on });
+  rings.forEach((r, i) => {
+    const rad = m === 1 ? outer * 0.82 : outer - (outer - inner) * i / (m - 1);
+    const p = shown(r), n = r.n, col = COLORS[i];
+    const dotR = Math.max(4, Math.min(13, rad * Math.PI / n * 0.36, c * 0.06));
+    geom.push({ rad, n, dotR });
+    g.strokeStyle = line; g.lineWidth = 1.5; g.beginPath(); g.arc(c, c, rad, 0, 2 * Math.PI); g.stroke();
+    // polygon through the beats
+    const ang = j => -Math.PI / 2 + 2 * Math.PI * j / n;
+    const on = []; p.forEach((v, j) => v && on.push(j));
+    if (on.length > 1) {
+      g.beginPath(); on.forEach((j, q) => { const x = c + rad * Math.cos(ang(j)), y = c + rad * Math.sin(ang(j)); q ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath();
+      g.globalAlpha = r.mute ? 0.05 : 0.13; g.fillStyle = col; g.fill(); g.globalAlpha = r.mute ? 0.3 : 0.75; g.strokeStyle = col; g.lineWidth = 2; g.stroke(); g.globalAlpha = 1;
+    }
+    // playhead for this ring
+    if (now >= t0) {
+      const ph = ((now - t0) / stepDur(r)) % n, a = -Math.PI / 2 + 2 * Math.PI * ph / n;
+      g.strokeStyle = col; g.globalAlpha = 0.9; g.lineWidth = 3; g.beginPath(); g.arc(c, c, rad, a - 0.18, a); g.stroke(); g.globalAlpha = 1;
+    }
+    for (let j = 0; j < n; j++) {
+      const x = c + rad * Math.cos(ang(j)), y = c + rad * Math.sin(ang(j));
+      const f = flash.get(i + ':' + j);
+      const rr = dotR * (f && f.on ? 1 + 0.55 * f.a : 1);
+      g.beginPath(); g.arc(x, y, p[j] ? rr : dotR * 0.45, 0, 2 * Math.PI);
+      if (p[j]) { g.fillStyle = col; g.globalAlpha = r.mute ? 0.35 : 1; g.fill(); g.globalAlpha = 1; }
+      else { g.fillStyle = f ? ink : mute; g.globalAlpha = f ? 0.9 : 0.55; g.fill(); g.globalAlpha = 1; }
+      if (j === 0) { g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, dotR * (p[j] ? 1.25 : 0.8), 0, 2 * Math.PI); g.stroke(); }
+    }
+  });
+  // centre: a shared bar hand in bar mode
+  if (now >= t0 && mode === 'bar') {
+    const ph = ((now - t0) / (240 / bpm)) % 1, a = -Math.PI / 2 + 2 * Math.PI * ph;
+    g.strokeStyle = ink; g.globalAlpha = 0.35; g.lineWidth = 2; g.beginPath(); g.moveTo(c, c); g.lineTo(c + outer * 1.04 * Math.cos(a), c + outer * 1.04 * Math.sin(a)); g.stroke(); g.globalAlpha = 1;
+  }
+}
+requestAnimationFrame(draw);
+cv.addEventListener('click', e => {
+  const b = cv.getBoundingClientRect(), x = e.clientX - b.left - W / 2, y = e.clientY - b.top - W / 2;
+  const d = Math.hypot(x, y);
+  let best = null;
+  geom.forEach((q, i) => { const dd = Math.abs(d - q.rad); if (dd < Math.max(16, q.dotR * 1.8) && (!best || dd < best.dd)) best = { i, dd }; });
+  if (!best) return;
+  const r = rings[best.i], n = r.n;
+  let a = Math.atan2(y, x) + Math.PI / 2; if (a < 0) a += 2 * Math.PI;
+  const j = Math.round(a / (2 * Math.PI) * n) % n;
+  const p = shown(r); p[j] = p[j] ? 0 : 1;
+  r.base = p; r.rot = 0; r.custom = true; r.k = p.reduce((s, v) => s + v, 0);
+  renderRings();
+});
+
+// ----- Bjorklund explainer -----
+function renderGroups() {
+  const n = +$('bn').value; let k = +$('bk').value;
+  $('bk').max = n; if (k > n) { k = n; $('bk').value = n; }
+  $('bkv').textContent = k; $('bnv').textContent = n;
+  const { pattern, steps } = R.bjorklundSteps(k, n);
+  const grp = (arr, cls) => arr.map(gr => `<span class="g${cls}">${toStr(gr)}</span>`).join('');
+  $('groups').innerHTML = steps.map((st, q) => `<div class="r"><small>${q ? 'round ' + q : 'start'}</small>${grp(st.a, '')}${grp(st.b, ' rest')}</div>`).join('') +
+    `<div class="r"><small>result</small><span class="g">${toStr(pattern)}</span></div>`;
+  const gs = R.gaps(pattern), sizes = [...new Set(gs)].sort((a, b) => a - b), nm = R.named(k, n);
+  $('bgaps').innerHTML = k === 0 ? 'No beats at all.' : `E(${k},${n}) = <b>${toStr(pattern)}</b>. Gaps between beats: ${gs.join(', ')}${sizes.length === 2 ? ` (only ${sizes[0]} and ${sizes[1]})` : ''}.` +
+    (nm ? ` Toussaint found it as: ${nm.name}.` : '');
+}
+$('bk').oninput = $('bn').oninput = renderGroups;
+$('bload').onclick = () => { const k = +$('bk').value, n = +$('bn').value; if (!rings.length) rings.push(ring(n, k, 'bell')); const r = rings[0]; r.n = n; r.k = k; r.base = R.bjorklund(k, n); r.rot = 0; r.custom = false; renderRings(); if (playing) resyncAll(); else start(); $('wheel').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+renderGroups();
+
+// ----- named table -----
+$('named').querySelector('tbody').innerHTML = R.NAMED.map((e, i) => {
+  const pat = toussaint(e.k, e.n);
+  return `<tr><td><button class="small" data-t="${i}" aria-label="Play E(${e.k},${e.n})">▶</button></td><td>E(${e.k},${e.n})</td><td class="p">${pat}</td><td>${e.name}</td></tr>`;
+}).join('');
+$('named').onclick = e => {
+  const b = e.target.closest('[data-t]'); if (!b) return;
+  const t = R.NAMED[+b.dataset.t], pat = toussaint(t.k, t.n);
+  const first = ring(t.n, t.k, rings[0] ? rings[0].sound : 'bell', { pat });
+  first.custom = toStr(R.bjorklund(t.k, t.n)) !== pat;
+  if (!rings.length) rings.push(first); else rings[0] = first;
+  presetNote = '';
+  renderRings(); if (playing) resyncAll(); else start();
+};
+
+// ----- link -----
+function saveHash() {
+  const rs = rings.map(r => [r.n, r.k, r.rot, r.sound, r.drift, r.mute ? 1 : 0, r.custom ? toStr(r.base) : ''].join('.')).join('_');
+  history.replaceState(null, '', `#t=${bpm}&m=${mode}&r=${rs}`);
+}
+function loadHash() {
+  const h = new URLSearchParams(location.hash.slice(1)); const rs = h.get('r'); if (!rs) return false;
+  try {
+    rings = rs.split('_').slice(0, 4).map(s => {
+      const [n, k, rot, sound, drift, mute, pat] = s.split('.');
+      const nn = Math.max(1, Math.min(32, +n || 8)), kk = Math.max(0, Math.min(nn, +k || 0));
+      const patOk = pat && pat.length === nn && /^[x.]+$/.test(pat);
+      const r = ring(nn, kk, SOUNDS.includes(sound) ? sound : 'wood', { rot: (+rot || 0) % nn, drift: [0, 1, 2, 4, 8].includes(+drift) ? +drift : 0, pat: patOk ? pat : null });
+      r.mute = mute === '1'; return r;
+    });
+    bpm = Math.max(50, Math.min(200, +h.get('t') || 104)); $('bpm').value = bpm; $('bpmv').textContent = bpm;
+    mode = h.get('m') === 'pulse' ? 'pulse' : 'bar';
+    return rings.length > 0;
+  } catch (e) { return false; }
+}
+$('share').onclick = async () => { saveHash(); try { await navigator.clipboard.writeText(location.href); $('share').textContent = 'Link copied'; } catch (e) { $('share').textContent = 'Copy the address bar'; } setTimeout(() => $('share').textContent = 'Copy link to this beat', 1800); };
+
+if (!loadHash()) { rings = PRESETS[0].rings(); bpm = PRESETS[0].bpm; presetNote = PRESETS[0].why; }
+setMode(mode); renderRings();
+document.addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); playing ? stop() : start(); } });
+</script>
+</body>
+</html>

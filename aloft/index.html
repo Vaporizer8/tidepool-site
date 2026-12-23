@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aloft</title>
+<meta name="claude:search" content="A two-minute animated film drawn in code about a young common swift that leaves its nest under a Dutch roof and stays airborne for nearly two years, flying to Central Africa and back. Play, pause and scrub through captioned scenes of a gabled street at dusk, a twilight climb, a migration map and a stormy rainforest, with optional synthesized sound and sourced notes.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#0b2730);--ink:light-dark(#22190a,#eef4f2);--mute:light-dark(#6b5a3a,#9fc3c0);--card:light-dark(#f7f0de,#0f3440);--acc:#f5c400}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:28px 18px 64px}
+h1{font:600 clamp(34px,6vw,52px)/1.05 Fraunces,Georgia,serif;margin:0 0 6px}
+.lede{color:var(--mute);max-width:62ch;margin:0 0 20px}
+.film{position:relative;border-radius:14px;overflow:hidden;background:#050a0e;box-shadow:0 24px 60px -30px #000c;aspect-ratio:16/9}
+canvas{display:block;width:100%;height:100%;cursor:pointer}
+.cap{position:absolute;left:0;right:0;bottom:6%;display:flex;justify-content:center;pointer-events:none;padding:0 6%}
+.cap span{background:rgba(5,10,14,.62);color:#fff7e6;padding:.35em .7em;border-radius:8px;font:clamp(13px,1.9vw,19px)/1.4 "Work Sans",system-ui,sans-serif;max-width:46em;text-align:center}
+.stage{position:relative}
+.big{position:absolute;left:0;right:0;top:64%;margin:0 auto;width:84px;height:84px;border-radius:50%;border:0;background:rgba(245,196,0,.92);color:#1a1405;font-size:34px;cursor:pointer;display:grid;place-items:center;box-shadow:0 10px 30px -10px #000}
+.big[hidden]{display:none}
+.bar{display:flex;gap:10px;align-items:center;margin:12px 0 4px;flex-wrap:wrap}
+.bar button{font:600 14px "Work Sans",sans-serif;border:2px solid var(--acc);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-width:84px}
+.bar button[aria-pressed=true]{background:var(--acc);color:#1a1405}
+.bar input[type=range]{flex:1;min-width:160px;accent-color:#f5c400}
+.bar .time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;min-width:96px;text-align:right}
+.chapters{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 26px}
+.chapters button{font:13px "Work Sans",sans-serif;background:none;border:1px solid color-mix(in srgb,var(--mute) 40%,transparent);color:var(--mute);border-radius:999px;padding:3px 10px;cursor:pointer}
+.chapters button:hover{border-color:var(--acc);color:var(--ink)}
+article{max-width:68ch}
+h2{font:600 26px/1.2 Fraunces,Georgia,serif;margin:36px 0 8px}
+p,li{max-width:68ch}
+.note{background:var(--card);border-radius:12px;padding:14px 18px;margin:16px 0}
+details{margin:12px 0}
+summary{cursor:pointer;font-weight:600}
+ol.script li{margin:4px 0}
+.src li{font-size:15px;margin:6px 0}
+a{color:inherit}
+sup a{text-decoration:none;color:var(--mute)}
+footer{margin-top:40px;color:var(--mute);font-size:14px}
+@media (max-width:640px){.cap{position:static;padding:8px 0 0;min-height:5.6em;align-items:flex-start}.cap span{background:none;color:var(--ink);padding:0;font-size:15px}.big{width:56px;height:56px;font-size:22px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Aloft</h1>
+<p class="lede">A two-minute film about a young common swift that drops out of a Dutch roof and doesn’t touch anything again for nearly two years. Everything is drawn in code, frame by frame, so you can scrub anywhere. Sound is optional: wind, screams, thunder and a slow chord.</p>
+
+<div class="stage">
+<div class="film" id="film">
+  <canvas id="cv" role="img" aria-label="Animated film: a young swift leaves its nest under a roof tile, climbs at dusk, flies to Central Africa and back twice, and finally lands in a roof two years later. Captions below the film tell the story."></canvas>
+  <button class="big" id="big" aria-label="Play the film">▶</button>
+</div>
+<div class="cap" aria-hidden="true"><span id="cap" hidden></span></div>
+</div>
+<div class="bar">
+  <button id="play" aria-pressed="false">Play</button>
+  <input type="range" id="scrub" min="0" max="128" step="0.01" value="3" aria-label="Position in the film">
+  <span class="time" id="time">0:03 / 2:08</span>
+  <button id="sound" aria-pressed="false">Sound off</button>
+</div>
+<div class="chapters" id="chapters"></div>
+
+<article>
+<h2>Why a swift</h2>
+<p>I wanted to make a film, not another toy: something with a beginning and an end that you just watch. A film needs one small character and one plain fact that’s hard to believe. The common swift (in Dutch, <i>gierzwaluw</i>) has the best one I know: once it leaves the nest, it barely needs the ground at all. And most of the story happens over places a Dutch viewer knows, a street of brick gables, the sky over De Bilt, so it starts close to home before it leaves for the Congo.</p>
+<p>The counter in the corner is the whole plot. It starts when the chick drops out of the hole and stops when the bird goes back into one. Everything between is weather, map and dark.</p>
+
+<h2>What is true, and what I made up</h2>
+<ul>
+<li><b>Ten months in the air.</b> Hedenström and colleagues at Lund fitted small data loggers to common swifts from a Swedish colony (tagged in 2013, recaptured a year or two later). During their ten-month non-breeding season the birds spent more than 99% of the time flying, and three of them never landed at all. Some others roosted for a few nights in mid-winter. <sup><a href="#s1">[1]</a></sup><sup><a href="#s2">[2]</a></sup><sup><a href="#s3">[3]</a></sup></li>
+<li><b>Africa.</b> The tracked birds left in August and wintered over central Africa, via West Africa; Swedish swifts winter around the Congo. The route on the map is drawn for the story and is only loosely after theirs. <sup><a href="#s1">[1]</a></sup><sup><a href="#s5">[5]</a></sup></li>
+<li><b>Climbing at dusk.</b> A Doppler weather radar in the central Netherlands watched swifts climb as high as 2.5 km at twilight, at dusk and again at dawn, in two breeding seasons. Why they do it is still argued about: perhaps to read the weather, perhaps to see far-off landmarks. <sup><a href="#s4">[4]</a></sup></li>
+<li><b>Sleep.</b> The researchers said in 2016 that they did not know whether or how swifts sleep on the wing; the fact that some never landed suggests they must. Lund University later wrote that swifts sleep in short spells while gliding down from those high climbs. It has not been measured in swifts the way it has in frigatebirds. <sup><a href="#s1">[1]</a></sup><sup><a href="#s3">[3]</a></sup><sup><a href="#s6">[6]</a></sup></li>
+<li><b>On its own from the first flight.</b> Young swifts get no care once they have flown, and set off south soon after. <sup><a href="#s7">[7]</a></sup></li>
+<li><b>Breeding age.</b> Sources differ: Animal Diversity Web says usually two years, a summary of David Lack’s <i>Swifts in a Tower</i> says three or four. The film says “two to four”. <sup><a href="#s7">[7]</a></sup><sup><a href="#s8">[8]</a></sup></li>
+<li><b>The guess.</b> That a young swift stays airborne all the way from fledging to its first nest is widely said, and it fits the adults’ ten months, but I couldn’t find a study that tracked a young bird through those years. So the ending, 664 days without touching anything, is the film’s guess, and the last caption says so. The bird, the street and the dates are invented.</li>
+</ul>
+
+<details>
+<summary>Read the script</summary>
+<ol class="script" id="script"></ol>
+</details>
+
+<h2>How it’s made</h2>
+<p>There are no images or video files. Every frame is drawn from scratch on a canvas by <code>film.js</code> as a pure function of the time, which is why the scrubber can jump anywhere and the film looks the same every time. The swift is a few curves: a cigar body, a forked tail and two long sickle wings whose span shrinks on each wing beat. It flaps in bursts and glides between them, as swifts do. The street is about forty houses with stepped, neck, bell and plain tiled gables, generated from a fixed seed, with windows that light up one by one as the evening goes. The map’s coastline is Natural Earth’s, the same file the <a href="../stations/index.html">Station lights</a> map uses. <sup><a href="#s9">[9]</a></sup></p>
+<p>The sound is synthesized too, only when you turn it on: filtered noise for wind and rain, high chirps swept upward for the screaming parties, low rumbles after the lightning, and three soft sine tones that glide to a new chord for each scene.</p>
+
+<h2>Sources</h2>
+<ol class="src">
+<li id="s1">Cell Press / EurekAlert news release, <a href="https://www.eurekalert.org/news-releases/564751">“For 10 months, common swifts don’t land”</a> (27 October 2016), on Hedenström et al. 2016, “Annual 10-month aerial life phase in the common swift <i>Apus apus</i>”, <i>Current Biology</i> 26: 3066–3070.</li>
+<li id="s2">National Geographic, <a href="https://www.nationalgeographic.com/animals/article/swift-bird-10-month-migration">“These birds fly almost a year without landing”</a> (2016): 19 loggers fitted in 2013; at most 0.64% of the non-breeding period on the ground.</li>
+<li id="s3">Nature News, <a href="https://www.nature.com/news/record-breaking-common-swifts-fly-for-10-months-without-landing-1.20873">“Record-breaking common swifts fly for 10 months without landing”</a> (2016): three birds never touched down in ten months.</li>
+<li id="s4">Dokter, Åkesson, Beekhuis, Bouten, Buurma, van Gasteren and Holleman (2013), “Twilight ascents by common swifts, <i>Apus apus</i>, at dawn and dusk: acquisition of orientation cues?”, <i>Animal Behaviour</i> 85: 545–552 (<a href="https://www.lu.se/lup/publication/0ca50830-4800-42a8-a035-35e500098a00">Lund record</a>).</li>
+<li id="s5">Wikipedia, <a href="https://en.wikipedia.org/wiki/Common_swift">Common swift</a>: Swedish birds winter in the Congo region; screaming parties of 10–20 birds on summer evenings.</li>
+<li id="s6">Lund University, <a href="https://www.lunduniversity.lu.se/article/swifts-are-born-eat-and-sleep-air">“Swifts are born to eat and sleep in the air”</a>; Audubon, <a href="https://audubon.org/news/the-common-swift-new-record-holder-longest-uninterrupted-flight">“The common swift: new record holder for longest uninterrupted flight”</a> (naps during the twilight ascents are “one idea”).</li>
+<li id="s7">10,000 Birds, <a href="https://10000birds.com/swift-departures.htm">“Swift departures”</a>, after David Lack, <i>Swifts in a Tower</i> (1956): young fend for themselves as soon as they fly; first breeding at three or four.</li>
+<li id="s8">Animal Diversity Web, <a href="https://animaldiversity.org/accounts/Apus_apus/"><i>Apus apus</i></a>: first breeding usually at two years; fledging 27–45 days after hatching.</li>
+<li id="s9"><a href="https://www.naturalearthdata.com/">Natural Earth</a> 1:110m land, public domain.</li>
+</ol>
+</article>
+<footer><a href="../index.html">← Back to the sketchbook</a></footer>
+</main>
+<script src="../stations/data/land.js"></script>
+<script src="film.js"></script>
+<script>
+{
+const F=window.FILM,cv=document.getElementById('cv'),g=cv.getContext('2d');
+const capEl=document.getElementById('cap'),scrub=document.getElementById('scrub'),timeEl=document.getElementById('time');
+const playBtn=document.getElementById('play'),big=document.getElementById('big'),soundBtn=document.getElementById('sound');
+let t=3,playing=false,last=0,dpr=1;
+function size(){dpr=Math.min(2,window.devicePixelRatio||1);const w=cv.clientWidth;cv.width=Math.round(w*dpr);cv.height=Math.round(w*9/16*dpr);draw();}
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function draw(){g.setTransform(cv.width/F.W,0,0,cv.height/F.H,0,0);F.render(g,t);
+  const[c,a]=F.captionAt(t);if(c){capEl.hidden=false;capEl.textContent=c;capEl.style.opacity=a;}else capEl.hidden=true;
+  scrub.value=t;timeEl.textContent=fmt(t)+' / '+fmt(F.TOTAL);}
+function frame(now){if(!playing)return;const dt=Math.min(0.1,(now-last)/1000);last=now;const t0=t;t=Math.min(F.TOTAL,t+dt);sound.tick(t0,t);draw();
+  if(t>=F.TOTAL){setPlaying(false);return;}requestAnimationFrame(frame);}
+function setPlaying(p){if(p&&t>=F.TOTAL-0.05)t=0;playing=p;playBtn.textContent=p?'Pause':'Play';playBtn.setAttribute('aria-pressed',p);big.hidden=p;
+  if(p){last=performance.now();requestAnimationFrame(frame);}sound.playing(p,t);}
+playBtn.onclick=()=>setPlaying(!playing);
+big.onclick=()=>{if(t<1||t>=F.TOTAL-0.05)t=0;setPlaying(true);};
+cv.onclick=()=>setPlaying(!playing);
+scrub.oninput=()=>{t=+scrub.value;sound.jump(t);draw();};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();setPlaying(!playing);}
+  else if(e.key==='ArrowRight'&&e.target.tagName!=='INPUT'){t=Math.min(F.TOTAL,t+5);sound.jump(t);draw();}
+  else if(e.key==='ArrowLeft'&&e.target.tagName!=='INPUT'){t=Math.max(0,t-5);sound.jump(t);draw();}});
+// chapters and script
+const names=['Title','The first flight','Climbing at dusk','South','Over the forest','North','The second summer','Two more seasons','Going in','End'];
+const ch=document.getElementById('chapters');
+F.SCENES.forEach((s,i)=>{const b=document.createElement('button');b.textContent=fmt(s[0])+' '+names[i];b.onclick=()=>{t=s[0]+(i?0.6:0);sound.jump(t);draw();};ch.appendChild(b);});
+document.getElementById('script').innerHTML=F.CAPTIONS.map(c=>`<li><span style="color:var(--mute)">${fmt(c[0])}</span> ${c[2]}</li>`).join('');
+
+// ---------- sound (built only when asked for) ----------
+const sound=(()=>{
+  let ac=null,on=false,master,wind,windF,rain,pad=[],noiseBuf;
+  const CHORDS=[[146.8,220,293.7],[196,246.9,293.7],[164.8,246.9,329.6],[220,277.2,329.6],[123.5,185,246.9],[220,277.2,329.6],[196,246.9,293.7],[164.8,220,277.2],[146.8,220,293.7],[146.8,220,370]];
+  const WIND=[0.10,0.05,0.18,0.08,0.10,0.08,0.05,0.08,0.05,0.04];
+  function scene(t){return Math.max(0,F.SCENES.findIndex(s=>t>=s[0]&&t<s[1]));}
+  function build(){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0.9;master.connect(ac.destination);
+    noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=0.97*b+0.03*(Math.random()*2-1);d[i]=b*4;}
+    const src=ac.createBufferSource();src.buffer=noiseBuf;src.loop=true;windF=ac.createBiquadFilter();windF.type='bandpass';windF.frequency.value=380;windF.Q.value=0.7;
+    wind=ac.createGain();wind.gain.value=0;src.connect(windF).connect(wind).connect(master);src.start();
+    const rs=ac.createBufferSource();rs.buffer=noiseBuf;rs.loop=true;rs.playbackRate.value=3.1;const rf=ac.createBiquadFilter();rf.type='highpass';rf.frequency.value=2500;rain=ac.createGain();rain.gain.value=0;rs.connect(rf).connect(rain).connect(master);rs.start();
+    for(let i=0;i<3;i++){const o=ac.createOscillator();o.type='sine';o.frequency.value=CHORDS[0][i];const gn=ac.createGain();gn.gain.value=0;o.connect(gn).connect(master);o.start();pad.push([o,gn]);}}
+  function level(t){if(!ac)return;const i=scene(t),now=ac.currentTime,live=on&&playing;
+    let w=WIND[i];if(i===2)w=0.06+0.2*Math.min(1,(t-23)/12);
+    wind.gain.setTargetAtTime(live?w:0,now,0.4);windF.frequency.setTargetAtTime(i===2?300+300*Math.min(1,(t-23)/12):380,now,0.5);
+    rain.gain.setTargetAtTime(live&&i===4?0.025:0,now,0.6);
+    pad.forEach(([o,gn],k)=>{o.frequency.setTargetAtTime(CHORDS[i][k],now,0.8);gn.gain.setTargetAtTime(live?0.018:0,now,0.9);});}
+  function scream(when,pan){const n=3+Math.floor(Math.random()*3);for(let k=0;k<n;k++){const s=when+k*0.09+Math.random()*0.05;
+    const o=ac.createOscillator();o.type='sawtooth';const f0=3300+Math.random()*900;o.frequency.setValueAtTime(f0,s);o.frequency.linearRampToValueAtTime(f0+1400,s+0.16);
+    const lfo=ac.createOscillator();lfo.frequency.value=55+Math.random()*20;const lg=ac.createGain();lg.gain.value=380;lfo.connect(lg).connect(o.frequency);
+    const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=4800;bp.Q.value=3;const gn=ac.createGain();gn.gain.setValueAtTime(0,s);gn.gain.linearRampToValueAtTime(0.05,s+0.02);gn.gain.exponentialRampToValueAtTime(0.0005,s+0.2);
+    const p=ac.createStereoPanner?ac.createStereoPanner():null;o.connect(bp).connect(gn);if(p){p.pan.value=pan;gn.connect(p).connect(master);}else gn.connect(master);
+    o.start(s);lfo.start(s);o.stop(s+0.25);lfo.stop(s+0.25);}}
+  function thunder(when){const s=ac.createBufferSource();s.buffer=noiseBuf;s.playbackRate.value=0.35;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=180;const gn=ac.createGain();
+    gn.gain.setValueAtTime(0,when);gn.gain.linearRampToValueAtTime(0.5,when+0.15);gn.gain.exponentialRampToValueAtTime(0.001,when+2.2);s.connect(f).connect(gn).connect(master);s.start(when);s.stop(when+2.3);}
+  return{
+    toggle(){on=!on;if(on&&!ac)build();if(ac&&ac.state==='suspended')ac.resume();level(t);return on;},
+    playing(p,t){level(t);},jump(t){level(t);},
+    tick(t0,t1){if(!on||!ac)return;level(t1);const now=ac.currentTime;
+      for(const s of F.SCREAMS)if(s>t0&&s<=t1){scream(now+0.02,-0.6+Math.random()*1.2);scream(now+0.35,-0.6+Math.random()*1.2);}
+      for(const s of F.thunderAt(t0,t1))thunder(now+0.4+Math.random()*0.4);}
+  };})();
+soundBtn.onclick=()=>{const on=sound.toggle();soundBtn.textContent=on?'Sound on':'Sound off';soundBtn.setAttribute('aria-pressed',on);};
+new ResizeObserver(size).observe(cv);
+(document.fonts?document.fonts.ready:Promise.resolve()).then(size);
+size();
+window.__seek=x=>{t=x;draw();};
+}
+</script>
+</body>
+</html>

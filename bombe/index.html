@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Every wire lit</title>
+<meta name="claude:search" content="A working Enigma machine and a Turing–Welchman bombe in the browser. Intercept an Enigma message, slide a guessed word (a crib) along it until no letter would encrypt to itself, build the menu of letter loops, and run the bombe through all 17,576 drum positions of one rotor order or all 60, with Welchman's diagonal board. Then read a stop: deduce the plugboard, find the ring settings, and fill in the missing plugs until the German comes out. Checked against the standard Enigma test vectors, with sources on the history from Rejewski to Bletchley Park.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efeae0,#101418);--ink:light-dark(#1e1b16,#e8e4dc);--mute:light-dark(#686052,#98a1a8);--line:light-dark(#d8cdb9,#29313a);--card:light-dark(#f9f6ef,#161c22);
+--acc:light-dark(#b23a1c,#f2794a);--blue:light-dark(#255f86,#6db1de);--ok:light-dark(#2d7a46,#60c283);--okbg:light-dark(rgba(45,122,70,.14),rgba(96,194,131,.16));--bad:light-dark(#b23a1c,#f2794a);--badbg:light-dark(rgba(178,58,28,.14),rgba(242,121,74,.2));
+--lamp:light-dark(#f4c64e,#ffd166);--lampoff:light-dark(#e2d9c6,#232b33);--metal:light-dark(#3a3530,#2a3138);--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1060px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,58px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:56px 0 10px}
+h2 small{font:600 13px "Work Sans",sans-serif;color:var(--acc);display:block;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:68ch;font-size:18px}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;margin:18px 0}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.pic{padding:12px}
+canvas{display:block;width:100%;border-radius:10px}
+.side{padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select,input[type=text],textarea{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink)}
+button{cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.small{min-height:34px;font-size:14px;padding:0 10px}
+input[type=text],textarea{font:400 15px var(--mono);width:100%;text-transform:uppercase}
+textarea{padding:10px 12px;min-height:90px;resize:vertical}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,canvas:focus-visible,.strip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+label{font-size:15px;color:var(--mute)}
+.big{font:600 30px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.msg{margin:8px 0 0;font-size:15px}
+.mono{font-family:var(--mono)}
+blockquote{margin:14px 0;padding:2px 0 2px 16px;border-left:3px solid var(--acc);font:italic 400 19px/1.5 Fraunces,Georgia,serif}
+footer{max-width:70ch;margin-top:56px;font-size:14.5px;color:var(--mute)}
+footer ol{padding-left:22px}
+footer li{margin:6px 0}
+sup a{text-decoration:none;color:var(--acc)}
+.theme{position:fixed;right:12px;top:10px;min-height:36px;font-size:13px;background:var(--card);z-index:5}
+
+/* machine */
+.settings{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.settings select{padding:0 6px;font-size:14px;min-height:38px;width:100%}
+.win{display:flex;flex-direction:column;align-items:center;gap:2px}
+.win button{min-height:26px;width:100%;padding:0;font-size:12px;border-radius:7px}
+.win b{font:600 26px/1.1 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:6px;width:100%;text-align:center;padding:4px 0}
+.keys{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0 4px;user-select:none}
+.keys div{display:flex;gap:5px}
+.keys span{display:grid;place-items:center;width:clamp(26px,6.2vw,40px);aspect-ratio:1;border-radius:50%;font:600 15px var(--mono);background:var(--lampoff);color:var(--mute);border:1px solid var(--line);transition:background .08s}
+.keys span.on{background:var(--lamp);color:#1e1b16;box-shadow:0 0 18px var(--lamp)}
+.keys.board span{cursor:pointer;background:var(--metal);color:#efe9dd;border-color:transparent}
+.keys.board span:active,.keys.board span.press{transform:translateY(1px);background:var(--acc)}
+.tape{font:400 16px/1.5 var(--mono);word-break:break-all;min-height:3em;margin:6px 0 0;padding:8px 10px;background:var(--bg);border-radius:10px;border:1px solid var(--line)}
+.tape i{font-style:normal;color:var(--mute)}
+
+/* intercept strip */
+.stripwrap{overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.strip{position:relative;font:600 17px var(--mono);--c:1.45em;outline:none}
+.strip .r{display:flex;white-space:nowrap}
+.strip .r span{display:inline-block;width:var(--c);text-align:center;flex:none;border-radius:4px}
+.strip .ix span{font:400 10px var(--mono);color:var(--mute);height:1.3em}
+.strip .ct span{color:var(--ink)}
+.strip .cb{cursor:grab;touch-action:none;position:relative}
+.strip .cb span{color:var(--blue);background:var(--okbg)}
+.strip .cb span.x,.strip .ct span.x{background:var(--badbg);color:var(--bad)}
+.strip .cb.drag{cursor:grabbing}
+.verdict{font-weight:600;margin:6px 0}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}
+
+/* menu */
+#menuSvg{width:100%;height:auto;display:block}
+#menuSvg text{font:600 15px var(--mono)}
+#menuSvg .el{font:400 11px var(--mono)}
+
+/* tables */
+.tablewrap{overflow-x:auto;max-height:420px;overflow-y:auto;border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:13px;position:sticky;top:0;background:var(--card)}
+td.m{font-family:var(--mono)}
+tr.sel td{background:var(--okbg)}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;font-weight:600}
+.tag.no{background:var(--badbg);color:var(--bad)}.tag.yes{background:var(--okbg);color:var(--ok)}.tag.maybe{background:var(--line);color:var(--mute)}
+
+/* reading */
+.reads{display:flex;flex-direction:column;gap:12px;margin:10px 0}
+.read h4{margin:0 0 4px;font:600 14px "Work Sans",sans-serif}
+.read p{margin:0 0 4px;font-size:14px;color:var(--mute)}
+.dec{font:400 15.5px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.dec i{font-style:normal;color:var(--mute);opacity:.55}
+.dec u{text-decoration:none;background:var(--badbg);color:var(--bad);border-radius:3px}
+.plugs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.plugs button{min-height:36px;min-width:34px;padding:0 4px;font:600 14px var(--mono);border-radius:8px;display:flex;flex-direction:column;align-items:center;line-height:1.05;justify-content:center}
+.plugs button small{font:400 10px var(--mono);color:var(--mute)}
+.plugs button.k{border-color:var(--blue)}
+.plugs button.g{border-color:var(--ok)}
+.plugs button.h{border-color:var(--acc);border-style:dashed}
+.plugs button.pick{background:var(--acc);color:var(--bg)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--mute);margin:6px 2px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:2px solid}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+.counter{font:600 15px var(--mono)}
+</style>
+</head>
+<body>
+<button class="theme" id="theme" aria-label="Switch light or dark">◐</button>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Every wire lit</h1>
+<p class="lede">In 1940 a machine at Bletchley Park could test all 17,576 starting positions of an Enigma's three rotors in about twenty minutes, using nothing but one word the codebreakers guessed was in the message. It didn't look for the right setting. It threw out the wrong ones by finding contradictions. Below is that machine, the bombe, working on a message you intercept yourself.</p>
+
+<h2><small>1 · The cipher</small>The Enigma</h2>
+<div class="stage">
+  <div class="card pic">
+    <canvas id="path" width="960" height="440" aria-label="The path of the last key press through the plugboard, the three rotors and the reflector, and back."></canvas>
+    <div class="keys" id="lamps" aria-hidden="true"></div>
+    <div class="keys board" id="board" role="group" aria-label="Keyboard: press a key to encrypt it"></div>
+    <div class="tape" id="tape" aria-live="polite"><i>Type here, or on your keyboard.</i></div>
+  </div>
+  <div class="card side">
+    <h3>Rotors, left to right</h3>
+    <div class="settings" id="rotorSel"></div>
+    <h3>Rings</h3>
+    <div class="settings" id="ringSel"></div>
+    <h3>Start positions</h3>
+    <div class="settings" id="posSel"></div>
+    <h3>Plugboard</h3>
+    <input type="text" id="plugIn" spellcheck="false" autocomplete="off" aria-label="Plugboard pairs, for example AB CD EF" placeholder="AB CD EF">
+    <div class="row" style="margin-top:10px">
+      <button id="reset">Back to the start</button>
+      <button id="vector">Test: AAAAA</button>
+    </div>
+    <p class="msg" id="vmsg"></p>
+  </div>
+</div>
+<div class="prose">
+<p>Each key press turns the right-hand rotor one step, then sends current through the plugboard, the three rotors, the <i>reflector</i>, back through the rotors the other way, and the plugboard again, to light a lamp. The picture follows the last key: out in orange, back in blue. Because the rotor moves before every letter, typing the same letter over and over gives a different letter each time, and the middle and left rotors move on like an odometer (with one hiccup, the "double step", that this machine copies).<sup><a href="#r1">1</a></sup></p>
+<p>The reflector is what made the machine convenient: the same setting decrypts what it encrypts. It is also its flaw. The current can never come back out where it went in, so <b>no letter is ever encrypted as itself</b>.<sup><a href="#r2">2</a></sup> Everything below hangs on that and on one other fact: the plugboard swaps letters in pairs, so if A is plugged to K, then K is plugged to A.</p>
+<p class="note">Check: with rotors I, II, III, reflector B, rings at A and the windows at AAA, typing AAAAA gives BDZGO, and with rings at B it gives EWTYX, the standard test values.<sup><a href="#r1">1</a></sup> This machine gives both (press the button). There were 60 ways to put three of the five Army and Air Force rotors in, 17,576 start positions, 676 ring settings that mattered and about 150 million million ways to plug ten pairs.</p>
+</div>
+
+<h2><small>2 · The guess</small>An intercept and a crib</h2>
+<div class="card pic">
+  <div class="row" style="justify-content:space-between">
+    <div class="row">
+      <button class="main" id="intercept">Intercept another message</button>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="unlucky"> allow unlucky keys</label>
+    </div>
+    <div class="row"><label for="cribIn">Crib</label><input type="text" id="cribIn" value="WETTERVORHERSAGE" spellcheck="false" style="width:16em" aria-label="The guessed plaintext (crib)"></div>
+  </div>
+  <div class="stripwrap" id="stripwrap"><div class="strip" id="strip" tabindex="0" aria-label="The ciphertext with the crib under it. Use the left and right arrow keys to slide the crib."></div></div>
+  <input type="range" id="cribPos" min="0" max="100" value="0" aria-label="Where the crib sits under the ciphertext">
+  <div class="row" style="justify-content:space-between">
+    <p class="verdict" id="verdict" aria-live="polite"></p>
+    <div class="row"><button class="small" id="prevFit">← Previous place it fits</button><button class="small" id="nextFit">Next place it fits →</button></div>
+  </div>
+  <details><summary>Write your own message</summary>
+    <p class="note">Type anything; it is turned into Enigma letters (spaces become X, ä becomes AE, digits are dropped) and encrypted with a fresh random key. Put the crib in it somewhere, or change the crib to a word you used.</p>
+    <textarea id="own" spellcheck="false">An alle: Wettervorhersage für die Nordsee, Wind aus Nordwest, Stärke sechs, Sicht gut.</textarea>
+    <div class="row" style="margin-top:8px"><button id="useOwn">Encrypt it and intercept that</button></div>
+  </details>
+</div>
+<div class="prose">
+<p>The top row is a message as an intercept station wrote it down: letters only, no key. Below it is a <i>crib</i>, a piece of plaintext the codebreakers had reason to expect, like a weather report's heading or the stock phrase <i>keine besonderen Ereignisse</i>, "nothing to report".<sup><a href="#r2">2</a></sup> They didn't know where in the message it sat. But wherever a crib letter lands on the same cipher letter (red), the crib can't be there, because no letter encrypts to itself. Drag the crib along. Most places crash, and the few that don't are the only ones worth testing.</p>
+<p class="note">The messages here are invented weather reports in German, written with X between words as Enigma operators did.<sup><a href="#r2">2</a></sup> Each one is encrypted on the machine above with a random key: a rotor order, rings, start positions and ten plug pairs.</p>
+</div>
+
+<h2><small>3 · The plan</small>The menu</h2>
+<div class="stage">
+  <div class="card pic"><svg id="menuSvg" viewBox="0 0 960 520" role="img" aria-label="The menu: a graph of letters joined where the crib and ciphertext pair them up."></svg></div>
+  <div class="card side">
+    <h3>This menu</h3>
+    <div class="big" id="menuBig">–</div>
+    <p class="msg" id="menuMsg"></p>
+    <h3>Test letter</h3>
+    <p class="msg" id="menuTest" style="margin-top:0"></p>
+  </div>
+</div>
+<div class="prose">
+<p>Line the crib up with the ciphertext and every column is a fact: at that position, the machine turned one letter into the other (and the other back, since it is symmetric). Draw each fact as a link between two letters, labelled with its position, and you have what Bletchley called a <i>menu</i>.<sup><a href="#r3">3</a></sup> Links that close into a <b>loop</b> are the valuable part: going round a loop, a guess about one letter's plug has to come back as the same guess, and at a wrong setting it almost never does. "The more loops in the menu, the more candidate rotor settings the bombe could reject."<sup><a href="#r3">3</a></sup></p>
+</div>
+
+<h2><small>4 · The machine</small>The bombe</h2>
+<div class="stage">
+  <div class="card pic">
+    <canvas id="bombeCv" width="960" height="640" aria-label="The bombe: one Enigma scrambler per menu link, the test register, and the diagonal board grid of 26 by 26 wires."></canvas>
+  </div>
+  <div class="card side">
+    <h3>Rotor order</h3>
+    <select id="orderSel" aria-label="Rotor order to test"></select>
+    <h3>Run</h3>
+    <div class="row">
+      <button id="stepBtn">Test one position</button>
+      <button class="main" id="runBtn">Run this order</button>
+      <button id="runAll">Run all 60 orders</button>
+    </div>
+    <h3>Speed</h3>
+    <select id="speed" aria-label="Speed"><option value="watch">Watch each position</option><option value="quick">Quick</option><option value="max" selected>Flat out</option></select>
+    <h3>Progress</h3>
+    <div class="counter" id="prog">–</div>
+    <p class="msg" id="runMsg" aria-live="polite"></p>
+    <p class="note">A real bombe took about twenty minutes for one order.<sup><a href="#r3">3</a></sup></p>
+  </div>
+</div>
+<div class="prose">
+<p>The bombe has one opened-out Enigma (a <i>scrambler</i>) for each link of the menu, wired in the shape of the menu. All of them start at the same rotor position, except that each one's fast rotor is turned on by its link's place in the crib. Then a guess goes in: <i>the test letter is plugged to A</i>. Current flows into the test letter's cable on wire A, through the scramblers, out along every link, lighting the guesses that follow from it.</p>
+<p>Turing's insight was that you don't need to try the 26 guesses one by one. If the setting is wrong, the contradictions spread until every wire of the test letter is live: plugged to A, and to B, and to everything. All 26 lit means no guess at all can be right, so the whole position is thrown out at once. The bombe stops only when some wire stays dark.<sup><a href="#r4">4</a></sup> Gordon Welchman's <i>diagonal board</i> added the plugboard's symmetry, "if B is plugged to G then G is plugged to B", as a fixed grid of wires connecting row B wire G to row G wire B.<sup><a href="#r4">4</a></sup> It makes contradictions spread far faster, so weaker menus still work. The big grid in the picture is that board: one row per letter, one column per wire, lit cells in yellow, the test letter's row outlined.</p>
+<p>Try "Test one position" with <i>Watch each position</i> to see a contradiction spread, then run an order. If you know the key (it's in section 6), run that order and the right position will stop. Or run all 60, as Hut 6 would have had to without a better idea.</p>
+</div>
+
+<h2><small>5 · The stops</small>Where some wire stayed dark</h2>
+<div class="card pic">
+  <p class="msg" id="stopsMsg" style="margin:4px 4px 10px">Run the bombe to collect stops.</p>
+  <div class="row" style="margin:0 4px 10px"><button id="readAll" disabled>Read every stop that passes the plug check</button></div>
+  <div class="tablewrap"><table id="stopsTbl"><thead><tr><th>#</th><th>Rotors</th><th>Drums</th><th>Wires lit</th><th>Plug check</th><th>Reads as German?</th><th></th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="prose">
+<p>A stop isn't an answer, only a position the bombe couldn't rule out. "Typically, there were many false bombe stops before the correct one was found."<sup><a href="#r3">3</a></sup> The first test is on paper: take the surviving guess for the test letter and follow what it implies, round the menu and then through the crib links the bombe didn't use. If any letter ends up plugged to two different letters, or the plugboard would need more than ten pairs (or fewer than seven, the range in use from 1939<sup><a href="#r2">2</a></sup>), the stop is false. Here that's the <i>plug check</i>, and in my runs it throws out all but a handful of the stops from all 60 orders, while always keeping the real one. The survivors were tried on a Typex machine modified to work like an Enigma, to see if German came out.<sup><a href="#r3">3</a></sup> Here a crude reader does that job: it scores the decrypt by how German its runs of three letters look.</p>
+</div>
+
+<h2><small>6 · The reading</small>From a stop to a message</h2>
+<div class="card pic" id="readCard">
+  <div class="row" style="justify-content:space-between;margin:4px"><p class="msg" id="readHead" style="margin:0">Pick a stop that passes the plug check, or jump straight to the real setting.</p><button class="small" id="cheat">Jump to the real setting</button></div>
+  <div class="reads" id="reads"></div>
+  <div id="plugArea" hidden>
+    <h3 style="font:600 13px 'Work Sans',sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:14px 4px 0">Plugboard as read so far</h3>
+    <div class="plugs" id="plugs"></div>
+    <div class="legend"><span><i style="border-color:var(--blue)"></i>found by the bombe</span><span><i style="border-color:var(--ok)"></i>added by reading</span><span><i style="border-color:var(--acc);border-style:dashed"></i>set by you</span></div>
+    <p class="note">Click one letter, then another, to plug them together (click a plugged letter twice to unplug it). The last decrypt above follows your changes.</p>
+    <div class="row" style="margin-top:10px"><button id="reveal">Compare with the real key</button></div>
+    <p class="msg" id="revealMsg"></p>
+  </div>
+</div>
+<div class="prose">
+<p>The bombe knows nothing about the rings. They only decide <i>when</i> the middle and left rotors step, and the bombe assumes the middle rotor sits still through the crib, so with the rings at A the decrypt goes wrong wherever the real machine stepped its middle rotor and this one didn't. The reader tries all 676 settings of the fast and middle rings and keeps the one that reads best, using only the letters whose plugs it already knows. Then it fills in the missing plug pairs one at a time, keeping each change that makes the text look more German, and checks the rings again with the full plugboard. A person did this by eye, spotting half-words; my reader just scores letter triples. It gets most messages; when it doesn't, you can finish the plugboard yourself.</p>
+</div>
+
+<h2>What I left out, and why</h2>
+<div class="prose">
+<p><b>The middle rotor.</b> The bombe's drums model the left and middle rotors as fixed for the length of the crib. If the real middle rotor turned during the crib, the menu describes a machine that never existed and the true position never stops. In Tony Sale's words, "If it does occur then the Bombe run is invalidated", and that is why cribs were kept short.<sup><a href="#r5">5</a></sup> With a 16-letter crib the fast rotor passes its turnover point somewhere in the crib well over half the time, so by default this page only hands out keys where it doesn't. Tick <i>allow unlucky keys</i> to get the real odds and see the bombe fail.</p>
+<p><b>Message keys.</b> A real operator didn't send the whole day's setting; each message began with an encrypted indicator for its own start position, and the procedures for that changed through the war. Here the start position is just part of the key.</p>
+<p><b>Which letter to test.</b> I use the best connected letter in the biggest piece of the menu and ignore the smaller pieces. The real machine could use more than one input and had many refinements (and the four-rotor naval machine needed bigger bombes) that this one doesn't attempt.</p>
+<p><b>Stops.</b> My bombe stops whenever the test letter's 26 wires aren't all lit. Sale describes the true stop as "only one or 25" lit; other counts happen with weak menus and I keep them, because the plug check throws them out anyway.<sup><a href="#r4">4</a></sup></p>
+</div>
+
+<h2>Who did this</h2>
+<div class="prose">
+<p>Marian Rejewski of the Polish Cipher Bureau broke the Enigma in December 1932, and the Poles built their own machines, <i>bomby</i>, which were delivered in November 1938.<sup><a href="#r2">2</a></sup><sup><a href="#r3">3</a></sup> Their bomby only worked while each message key was sent twice at the start of the message, and barely a month after they were delivered the Germans added two more rotors to choose from, which turned 6 rotor orders into 60.<sup><a href="#r3">3</a></sup> At a conference near Warsaw on 26 and 27 July 1939, five weeks before the invasion, the Poles gave what they knew to the British and French.<sup><a href="#r2">2</a></sup></p>
+<p>Alan Turing designed the British bombe "on a more general principle, the assumption of the presence of text, called a crib", which no change to the key procedure could take away.<sup><a href="#r3">3</a></sup> The first, <i>Victory</i>, was installed in Hut 1 at Bletchley Park on 18 March 1940; the second, <i>Agnus Dei</i> ("Agnes"), with Welchman's diagonal board, on 8 August 1940.<sup><a href="#r3">3</a></sup> A standard bombe held 36 Enigma equivalents, each with three drums. In 1941 the plan was for about 70 bombes run by some 700 Wrens, members of the Women's Royal Naval Service; in the end there were around 200.<sup><a href="#r3">3</a></sup></p>
+<p>What I like about it is the shape of the idea. The bombe never finds the answer. It finds 17,575 settings that contradict themselves and stops in front of the one that doesn't, or in front of a few that merely haven't yet. You can watch that on this page: a wrong position lights up the whole board in a few hundred steps.</p>
+</div>
+
+<footer>
+<h2 style="font-size:20px;margin-top:0">Sources</h2>
+<ol>
+<li id="r1">Wikipedia, <a href="https://en.wikipedia.org/wiki/Enigma_rotor_details">Enigma rotor details</a>: rotor and reflector wiring, turnover letters, the double step and the AAAAA test values. The machine on this page reproduces both test values.</li>
+<li id="r2">Wikipedia, <a href="https://en.wikipedia.org/wiki/Cryptanalysis_of_the_Enigma">Cryptanalysis of the Enigma</a>: no letter encrypts to itself, cribs (<i>keine besonderen Ereignisse</i>, weather reports), X as a spacer, Rejewski in December 1932, the conference near Warsaw of 26–27 July 1939, plugboard leads.</li>
+<li id="r3">Wikipedia, <a href="https://en.wikipedia.org/wiki/Bombe">Bombe</a>: crib and menu, the quotes on loops and false stops, about 20 minutes per rotor order, Victory (18 March 1940), Agnes (8 August 1940), 36 Enigma equivalents, around 200 bombes and the 1941 plan for 70 run by 700 Wrens, the modified Typex check, the conditions the Polish bomba needed and the two extra rotors, Turing's "more general principle".</li>
+<li id="r4">Tony Sale, <a href="https://codesandciphers.org.uk/lectures/Enigbmbt.htm">Enigma and the Bombe</a> (lecture notes by the original curator of the Bletchley Park museum): rejecting a position when all 26 lamps light, the "one or 25" stop, the diagonal board.</li>
+<li id="r5">Tony Sale, <a href="https://codesandciphers.org.uk/anoraks/menus.htm">Anoraks Corner: menus</a>: a turnover during the crib invalidates the run, and cribs were kept short to avoid it.</li>
+<li id="r6">The German letter-pair and letter-triple tables the reader uses are built from the 30,000 commonest German words in <a href="https://github.com/rspeer/wordfreq">wordfreq</a> by Robyn Speer (data CC BY-SA 4.0), with X between words; see <code>build_bigrams.py</code>.</li>
+</ol>
+<p>The machine, bombe and reader are in <code>enigma.js</code>, about 330 lines, and run in Node too. The weather messages are mine; any German mistakes in them are mine as well.</p>
+</footer>
+</main>
+<script src="enigma.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nobody riding</title>
+<meta name="claude:search" content="Why does a bicycle with nobody on it stay upright? The linearized Whipple bicycle model (Meijaard, Papadopoulos, Ruina and Schwab 2007), reproduced to 12 digits against the published benchmark, running live: launch a riderless bicycle at any speed, nudge it, watch it steer into its fall and trace its track. A stability chart of weave, capsize and castor eigenvalues against speed, knobs for trail, wheel spin, steer tilt and mass positions, and the 2011 two-mass-skate bicycle (Kooijman et al., Science) that stays up with no gyroscopic effect and negative trail.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1ede4,#11161b);--ink:light-dark(#1d1b17,#e9e6df);--mute:light-dark(#655d50,#9ea6ad);--line:light-dark(#d9cfbd,#283039);--card:light-dark(#faf7f0,#171d24);
+--ground:light-dark(#e3dccb,#1a2229);--grid:light-dark(#cbbfa6,#2b3640);--acc:light-dark(#b0431f,#f07a4a);--blue:light-dark(#2a6f97,#6fb4dc);--ok:light-dark(#2f7d4a,#62c385);--okbg:light-dark(rgba(47,125,74,.13),rgba(98,195,133,.13));--bad:light-dark(#b0431f,#f07a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,58px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:52px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch;font-size:18px}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;margin:18px 0}
+@media(max-width:840px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.pic{padding:10px;position:relative}
+canvas{display:block;width:100%;border-radius:10px;touch-action:manipulation}
+#world{aspect-ratio:16/10;background:var(--ground)}
+#strip{aspect-ratio:16/3.2;margin-top:8px}
+#eig{aspect-ratio:16/9;cursor:crosshair}
+.status{position:absolute;left:22px;top:20px;font:600 15px "Work Sans",sans-serif;background:color-mix(in srgb,var(--card) 85%,transparent);border:1px solid var(--line);border-radius:999px;padding:4px 12px;pointer-events:none}
+.status.ok{color:var(--ok)}.status.bad{color:var(--bad)}
+.side{padding:14px 16px;font-size:15px}
+.side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.side h3:first-child{margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select{width:100%}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+label{font-size:15px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+label b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.big{font:600 30px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.msg{margin:8px 0 0;font-size:15px;min-height:3em}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--mute);margin:6px 4px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px;margin:10px 0}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13.5px}
+td.n{text-align:right;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+blockquote{margin:14px 0;padding:2px 0 2px 16px;border-left:3px solid var(--acc);font:italic 400 19px/1.5 Fraunces,Georgia,serif}
+footer{max-width:68ch;margin-top:56px;font-size:14.5px;color:var(--mute)}
+footer ol{padding-left:22px}
+footer li{margin:6px 0}
+sup a{text-decoration:none;color:var(--acc)}
+.theme{position:fixed;right:12px;top:10px;min-height:36px;font-size:13px;background:var(--card)}
+</style>
+</head>
+<body>
+<button class="theme" id="theme" aria-label="Switch light or dark">◐</button>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Nobody riding</h1>
+<p class="lede">Give a bicycle a shove with nobody on it, and at the right speed it rolls on, wobbles once or twice, and straightens up by itself. Below is the standard mathematical bicycle running live. Launch it, nudge it, and see what it is doing to stay up.</p>
+
+<div class="stage">
+  <div class="card pic">
+    <canvas id="world" width="960" height="600" tabindex="0" aria-label="A riderless bicycle rolling on a grid, seen from behind. Use the left and right arrow keys to nudge it."></canvas>
+    <div class="status" id="status" aria-live="polite">Ready</div>
+    <canvas id="strip" width="960" height="192" aria-label="Lean and steer angle over the last eight seconds."></canvas>
+    <div class="legend"><span><i style="background:var(--acc)"></i>lean (to the right is up)</span><span><i style="background:var(--blue)"></i>steer (to the right is up)</span></div>
+  </div>
+  <div class="card side">
+    <h3>Bicycle</h3>
+    <select id="preset" aria-label="Which bicycle">
+      <option value="bench">The 2007 benchmark bicycle</option>
+      <option value="nogyro">Benchmark, front wheel spin cancelled</option>
+      <option value="notrail">Benchmark with no trail</option>
+      <option value="tms">2011 two-mass-skate bicycle</option>
+    </select>
+    <h3>Speed</h3>
+    <div class="big" id="vOut">5.0 m/s</div>
+    <input type="range" id="v" min="0" max="10" step="0.1" value="5" aria-label="Forward speed in metres per second">
+    <div class="row" style="margin-top:8px">
+      <button class="main" id="go">Launch</button>
+      <button id="nudgeL" aria-label="Nudge it to the left">← Nudge</button>
+      <button id="nudgeR" aria-label="Nudge it to the right">Nudge →</button>
+    </div>
+    <div class="row" style="margin-top:8px"><button id="slow" aria-pressed="false">Slow motion</button></div>
+    <p class="msg" id="msg"></p>
+    <p class="note">Every launch starts upright and straight with the same small sideways shove (the frame starts tipping at 0.5 rad/s). Arrow keys nudge too.</p>
+  </div>
+</div>
+
+<h2>What is it doing?</h2>
+<div class="prose">
+<p>Watch the blue line. When the bike starts leaning right, the handlebars swing right a moment later. Steering towards the lean runs the wheels back under the falling frame, the way you'd move your hand to keep a broom balanced on it. Do it too weakly and the bike falls; do it too hard and it overshoots, leans the other way, and the swings grow. In between, each swing is smaller than the last. Notice that it doesn't go back to its old line: it ends up upright and straight, but pointing somewhere new. At 5 m/s the standard shove leaves the benchmark bike heading about 17° to the right of where it started.</p>
+<blockquote>“It's all about how bicycle leaning automatically causes steering, which can bring the wheels back under a falling bike.” <span style="font:400 15px 'Work Sans',sans-serif;color:var(--mute)">Andy Ruina, Cornell, 2011<sup><a href="#r4">4</a></sup></span></blockquote>
+<p>Nobody has to do the steering. A leaning frame twists the front assembly in three ways at once: the front wheel and handlebars hang a little ahead of the steering axis, so gravity pulls them round; the tyre touches the ground a little behind the point where the axis meets the road (that gap is the <i>trail</i>), so the ground's push swings it the same way; and the spinning front wheel is a gyroscope, which turns a tip into a twist. Which of these matter, and how much, is the whole argument of the last 125 years.</p>
+<p>The bike in the picture is the <i>Whipple bicycle</i>: four rigid parts (rear wheel, rear frame with a rider bolted to it, front fork with handlebars, front wheel), knife-edge wheels that roll without slipping, no friction anywhere, and nobody steering. Its small wobbles obey two coupled equations, one for lean and one for steer, with 25 numbers that describe the bike.<sup><a href="#r1">1</a></sup> The page solves those equations sixty times a second. The 85 kg ball is the rear frame and its rigid passenger, a sack of sand rather than a rider; the small ball is the front assembly.</p>
+</div>
+
+<h2>The speed window</h2>
+<div class="stage">
+  <div class="card pic">
+    <canvas id="eig" width="960" height="540" tabindex="0" aria-label="Stability chart: the real parts of the bicycle's four eigenvalues against speed. Click to set the speed."></canvas>
+    <div class="legend"><span><i style="background:var(--acc)"></i>growth rate of each motion (above the line grows, below dies away)</span><span><i style="border:2px solid var(--blue)"></i>how fast it swings (weave frequency)</span><span><i style="background:var(--okbg);border-radius:2px"></i>self-stable</span></div>
+  </div>
+  <div class="card side">
+    <h3>Self-stable</h3>
+    <div class="big" id="win">–</div>
+    <p class="note" id="winKmh"></p>
+    <h3>At this speed</h3>
+    <p class="msg" id="mode" style="margin-top:0"></p>
+    <p class="note">Click or drag on the chart to pick a speed.</p>
+  </div>
+</div>
+<div class="prose">
+<p>The chart is the bike's whole personality in one picture. Small motions of a linear system are sums of a few basic motions, each growing or shrinking at its own rate. The bicycle has four. Plotted against speed, their rates (dots) tell you what a nudge will turn into:</p>
+<ul>
+<li><b>Standing still</b>, it is an upside-down pendulum and falls over in a fraction of a second.</li>
+<li><b>Weave</b> (the pair of dots that start high and come down): lean and steer swing back and forth together. Below about 4.3 m/s each swing is bigger than the last.</li>
+<li><b>Capsize</b> (the dot that creeps up past zero near 6 m/s): a slow lean into a spiral, with no swinging at all. It's so slow that a rider fixes it without noticing.</li>
+<li><b>Castor</b> (the dot far below): the front wheel trailing behind its steering axis like a shopping-trolley wheel. It always dies out at once.</li>
+</ul>
+<p>Between the weave speed and the capsize speed every motion dies away, and the bike rides on with nobody on it. For the benchmark bicycle (its rigid rider and frame together weigh 85 kg), that window runs from 4.29 to 6.02 m/s, about 15 to 22 km/h: ordinary town speed.<sup><a href="#r1">1</a></sup></p>
+</div>
+
+<h2>Take the bike apart</h2>
+<div class="stage">
+  <div class="card side" style="order:2">
+    <h3>Start from</h3>
+    <p class="note" id="baseName" style="margin:0"></p>
+    <h3>Change one thing</h3>
+    <label for="kTrail">Trail <b id="oTrail"></b></label>
+    <input type="range" id="kTrail" min="-10" max="20" step="0.5">
+    <label for="kGyro">Front wheel spin <b id="oGyro"></b></label>
+    <input type="range" id="kGyro" min="0" max="300" step="5">
+    <label for="kRGyro">Rear wheel spin <b id="oRGyro"></b></label>
+    <input type="range" id="kRGyro" min="0" max="300" step="5">
+    <label for="kTilt">Steering axis tilt <b id="oTilt"></b></label>
+    <input type="range" id="kTilt" min="-15" max="35" step="0.5">
+    <label for="kFront">Front mass forward <b id="oFront"></b></label>
+    <input type="range" id="kFront" min="-20" max="20" step="1">
+    <label for="kRider">Rear mass higher <b id="oRider"></b></label>
+    <input type="range" id="kRider" min="-30" max="30" step="1">
+    <label for="kG">Gravity <b id="oG"></b></label>
+    <select id="kG" aria-label="Gravity"><option value="9.81">Earth, 9.81 m/s²</option><option value="1.62">Moon, 1.62 m/s²</option><option value="3.71">Mars, 3.71 m/s²</option></select>
+    <div class="row" style="margin-top:12px"><button id="reset">Put it back</button></div>
+    <p class="note">The bicycle at the top of the page and the chart above change with these.</p>
+  </div>
+  <div class="prose" style="order:1">
+    <p>Since 1910 the usual story has been that a bike balances because of its gyroscopic front wheel, or because of its trail, or both. The knobs let you test that on the benchmark bicycle. My own runs of the model give these windows:</p>
+    <div class="tablewrap"><table>
+      <tr><th>Benchmark bicycle, with…</th><th style="text-align:right">Self-stable from</th></tr>
+      <tr><td>nothing changed</td><td class="n">4.29 to 6.02 m/s</td></tr>
+      <tr><td>front wheel spin cancelled</td><td class="n">never</td></tr>
+      <tr><td>both wheels' spin cancelled</td><td class="n">never</td></tr>
+      <tr><td>twice the front wheel spin</td><td class="n">3.25 to 4.20 m/s</td></tr>
+      <tr><td>no trail</td><td class="n">2.93 to 3.13 m/s</td></tr>
+      <tr><td>4 cm of negative trail</td><td class="n">never</td></tr>
+      <tr><td>20 cm of trail</td><td class="n">5.29 to 9.07 m/s</td></tr>
+      <tr><td>a vertical steering axis</td><td class="n">never</td></tr>
+      <tr><td>on the Moon</td><td class="n">1.74 to 2.45 m/s</td></tr>
+    </table></div>
+    <p>So for <i>this</i> bike the old story looks right: take away the gyro, or the trail, and it can no longer catch itself. Klein and Sommerfeld concluded in 1910 that without gyroscopic action the stable speed range would vanish.<sup><a href="#r5">5</a></sup> For their kind of bicycle, it does.</p>
+    <p>The Moon row is a small surprise that falls out of the equations: gravity and speed only ever appear as speed² ÷ gravity (once you also stretch time), so on the Moon the whole chart slides to slower speeds by a factor √(9.81 ÷ 1.62) ≈ 2.46, and nothing else changes.</p>
+  </div>
+</div>
+
+<h2>A bicycle that shouldn't work</h2>
+<div class="prose">
+<p>In 1970 the chemist David Jones set out to build a bicycle nobody could ride. He fitted one with a second front wheel spinning backwards to cancel the gyroscope. It still rode fine with him on it; it just no longer balanced on its own. He concluded that trail must be doing the work.<sup><a href="#r3">3</a></sup><sup><a href="#r6">6</a></sup></p>
+<p>In 2011 a team from Delft, Cornell and Wisconsin-Stout built the bicycle that settles it. Their <i>two-mass-skate</i> bicycle has tiny wheels, each paired with a disc spinning the other way, so there is no gyroscopic effect; its front contact sits 4 mm <i>ahead</i> of the steering axis, so the trail is negative. By the old explanations it should fall. Launched at more than about 5 mph (2.2 m/s), it rolls on and straightens itself.<sup><a href="#r4">4</a></sup><sup><a href="#r2">2</a></sup> Pick it in the menu at the top of the page. The trick is mass: its front assembly is heavy and sits well ahead of the steering axis and low, so when the frame tips, gravity swings the bars into the fall faster than the frame can follow.</p>
+<p>The paper's conclusion is the sentence I like best in the whole literature: almost any self-stable bicycle can be made unstable by mis-adjusting only the trail, or only the front-wheel gyro, or only where the front assembly's mass sits, and many unstable bicycles can be fixed by adjusting any one of the three.<sup><a href="#r2">2</a></sup> No single cause, then. Lean has to turn into steer somehow, and there are several ways to make it.</p>
+</div>
+
+<h2>What this doesn't tell you</h2>
+<div class="prose">
+<p>A ridden bicycle is balanced by the rider. Your body is not a sack of sand: you steer, and you shift, and a bike that is unstable on its own (a low-speed weave, a high-speed capsize) is easy to ride because those motions are slow enough to correct. Self-stability is about the machine's manners, not about why we can ride it. And these are the <i>linear</i> equations: they are honest for small angles only. The page calls the bike fallen when it leans past 30° or the bars swing past 70°, because beyond that the maths here would be pretending.</p>
+<p>Tyres are knife edges that never slip; real tyres squirm, and that matters for motorcycles at speed (the 20 Hz shimmy the 2011 team saw in their bike was put down at least partly to play in the steering bearing, which the model also leaves out).<sup><a href="#r2">2</a></sup></p>
+</div>
+
+<h2>How I checked it</h2>
+<div class="prose">
+<p>The 2007 paper is called a <i>benchmark</i> because it publishes the bike's coefficient matrices, its eigenvalues at several speeds, and the edges of the stable window to fourteen digits, so anyone writing these equations can find their own mistakes. The authors derived them two independent ways and checked them against two nonlinear simulation programs, confirming Whipple's 1899 result.<sup><a href="#r1">1</a></sup></p>
+<p>The page builds the matrices from the 25 parameters with the paper's Appendix A formulas (in <code>bike.js</code>) and finds the eigenvalues as the roots of the quartic. Against the published values: weave speed 4.292382536341103 (paper 4.29238253634111), capsize speed 6.024262015388368 (6.02426201538837), and the weave eigenvalue at 10 m/s −3.720168404373 ± 10.906811394763i (−3.72016840437287 ± 10.90681139476287i). That's every digit I printed.</p>
+<p>For the two-mass-skate bicycle I used the measured parameters in Table 8.1 of the paper's supplementary material. The model puts the start of its window at 2.22 m/s, in line with the press summary's “more than about 5 mph”; the supplement words it as “greater than 2.3 m/s”, and I don't know where the last 0.08 m/s goes (rounded parameters, or a slightly different reading of the plot). The theoretical version of that bike (Table 7.1, two point masses on skates) comes out stable from 2.84 m/s, against the caption's “v &gt; 2.8 m/s”.<sup><a href="#r2">2</a></sup></p>
+<p>The track on the ground comes from the heading rate, ψ′ = (v δ + c δ′) cos λ ÷ w, from the same paper. The picture of the bike is just a drawing of those angles; only the masses' positions and the wheel sizes come from the parameters.</p>
+</div>
+
+<h2>Why I picked it</h2>
+<div class="prose">
+<p>Most things in this sketchbook organise themselves out of crowds: slime moulds, sandpiles, snowflakes. A bicycle is the opposite case, a single machine with four moving parts and nothing random about it, and it still manages a small piece of self-organisation: it catches its own fall. I also liked that the answer to “why?” turned out to be “there isn't one reason”, and that the paper which says so lets you check its arithmetic to the fourteenth digit. Two of its authors worked in Delft, which makes it a very Dutch question to ask: everybody here has watched a bike they let go of roll on without them.</p>
+</div>
+
+<footer>
+<b>Sources</b>
+<ol>
+<li id="r1">J. P. Meijaard, J. M. Papadopoulos, A. Ruina and A. L. Schwab, “Linearized dynamics equations for the balance and steer of a bicycle: a benchmark and review”, <i>Proceedings of the Royal Society A</i> 463 (2007) 1955–1982. Table 1 (parameters), Table 2 (eigenvalues; weave speed 4.29238253634111, capsize speed 6.02426201538837 m/s), Appendix A (the formulas used here). Record at <a href="https://repository.tudelft.nl/record/uuid:6fc18003-1029-4b55-8437-8a2d04756028">TU Delft</a>.</li>
+<li id="r2">J. D. G. Kooijman, J. P. Meijaard, J. M. Papadopoulos, A. Ruina and A. L. Schwab, “A bicycle can be self-stable without gyroscopic or caster effects”, <i>Science</i> 332 (2011) 339–342, and its supplementary material (Table 7.1, theoretical two-mass-skate; Table 8.1, the experimental bicycle; the 20 Hz shimmy). Record at <a href="https://repository.tudelft.nl/record/uuid:c4ea3469-55d9-46d6-9536-3a9b39fcc26c">TU Delft</a>.</li>
+<li id="r3">Wikipedia, <a href="https://en.wikipedia.org/wiki/Two-mass-skate_bicycle">Two-mass-skate bicycle</a> (Jones's counter-rotating wheel; the three design variables) and <a href="https://en.wikipedia.org/wiki/Bicycle_and_motorcycle_dynamics">Bicycle and motorcycle dynamics</a> (Whipple, Carvallo and Bourlet; the weave, capsize and castor modes; Jones 1970).</li>
+<li id="r4">Cornell University news release, <a href="https://www.sciencedaily.com/releases/2011/04/110414141356.htm">A bicycle built for none</a>, ScienceDaily, 15 April 2011: the bike, “more than about 5 mph”, and Andy Ruina's quote.</li>
+<li id="r5">F. Klein and A. Sommerfeld, <i>Über die Theorie des Kreisels</i>, vol. IV (1910); quoted in the 2011 supplementary material (ref. 2): “in the absence of gyroscopic actions, the speed range of complete stability would vanish”.</li>
+<li id="r6">D. E. H. Jones, “The stability of the bicycle”, <i>Physics Today</i> 23, no. 4 (1970) 34–40; quoted in ref. 2: “The bicycle has only geometrical castor [trail] stability to provide its self-centering.”</li>
+</ol>
+</footer>
+</main>
+<script src="bike.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Every day in De Bilt</title>
+<meta name="claude:search" content="Every day of weather at De Bilt, the Netherlands, from 1 January 1901 to 30 October 2026, one pixel per day: warmer or colder than normal, daytime highs, frost and heat days, rain. Find your birthday, read any day, and see how the heatwave count identifies which homogenized KNMI series NOAA's GHCN-Daily carries. With sources.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3ecdc,#10181b);--ink:light-dark(#1d1a14,#efe9dc);--mute:light-dark(#6c6250,#a8a08f);--line:light-dark(#dcd1ba,#2a3438);--accent:light-dark(#a8781c,#d9a93a);--paper:light-dark(#fffaf0,#18242a);--mid:light-dark(#ece6da,#2e3437)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(36px,6vw,54px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:48px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:70ch}
+p,li{max-width:72ch}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=date]{font:15px "Work Sans",sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.lab{font-size:14px;color:var(--mute)}
+.panel{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px}
+.panel canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.read{min-height:52px;padding:8px 4px 0;font-size:15px;color:var(--mute)}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute);margin:8px 2px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.ramp{display:inline-block;width:180px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
+.fact{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mute);line-height:1.4}
+.fact b{display:block;font:600 24px/1.2 Fraunces,Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.fact button{min-height:30px;padding:0 8px;font-size:13px;margin-top:6px}
+.note{font-size:14px;color:var(--mute)}
+ol.src{font-size:14px;color:var(--mute)}
+table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;margin:8px 0}
+td,th{padding:4px 12px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Every day in De Bilt</h1>
+<p class="lede">The Netherlands’ main weather station, every day from 1 January 1901 to 30 October 2026: 45,959 days, one stripe of colour each. A year is a row; January is on the left. It is one of the lights on the <a href="../stations/index.html">station map</a>, read up close.</p>
+
+<div class="bar" role="group" aria-label="What to colour">
+  <button data-mode="anom" class="on">Warmer or colder than normal</button>
+  <button data-mode="tx">Daytime highs</button>
+  <button data-mode="days">Frost and heat days</button>
+  <button data-mode="rain">Rain</button>
+</div>
+<div class="legend" id="legend"></div>
+<div class="panel">
+  <canvas id="grid" tabindex="0" aria-label="Grid of days: one row per year from 1901 at the top to 2026 at the bottom, one column per day of the year. Hover or tap to read a day; arrow keys move a day or a year."></canvas>
+  <div class="read" id="read" aria-live="polite">Hover or tap any day to read it.</div>
+</div>
+<div class="bar">
+  <label class="lab" for="day">Find a day (a birthday?)</label>
+  <input type="date" id="day" min="1901-01-01" max="2026-10-30">
+  <label class="lab"><input type="checkbox" id="hut" checked> mark the 1950–51 changes</label>
+</div>
+
+<div class="facts" id="facts"></div>
+
+<h2>What I see in it</h2>
+<p>The top of the picture is bluer than the bottom. With the midpoint of each day’s maximum and minimum as a rough daily mean, 1901–1930 averaged <b id="m1"></b> and 1996–2025 averaged <b id="m2"></b>. The ten warmest years are all in the last <b id="w10"></b>. Frost days thin out; in “Frost and heat days” the dark winter blocks of 1929, 1940–42, 1947 and 1963 belong to the top half, and the red summer clusters to the bottom. KNMI puts the change in the hottest day of each year at about 4 °C since around 1900 <a href="#s3">[3]</a>.</p>
+<p>What surprised me came from checking the data rather than looking at it. De Bilt’s thermometers changed twice around 1950: in 1950 from an old pagoda-shaped hut to a Stevenson screen, and in 1951 the field moved from a sheltered spot to an open one. KNMI says each change explains about half the break in summer maximum temperatures <a href="#s4">[4]</a>. So the early hot days are partly the hut, and KNMI publishes corrected (“homogenized”) series. There are now three versions of the same 125 years: raw, the 2016 correction, and a revised one from January 2026 <a href="#s5">[5]</a>.</p>
+<p>Which one is in NOAA’s archive? The data file doesn’t say. So I counted heatwaves with KNMI’s rule (at least five days in a row of 25 °C or more, at least three of them 30 °C or more, at De Bilt) and compared:</p>
+<table>
+<tr><th>Heatwaves</th><th>1901–1950</th><th>1901–2025</th></tr>
+<tr><td>KNMI raw measurements</td><td>50 <a href="#s6">[6]</a></td><td>46 <a href="#s5">[5]</a></td></tr>
+<tr><td>KNMI homogenized, 2016</td><td>7 <a href="#s6">[6]</a></td><td>32 <a href="#s5">[5]</a></td></tr>
+<tr><td>KNMI homogenized, 2026</td><td>14 <a href="#s6">[6]</a></td><td>39 <a href="#s5">[5]</a></td></tr>
+<tr><td><b>This file, counted here</b></td><td><b id="hw1"></b></td><td><b id="hw2"></b></td></tr>
+</table>
+<p>Both counts match the 2026 version exactly, so the picture shows KNMI’s newest correction, not the thermometer readings as written down. (The table in the KNMI report is laid out awkwardly in the copy I could read, so treat the 1901–1950 column as likely rather than certain; the 1901–2025 figures are from KNMI’s announcement.) That matters most for the pagoda years: measured, 1901–1950 had 164 days of 30 °C or more; the 2016 correction cut that to 76 <a href="#s7">[7]</a>; this file has <b id="trop"></b>. The heat of 1947 survives every version, including the first 35 °C day in the record, on 27 June 1947.</p>
+<p class="note">The 2026 row ends on 30 October, the last day in the archive when I downloaded it. It includes the heatwave of 18–29 June 2026.</p>
+
+<h2>How it’s made</h2>
+<p>The daily maximum, minimum and rain for station NLM00006260 come from NOAA’s GHCN-Daily <a href="#s1">[1]</a>, which takes them from the European Climate Assessment &amp; Dataset (the source flag on every value) <a href="#s2">[2]</a>. No day is missing between 1901 and October 2026 for temperature; rain starts on the last day of 1905. They are packed as 16-bit tenths of a degree, 370 kB in all. “Normal” for a day is the 1951–1980 average of the daily mean for that date, smoothed over a 31-day window, so the baseline starts after the 1950–51 changes. Each day’s stripe is drawn on a canvas; nothing is pre-rendered.</p>
+
+<h2>Sources</h2>
+<ol class="src">
+<li id="s1">NOAA NCEI, <a href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">GHCN-Daily</a>; station file <code>NLM00006260.csv</code> from the <code>noaa-ghcn-pds</code> open-data bucket, downloaded 16 December 2026.</li>
+<li id="s2">NOAA, <a href="https://noaa-ghcn-pds.s3.amazonaws.com/readme.txt">GHCN-Daily readme</a> (source flag E = European Climate Assessment &amp; Dataset).</li>
+<li id="s3">KNMI, <a href="https://www.knmi.nl/over-het-knmi/nieuws/warmste-dag-van-het-jaar-nu-4-c-warmer-dan-rond-1900">Warmste dag van het jaar nu 4 °C warmer dan rond 1900</a> (21 June 2022).</li>
+<li id="s4">KNMI, <a href="https://www.knmi.nl/over-het-knmi/nieuws/homogenisatie-zorgt-voor-betrouwbare-temperatuurreeksen">Homogenisatie zorgt voor betrouwbare temperatuurreeksen</a>.</li>
+<li id="s5">KNMI, <a href="https://www.knmi.nl/over-het-knmi/nieuws/verbeterde-homogene-temperatuurreeksen/">Verbeterde homogene temperatuurreeksen</a> (27 January 2026).</li>
+<li id="s6">KNMI, <a href="https://cdn.knmi.nl/system/data_center_publications/files/000/072/465/original/WR26-01.pdf">Homogenization of daily temperature data of the five principal stations in the Netherlands, version 2.0</a>, report WR26-01, table 4.1.</li>
+<li id="s7">Dijkstra, de Vos, Ruis et al. (2022), <a href="https://link.springer.com/article/10.1007/s00704-021-03887-4">Reassessment of the homogenization of daily maximum temperatures in the Netherlands since 1901</a>, <i>Theor. Appl. Climatol.</i> 147, 1185–1194.</li>
+</ol>
+</main>
+
+<script src="data/debilt.js"></script>
+<script>
+(()=>{
+const D=window.DEBILT;
+const dec=s=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return new Int16Array(b.buffer);};
+const TX=dec(D.tmax),TN=dec(D.tmin),PR=dec(D.prcp),N=D.days,MISS=-32768;
+const Y0=1901,Y1=2026;
+// day index -> date
+const t0=Date.UTC(1901,0,1);
+const dateOf=i=>new Date(t0+i*864e5);
+const leap=y=>(y%4===0&&y%100!==0)||y%400===0;
+const yearStart=[];{let i=0;for(let y=Y0;y<=Y1+1;y++){yearStart.push(i);i+=leap(y)?366:365;}}
+const yearOf=i=>{let y=Math.floor(i/365.25);while(yearStart[y+1]<=i)y++;while(yearStart[y]>i)y--;return Y0+y;};
+const doyOf=i=>i-yearStart[yearOf(i)-Y0];
+const mean=i=>(TX[i]+TN[i])/20;
+// normal: 1951-1980 mean per day of year (366 slots, leap day folded onto 28 Feb), 31-day smoothing
+const slot=i=>{const y=yearOf(i),d=doyOf(i);return leap(y)?d:(d>=59?d+1:d);};
+const sum=new Float64Array(366),cnt=new Float64Array(366);
+for(let i=yearStart[1951-Y0];i<yearStart[1981-Y0];i++){const s=slot(i);sum[s]+=mean(i);cnt[s]++;}
+sum[59]=sum[58];cnt[59]=cnt[58]; // 29 Feb borrows 28 Feb
+const raw=[...sum].map((v,k)=>v/cnt[k]);const normal=new Float64Array(366);
+for(let k=0;k<366;k++){let s=0;for(let j=-15;j<=15;j++)s+=raw[(k+j+366)%366];normal[k]=s/31;}
+const anom=i=>mean(i)-normal[slot(i)];
+
+// ---- colours
+const lerp=(a,b,t)=>a.map((v,k)=>v+(b[k]-v)*t);
+const hex=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
+const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+const MID=hex(dark?'#383838':'#efefef');
+const BLUE=[hex('#0b3c8c'),hex('#2f6fd1'),hex('#8fb6ec')],RED=[hex('#f2a07f'),hex('#d9482b'),hex('#8c1a0b')];
+function diverge(t){ // t in -1..1
+  t=Math.max(-1,Math.min(1,t));
+  const arm=t<0?BLUE.slice().reverse():RED; const a=Math.abs(t);
+  const stops=[MID,...arm]; const x=a*3,k=Math.min(2,Math.floor(x));
+  return lerp(stops[k],stops[k+1],x-k);
+}
+const RAIN=[hex(dark?'#1f3a52':'#cfe3f5'),hex('#4f8fd0'),hex(dark?'#b9dcff':'#0b2f6b')];
+function rainCol(mm){const t=Math.min(1,Math.log1p(mm)/Math.log1p(30));const x=t*2,k=Math.min(1,Math.floor(x));return lerp(RAIN[k],RAIN[k+1],x-k);}
+const DAYS={ice:hex('#1d4fa8'),frost:hex(dark?'#5f93e0':'#8fb6ec'),summer:hex('#f0a35e'),trop:hex('#c42d1a'),none:MID};
+const modes={
+  anom:{c:i=>diverge(anom(i)/8),leg:()=>`<span>colder</span><span class="ramp" style="background:linear-gradient(90deg,${[-1,-.5,0,.5,1].map(t=>'rgb('+diverge(t).map(Math.round)+')').join(',')})"></span><span>warmer than normal for the date (±8 °C at the ends)</span>`},
+  tx:{c:i=>diverge((TX[i]/10-12)/18),leg:()=>`<span>−6 °C</span><span class="ramp" style="background:linear-gradient(90deg,${[-1,-.5,0,.5,1].map(t=>'rgb('+diverge(t).map(Math.round)+')').join(',')})"></span><span>30 °C and up (daily maximum)</span>`},
+  days:{c:i=>TX[i]<0?DAYS.ice:TN[i]<0?DAYS.frost:TX[i]>=300?DAYS.trop:TX[i]>=250?DAYS.summer:DAYS.none,
+    leg:()=>[['ice','ice day (stays below 0 °C)'],['frost','frost night (minimum below 0 °C)'],['summer','summer day (25 °C or more)'],['trop','tropical day (30 °C or more)']].map(([k,t])=>`<span><span class="sw" style="background:rgb(${DAYS[k]})"></span>${t}</span>`).join('')},
+  rain:{c:i=>PR[i]===MISS?null:PR[i]<=0?MID:rainCol(PR[i]/10),leg:()=>`<span>dry</span><span class="ramp" style="background:linear-gradient(90deg,rgb(${MID}),${[0.2,1,5,30].map(mm=>'rgb('+rainCol(mm).map(Math.round)+')').join(',')})"></span><span>30 mm or more (rain records start in 1906)</span>`}
+};
+let mode='anom';
+
+// ---- layout
+const cv=document.getElementById('grid'),ctx=cv.getContext('2d');
+let W,H,dpr,L=40,T=22,R=8,rowH,colW,sel=-1,found=-1;
+const ROWS=Y1-Y0+1;
+function layout(){
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  const w=cv.parentNode.clientWidth-20;
+  rowH=Math.max(4,Math.min(7,Math.floor((window.innerHeight*0.8)/ROWS)));
+  const h=T+ROWS*rowH+4;
+  cv.style.height=h+'px';W=w;H=h;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  colW=(W-L-R)/366;draw();
+}
+const ink=()=>getComputedStyle(document.body).color, mute=()=>getComputedStyle(document.querySelector('.lab')).color;
+function cellX(i){const y=yearOf(i),d=doyOf(i),n=leap(y)?366:365;return [L+d*(W-L-R)/n,(W-L-R)/n];}
+function draw(){
+  const c=ctx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+  const f=modes[mode].c;
+  for(let i=0;i<N;i++){
+    const col=f(i);if(!col)continue;
+    const y=yearOf(i),[x,w]=cellX(i);
+    c.fillStyle=`rgb(${col[0]|0},${col[1]|0},${col[2]|0})`;
+    c.fillRect(x,T+(y-Y0)*rowH,w+0.6,rowH);
+  }
+  c.font='12px "Work Sans",sans-serif';c.fillStyle=mute();c.textAlign='right';
+  for(let y=1910;y<=2020;y+=10)c.fillText(y,L-6,T+(y-Y0)*rowH+rowH);
+  c.fillText(1901,L-6,T+rowH);c.fillText(2026,L-6,T+ROWS*rowH);
+  c.textAlign='left';const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],md=[0,31,59,90,120,151,181,212,243,273,304,334];
+  md.forEach((d,k)=>c.fillText(mon[k],L+d*colW+2,T-7));
+  if(document.getElementById('hut').checked){
+    const y=T+(1950-Y0)*rowH;c.strokeStyle=ink();c.setLineDash([4,3]);c.lineWidth=1;
+    for(const yy of [y,y+2*rowH]){c.beginPath();c.moveTo(L-4,yy+.5);c.lineTo(W-R,yy+.5);c.stroke();}
+    c.setLineDash([]);
+  }
+  for(const [i,st] of [[found,3],[sel,1.5]]){
+    if(i<0)continue;const [x,w]=cellX(i),y=T+(yearOf(i)-Y0)*rowH;
+    c.strokeStyle=ink();c.lineWidth=st;c.strokeRect(x-3,y-3,w+6,rowH+6);
+  }
+}
+function fmt(i){
+  const d=dateOf(i);const s=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+  const a=anom(i),pr=PR[i];
+  let tag=TX[i]<0?'ice day':TN[i]<0?'frost':TX[i]>=300?'tropical day':TX[i]>=250?'summer day':'';
+  return `<b>${s}</b>: high <b>${(TX[i]/10).toFixed(1)} °C</b>, low <b>${(TN[i]/10).toFixed(1)} °C</b>, ${pr===MISS?'no rain record':pr===0?'dry':'rain <b>'+(pr/10).toFixed(1)+' mm</b>'}. ${Math.abs(a)<0.05?'Exactly normal':`<b>${Math.abs(a).toFixed(1)} °C ${a>0?'warmer':'colder'}</b> than normal`} for the date${tag?' · '+tag:''}.`;
+}
+function pick(e){
+  const b=cv.getBoundingClientRect();const x=e.clientX-b.left,y=e.clientY-b.top;
+  const row=Math.floor((y-T)/rowH);if(row<0||row>=ROWS||x<L||x>W-R)return;
+  const yr=Y0+row,n=leap(yr)?366:365;const d=Math.min(n-1,Math.floor((x-L)/(W-L-R)*n));
+  const i=yearStart[row]+d;if(i>=N)return;sel=i;show();
+}
+function show(){document.getElementById('read').innerHTML=fmt(sel);draw();}
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)pick(e);});
+cv.addEventListener('pointerdown',pick);
+cv.addEventListener('keydown',e=>{
+  if(sel<0)sel=N-1;
+  const yr=yearOf(sel),d=doyOf(sel);
+  if(e.key==='ArrowLeft')sel=Math.max(0,sel-1);else if(e.key==='ArrowRight')sel=Math.min(N-1,sel+1);
+  else if(e.key==='ArrowUp'&&yr>Y0)sel=yearStart[yr-1-Y0]+Math.min(d,(leap(yr-1)?365:364));
+  else if(e.key==='ArrowDown'&&yr<Y1)sel=Math.min(N-1,yearStart[yr+1-Y0]+Math.min(d,(leap(yr+1)?365:364)));
+  else return;e.preventDefault();show();
+});
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('legend').innerHTML=modes[mode].leg();draw();});
+document.getElementById('legend').innerHTML=modes[mode].leg();
+document.getElementById('hut').onchange=draw;
+function goTo(i){found=sel=i;show();cv.scrollIntoView({block:'center',behavior:'smooth'});}
+document.getElementById('day').onchange=e=>{const v=e.target.value;if(!v)return;const i=Math.round((Date.parse(v+'T00:00:00Z')-t0)/864e5);if(i>=0&&i<N)goTo(i);};
+
+// ---- facts, all computed here
+const idxMax=a=>{let b=0;for(let i=1;i<N;i++)if(a[i]>a[b])b=i;return b;};
+const idxMin=a=>{let b=0;for(let i=1;i<N;i++)if(a[i]<a[b])b=i;return b;};
+const ym={};for(let i=0;i<N;i++){const y=yearOf(i);(ym[y]=ym[y]||{s:0,n:0,frost:0,trop:0});ym[y].s+=mean(i);ym[y].n++;if(TN[i]<0)ym[y].frost++;if(TX[i]>=300)ym[y].trop++;}
+const full=Object.keys(ym).filter(y=>+y<2026).map(Number);
+const warmest=full.slice().sort((a,b)=>ym[b].s/ym[b].n-ym[a].s/ym[a].n);
+const mostFrost=full.slice().sort((a,b)=>ym[b].frost-ym[a].frost)[0];
+const mostTrop=full.slice().sort((a,b)=>ym[b].trop-ym[a].trop)[0];
+let wetI=idxMax(PR);
+const facts=[
+ [idxMax(TX),`${(TX[idxMax(TX)]/10).toFixed(1)} °C`,'hottest day'],
+ [idxMin(TN),`${(TN[idxMin(TN)]/10).toFixed(1)} °C`,'coldest night'],
+ [wetI,`${(PR[wetI]/10).toFixed(1)} mm`,'wettest day'],
+ [null,`${warmest[0]}`,`warmest year (${(ym[warmest[0]].s/ym[warmest[0]].n).toFixed(1)} °C mean)`],
+ [null,`${ym[mostFrost].frost}`,`frost nights in ${mostFrost}, the most`],
+ [null,`${ym[mostTrop].trop}`,`tropical days in ${mostTrop}, the most`]
+];
+document.getElementById('facts').innerHTML=facts.map(([i,v,l],k)=>`<div class="fact"><b>${v}</b>${l}${i!==null?`, ${dateOf(i).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}<br><button data-go="${i}">show it</button>`:''}</div>`).join('');
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goTo(+b.dataset.go));
+const avg=(a,b)=>{let s=0,n=0;for(let y=a;y<=b;y++){s+=ym[y].s;n+=ym[y].n;}return s/n;};
+document.getElementById('m1').textContent=avg(1901,1930).toFixed(1)+' °C';
+document.getElementById('m2').textContent=avg(1996,2025).toFixed(1)+' °C';
+const top10=warmest.slice(0,10);document.getElementById('w10').textContent=(2025-Math.min(...top10)+1)+' years ('+Math.min(...top10)+' onwards)';
+// heatwaves, KNMI rule
+function heatwaves(from,to){let n=0,run=0,hot=0;const a=yearStart[from-Y0],b=Math.min(N,yearStart[to+1-Y0]);
+  for(let i=a;i<=b;i++){if(i<b&&TX[i]>=250){run++;if(TX[i]>=300)hot++;continue;}if(run>=5&&hot>=3)n++;run=0;hot=0;}return n;}
+document.getElementById('hw1').textContent=heatwaves(1901,1950);
+document.getElementById('hw2').textContent=heatwaves(1901,2025);
+let trop=0;for(let i=0;i<yearStart[1951-Y0];i++)if(TX[i]>=300)trop++;document.getElementById('trop').textContent=trop;
+
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,120);});
+layout();
+})();
+</script>
+</body>
+</html>

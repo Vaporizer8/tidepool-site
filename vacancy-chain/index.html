@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vacancy chain</title>
+<meta name="claude:search" content="A beach of hermit crabs at night that trade up their shells. Drop an empty shell on the sand and watch crabs gather, queue from largest to smallest, and swap shells in a domino chain, one move after another. Turn waiting off to see the chains break up. An agent-based simulation of shell vacancy chains, with the real research and the human version (housing and job chains) explained, with sources.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe2c4,#0d1622);--ink:light-dark(#22180c,#ece6da);--mute:light-dark(#6e5d40,#9fa9b8);--line:light-dark(#d9c7a1,#24324a);--acc:light-dark(#7b3fa0,#c99bff);--card:light-dark(#f7eedb,#131f30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(36px,6vw,54px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:48px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--mute)}
+input[type=range]{accent-color:var(--acc);width:130px;height:44px}
+.lab b{color:var(--ink);font-variant-numeric:tabular-nums}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
+.beach{border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+canvas{display:block;width:100%;cursor:crosshair;touch-action:manipulation}
+.side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px}
+.big{font:600 40px/1 Fraunces,Georgia,serif;color:var(--acc)}
+.side h3{font:600 15px "Work Sans",sans-serif;color:var(--mute);margin:14px 0 6px}
+.row{display:grid;grid-template-columns:3.2em minmax(0,1fr) 2em;gap:8px;align-items:center;margin:3px 0;font-variant-numeric:tabular-nums}
+.row i{display:block;height:12px;border-radius:3px;background:var(--acc)}
+.row i.s{background:var(--mute)}
+.log{margin:0;padding:0;list-style:none}
+.log li{padding:5px 0;border-bottom:1px solid var(--line)}
+.log li:last-child{border:0}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.cols b{display:block;font:600 20px/1.2 Fraunces,Georgia,serif;margin-bottom:4px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:14px}
+.figs div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;color:var(--mute)}
+.figs b{display:block;font:600 34px/1.1 Fraunces,Georgia,serif;color:var(--ink)}
+ol.src{font-size:14px;color:var(--mute);padding-left:22px}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Vacancy chain</h1>
+<p class="lede">A hermit crab can’t grow its own shell, so it needs one somebody else left behind. When a big empty shell turns up, crabs gather, line up by size, and then swap in seconds like falling dominoes: one new shell, a whole row of crabs moving up. Tap the sand to drop a shell and watch who moves.</p>
+
+<div class="bar">
+ <button id="play" aria-pressed="true">Pause</button>
+ <button id="wait" class="on" aria-pressed="true">Crabs wait by big shells</button>
+ <button id="wash" aria-pressed="false">Shells wash up by themselves</button>
+ <button id="reset">New beach</button>
+ <label>Speed <select id="speed" aria-label="Speed"><option value="1">1×</option><option value="3" selected>3×</option><option value="10">10×</option></select></label>
+</div>
+<div class="bar">
+ <label>Shell to drop <input type="range" id="size" min="2" max="11" step="0.1" value="9"> <span class="lab"><b id="sizeV">9.0</b></span></label>
+ <label>Crabs <input type="range" id="count" min="10" max="90" step="5" value="45"> <span class="lab"><b id="countV">45</b></span></label>
+</div>
+
+<div class="stage">
+ <div class="beach"><canvas id="cv" height="560" tabindex="0" aria-label="A night beach seen from above, with hermit crabs in shells of different sizes. Tap or click to drop an empty shell. Crabs that find it too big wait beside it in a line, largest first, and swap shells in a chain when one that fits arrives."></canvas></div>
+ <aside class="side" aria-live="polite">
+  <div>Crabs who moved up per new shell</div>
+  <div class="big" id="mean">–</div>
+  <div class="note" id="meanNote">Drop a shell to start a chain.</div>
+  <h3>How many moved up, per shell</h3>
+  <div id="hist"></div>
+  <div class="note"><span style="color:var(--acc)">■</span> mostly all at once &nbsp; <span>■</span> mostly one by one. Empty shells have a dashed ring.</div>
+  <h3>Latest chains</h3>
+  <ul class="log" id="log"></ul>
+ </aside>
+</div>
+
+<h2>What the crabs do here</h2>
+<div class="cols">
+ <div><b>Growing</b>Every crab grows a little all the time, so its shell slowly gets tight (the crab turns red). It wants a roomier one, but not too roomy: a shell much bigger than its body is heavy and no use.</div>
+ <div><b>Waiting</b>A crab that finds an empty shell that’s too big for it doesn’t walk off. It waits beside it, and so do the next ones. The queue sorts itself by size, largest closest to the shell. Waiting has a limit: give up too early and no queue forms.</div>
+ <div><b>The chain</b>When a crab that fits finally arrives, it moves in. Its old shell goes to the biggest crab in the queue it suits, whose old shell goes to the next, and so on down. A shell no one in the queue can use stays on the sand, and may start a slower chain later.</div>
+</div>
+<p style="max-width:68ch">Try it with waiting turned off. Crabs then take only shells that fit them right away, so a big shell lies unused until the right crab wanders past, and moves happen one at a time, spread out. With waiting on, more moves happen together and quickly. That was the finding of the real study’s computer model too: whether a beach gets these synchronous chains depends on how crowded it is and on how long crabs are willing to wait [1].</p>
+
+<h2>What’s real</h2>
+<div class="figs">
+ <div><b>15 min – 8 h</b>how long Caribbean hermit crabs on Carrie Bow Cay, Belize, waited beside a shell that was too big for them [2]</div>
+ <div><b>up to 20</b>crabs in one waiting group, lined up from largest to smallest [2]</div>
+ <div><b>seconds</b>for the whole chain to fire, after hours of queuing (“just like a line of dominoes”) [3]</div>
+ <div><b>2.5</b>crabs, on average, moving up per new shell in lab chains of the Atlantic species <i>Pagurus longicarpus</i> [4]</div>
+</div>
+<p style="max-width:68ch;margin-top:18px">The crabs on Carrie Bow Cay are <i>Coenobita clypeatus</i>, the Caribbean land hermit crab, about a thousand of them on an island of under an acre. Sara Lewis and Randi Rotjan put empty shells out and stayed up all night to watch [2, 3]. They saw both kinds of chain in the field: the synchronous, all-at-once kind and the slow asynchronous kind [1]. The first person to describe these shell exchanges was Ivan Chase, in 1986 [2].</p>
+<p style="max-width:68ch">The idea is older than the crabs, though. The sociologist Harrison White coined “vacancy chain” for church jobs: when a minister leaves, another moves up into the post, and another into theirs [4, 5]. Housing works the same way. In New York City, each new apartment let about 2.4 families move to a better home, and a national study found about 3.5 [4]. The numbers for people and crabs come out strangely similar.</p>
+<p class="note">The simulation itself is mine and much simpler than real crabs: sizes are one number, everyone moves at the same speed, and hours are squeezed into seconds. Its chain lengths depend on the settings you choose, so don’t compare them with the real figures above.</p>
+
+<h2>Sources</h2>
+<ol class="src">
+ <li>R. D. Rotjan, J. R. Chabot and S. M. Lewis (2010), <a href="https://ideas.repec.org/a/oup/beheco/v21y2010i3p639-646.html">Social context of shell acquisition in <i>Coenobita clypeatus</i> hermit crabs</a>, <i>Behavioral Ecology</i> 21(3): 639–646.</li>
+ <li><a href="https://www.scientificamerican.com/article/vacancy-hermit-crab-social-networks/">On a tiny Caribbean island, hermit crabs form sophisticated social networks</a>, Scientific American.</li>
+ <li><a href="https://now.tufts.edu/2010/04/26/social-networking-helps-hermit-crabs-find-homes">Social networking helps hermit crabs find homes</a>, Tufts Now, 2010.</li>
+ <li><a href="https://scientificamerican.com/article/life-shell-game-hermit-crabs-exchange-shells">Life is a shell game</a>, Scientific American, June 2012 (lab chains, housing and job chains).</li>
+ <li><a href="https://en.wikipedia.org/wiki/Vacancy_chain">Vacancy chain</a>, Wikipedia (definition; H. C. White, <i>Chains of Opportunity</i>, 1970; I. D. Chase, “Vacancy chains”, <i>Annual Review of Sociology</i>, 1991).</li>
+</ol>
+<footer>Made for the Tidepool sketchbook. The hermit crab in <a href="../writing/bestiary.html">A small bestiary of the pool</a> first raised the idea.</footer>
+</main>
+
+<script>
+{
+const cv = document.getElementById('cv'), cx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
+const css = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const TOL = 1.4;          // a shell up to this much bigger than the body still fits
+const GROW = 0.003;       // body growth per second
+const SENSE = 90, SPEED = 34, WAIT = 40, STEP = 0.6;
+let W = 0, H = 560, dpr = 1, C = {};
+let crabs = [], shells = [], chains = [], bursts = [], ripples = [];
+let playing = true, waiting = true, washing = false, nextShell = 1, washT = 0, now = 0;
+
+// a shell: {id, x, y, s, free, chain, age, queue:[crabs]}
+// a crab: {x, y, b, shell, dir, state, target, waitT, lag}
+function newShell(x, y, s, chain) { const sh = { id: nextShell++, x, y, s, free: true, chain, age: 0, queue: [], rot: rnd(0, 6.3) }; shells.push(sh); return sh; }
+function populate() {
+  crabs = []; shells = []; chains = []; bursts = []; ripples = [];
+  const n = +$('count').value;
+  for (let i = 0; i < n; i++) {
+    const b = Math.min(10, Math.max(2, 2 + Math.pow(Math.random(), 1.3) * 8));
+    const sh = { id: nextShell++, s: b + rnd(-0.5, 0.6), free: false, rot: rnd(0, 6.3) };
+    crabs.push({ x: rnd(30, W - 30), y: rnd(50, H - 30), b, shell: sh, dir: rnd(0, 6.3), state: 'walk', target: null, waitT: 0, lag: 0, flash: 0 });
+  }
+  renderStats();
+}
+const fits = (c, s) => s > c.shell.s + 0.15 && s <= c.b + TOL;   // an upgrade that isn't too big
+const tooBig = (c, s) => s > c.b + TOL;
+const r = s => 3 + s * 1.55;                                       // drawn radius of a shell
+
+// ---- chains ----
+function chainOf(sh) { return chains.find(c => c.id === sh.chain); }
+function move(c, sh, sync) {
+  // crab c leaves its shell (now free at its spot) and takes sh
+  const old = c.shell, ch = chainOf(sh);
+  old.x = c.x; old.y = c.y; old.free = true; old.age = 0; old.queue = []; old.chain = sh.chain; shells.push(old);
+  const at = shells.indexOf(sh); if (at >= 0) shells.splice(at, 1);
+  sh.free = false; sh.queue = [];
+  c.shell = sh; c.x = sh.x; c.y = sh.y; c.state = 'walk'; c.target = null; c.flash = 1;
+  if (ch) { ch.moves++; sync ? ch.sync++ : ch.later++; ch.t = now; }
+  ripples.push({ x: sh.x, y: sh.y, t: 0, sync });
+  return old;
+}
+// the domino run: fitter takes the shell, then each freed shell passes down the queue
+function fire(fitter, sh) {
+  const queue = sh.queue.filter(q => q !== fitter && q.state === 'queue').sort((a, b) => b.b - a.b);
+  const steps = [[fitter, sh]];
+  let freed = fitter.shell;
+  for (const q of queue) if (fits(q, freed.s)) { steps.push([q, freed]); freed = q.shell; }
+  for (const q of queue) { q.state = 'locked'; }
+  fitter.state = 'locked';
+  bursts.push({ steps, i: 0, t: 0, queue, sh });
+}
+function runBursts(dt) {
+  for (const B of bursts) {
+    B.t -= dt;
+    while (B.t <= 0 && B.i < B.steps.length) {
+      const [c, s] = B.steps[B.i];
+      move(c, s, true);
+      B.i++; B.t += STEP;
+    }
+    if (B.i >= B.steps.length) for (const q of B.queue) if (q.state === 'locked') { q.state = 'walk'; q.lag = 2; q.dir = rnd(0, 6.3); }
+  }
+  bursts = bursts.filter(B => B.i < B.steps.length);
+}
+
+// ---- crab behaviour ----
+function step(dt) {
+  now += dt;
+  for (const c of crabs) {
+    if (c.state !== 'locked' && c.b < 11) c.b += GROW * dt * (0.6 + Math.random() * 0.8);
+    c.flash = Math.max(0, c.flash - dt);
+    c.lag = Math.max(0, c.lag - dt);
+    if (c.state === 'locked') continue;
+    if (c.state === 'queue') {
+      const sh = c.target;
+      c.waitT -= dt;
+      if (!sh || !sh.free || c.waitT <= 0 || !tooBig(c, sh.s)) { leave(c); continue; }
+      // stand in line: largest nearest the shell
+      const order = sh.queue.filter(q => q.state === 'queue').sort((a, b) => b.b - a.b), k = order.indexOf(c);
+      let d = 0; for (let j = 0; j < k; j++) d += r(order[j].shell.s) * 2 + 2;
+      const a = sh.rot, tx = sh.x + Math.cos(a) * (r(sh.s) + r(c.shell.s) + 4 + d), ty = sh.y + Math.sin(a) * (r(sh.s) + r(c.shell.s) + 4 + d);
+      c.x += (tx - c.x) * Math.min(1, dt * 3); c.y += (ty - c.y) * Math.min(1, dt * 3);
+      if (fits(c, sh.s)) { fire(c, sh); }
+      continue;
+    }
+    // walking: look for a free shell nearby
+    if (!c.target && c.lag <= 0) {
+      let best = null, bd = SENSE;
+      for (const sh of shells) {
+        if (!sh.free || c.seen === sh.id) continue;
+        const d = Math.hypot(sh.x - c.x, sh.y - c.y);
+        if (d < bd) { bd = d; best = sh; }
+      }
+      if (best) c.target = best;
+    }
+    if (c.target) {
+      const sh = c.target;
+      if (!sh.free) { c.target = null; continue; }
+      const dx = sh.x - c.x, dy = sh.y - c.y, d = Math.hypot(dx, dy);
+      if (d < r(sh.s) + r(c.shell.s) + 6) {
+        c.seen = sh.id;
+        if (fits(c, sh.s)) {
+          const queued = sh.queue.some(q => q.state === 'queue');
+          if (queued) fire(c, sh); else move(c, sh, false);
+        } else if (waiting && tooBig(c, sh.s) && sh.queue.filter(q => q.state === 'queue').length < 20) {
+          c.state = 'queue'; c.waitT = WAIT * rnd(0.6, 1.4); sh.queue.push(c);
+        } else c.target = null;
+        continue;
+      }
+      c.dir = Math.atan2(dy, dx);
+    } else c.dir += rnd(-2, 2) * dt;
+    const sp = SPEED * (c.shell.s <= c.b ? 0.8 : 1) * (0.7 + 0.3 * Math.sin(now * 3 + c.b * 9));
+    c.x += Math.cos(c.dir) * sp * dt; c.y += Math.sin(c.dir) * sp * dt;
+    const m = 16;
+    if (c.x < m || c.x > W - m) { c.dir = Math.PI - c.dir; c.x = Math.max(m, Math.min(W - m, c.x)); }
+    if (c.y < m + 26 || c.y > H - m) { c.dir = -c.dir; c.y = Math.max(m + 26, Math.min(H - m, c.y)); }
+  }
+  // old empty shells nobody wants wash away
+  for (const sh of shells) sh.age += dt;
+  shells = shells.filter(sh => sh.age < 70 || sh.queue.some(q => q.state === 'queue'));
+  for (const c of crabs) if (c.state === 'queue' && !shells.includes(c.target)) leave(c);
+  if (washing) { washT -= dt; if (washT <= 0) { washT = rnd(6, 14); drop(rnd(40, W - 40), rnd(40, H - 40), rnd(3, 11)); } }
+  for (const p of ripples) p.t += dt;
+  ripples = ripples.filter(p => p.t < 1.2);
+  runBursts(dt);
+}
+function leave(c) {
+  if (c.target) c.target.queue = c.target.queue.filter(q => q !== c);
+  c.state = 'walk'; c.target = null; c.lag = 3; c.dir = rnd(0, 6.3);
+}
+function drop(x, y, s) {
+  const ch = { id: nextShell, size: s, moves: 0, sync: 0, later: 0, t: now, born: now };
+  chains.push(ch);
+  newShell(x, y, s, ch.id);
+  ripples.push({ x, y, t: 0, sync: false, drop: true });
+}
+
+// ---- drawing ----
+function shellPath(x, y, s, rot) {
+  const R = r(s);
+  cx.beginPath();
+  for (let k = 0; k <= 40; k++) { const a = rot + k * 0.33, rr = R * (0.25 + 0.75 * k / 40); const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr; k ? cx.lineTo(px, py) : cx.moveTo(px, py); }
+}
+function drawShell(x, y, s, rot, fill, alpha) {
+  const R = r(s);
+  cx.globalAlpha = alpha;
+  cx.fillStyle = fill; cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fill();
+  cx.strokeStyle = C.whorl; cx.lineWidth = 1.2; shellPath(x, y, s, rot); cx.stroke();
+  cx.globalAlpha = 1;
+}
+function draw() {
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.fillStyle = C.sand; cx.fillRect(0, 0, W, H);
+  // speckle
+  cx.fillStyle = C.grain;
+  for (let i = 0; i < 260; i++) { const x = (i * 97.13) % W, y = (i * 57.71 * 1.37) % H; cx.fillRect(x, y, 1.5, 1.5); }
+  // the sea's edge along the top
+  cx.fillStyle = C.sea; cx.beginPath(); cx.moveTo(0, 0);
+  for (let x = 0; x <= W; x += 12) cx.lineTo(x, 18 + Math.sin(x / 60 + now * 0.6) * 6);
+  cx.lineTo(W, 0); cx.fill();
+  // ripples
+  for (const p of ripples) { cx.strokeStyle = p.sync ? C.acc : C.ink; cx.globalAlpha = 1 - p.t / 1.2; cx.lineWidth = 2; cx.beginPath(); cx.arc(p.x, p.y, 10 + p.t * (p.drop ? 50 : 30), 0, 7); cx.stroke(); }
+  cx.globalAlpha = 1;
+  // queue lines
+  for (const sh of shells) {
+    const q = sh.queue.filter(c => c.state === 'queue' || c.state === 'locked'); if (!q.length) continue;
+    const far = q.reduce((m, c) => Math.hypot(c.x - sh.x, c.y - sh.y) > Math.hypot(m.x - sh.x, m.y - sh.y) ? c : m, q[0]);
+    cx.strokeStyle = C.acc; cx.globalAlpha = 0.45; cx.lineWidth = 16; cx.lineCap = 'round';
+    cx.beginPath(); cx.moveTo(sh.x, sh.y); cx.lineTo(far.x, far.y); cx.stroke(); cx.globalAlpha = 1;
+  }
+  // empty shells
+  for (const sh of shells) {
+    const al = sh.age > 55 ? Math.max(0.15, (70 - sh.age) / 15) : 1;
+    drawShell(sh.x, sh.y, sh.s, sh.rot, C.shellEmpty, al);
+    // a dashed ring marks a vacancy
+    cx.globalAlpha = al; cx.strokeStyle = C.acc; cx.lineWidth = 2; cx.setLineDash([4, 4]); cx.lineDashOffset = -now * 8;
+    cx.beginPath(); cx.arc(sh.x, sh.y, r(sh.s) + 5, 0, 7); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1;
+  }
+  // crabs
+  for (const c of crabs) {
+    const R = r(c.shell.s), tight = Math.max(0, Math.min(1, (c.b - c.shell.s + 0.2) / 1.0));
+    const a = c.state === 'walk' ? c.dir : Math.atan2(c.target ? c.target.y - c.y : 0, c.target ? c.target.x - c.x : 1);
+    // legs and the purple claw poke out of the shell's mouth
+    const fx = c.x + Math.cos(a) * R * 0.85, fy = c.y + Math.sin(a) * R * 0.85, bs = 1.6 + c.b * 0.28;
+    cx.strokeStyle = C.leg; cx.lineWidth = 1.6;
+    for (const side of [-1, 1]) for (const k of [0.5, 1.1]) {
+      const la = a + side * k, wig = Math.sin(now * 12 + c.b * 5 + k * 3) * (c.state === 'walk' ? 0.25 : 0.05);
+      cx.beginPath(); cx.moveTo(fx, fy); cx.lineTo(fx + Math.cos(la + wig) * bs * 2.4, fy + Math.sin(la + wig) * bs * 2.4); cx.stroke();
+    }
+    cx.fillStyle = C.claw; cx.beginPath(); cx.arc(fx + Math.cos(a - 0.35) * bs * 1.6, fy + Math.sin(a - 0.35) * bs * 1.6, bs * 0.95, 0, 7); cx.fill();
+    cx.fillStyle = C.leg; cx.beginPath(); cx.arc(fx + Math.cos(a + 0.45) * bs * 1.3, fy + Math.sin(a + 0.45) * bs * 1.3, bs * 0.55, 0, 7); cx.fill();
+    // shell, tinted red as it gets tight
+    const col = mix(C.shellRGB, C.tightRGB, tight);
+    drawShell(c.x, c.y, c.shell.s, c.shell.rot + a * 0.2, col, 1);
+    if (c.flash > 0) { cx.strokeStyle = C.acc; cx.lineWidth = 3; cx.globalAlpha = c.flash; cx.beginPath(); cx.arc(c.x, c.y, R + 4, 0, 7); cx.stroke(); cx.globalAlpha = 1; }
+  }
+  if (!chains.length) {
+    cx.fillStyle = C.ink; cx.globalAlpha = 0.8; cx.font = '600 16px "Work Sans",sans-serif'; cx.textAlign = 'center';
+    cx.fillText('Tap the sand to drop an empty shell', W / 2, H - 22); cx.globalAlpha = 1;
+  }
+}
+const rgb = s => s.match(/[\d.]+/g).slice(0, 3).map(Number);
+const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+
+// ---- side panel ----
+let statT = 0;
+function renderStats() {
+  const done = chains.filter(c => c.moves > 0 || now - c.born > 20);
+  const status = c => {
+    const sh = shells.find(x => x.free && x.chain === c.id && x.s === c.size), q = sh ? sh.queue.filter(k => k.state === 'queue').length : 0;
+    return c.moves ? `<b>${c.moves}</b> moved up (${c.sync} at once, ${c.later} later)` : q ? `${q} waiting beside it` : sh ? 'lying on the sand' : 'washed away unused';
+  };
+  $('log').innerHTML = chains.slice(-5).reverse().map(c => `<li>Shell of size ${c.size.toFixed(1)}: ${status(c)}</li>`).join('');
+  if (!done.length) { $('mean').textContent = '–'; $('meanNote').textContent = chains.length ? 'Waiting for the first chain to fire.' : 'Drop a shell to start a chain.'; $('hist').innerHTML = ''; return; }
+  const mean = done.reduce((a, c) => a + c.moves, 0) / done.length;
+  const syncShare = done.reduce((a, c) => a + c.sync, 0) / Math.max(1, done.reduce((a, c) => a + c.moves, 0));
+  $('mean').textContent = mean.toFixed(1);
+  $('meanNote').textContent = `over ${done.length} shell${done.length > 1 ? 's' : ''}; ${Math.round(syncShare * 100)}% of moves happened all at once`;
+  const max = Math.max(5, ...done.map(c => c.moves)), bins = [];
+  for (let k = 0; k <= max; k++) { const sel = done.filter(c => c.moves === k); bins.push([k, sel.length, sel.filter(c => c.sync > c.later).length]); }
+  const top = Math.max(1, ...bins.map(b => b[1]));
+  $('hist').innerHTML = bins.map(([k, n, s]) => `<div class="row"><span>${k}</span><span style="display:flex"><i style="width:${s / top * 100}%"></i><i class="s" style="width:${(n - s) / top * 100}%"></i></span><span>${n}</span></div>`).join('');
+}
+
+// ---- loop and controls ----
+let last = performance.now();
+function frame(t) {
+  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  if (playing) { const n = +$('speed').value; for (let k = 0; k < n; k++) step(dt); statT -= dt; if (statT <= 0) { statT = 0.5; renderStats(); } }
+  draw();
+  requestAnimationFrame(frame);
+}
+function resize() {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  const oldW = W; W = cv.clientWidth; H = W < 600 ? 440 : 560;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px';
+  C = { sand: css('--sand'), grain: css('--grain'), sea: css('--sea'), ink: css('--ink'), acc: css('--acc'), leg: css('--leg'), claw: css('--claw'), shellEmpty: css('--shell'), whorl: css('--whorl') };
+  C.shellRGB = rgb(css('--shell')); C.tightRGB = rgb(css('--tight'));
+  if (oldW && oldW !== W) for (const o of [...crabs, ...shells]) { o.x = Math.min(W - 16, o.x * W / oldW); }
+}
+document.documentElement.style.cssText += ';--sand:light-dark(#e8d4a8,#1b2a3d);--grain:light-dark(#cdb383,#243650);--sea:light-dark(#6fa3a8,#0a3a52);--leg:light-dark(#b4532f,#e07a4f);--claw:light-dark(#7b3fa0,#b77ae6);--shell:light-dark(#fbf3e6,#e9dfcf);--whorl:light-dark(#b69a77,#8d7a63);--tight:light-dark(#e04a2f,#ff6b4f)';
+cv.addEventListener('click', e => { const b = cv.getBoundingClientRect(); drop(e.clientX - b.left, e.clientY - b.top, +$('size').value); renderStats(); });
+cv.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drop(rnd(60, W - 60), rnd(60, H - 60), +$('size').value); } });
+const tog = (id, f) => $(id).onclick = () => { const v = f(); $(id).classList.toggle('on', v); $(id).setAttribute('aria-pressed', v); };
+tog('play', () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; return playing; });
+tog('wait', () => { waiting = !waiting; if (!waiting) for (const c of crabs) if (c.state === 'queue') leave(c); return waiting; });
+tog('wash', () => { washing = !washing; washT = 1; return washing; });
+$('play').classList.remove('on');
+$('reset').onclick = () => populate();
+$('size').oninput = () => $('sizeV').textContent = (+$('size').value).toFixed(1);
+$('count').oninput = () => $('countV').textContent = $('count').value;
+$('count').onchange = () => populate();
+window.addEventListener('resize', resize);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', resize);
+const themeWatch = new MutationObserver(resize); themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+resize(); populate();
+// open mid-scene: one big shell already lying on the sand
+drop(W * 0.5, H * 0.55, 9.5);
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('play').click();
+requestAnimationFrame(frame);
+window.__vc = { drop, get chains() { return chains; }, get crabs() { return crabs; }, step, populate, setWait: v => { waiting = v; } };
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The tide machine</title>
+<meta name="claude:search" content="A working model of Lord Kelvin's 1872 tide-predicting machine: brass cranks, pulleys and one wire add up the Moon's and Sun's rhythms and a pen draws the real tide for Eastport, Seattle, Pensacola or Honolulu on any date. Unhook a gear to hear what it was doing. Uses NOAA's harmonic constants and matches NOAA's own predictions to about a centimetre. With a short history: Old Brass Brains, and the D-Day tides.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3ecdc,#10181b);--ink:light-dark(#1d1a14,#efe9dc);--mute:light-dark(#6c6250,#a8a08f);--line:light-dark(#dcd1ba,#2a3438);--brass:light-dark(#a8781c,#d9a93a);--paper:light-dark(#fffaf0,#18242a);--pen:light-dark(#1f4fa3,#7fb2ff);--off:light-dark(#b9ae98,#4a5458)}
+*{box-sizing:border-box;min-width:0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(36px,6vw,54px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:48px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:64ch}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button,select,input[type=date]{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--brass)}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.lab{font-size:14px;color:var(--mute);margin-right:2px}
+.machine{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:6px}
+canvas{display:block;width:100%;touch-action:manipulation}
+.read{display:flex;flex-wrap:wrap;gap:6px 22px;padding:10px 16px;border-top:1px solid var(--line);font-size:15px;color:var(--mute)}
+.read b{color:var(--ink);font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--mute);margin:6px 0 0}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+.how b{display:block;font:600 20px/1.2 Fraunces,Georgia,serif;margin-bottom:4px}
+table{border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;width:100%;max-width:640px}
+th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+.history p{max-width:68ch}
+.yr{font:600 17px Fraunces,Georgia,serif;color:var(--brass)}
+ol.src{font-size:14px;color:var(--mute);padding-left:22px}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>The tide machine</h1>
+<p class="lede">In 1872 William Thomson, later Lord Kelvin, built a machine of cranks, pulleys and one wire that drew next year’s tides. Each crank turns at the pace of one rhythm of the Moon or Sun. The wire adds them up, and a pen writes the sum. This is a working model, set with real numbers from four tide stations. Tap a crank to unhook it and see what it was doing.</p>
+
+<div class="bar" id="stations" role="group" aria-label="Tide station"></div>
+<div class="bar">
+ <button id="play" aria-pressed="true">Pause</button>
+ <span class="lab">Speed</span>
+ <select id="speed" aria-label="Speed"><option value="1">1 hour a second</option><option value="4" selected>4 hours a second</option><option value="12">12 hours a second</option><option value="48">2 days a second</option></select>
+ <span class="lab">Start</span>
+ <input type="date" id="date" aria-label="Start date">
+</div>
+<div class="bar" role="group" aria-label="Which cranks are hooked up">
+ <span class="lab">Hook up</span>
+ <button data-set="all" class="on">All cranks</button>
+ <button data-set="M2">Moon only (M2)</button>
+ <button data-set="M2 S2">Moon + Sun</button>
+ <button data-set="K1 O1">The daily pair</button>
+ <button id="small" aria-pressed="true" class="on" title="Also add the station's small constituents into the sum">+ small ones</button>
+</div>
+<div class="machine">
+ <canvas id="cv" height="540" tabindex="0" aria-label="A tide-predicting machine: a row of turning cranks with pulleys, one wire over them, and a pen drawing the tide on moving paper. Use the buttons above to choose a station and which cranks are hooked up."></canvas>
+ <div class="read" aria-live="off"><span>At <b id="where">–</b></span><span><b id="when">–</b></span><span>Pen <b id="hgt">–</b> from mean sea level</span></div>
+</div>
+<p class="note" id="stnote"></p>
+
+<h2>Next highs and lows</h2>
+<p class="note" id="tablenote">Computed from all of the station’s constituents, in the station’s local time.</p>
+<table id="table" aria-label="High and low tides"></table>
+
+<h2>How it works</h2>
+<div class="how">
+ <div><b>Rhythms</b>The Moon pulls up a bulge of ocean that comes round twice in every lunar day of 24 hours 50 minutes, so the biggest crank, M2, turns once every 12 hours 25 minutes. The Sun does the same every 12 hours (S2). Their orbits are tilted and stretched, which adds daily rhythms (K1, O1) and slower ones. Each gets its own crank.</div>
+ <div><b>One place, many numbers</b>How big each rhythm is, and how late it arrives, depends on the shape of the coast and sea floor. Nobody can work that out from the Moon. Instead you measure a year or more of water levels and split the record into its rhythms. NOAA publishes 37 of them per station. These set each crank’s size and starting angle.</div>
+ <div><b>Adding with a wire</b>Each crank moves a pulley up and down. The wire runs over every moving pulley and under fixed ones, so each pulley’s rise takes up a little wire. The free end, where the pen sits, moves by the sum of them all. That sum is the tide.</div>
+</div>
+<div class="cols" style="margin-top:22px">
+ <p><b>Springs and neaps.</b> Hook up only the Moon and the Sun. Their cranks run at 12 h 25 min and 12 h, so they slide in and out of step: together every 14.8 days (spring tides, the big ones) and opposed in between (neap tides). Run Eastport at 2 days a second to watch the curve swell and shrink.</p>
+ <p><b>The daily pair.</b> K1 and O1 turn once a day, but at slightly different speeds, so they also beat, every 13.7 days. At Pensacola they nearly are the tide: one high and one low a day, fading to almost nothing twice a month. In Seattle they ride on top of M2, which is why one high there is much higher than the other.</p>
+</div>
+
+<h2>Is it right?</h2>
+<p style="max-width:68ch">The pen uses the same sum a modern tide table uses: each constituent’s amplitude and phase from NOAA, the angles of the Moon and Sun for the date, and the 18.6-year wobble of the Moon’s orbit (the “nodal corrections”). I checked it against NOAA’s own published predictions:</p>
+<table>
+ <thead><tr><th>Station and tide (UTC)</th><th>NOAA</th><th>This machine</th></tr></thead>
+ <tbody>
+  <tr><td>Eastport, low, 15 Dec 2026</td><td>01:33, −2.533 m</td><td>01:33, −2.538 m</td></tr>
+  <tr><td>Eastport, high, 15 Dec 2026</td><td>19:53, 2.364 m</td><td>19:53, 2.369 m</td></tr>
+  <tr><td>Seattle, low, 15 Dec 2026</td><td>10:09, −1.773 m</td><td>10:09, −1.773 m</td></tr>
+  <tr><td>Seattle, high, 16 Dec 2026</td><td>18:07, 1.602 m</td><td>18:07, 1.602 m</td></tr>
+  <tr><td>Pensacola, high, 4 Jul 2027</td><td>16:55, 0.379 m</td><td>16:58, 0.375 m</td></tr>
+  <tr><td>Honolulu, high, 4 Jul 2027</td><td>02:09, 0.561 m</td><td>02:09, 0.558 m</td></tr>
+ </tbody>
+</table>
+<p class="note">Over all 27 highs and lows I compared (two days at each station), heights agree within 1 cm. Times agree to the minute at Eastport and Seattle, are 3 minutes late at Pensacola, and up to 4 minutes off on Honolulu’s small, flat-topped second highs, where the water barely moves. These are astronomical tides: wind, air pressure and river floods move the real water further than that. Heights are from mean sea level, not the chart datum printed in local tide tables.</p>
+
+<h2>A short history</h2>
+<div class="history">
+ <p><span class="yr">1872.</span> Thomson sets out, in his words, “to construct a mechanism that would evaluate this trigonometrical sum physically.” Beauchamp Tower suggests the wire over pulleys. The first machine, built by A. Légé &amp; Co. in London with Edward Roberts, has ten constituents and can draw a harbour’s tides for a whole year in about four hours [1, 2].</p>
+ <p><span class="yr">1882.</span> In Washington, William Ferrel’s machine skips the curve and reads the times and heights of high and low water straight off dials [3].</p>
+ <p><span class="yr">1910.</span> The US Coast and Geodetic Survey finishes Tide-Predicting Machine No. 2, later nicknamed Old Brass Brains: 37 constituents, about 11 feet long and 2,500 pounds, stopping by itself at every high and low water [3]. It worked until 1965 [1].</p>
+ <p><span class="yr">1944.</span> For the Normandy landings, Arthur Doodson in Liverpool computed tides for a coast nobody could measure. The beaches were called “Position Z”, and he used two machines, one of them Kelvin’s own 1872 machine, overhauled in 1942 to take 26 constituents. Only three days in June fitted the plan: the 5th, 6th and 7th [4].</p>
+ <p><span class="yr">1975.</span> About 33 large machines were built in all. Norway’s, which handled 30 constituents, was among the last in use, until 1975. Digital computers took over the same sum [1].</p>
+</div>
+
+<h2>Sources</h2>
+<ol class="src">
+ <li><a href="https://en.wikipedia.org/wiki/Tide-predicting_machine">Tide-predicting machine</a>, Wikipedia (history, mechanism, numbers built, dates in use).</li>
+ <li><a href="https://collection.sciencemuseumgroup.org.uk/objects/co53901">William Thomson’s tide predicting machine, 1872</a>, Science Museum Group collection.</li>
+ <li><a href="https://tidesandcurrents.noaa.gov/predmach.html">Tide predicting machines</a>, NOAA Tides &amp; Currents (Ferrel’s machine and Machine No. 2).</li>
+ <li><a href="https://physicstoday.aip.org/features/the-tide-predictions-for-d-day">The tide predictions for D-Day</a>, Physics Today.</li>
+ <li><a href="https://tidesandcurrents.noaa.gov/about_harmonic_constituents.html">What are harmonic constituents?</a>, NOAA. Station constants from NOAA’s harmonic constituent pages for stations 8410140, 9447130, 8729840 and 1612340 (fetched 14 Dec 2026); the check table uses NOAA’s predictions for the same stations.</li>
+ <li>Astronomical arguments and nodal corrections follow P. Schureman, <i>Manual of Harmonic Analysis and Prediction of Tides</i> (US Coast and Geodetic Survey, 1958).</li>
+</ol>
+<footer>Made for the Tidepool sketchbook. The machine draws the ten biggest cranks for each station (six on a phone); “+ small ones” adds the rest into the sum without drawing them. The code is in <code>tides.js</code> (the sum) and this page (the brass).</footer>
+</main>
+
+<script src="tides.js"></script>
+<script src="stations.js"></script>
+<script>
+(() => {
+'use strict';
+const cv = document.getElementById('cv'), cx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+// canvas can't read light-dark(), so let the browser resolve each colour on a hidden probe
+const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
+const css = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
+const HOUR = 36e5;
+const paperHours = () => Math.max(36, +$('speed').value * 18);
+let station = STATIONS[0], cranks = [], small = [], off = new Set(), useSmall = true;
+let t = Date.now(), playing = true, ink = [], last = performance.now();
+let W = 0, H = 540, dpr = 1, layout = null, colors = {};
+
+// ---- time zones ----
+function partsAt(ms, tz) {
+  const p = {}; for (const x of new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(ms)) p[x.type] = x.value;
+  return p;
+}
+function tzOffset(ms, tz) { const p = partsAt(ms, tz); return Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ms / 1000) * 1000; }
+function localMidnight(y, m, d, tz) { let g = Date.UTC(y, m - 1, d); return g - tzOffset(g - tzOffset(g, tz), tz); }
+const fmtTime = (ms, tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ms);
+const fmtDay = (ms, tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short' }).format(ms);
+const fmtYear = (ms, tz) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, year: 'numeric' }).format(ms);
+
+// ---- station setup ----
+function hooked() { const s = new Set(); for (const c of cranks) if (!off.has(c[0])) s.add(c[0]); if (useSmall) for (const c of small) if (!off.has(c[0])) s.add(c[0]); return s; }
+function pickStation(s, keepTime) {
+  station = s;
+  document.querySelectorAll('#stations button').forEach(b => { const on = b.dataset.id === s.id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('stnote').textContent = s.note + (s.id === 'yours' ? '' : ' NOAA station ' + s.id + '.');
+  $('where').textContent = s.name;
+  if (!keepTime) restart(); else { ink = []; table(); }
+  layoutMachine();
+}
+function restart() {
+  const v = $('date').value;
+  if (v) { const [y, m, d] = v.split('-').map(Number); t = localMidnight(y, m, d, station.tz); } else t = Date.now();
+  ink = []; table();
+}
+function table() {
+  const p = partsAt(t, station.tz), t0 = localMidnight(+p.year, +p.month, +p.day, station.tz);
+  const ex = Tides.extremes(station, t0, t0 + 2 * 24 * HOUR);
+  $('table').innerHTML = '<thead><tr><th>Day</th><th>Time</th><th>Tide</th><th>Height</th></tr></thead><tbody>' +
+    ex.map(e => `<tr><td>${fmtDay(e.t, station.tz)}</td><td>${fmtTime(e.t, station.tz)}</td><td>${e.type === 'H' ? 'High' : 'Low'}</td><td>${e.v >= 0 ? '+' : '−'}${Math.abs(e.v).toFixed(2)} m</td></tr>`).join('') + '</tbody>';
+  $('tablenote').textContent = `${station.name}, ${fmtDay(t0, station.tz)} ${fmtYear(t0, station.tz)} and the day after. Computed from all ${station.c.length} of the station’s constituents, in local time, from mean sea level.`;
+}
+
+// ---- layout ----
+function resize() {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = cv.clientWidth; H = W < 600 ? 480 : 540;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px';
+  colors = { brass: css('--brass'), ink: css('--ink'), mute: css('--mute'), line: css('--line'), paper: css('--paper'), pen: css('--pen'), off: css('--off'), bg: css('--bg') };
+  layoutMachine();
+}
+function layoutMachine() {
+  if (!W || !station) return;
+  const shown = W < 600 ? 6 : 10, sorted = [...station.c].sort((a, b) => b[1] - a[1]);
+  cranks = sorted.slice(0, shown); small = sorted.slice(shown);
+  const n = cranks.length, left = 34, right = W - 34, step = (right - left) / n;
+  const rMax = Math.max(6, Math.min(step * 0.5 - 13, 40)), maxA = cranks[0][1];
+  const railY = 40, crankY = railY + rMax + 16, hang = 84, guideY = crankY + hang + rMax + 42;
+  const total = station.c.reduce((a, c) => a + c[1], 0);
+  const paperTop = guideY + 38, paperBot = H - 26;
+  layout = { railY, left, right, step, rMax, maxA, crankY, hang, guideY, paperTop, paperBot,
+    penX: right - 18, mid: (paperTop + paperBot) / 2, mScale: ((paperBot - paperTop) / 2 - 10) / total,
+    xs: cranks.map((_, i) => left + step * (i + 0.5)) };
+}
+
+// ---- drawing ----
+function draw() {
+  const L = layout; if (!L) return;
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.clearRect(0, 0, W, H);
+  const set = hooked(), tm = Tides.terms(station, t), byName = {};
+  for (const x of tm) byName[x.name] = x;
+  let sum = 0; for (const x of tm) if (set.has(x.name)) sum += x.value;
+
+  // frame rail
+  cx.strokeStyle = colors.line; cx.lineWidth = 6; cx.lineCap = 'round';
+  cx.beginPath(); cx.moveTo(L.left - 14, L.railY); cx.lineTo(L.right + 14, L.railY); cx.stroke();
+  // drive shaft hint
+  cx.lineWidth = 2; cx.setLineDash([2, 5]);
+  cx.beginPath(); cx.moveTo(L.left, L.crankY); cx.lineTo(L.right, L.crankY); cx.stroke(); cx.setLineDash([]);
+
+  const pr = Math.max(8, Math.min(14, L.step * 0.16)); // pulley radius
+  const pulleys = [];
+  cranks.forEach((c, i) => {
+    const name = c[0], term = byName[name], x0 = L.xs[i], isOff = off.has(name);
+    const rp = Math.max(1.5, (term ? term.amp : c[1]) / L.maxA * L.rMax);
+    const ph = isOff ? 0 : (term ? term.phase : 0) * Math.PI / 180;
+    const dy = isOff ? 0 : rp * Math.cos(ph);
+    const col = isOff ? colors.off : colors.brass;
+    // gear wheel
+    const wr = Math.max(rp + 7, 13);
+    cx.lineWidth = 2; cx.strokeStyle = col; cx.fillStyle = colors.paper;
+    cx.beginPath(); cx.arc(x0, L.crankY, wr, 0, 7); cx.fill(); cx.stroke();
+    // teeth, rotating with the crank
+    const teeth = Math.max(10, Math.round(wr * 0.9));
+    cx.beginPath();
+    for (let k = 0; k < teeth; k++) { const a = -ph + k * 2 * Math.PI / teeth; cx.moveTo(x0 + Math.sin(a) * wr, L.crankY - Math.cos(a) * wr); cx.lineTo(x0 + Math.sin(a) * (wr + 4), L.crankY - Math.cos(a) * (wr + 4)); }
+    cx.stroke();
+    // crank arm and pin: up is "tide up"
+    const pinX = x0 + rp * Math.sin(ph), pinY = L.crankY - dy;
+    cx.lineWidth = 3; cx.beginPath(); cx.moveTo(x0, L.crankY); cx.lineTo(pinX, pinY); cx.stroke();
+    cx.fillStyle = col; cx.beginPath(); cx.arc(pinX, pinY, 3.5, 0, 7); cx.fill();
+    // slotted yoke: a horizontal slot riding on the pin, with a rod down to the pulley
+    const py = L.crankY + L.hang - dy;
+    cx.lineWidth = 2; cx.strokeStyle = col;
+    cx.strokeRect(x0 - wr - 2, pinY - 4, 2 * wr + 4, 8);
+    cx.beginPath(); cx.moveTo(x0, pinY + 4); cx.lineTo(x0, py - pr); cx.stroke();
+    // moving pulley
+    cx.beginPath(); cx.arc(x0, py, pr, 0, 7); cx.fillStyle = colors.paper; cx.fill(); cx.stroke();
+    cx.beginPath(); cx.arc(x0, py, 2, 0, 7); cx.fillStyle = col; cx.fill();
+    pulleys.push([x0, py]);
+    // label
+    cx.fillStyle = isOff ? colors.off : colors.ink; cx.textAlign = 'center';
+    cx.font = '600 13px "Work Sans",sans-serif'; cx.fillText(name, x0, 15);
+    cx.fillStyle = colors.mute; cx.font = '11px "Work Sans",sans-serif';
+    const per = 360 / Tides.speed(name);
+    cx.fillText(per > 48 ? (per / 24).toFixed(1) + ' d' : per.toFixed(1) + ' h', x0, 29);
+  });
+
+  // fixed guide pulleys sit between the moving ones
+  const guides = [];
+  for (let i = 0; i <= cranks.length; i++) guides.push([L.left + L.step * i, L.guideY]);
+  cx.strokeStyle = colors.mute; cx.lineWidth = 2;
+  for (const [gx, gy] of guides) { cx.beginPath(); cx.arc(gx, gy, pr, 0, 7); cx.fillStyle = colors.paper; cx.fill(); cx.stroke(); }
+
+  // the wire: under each guide, over each moving pulley, then down to the pen
+  const penY = L.mid - sum * L.mScale;
+  cx.strokeStyle = colors.ink; cx.lineWidth = 1.6;
+  cx.beginPath(); cx.moveTo(L.left - 26, L.guideY + pr);
+  for (let i = 0; i < guides.length; i++) {
+    const [gx, gy] = guides[i];
+    cx.lineTo(gx - pr, gy); cx.arc(gx, gy, pr, Math.PI, 0, true);
+    if (i < pulleys.length) { const [px, py] = pulleys[i]; cx.lineTo(px - pr, py); cx.arc(px, py, pr, Math.PI, 0, false); }
+  }
+  const last = guides[guides.length - 1];
+  cx.lineTo(L.penX, last[1]); cx.lineTo(L.penX, penY - 7); cx.stroke();
+  cx.fillStyle = colors.ink; cx.fillRect(L.left - 32, L.guideY + pr - 3, 8, 8); // anchor
+
+  // paper
+  cx.fillStyle = colors.bg; cx.globalAlpha = 0.5; cx.fillRect(0, L.paperTop, W, L.paperBot - L.paperTop); cx.globalAlpha = 1;
+  const PH = paperHours(), pxH = (L.penX - L.left) / PH, xOf = tt => L.penX - (t - tt) / HOUR * pxH;
+  cx.save(); cx.beginPath(); cx.rect(0, L.paperTop, W, L.paperBot - L.paperTop + 20); cx.clip();
+  // metre lines
+  cx.font = '11px "Work Sans",sans-serif'; cx.textAlign = 'left';
+  const total = L.mScale > 0 ? ((L.paperBot - L.paperTop) / 2 - 10) / L.mScale : 1;
+  const stepM = total > 2 ? 1 : total > 0.8 ? 0.5 : total > 0.35 ? 0.2 : 0.1;
+  for (let m = -Math.floor(total / stepM) * stepM; m <= total + 1e-9; m += stepM) {
+    const y = L.mid - m * L.mScale; cx.strokeStyle = colors.line; cx.lineWidth = Math.abs(m) < 1e-9 ? 2 : 1;
+    cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke();
+    cx.fillStyle = colors.mute; cx.fillText((m > 1e-9 ? '+' : m < -1e-9 ? '−' : '') + Math.abs(m).toFixed(stepM < 0.5 ? 1 : stepM < 1 ? 1 : 0) + ' m', 6, y - 3);
+  }
+  // day lines, at local midnight
+  cx.textAlign = 'left';
+  const days = PH / 24, every = Math.max(1, Math.ceil(days / (W < 600 ? 3 : 7)));
+  for (let k = -1; k <= days + 1; k++) {
+    const p = partsAt(t - k * 24 * HOUR, station.tz), mdn = localMidnight(+p.year, +p.month, +p.day, station.tz);
+    const x = xOf(mdn); if (x < L.left - 30 || x > L.penX) continue;
+    const lab = Math.round((mdn - Date.UTC(2000, 0, 1)) / 864e5) % every === 0;
+    cx.strokeStyle = colors.line; cx.lineWidth = 1; cx.globalAlpha = lab ? 1 : 0.4;
+    cx.beginPath(); cx.moveTo(x, L.paperTop); cx.lineTo(x, L.paperBot); cx.stroke(); cx.globalAlpha = 1;
+    if (lab) { cx.fillStyle = colors.mute; cx.fillText(fmtDay(mdn, station.tz), x + 4, L.paperBot + 16); }
+  }
+  // ghost: the full tide, every constituent
+  cx.strokeStyle = colors.mute; cx.globalAlpha = 0.45; cx.lineWidth = 1; cx.setLineDash([3, 4]);
+  cx.beginPath();
+  for (let x = L.left - 30; x <= L.penX; x += 2) { const tt = t - (L.penX - x) / pxH * HOUR, y = L.mid - Tides.height(station, tt) * L.mScale; x === L.left - 30 ? cx.moveTo(x, y) : cx.lineTo(x, y); }
+  cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1;
+  // ink: what the pen actually wrote
+  cx.strokeStyle = colors.pen; cx.lineWidth = 2.4; cx.lineJoin = 'round';
+  cx.beginPath(); let started = false;
+  for (const [tt, z] of ink) { const x = xOf(tt); if (x < L.left - 40) continue; const y = L.mid - z * L.mScale; if (!started) { cx.moveTo(x, y); started = true; } else cx.lineTo(x, y); }
+  cx.stroke();
+  cx.restore();
+  // pen
+  cx.fillStyle = colors.pen; cx.beginPath(); cx.moveTo(L.penX, penY); cx.lineTo(L.penX - 6, penY - 12); cx.lineTo(L.penX + 6, penY - 12); cx.closePath(); cx.fill();
+
+  $('when').textContent = fmtDay(t, station.tz) + ' ' + fmtYear(t, station.tz) + ', ' + fmtTime(t, station.tz);
+  $('hgt').textContent = (sum >= 0 ? '+' : '−') + Math.abs(sum).toFixed(2) + ' m';
+  return sum;
+}
+
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (playing) {
+    const hoursPerSec = +$('speed').value, end = t + dt * hoursPerSec * HOUR, set = hooked();
+    // let the pen write in small steps so fast speeds still draw a smooth line
+    const sub = Math.max(1, Math.ceil((end - t) / (10 * 6e4)));
+    for (let k = 1; k <= sub; k++) { const tt = t + (end - t) * k / sub; ink.push([tt, Tides.height(station, tt, set)]); }
+    t = end;
+    const cut = t - (paperHours() + 6) * HOUR; let i = 0; while (i < ink.length && ink[i][0] < cut) i++; if (i) ink.splice(0, i);
+  }
+  draw();
+  requestAnimationFrame(frame);
+}
+
+// ---- controls ----
+// A station sent over from the analyser: #c=<name>|<time zone>|<note>|M2,1.062,10.8;K1,…
+{
+  const m = location.hash.match(/^#c=(.*)$/);
+  if (m) try {
+    const [name, tz, note, list] = decodeURIComponent(m[1]).split('|');
+    const c = list.split(';').map(r => r.split(',')).filter(r => Tides.ARG[r[0]]).map(([n, a, g]) => [n, +a, +g]).filter(r => isFinite(r[1]) && isFinite(r[2]));
+    new Intl.DateTimeFormat('en', { timeZone: tz });
+    if (c.length) STATIONS.unshift({ id: 'yours', name: name.slice(0, 60), tz, c, note: note.slice(0, 200) });
+  } catch (e) { /* a bad link just falls back to the usual stations */ }
+}
+const esc = x => x.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+$('stations').innerHTML = STATIONS.map(s => `<button data-id="${s.id}">${esc(s.name.split(',')[0])}</button>`).join('');
+$('stations').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { off.clear(); markSet('all'); pickStation(STATIONS.find(s => s.id === b.dataset.id)); } });
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; $('play').setAttribute('aria-pressed', playing); };
+$('date').addEventListener('change', () => restart());
+function markSet(key) { document.querySelectorAll('[data-set]').forEach(b => b.classList.toggle('on', b.dataset.set === key)); }
+document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => {
+  off.clear();
+  if (b.dataset.set !== 'all') { const keep = new Set(b.dataset.set.split(' ')); for (const c of station.c) if (!keep.has(c[0])) off.add(c[0]); }
+  markSet(b.dataset.set);
+});
+$('small').onclick = () => { useSmall = !useSmall; $('small').classList.toggle('on', useSmall); $('small').setAttribute('aria-pressed', useSmall); };
+cv.addEventListener('click', e => {
+  const L = layout, r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  if (y > L.guideY) return;
+  const i = Math.floor((x - L.left) / L.step); if (i < 0 || i >= cranks.length) return;
+  const n = cranks[i][0]; off.has(n) ? off.delete(n) : off.add(n); markSet('');
+});
+cv.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); $('play').click(); } });
+window.addEventListener('resize', resize);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', resize);
+const themeWatch = new MutationObserver(resize); themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+const now = partsAt(Date.now(), STATIONS[0].tz);
+$('date').value = `${now.year}-${now.month}-${now.day}`;
+resize();
+pickStation(STATIONS[0]);
+t = Date.now(); ink = []; table();
+// start with a day already written, so the paper isn't blank
+{ const set = hooked(); for (let tt = t - 24 * HOUR; tt <= t; tt += 10 * 6e4) ink.push([tt, Tides.height(station, tt, set)]); }
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('play').click();
+requestAnimationFrame(frame);
+window.__tide = { get t() { return t; }, set t(v) { t = v; ink = []; }, Tides, get station() { return station; } };
+})();
+</script>
+</body>
+</html>

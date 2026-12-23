@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outshine</title>
+<meta name="claude:search" content="Outshine, an original two-player board game of light and shadow on a hexagonal board: every stone shines along six lines until something blocks it, and you may only play where your light outshines your opponent's. Play the computer (Monte Carlo tree search) at three levels, play a friend on one device, or watch two computers. With the design notes: three rule sets tested by self-play, the first-player advantage, and the pie rule that fixes it.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2ede4,#101418);--ink:light-dark(#1d1a16,#e9ece8);--mute:light-dark(#6a6252,#9aa6a6);--line:light-dark(#d9cfbd,#26303a);--card:light-dark(#faf6ee,#161c22);--cell:light-dark(#e8dfcc,#1f2830);--edge:light-dark(#cfc3ab,#2d3944);--amber:light-dark(#c77f00,#f5b82e);--blue:light-dark(#2f6fd6,#74a7ff);--acc:light-dark(#9a6b00,#e8b64a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:44px 0 10px}
+h3{font:600 20px/1.3 Fraunces,Georgia,serif;margin:26px 0 6px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:64ch}
+.prose{max-width:68ch}
+.amber{color:var(--amber);font-weight:600}.blue{color:var(--blue);font-weight:600}
+ol.rules{max-width:68ch;padding-left:1.3em;margin:0 0 22px}
+ol.rules li{margin:4px 0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+@media(max-width:780px){.stage{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--card);border:1px solid var(--line);border-radius:16px;touch-action:manipulation}
+#cv{display:block;width:100%;aspect-ratio:1/1;max-height:min(600px,78vh);margin:auto;cursor:pointer}
+.status{min-height:3em;padding:0 16px 14px;text-align:center;font:600 19px/1.35 Fraunces,Georgia,serif}
+.side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px}
+.side h4{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.05em}
+.side h4:first-child{margin-top:0}
+.score{display:flex;gap:14px;font:600 34px/1.1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.score small{display:block;font:400 13px "Work Sans",sans-serif;color:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+select{width:100%}
+button:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.hot{border-color:var(--blue);color:var(--blue)}
+label.ck{display:flex;gap:8px;align-items:center;min-height:36px;cursor:pointer}
+label.ck input{width:18px;height:18px}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+table{border-collapse:collapse;font-size:15px;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:5px 10px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+.tablewrap{overflow-x:auto}
+.figrow{display:grid;grid-template-columns:320px minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:700px){.figrow{grid-template-columns:minmax(0,1fr)}#openmap{max-width:340px;margin:auto}}
+#openmap{width:100%;aspect-ratio:1/1;display:block}
+.legend{font-size:14px;color:var(--mute)}
+.sources{font-size:14px;color:var(--mute)}
+.sources li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Outshine</h1>
+<p class="lede">A two-player board game of light and shadow, made up for this sketchbook. Every stone is a lamp. It lights its six lines until something stands in the way, and you may only build where your light is stronger than your opponent’s.</p>
+
+<ol class="rules">
+<li><span class="amber">Amber</span> and <span class="blue">Blue</span> take turns placing one stone on an empty cell.</li>
+<li>Every stone shines along its six straight lines, up to the first stone in the way (either colour).</li>
+<li>You may only place a stone where <b>more of your stones shine than theirs</b>. Tinted cells show where each side may play. (Your very first stone may go anywhere the other side doesn’t shine.)</li>
+<li>If you have nowhere to play, you pass. When both sides pass in a row, the game is over and the most stones wins.</li>
+<li><b>Pie rule:</b> instead of answering Amber’s first stone, Blue may take it as its own. So Amber should open with a stone it would be happy to have either way.</li>
+</ol>
+
+<div class="stage">
+ <div class="board">
+  <canvas id="cv" aria-label="Game board"></canvas>
+  <div class="status" id="status" aria-live="polite"></div>
+ </div>
+ <div class="side">
+  <h4>Stones</h4>
+  <div class="score"><span class="amber" id="sa">0<small>Amber</small></span><span class="blue" id="sb">0<small>Blue</small></span></div>
+  <p class="note" id="reach"></p>
+  <h4>Game</h4>
+  <select id="mode" aria-label="Who plays">
+   <option value="h1">You are Amber, computer is Blue</option>
+   <option value="h2">You are Blue, computer is Amber</option>
+   <option value="two">Two players on this device</option>
+   <option value="watch">Watch the computer play itself</option>
+  </select>
+  <h4>Computer</h4>
+  <select id="level" aria-label="Computer strength">
+   <option value="150">Easy (150 playouts a move)</option>
+   <option value="1000" selected>Medium (1,000 playouts)</option>
+   <option value="4000">Hard (4,000 playouts)</option>
+  </select>
+  <div class="row" style="margin-top:12px">
+   <button id="newg">New game</button>
+   <button id="undo">Undo</button>
+   <button id="swapb" disabled>Take it (pie rule)</button>
+  </div>
+  <h4>Show</h4>
+  <label class="ck"><input type="checkbox" id="counts"> how many lamps reach each cell</label>
+  <label class="ck"><input type="checkbox" id="think"> what the computer was thinking</label>
+  <p class="note">Hover over a cell (or press and hold) to see which stones reach it.</p>
+ </div>
+</div>
+
+<h2>How it was made</h2>
+<div class="prose">
+<p>I wanted a game for two this time, after <a href="../echo/index.html">Echo</a>, which is a puzzle for one. The seed was a picture: stones as lamps, and a board whose shape is decided by who can see what. The rest I found by letting a computer play a few thousand games against itself with each draft of the rules and looking at the numbers. Three drafts, in order:</p>
+</div>
+<div class="tablewrap"><table>
+<tr><th>Draft rule: you may play on a cell…</th><th>Board filled at end</th><th>Average winning margin</th><th>Verdict</th></tr>
+<tr><td>1. that any of your stones can see</td><td>100%</td><td>1.2 stones</td><td>Everyone reaches everywhere. The board always fills, so it comes down to parity: Amber, moving first on 61 cells, won 81% of games.</td></tr>
+<tr><td>2. that you see and they don’t</td><td>29%</td><td>2.1 stones</td><td>The board seizes up after about 18 stones; 18% of games are draws.</td></tr>
+<tr><td>3. that more of your stones see than theirs</td><td>96%</td><td>9.8 stones</td><td>Kept. Blocking a line now matters, and so does counting lamps.</td></tr>
+</table></div>
+<p class="note">Random players on the 61-cell board, 2,000 games per draft.</p>
+
+<div class="prose">
+<p>The third draft is the game. A stone does three things at once: it claims a cell, it adds a lamp to six lines, and it casts a shadow behind itself on every line that passed through that cell, for both sides. Most good moves are about the shadow.</p>
+<p>A check that the game rewards skill: a search player with 300 playouts a move beat a random player 40 games out of 40 as Amber and 39 out of 40 as Blue (on a smaller 37-cell board).</p>
+
+<h3>The first move is too strong</h3>
+<p>Two search players with 1,000 playouts each: Amber won 21 games, Blue 7, with 2 draws. Going first is worth a lot, because a first stone in the centre lights 24 cells before Blue has any light at all. I could have shrunk the first move’s power, but the old answer from Hex is neater: the <b>pie rule</b>, named after the “one cuts, the other chooses” way of sharing a pie. Amber places the first stone; Blue chooses whether to keep playing Blue or take that stone. Now Amber wants an opening that is exactly as good as it is bad.</p>
+<p>So which openings are fair? I let two search players finish the game from every different first cell (the board’s symmetry leaves 9 kinds):</p>
+</div>
+<div class="figrow">
+ <canvas id="openmap" aria-label="Map of first-move win rates"></canvas>
+ <div>
+  <p class="legend" id="openleg"></p>
+  <p class="prose">The centre is the worst opening to offer: Amber won 35 of 40 games from it, so Blue simply takes it. The fairest are on the rim between the corners (Amber won 55–60%). Even those lean Amber’s way, so the pie rule makes the game close to even rather than exactly even, but Blue now always gets the better side of Amber’s choice. With 40 games per kind, a difference of 10 points is within the noise, so I wouldn’t read much into, say, corners against their neighbours. The computer, as Amber, opens on the rim cell with the lowest rate; as Blue, it takes any first stone that won more than half its games.</p>
+ </div>
+</div>
+
+<div class="prose">
+<h3>The computer player</h3>
+<p>It uses Monte Carlo tree search, the method that made computer Go strong in the late 2000s, in its simplest form (UCT). For each move it plays a few hundred or thousand games to the end with random moves, builds a tree of the moves that keep winning, and spends more playouts on promising branches while still trying the others now and then. It knows nothing about light, shadows or good shape; everything it does comes from those random games. Tick “what the computer was thinking” to see how often it tried each cell (circle size) and how often those games were won, from its own side.</p>
+<p>More playouts do make it stronger. Over games opened on rim cells, with the stronger side switching colour each game: Medium (1,000 playouts) beat Easy (150) 20–3 with one draw, and Hard (4,000) beat Medium 17–2 with one draw. Small samples again, but the steps are clear.</p>
+</div>
+
+<h2>Sources</h2>
+<ol class="sources">
+<li>The pie rule and its use in Hex: Wikipedia, <a href="https://en.wikipedia.org/wiki/Pie_rule">“Pie rule”</a>, and <a href="https://en.wikipedia.org/wiki/Hex_(board_game)">“Hex (board game)”</a>.</li>
+<li>UCT: L. Kocsis and C. Szepesvári, “Bandit based Monte-Carlo planning”, <i>ECML 2006</i>. Monte Carlo tree search in Go: R. Coulom, “Efficient selectivity and backup operators in Monte-Carlo tree search”, <i>Computers and Games 2006</i>. Overview: Wikipedia, <a href="https://en.wikipedia.org/wiki/Monte_Carlo_tree_search">“Monte Carlo tree search”</a>.</li>
+<li>Every number on this page comes from my own self-play runs with the code in <code>game.js</code>; the samples are small (16 to 40 games per opening), so treat the opening map as a sketch, not a proof.</li>
+</ol>
+</main>
+
+<script src="game.js"></script>
+<script src="openings.js"></script>
+<script>
+(()=>{
+'use strict';
+const S=window.Sight,B=S.makeBoard(4);
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+let st,hist,hover=-1,busy=false,lastThink=null,gen=0;
+const SQ3=Math.sqrt(3);
+let size=30,ox=0,oy=0,dpr=1;
+
+// Colours from CSS (canvas can't read light-dark() directly).
+const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
+function col(v){probe.style.color=`var(${v})`;return getComputedStyle(probe).color;}
+let C={};
+function readColours(){C={ink:col('--ink'),mute:col('--mute'),cell:col('--cell'),edge:col('--edge'),card:col('--card'),a:col('--amber'),b:col('--blue')};}
+function rgba(c,a){const m=c.match(/[\d.]+/g);return `rgba(${m[0]},${m[1]},${m[2]},${a})`;}
+
+// Symmetry class of a cell, so the opening table can be looked up.
+function canon(q,r){let best=null;let x=q,y=r;
+  for(let k=0;k<6;k++){const z=-x-y;for(const [a,b] of [[x,y],[x,z]]){const key=a+','+b;if(best===null||key<best)best=key;} [x,y]=[-y,-z];}
+  return best;}
+function classOf(c){const [q,r]=B.cells[c];const k=canon(q,r);for(const o of OPENINGS)if(canon(o.q,o.r)===k)return o;return null;}
+
+function px(c){const [q,r]=B.cells[c];return [ox+size*SQ3*(q+r/2),oy+size*1.5*r];}
+function hexPath(x,y,s){ctx.beginPath();for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);const X=x+s*Math.cos(a),Y=y+s*Math.sin(a);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y);}ctx.closePath();}
+function resize(){
+  dpr=window.devicePixelRatio||1;const w=cv.clientWidth,h=cv.clientHeight;
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  size=Math.min(w/(SQ3*9+0.6),h/(14+0.6));ox=w/2;oy=h/2;draw();
+}
+function who(){const m=$('mode').value;if(m==='watch')return [0,'cpu','cpu'];if(m==='two')return [0,'hum','hum'];return m==='h1'?[0,'hum','cpu']:[0,'cpu','hum'];}
+function name(p){return p===1?'<span class="amber">Amber</span>':'<span class="blue">Blue</span>';}
+
+function draw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  const L=S.sight(B,st),legal=new Set(over()?[]:S.legal(B,st,st.turn));
+  const showCounts=$('counts').checked;
+  const th=$('think').checked&&lastThink?new Map(lastThink.stats.map(s=>[s.mv,s])):null;
+  const maxN=th?Math.max(...lastThink.stats.map(s=>s.n)):1;
+  for(let c=0;c<B.n;c++){
+    const [x,y]=px(c);hexPath(x,y,size*0.96);ctx.fillStyle=C.cell;ctx.fill();
+    if(!st.b[c]){const a=L.a[c],b=L.b[c];
+      if(a!==b){const d=Math.min(3,Math.abs(a-b));ctx.fillStyle=rgba(a>b?C.a:C.b,0.13+0.09*d);hexPath(x,y,size*0.96);ctx.fill();}
+      if(legal.has(c)&&!over()){hexPath(x,y,size*0.82);ctx.strokeStyle=rgba(st.turn===1?C.a:C.b,0.8);ctx.lineWidth=1.6;ctx.stroke();}
+      if(showCounts&&(a||b)){ctx.font=`600 ${Math.round(size*0.42)}px "Work Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillStyle=C.a;ctx.fillText(a||'·',x-size*0.26,y);ctx.fillStyle=C.b;ctx.fillText(b||'·',x+size*0.26,y);}
+      if(th&&th.has(c)){const s=th.get(c);const r=size*0.75*Math.sqrt(s.n/maxN);ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.stroke();
+        if(s.n/maxN>0.25){ctx.font=`600 ${Math.round(size*0.34)}px "Work Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=C.ink;ctx.fillText(Math.round(s.v*100)+'%',x,y+size*0.55);}}
+    }
+  }
+  // rays to the hovered cell
+  if(hover>=0){const [hx,hy]=px(hover);ctx.lineWidth=2.5;ctx.lineCap='round';
+    for(const ray of B.rays[hover]){for(const x of ray){if(st.b[x]){const [sx,sy]=px(x);ctx.strokeStyle=rgba(st.b[x]===1?C.a:C.b,0.85);ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(sx,sy);ctx.stroke();break;}}}
+    hexPath(hx,hy,size*0.96);ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.stroke();}
+  for(let c=0;c<B.n;c++){if(!st.b[c])continue;const [x,y]=px(c);const k=st.b[c]===1?C.a:C.b;
+    const g=ctx.createRadialGradient(x,y,size*0.2,x,y,size*0.95);g.addColorStop(0,rgba(k,0.55));g.addColorStop(1,rgba(k,0));
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,size*0.95,0,7);ctx.fill();
+    ctx.fillStyle=k;ctx.beginPath();ctx.arc(x,y,size*0.56,0,7);ctx.fill();
+    ctx.fillStyle=rgba('rgb(255,255,255)',0.35);ctx.beginPath();ctx.arc(x-size*0.16,y-size*0.18,size*0.18,0,7);ctx.fill();
+    if(c===st.last){ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,size*0.7,0,7);ctx.stroke();}}
+  const [a,b]=S.score(st);$('sa').firstChild.nodeValue=a;$('sb').firstChild.nodeValue=b;
+  let ra=0,rb=0;for(let c=0;c<B.n;c++)if(!st.b[c]){if(L.a[c]>L.b[c])ra++;else if(L.b[c]>L.a[c])rb++;}
+  $('reach').textContent=`Empty cells each side outshines: Amber ${ra}, Blue ${rb}.`;
+}
+function over(){return S.over(st);}
+function status(html){$('status').innerHTML=html;}
+function save(){hist.push({s:S.clone(st),last:st.last});}
+
+function after(msg){
+  st.last=st.last;draw();$('undo').disabled=!hist.length||busy;
+  const W=who();
+  $('swapb').disabled=!(S.canSwap(st)&&W[2]==='hum');
+  $('swapb').classList.toggle('hot',!$('swapb').disabled);
+  if(over()){const [a,b]=S.score(st);status((msg?msg+' ':'')+(a===b?`A draw, ${a}–${b}.`:`${name(a>b?1:2)} wins, ${Math.max(a,b)}–${Math.min(a,b)}.`));return;}
+  const ms=S.legal(B,st,st.turn);
+  if(!ms.length&&!S.canSwap(st)){status(`${name(st.turn)} has nowhere to play and passes.`);const g=gen;setTimeout(()=>{if(g!==gen)return;save();S.play(st,-1);after(`${name(3-st.turn)} passed.`);},900);return;}
+  if(W[st.turn]==='cpu'){status((msg?msg+' ':'')+`${name(st.turn)} is thinking…`);cpu();return;}
+  const swapHint=S.canSwap(st)?' Or take Amber’s stone with the pie rule.':'';
+  status((msg?msg+' ':'')+`${name(st.turn)} to play.${swapHint}`);
+}
+function cpu(){
+  busy=true;const g=gen;
+  setTimeout(()=>{
+    if(g!==gen)return;
+    let mv;
+    if(st.moves===0){ // open on a fair cell
+      const low=Math.min(...OPENINGS.map(o=>o.rate));const fair=[];for(let c=0;c<B.n;c++){const o=classOf(c);if(o&&o.rate===low)fair.push(c);}
+      mv=fair[(Math.random()*fair.length)|0];lastThink=null;
+    }else if(S.canSwap(st)){
+      const c=st.b.indexOf(1),o=classOf(c);
+      if(o&&o.rate>0.5){busy=false;save();S.swap(st);st.last=c;lastThink=null;after(`${name(2)} takes Amber’s first stone (pie rule).`);return;}
+    }
+    if(mv===undefined){const r=S.think(B,st,{iters:+$('level').value});mv=r.move;lastThink=r;}
+    busy=false;
+    if(g!==gen)return;
+    save();if(mv>=0)st.last=mv;S.play(st,mv);
+    after($('mode').value==='watch'?'':'');
+  },$('mode').value==='watch'?450:60);
+}
+function place(c){
+  if(busy||over())return;const W=who();if(W[st.turn]!=='hum')return;
+  if(!S.legal(B,st,st.turn).includes(c)){status(st.b[c]?'That cell is taken.':`${name(st.turn)} can’t play there: the other side’s light is as strong or stronger.`);return;}
+  save();st.last=c;S.play(st,c);lastThink=null;after('');
+}
+function cellAt(e){const r=cv.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;
+  for(let c=0;c<B.n;c++){const [cx,cy]=px(c);const d=(cx-x)**2+(cy-y)**2;if(d<bd){bd=d;best=c;}}return bd<size*size?best:-1;}
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const c=cellAt(e);if(c!==hover){hover=c;draw();}});
+cv.addEventListener('pointerleave',()=>{hover=-1;draw();});
+let holdT=null,held=false;
+cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;held=false;const c=cellAt(e);holdT=setTimeout(()=>{held=true;hover=c;draw();},380);});
+cv.addEventListener('pointerup',e=>{clearTimeout(holdT);if(e.pointerType==='touch'&&held){hover=-1;draw();return;}const c=cellAt(e);if(c>=0)place(c);});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+
+function newGame(){gen++;busy=false;st=S.newGame(B);st.last=-1;hist=[];lastThink=null;after('');}
+$('newg').onclick=newGame;
+$('mode').onchange=newGame;
+$('counts').onchange=draw;$('think').onchange=draw;
+$('swapb').onclick=()=>{if(!S.canSwap(st)||busy)return;const c=st.b.indexOf(1);save();S.swap(st);st.last=c;lastThink=null;after(`${name(2)} takes Amber’s first stone.`);};
+$('undo').onclick=()=>{if(busy||!hist.length)return;gen++;
+  // undo back to the last human turn
+  const W=who();do{const h=hist.pop();st=h.s;st.last=h.last;}while(hist.length&&W[st.turn]==='cpu');
+  lastThink=null;after('');};
+
+// Opening map
+function drawOpenMap(){
+  const oc=$('openmap'),w=oc.clientWidth,h=oc.clientHeight,d=window.devicePixelRatio||1;oc.width=w*d;oc.height=h*d;const g=oc.getContext('2d');g.setTransform(d,0,0,d,0,0);
+  const s=Math.min(w/(SQ3*9+0.6),h/14.6);
+  for(let c=0;c<B.n;c++){const [q,r]=B.cells[c];const x=w/2+s*SQ3*(q+r/2),y=h/2+s*1.5*r;const o=classOf(c);
+    g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);g.lineTo(x+s*0.95*Math.cos(a),y+s*0.95*Math.sin(a));}g.closePath();
+    const t=o?o.rate:0.5;const k=t>=0.5?C.a:C.b;g.fillStyle=C.cell;g.fill();g.fillStyle=rgba(k,Math.min(0.85,Math.abs(t-0.5)*2.2));g.fill();
+    if(o&&canon(q,r)===q+','+r){g.font=`600 ${Math.round(s*0.5)}px "Work Sans",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=C.ink;g.fillText(Math.round(t*100),x,y);}}
+  const tot=OPENINGS.reduce((a,o)=>a+o.n,0);
+  $('openleg').innerHTML=`Each cell is coloured by how often <span class="amber">Amber</span> won after opening there, before any swap (the deeper the amber, the more Blue should want to take that stone; a blue cell would mean Amber usually loses from there, and none came out that way). One cell of each kind is labelled with the percentage. ${tot} games, ${OPENINGS[0].n} per kind, both sides searching 600 playouts a move; draws count as half.`;
+}
+readColours();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{readColours();draw();drawOpenMap();});
+new ResizeObserver(()=>{resize();drawOpenMap();}).observe(cv);
+newGame();resize();drawOpenMap();
+})();
+</script>
+</body>
+</html>
