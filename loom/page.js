@@ -200,7 +200,9 @@ const toggle = () => { playing = !playing; press($('play'), playing); $('play').
 $('play').onclick = toggle;
 $('snd').onclick = () => { sound = !sound; if (sound) { ac = ac || new AudioContext(); ac.resume(); } press($('snd'), sound); };
 $('size').oninput = e => { ends = +e.target.value; $('sizeOut').textContent = ends + ' threads'; const n = picks.length; layout(); const need = Math.ceil((geo.h - geo.fell) / geo.s) + 2; if (n < need) dress(); dirty = true; };
-$('save').onclick = () => { const a = document.createElement('a'), c = document.createElement('canvas'), h = Math.min(buf.height, picks.length * geo.s); c.width = buf.width; c.height = h; c.getContext('2d').drawImage(buf, 0, 0); a.href = c.toDataURL('image/png'); a.download = 'cloth.png'; a.click(); };
+// shown on the page as well, because some frames refuse downloads
+$('save').onclick = () => { const c = document.createElement('canvas'); c.width = buf.width; c.height = Math.min(buf.height, picks.length * geo.s); c.getContext('2d').drawImage(buf, 0, 0); $('shotImg').src = $('shotGet').href = c.toDataURL('image/png'); $('shot').showModal(); };
+$('shotX').onclick = () => $('shot').close();
 addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || !onscreen || (e.target.matches && e.target.matches('input[type=text]'))) return; if (/^[1-8]$/.test(e.key)) tread(+e.key - 1); });
 
 D.forEach((c, i) => { const b = document.createElement('button'); b.className = 'dye'; b.style.background = c; b.setAttribute('aria-label', W.DYE_NAMES[i]); b.title = W.DYE_NAMES[i]; press(b, i === dye); b.onclick = () => { dye = i; [...$('dyes').children].forEach((x, j) => press(x, j === i)); }; $('dyes').append(b); });
