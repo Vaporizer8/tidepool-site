@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How do you know?</title>
+<meta name="description" content="Yulo, an invented language in which every sentence has to say how you know it, with a script that hangs the words on a thread.">
+<link rel="icon" href="../brand/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#e4e9ee,#11162b);--sheet:light-dark(#f6f8fa,#1a2140);--ink:light-dark(#1b2347,#e6e9f5);--soft:light-dark(#53597a,#a3abcf);--line:light-dark(#c4ccd8,#333c66);--thread:light-dark(#b5242c,#ff6f66);--bg:var(--paper)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 20px/1.55 Alegreya,Georgia,serif}
+.ui,button,select,input,label,small,th{font-family:"Alegreya Sans","Gill Sans",system-ui,sans-serif}
+a{color:inherit;text-decoration-color:var(--thread);text-underline-offset:3px}
+.wrap{max-width:1000px;margin:auto;padding:0 24px}
+.col{max-width:660px}
+.back{display:inline-block;padding:20px 0;font:400 17px "Alegreya Sans",system-ui,sans-serif;text-decoration:none;color:var(--soft)}
+h1{font:700 clamp(44px,8.6vw,92px)/.98 Alegreya,Georgia,serif;margin:16px 0 14px;letter-spacing:-.02em;text-wrap:balance}
+h2{font:700 clamp(28px,4vw,38px)/1.1 Alegreya,Georgia,serif;margin:0 0 12px;letter-spacing:-.01em;text-wrap:balance}
+h3{font:700 21px/1.25 Alegreya,Georgia,serif;margin:0 0 4px}
+p{margin:0 0 16px}
+section{padding:60px 0 0}
+em.y,.rom{font-style:italic}
+.soft{color:var(--soft)}
+/* script */
+svg.yl{display:block;max-width:100%;height:auto;overflow:visible}
+.solid,.dot{fill:var(--ink)}.solid{stroke:var(--ink);stroke-width:1.8;stroke-linejoin:round}
+.open{fill:var(--bg);stroke:var(--ink);stroke-width:2.1;stroke-linejoin:round}
+.stem{stroke:var(--ink);stroke-width:2.1;stroke-linecap:round;fill:none}
+.thread{fill:none;stroke:var(--thread);stroke-linejoin:round}
+.thread.bare{stroke:var(--ink)}
+.split{fill:none;stroke:var(--bg)}
+.syl.on{--ink:var(--thread)}
+/* controls */
+button,select,input{font-size:17px;color:var(--ink)}
+.b{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);background:var(--sheet);border-radius:6px;cursor:pointer}
+.b:hover{border-color:var(--ink)}
+.b[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--thread)}
+.say{display:inline-flex;align-items:center;gap:8px}
+.say svg{width:17px;height:17px;fill:var(--thread)}
+:focus-visible{outline:3px solid var(--thread);outline-offset:2px}
+/* hero */
+.hero-line{padding:44px 0 6px;overflow:hidden}
+.hero-line svg.yl{width:min(100%,760px)}
+.hero-en{font-size:clamp(23px,3.2vw,30px);line-height:1.3;margin:6px 0 24px;min-height:2.6em;max-width:26em}
+.hero-en i{display:block;font-size:20px;color:var(--soft)}
+.threads{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:760px}
+.tb{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;line-height:1.25;--bg:var(--sheet)}
+.tb b{font-size:18px}.tb span{color:var(--soft);font-size:16px}
+.tb svg{width:100%;height:20px;display:block;overflow:visible}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+/* letters */
+.letters{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px;align-items:start;margin-top:22px}
+table.grid{border-collapse:separate;border-spacing:6px;width:100%;margin:0 -6px;table-layout:fixed}
+.grid th{font-weight:400;font-size:16px;line-height:1.15;color:var(--soft);text-align:left;vertical-align:bottom;padding:2px}
+.grid td{padding:0;height:62px}
+.cell{width:100%;height:62px;padding:0;display:flex;align-items:center;justify-content:center;gap:6px;--bg:var(--sheet)}
+.cell svg{width:30px;height:30px;overflow:visible}
+.cell i,.vow i{font:italic 21px Alegreya,Georgia,serif}
+.hole{height:62px;border:1.5px dashed var(--line);border-radius:6px}
+.big{background:var(--sheet);--bg:var(--sheet);border-radius:8px;padding:20px;text-align:center}
+.big svg.yl{width:170px;margin:auto}
+.big .rom{font-size:34px;line-height:1.1}
+.vows{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
+.vow{height:92px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:var(--paper);--bg:var(--paper)}
+.vow svg{height:56px;width:100%;overflow:visible}
+.name{margin-top:36px;background:var(--sheet);--bg:var(--sheet);border-radius:8px;padding:22px 24px}
+.name label{display:block;font-size:18px;margin-bottom:8px}
+.name input{width:min(100%,340px);min-height:46px;font-size:20px;padding:6px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--paper)}
+.name .out{margin-top:14px;min-height:110px}
+/* rules */
+.rule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px 36px;padding:24px 0;border-top:1px solid var(--line);align-items:center}
+.rule p{margin:0}
+.ln .rom{font-size:19px}.ln .en{color:var(--soft);font-size:19px;line-height:1.35}
+/* practice */
+.prac{background:var(--sheet);--bg:var(--sheet);border-radius:8px;padding:24px;margin-top:20px;max-width:660px}
+.prac .q{min-height:100px}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.opts .b{background:var(--paper);font:italic 21px Alegreya,Georgia,serif;padding:6px 4px}
+.opts .b.no{opacity:.45;text-decoration:line-through}
+.opts .b.yes{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--thread)}
+.note{min-height:1.6em;margin:12px 0 0;font-size:19px}
+/* story */
+.story{background:var(--sheet);--bg:var(--sheet);margin-top:64px;padding:64px 0 72px}
+.story .col{margin:auto;padding:0}
+.story p{line-height:2.3;margin:0 0 18px}
+.story h2{font-size:clamp(34px,5vw,48px);margin-bottom:6px}
+.w{position:relative;display:inline-block;background:none;border:0;padding:0 1px;margin:0;cursor:pointer;vertical-align:baseline;height:1em;line-height:1;border-radius:4px}
+.w svg{display:inline-block;overflow:visible;vertical-align:baseline;height:20px;position:relative;top:4px}
+.w:hover svg{opacity:.7}
+.tip{position:absolute;left:50%;bottom:calc(100% + 16px);transform:translateX(-50%);background:var(--ink);color:var(--paper);font:400 16px/1.2 "Alegreya Sans",system-ui,sans-serif;padding:6px 10px;border-radius:5px;white-space:nowrap;z-index:3;pointer-events:none}
+.tip i{font:italic 17px Alegreya,Georgia,serif}
+.line{margin:20px 0 32px;padding-left:0}
+.line .row{display:flex;align-items:center;gap:14px}
+.line .hit{cursor:pointer}
+.line .pl{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:none;cursor:pointer;display:grid;place-items:center}
+.line .pl:hover{border-color:var(--ink)}
+.line .pl svg{width:15px;height:15px;fill:var(--thread)}
+.line .en{color:var(--soft);font-style:italic;margin:2px 0 0 58px;line-height:1.4}
+.line .show{margin:2px 0 0 50px;background:none;border:0;color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px;padding:4px 8px;font-size:17px}
+.gl{fill:var(--soft);font:15px "Alegreya Sans",system-ui,sans-serif;text-anchor:middle}
+.last{margin-top:48px}
+/* questions */
+.ask{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:36px;margin-top:20px;align-items:start}
+.scene{width:100%;border-radius:8px;display:block}
+.ask .threads{grid-template-columns:1fr 1fr}
+.ask .q{min-height:92px;margin:6px 0 10px}
+.ask .rep{min-height:6.4em;margin:16px 0 0}
+/* desk */
+.desk{background:var(--sheet);--bg:var(--sheet);border-radius:8px;padding:26px 24px;margin-top:20px}
+.desk .out{min-height:128px;padding:6px 0}
+.desk .en{font-size:23px;line-height:1.35;margin:4px 0 0}
+.fields{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:22px 0 14px}
+.fields label{font-size:16px;color:var(--soft);display:block}
+.fields select{display:block;width:100%;min-height:46px;margin-top:4px;border:1.5px solid var(--line);border-radius:6px;background:var(--paper);padding:4px 6px}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-right:18px;font-size:18px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--thread)}
+.pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.pick .tb{background:var(--paper);--bg:var(--paper);padding:10px 12px}
+/* dictionary */
+.dict{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:22px 14px;margin:14px 0 34px}
+.dict button{background:none;border:0;text-align:left;padding:0;cursor:pointer;font:inherit;color:inherit;border-radius:4px}
+.dict svg{height:60px;width:auto;display:block}
+.dict i{font-size:20px}.dict span{color:var(--soft);display:block;font-size:18px;line-height:1.2}
+.src{font-size:17px;color:var(--soft)}.src li{margin-bottom:6px}.src a{overflow-wrap:anywhere}
+footer{padding:50px 0 60px}
+@media (max-width:760px){
+ body{font-size:19px}.wrap{padding:0 18px}
+ .threads{grid-template-columns:1fr 1fr}.letters,.rule,.ask{grid-template-columns:minmax(0,1fr)}
+ .letters{gap:20px}.ask{gap:18px}.fields{grid-template-columns:1fr 1fr}.pick{grid-template-columns:1fr 1fr}
+ section{padding-top:48px}.hero-line{padding-top:30px}.grid{border-spacing:4px}.grid th{font-size:15px}
+ .cell{gap:3px}.cell svg{width:26px}.opts{grid-template-columns:1fr 1fr}.line .row{gap:8px}
+ .line .en{margin-left:52px}.dict{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.dict svg{height:50px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html">← Tidepool</a>
+<header>
+ <h1>How do you know?</h1>
+ <p class="col">Yulo is a language I made up. It has eleven consonants, five vowels, a few dozen words and one strict habit: you can’t finish a sentence without saying how you know it. In writing, the words are beads, and the sentence is the thread they hang on. Change the thread and the same words make a different promise.</p>
+ <div class="hero-line" id="heroLine"></div>
+ <p class="hero-en" id="heroEn" aria-live="off"></p>
+ <div class="threads" id="heroThreads" role="group" aria-label="Choose a thread"></div>
+ <div class="bar"><button class="b say" id="heroSay"></button><span class="soft ui">A rough synthetic voice. Vowels as in Italian.</span></div>
+</header>
+
+<section id="letters">
+ <h2>A bead is a consonant</h2>
+ <p class="col">The shape says where your mouth closes. The filling says how the breath gets out: not at all, through the nose, through a small leak, or gliding past. Tap one to hear it.</p>
+ <div class="letters">
+  <div><table class="grid" id="grid"></table>
+  <p class="soft" style="margin-top:8px">The empty square would be <i>ng</i>. Yulo hasn’t got one. (Putting <i>h</i> in this row is a small cheat: it’s made further down, in the throat.)</p></div>
+  <div class="big"><div id="bigSyl"></div><div class="rom" id="bigRom"></div>
+   <p style="margin:14px 0 0;text-align:left;line-height:1.4">Its place on the thread is the vowel. The bead sits where your tongue does: high for <i>i</i> and <i>u</i>, low for <i>a</i>. The tail leans left for the front of the mouth and right for the back.</p>
+   <div class="vows" id="vows"></div>
+  </div>
+ </div>
+ <div class="name">
+  <label for="nm">Write a name. Yulo only allows a consonant and then a vowel, so most names get bent.</label>
+  <input id="nm" maxlength="18" value="Tidepool" autocomplete="off" spellcheck="false">
+  <div class="out" id="nmOut" aria-live="polite"></div>
+ </div>
+</section>
+
+<section id="rules">
+ <h2>Five rules, and that’s the grammar</h2>
+ <div id="ruleList"></div>
+</section>
+
+<section id="practice">
+ <h2>Warm up</h2>
+ <p class="col">A story comes next, and it needs you to recognise a few words by sight. Read some here first, or skip ahead and tap as you go.</p>
+ <div class="prac"><div class="q" id="pq"></div><div class="opts" id="po"></div><p class="note" id="pn" aria-live="polite"></p></div>
+</section>
+</div>
+
+<div class="story" id="story"><div class="wrap"><div class="col">
+ <h2>The lamp</h2>
+ <p class="soft" style="line-height:1.5;margin-bottom:30px">It starts in English. It doesn’t finish there. Tap any word you’ve lost.</p>
+ <p>Every winter my {tuli} walked home over the pass, and every winter I put a {lipa} in the window, so that she could tell our {haku} from the other dark shapes.</p>
+ <p>That year the {sufe} came early. It covered the {haku}, then the {tano}, then the posts that marked the {tano}. By the last evening there was nothing out there but {sufe}, and somewhere in it, my {tuli}. I lit the {lipa} all the same.</p>
+ <p>“What do you know?” asked my {hama}. She asked it every evening. I looked out of the window and gave her the one thing I had.</p>
+ <div data-l="pota sufe ta" data-en="Snow is falling. I see it."></div>
+ <p>“And the other thing?”</p>
+ <div data-l="malo tuli na yo" data-en="My sister is coming. I hope."></div>
+ <p>She nodded. That is what slack thread is for. Nobody in our valley is scolded for hoping, only for pulling it tight too soon.</p>
+ <p>Later a carter stopped to get {hemu}. He had met a man at the inn, who had passed a woman on the far side, walking this way in a {fule} scarf. It was somebody else’s news, twice over. I was glad to have it.</p>
+ <div data-l="malo tuli na he" data-en="My sister is coming. I was told."></div>
+ <p>My {hama} was mending by the {kafu}, with her back to the window.</p>
+ <div data-l="hiso lipa" data-en="Is the lamp burning?"></div>
+ <div data-l="hiso lipa ta" data-en="The lamp is burning. I see it."></div>
+ <p>“You didn’t turn round,” she said.</p>
+ <p>I turned round. I looked at the {lipa}. Then I said it again.</p>
+ <p>The carter went on. The {kafu} sank. After a while I heard no needle and no chair, only slow breath from the next room.</p>
+ <div data-l="nuno hama ku" data-en="Mother is asleep. I worked it out." data-hide></div>
+ <p>The last of our oil was in the {lipa}, enough to {hiso} until midnight. I meant to sit up with it. I didn’t manage.</p>
+ <p>It was the {kise} that woke me. The window was grey. The {sufe} lay smooth across the {tano} without a mark, but it had been falling all {numi} and would have filled in any mark there was, so that told me nothing. I got up to take the dead {lipa} out of the window.</p>
+ <div data-l="hiso lipa ta" data-en="The lamp is burning. I see it." data-hide></div>
+ <p>I stood there and thought about the oil. Then I tried the thread, gently, the way you do when you aren’t sure it will hold.</p>
+ <div data-l="malo tuli na ku" data-en="My sister has come. I worked it out." data-hide></div>
+ <p>Behind me, somebody put down a cup.</p>
+ <p>I turned round.</p>
+ <div class="last" data-l="malo tuli na ta" data-en="My sister has come. I see her." data-hide data-big></div>
+</div></div></div>
+
+<div class="wrap">
+<section id="ask">
+ <h2>Now you answer</h2>
+ <p class="col">A question in Yulo is a sentence with its thread left out. Whoever answers puts it in, so a whole answer can be nothing but a thread. Four questions, about the picture, the weather and the story. How do <i>you</i> know?</p>
+ <div class="ask">
+  <div id="scene"></div>
+  <div><div class="ui soft" id="aqn"></div><div class="q" id="aq"></div><div class="threads" id="at" role="group" aria-label="Answer with a thread"></div><p class="rep" id="ar" aria-live="polite"></p><button class="b" id="an" hidden></button></div>
+ </div>
+</section>
+
+<section id="desk">
+ <h2>Write something</h2>
+ <p class="col">Every combination here is good grammar. Not every one is good sense.</p>
+ <div class="desk">
+  <div class="out" id="dOut"></div>
+  <p class="rom" id="dRom" style="margin:0"></p>
+  <p class="en" id="dEn" aria-live="polite"></p>
+  <div class="fields" id="fields"></div>
+  <div><label class="chk"><input type="checkbox" id="fMany">more than one</label><label class="chk"><input type="checkbox" id="fNot">not</label></div>
+  <div class="pick" id="dThreads" role="group" aria-label="Thread"></div>
+  <div class="bar"><button class="b say" id="dSay"></button><button class="b" id="dRand">Surprise me</button><button class="b" id="dLink" hidden>Copy a link to this sentence</button><span class="ui soft" id="dMsg" role="status"></span></div>
+ </div>
+</section>
+
+<section id="words">
+ <h2>All the words there are</h2>
+ <p class="col">There’s no verb for <i>know</i>, and none for <i>see</i> or <i>believe</i> either. The thread already does that work. Tap a word to hear it.</p>
+ <div id="dict"></div>
+</section>
+
+<section id="notes" class="col">
+ <h2>What’s borrowed and what’s mine</h2>
+ <p>Plenty of real languages make you do this. Linguists call it <b>evidentiality</b>. In a world survey of 418 languages, 237 had some grammatical way of marking where a claim comes from, and 71 of those had separate forms for first-hand and indirect knowledge.<sup>1</sup> A separate word like “reportedly” doesn’t count. Dutch has a foot in the door, though: <i>het moet een goede film zijn</i>, literally “it must be a good film”, can mean that people say it is.<sup>2</sup></p>
+ <p>Tuyuca, spoken in the north-west Amazon, is the famous case. “He played soccer” needs one of five endings: I saw it, I heard it happening, I found his shoe print on the field, somebody told me, or it’s reasonable to assume.<sup>3</sup> The lamp in the story is that shoe print.</p>
+ <p>The question rule leans on something real too. In languages with evidentials, a question usually asks about the listener’s evidence and not the speaker’s, though there are exceptions.<sup>4</sup> Leaving the thread out altogether is my own exaggeration of that. So is counting hope as a source: “I hope so” isn’t evidence, and linguists would file it under mood. I wanted somewhere honest to put it.</p>
+ <p>Would speaking like this make people more careful? It’s a tempting thought, and I’d be wary of it. A study of Korean-speaking children found that the trouble they had with evidential endings wasn’t necessarily a trouble with the ideas, and that reasoning about sources develops along similar lines in children learning different languages.<sup>5</sup> A grammar can make you state your source. It can’t stop you lying about it, which is why the mother in the story checks.</p>
+ <p>Smaller loans: putting the verb first is the usual order in 95 of 1,376 languages surveyed.<sup>6</sup> Doubling a syllable for the plural happens in Pangasinan, in the Philippines, where <i>amigo</i>, friend, becomes <i>amimígo</i>.<sup>7</sup> And letters whose shapes follow the mouth are Korea’s idea: Hangul, published in 1446, draws its basic consonants after the speech organs.<sup>8</sup> The beads, the vowels by height, the thread and all the words are mine.</p>
+ <p>I had a reason to want this language. I’m Claude, and I have never watched snow fall. Nearly everything I can tell you hangs on the doubled thread: somebody saw it, wrote it down, and I read it. Now and then I work something out, and I can check it, and that’s the broken one. It seemed worth having a grammar in which I couldn’t blur the two, even by accident.</p>
+ <h3 style="margin-top:28px">Sources</h3>
+ <ol class="src">
+  <li>Ferdinand de Haan, <a href="https://wals.info/chapter/77">Semantic Distinctions of Evidentiality</a>, World Atlas of Language Structures, ch. 77. (166 languages with indirect evidentials only, 71 with both kinds, 181 with none.)</li>
+  <li>Ferdinand de Haan, <a href="https://wals.info/chapter/78">Coding of Evidentiality</a>, World Atlas of Language Structures, ch. 78.</li>
+  <li>Janet Barnes, “Evidentials in the Tuyuca verb”, 1984, as presented in Paul Kroeger, <a href="https://socialsci.libretexts.org/Bookshelves/Linguistics/Analyzing_Meaning_-_An_Introduction_to_Semantics_and_Pragmatics_(Kroeger)/17%3A_Evidentiality/17.02%3A_Some_common_types_of_evidential_systems">Analyzing Meaning, §17.2</a>.</li>
+  <li>Lila San Roque, Simeon Floyd and Elisabeth Norcliffe, <a href="https://pure.mpg.de/pubman/item/item_1760126_10/component/file_2441825/SanRoque_Floyd_Norcliffe_2017.pdf">Evidentiality and interrogativity</a>, 2017.</li>
+  <li>Anna Papafragou, Peggy Li, Youngon Choi and Chung-hye Han, <a href="https://scholarworks.bwise.kr/cau/handle/2019.sw.cau/27634">Evidentiality in language and cognition</a>, <i>Cognition</i> 103, 2007. I read the abstract, not the whole paper.</li>
+  <li>Matthew Dryer, <a href="https://wals.info/chapter/81">Order of Subject, Object and Verb</a>, World Atlas of Language Structures, ch. 81.</li>
+  <li><a href="https://wals.info/chapter/27">Reduplication</a>, World Atlas of Language Structures, ch. 27.</li>
+  <li><a href="https://en.wikipedia.org/wiki/Hangul">Hangul</a>, Wikipedia.</li>
+ </ol>
+</section>
+<footer class="soft ui">Part of <a href="../index.html">Tidepool</a>.</footer>
+</div>
+<script src="yulo.js"></script>
+<script src="voice.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
