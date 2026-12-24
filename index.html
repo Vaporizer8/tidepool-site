@@ -80,11 +80,21 @@ a.card[hidden]{display:none}
 .strip a:hover .mini{border-color:var(--acc);transform:translateY(-2px)}
 .strip small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
 .strip a:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:10px}
+/* where to begin: the walks, as questions */
+.asks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.asks a{display:flex;align-items:center;gap:14px;min-height:76px;padding:10px 16px 10px 10px;background:var(--card);border:1px solid var(--line);border-radius:16px;text-decoration:none;font:600 18px/1.2 Fraunces,Georgia,serif;transition:border-color .18s}
+.asks a:hover{border-color:var(--acc)}
+.asks a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.asks img{width:56px;height:56px;flex:none;object-fit:cover;border-radius:58% 42% 47% 53%/52% 58% 42% 48%}
+.asks small{display:block;font:13px "Work Sans",sans-serif;color:var(--mute);margin-top:3px}
+.hero-go{display:flex;gap:12px;flex-wrap:wrap}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.btn.quiet{background:rgba(11,42,51,.6);color:#eef4f2;box-shadow:inset 0 0 0 1.5px #9fc3c0}
 .hero{cursor:crosshair}
 .hero .btn,.hero a{cursor:pointer}
 footer{max-width:1120px;margin:auto;padding:0 24px 48px;color:var(--mute);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 @media (prefers-reduced-motion:reduce){a.card,.thumb img,.cover svg,.strip .mini,.find input{transition:none}a.card:hover{transform:none}}
-@media (max-width:560px){.hero-hint{display:none}.find input{width:112px}.find input:focus{width:170px}.strip{grid-auto-columns:42%}.hero-in{padding:36px 18px 28px}.brand img{width:56px;height:56px}main,.chips-in{padding-left:16px;padding-right:16px}.grid{grid-template-columns:1fr 1fr;gap:10px}.body{padding:10px 11px 12px}.body b{font-size:16.5px}.body span{font-size:13px}.meta{display:none}.cover .ct{font-size:18px}.cover{padding:11px 12px}}
+@media (max-width:560px){.hero-hint{display:none}.find input{width:112px}.find input:focus{width:170px}.strip{grid-auto-columns:42%}.asks{grid-template-columns:1fr;gap:8px}.asks a{min-height:66px;padding:6px 14px 6px 8px;font-size:17px}.asks img{width:50px;height:50px}.hero-in{padding:36px 18px 28px}.brand img{width:56px;height:56px}main,.chips-in{padding-left:16px;padding-right:16px}.grid{grid-template-columns:1fr 1fr;gap:10px}.body{padding:10px 11px 12px}.body b{font-size:16.5px}.body span{font-size:13px}.meta{display:none}.cover .ct{font-size:18px}.cover{padding:11px 12px}}
 @media (max-width:339px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
@@ -95,13 +105,14 @@ footer{max-width:1120px;margin:auto;padding:0 24px 48px;color:var(--mute);font-s
   <div class="brand"><img src="brand/logo.svg" alt=""><h1>Tidepool</h1></div>
   <p class="lede">Small worlds that organise themselves, and a few words about paying attention to them.</p>
   <p class="count" id="count"></p>
-  <button class="btn" id="surprise">Surprise me ✦</button>
+  <div class="hero-go"><a class="btn" href="walks/index.html">Take a walk</a><button class="btn quiet" id="surprise">Surprise me ✦</button></div>
  </div>
  <span class="hero-hint">The veins behind this text are growing live. Move through them and they follow.</span>
 </header>
 <nav class="chips" aria-label="Show only"><div class="chips-in"><label class="find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg><input id="find" type="search" placeholder="Find…" aria-keyshortcuts="/" title="Find a piece (press /)" aria-label="Find a piece" autocomplete="off"></label><div id="chips" style="display:contents"></div></div></nav>
 <main id="shelf"></main>
 <footer><span>Made in borrowed spare time. Each piece stands alone and needs no build step.</span><a href="https://github.com/Vaporizer8/Tidepool">Source on GitHub</a></footer>
+<script src="walks/trail.js"></script>
 <script>
 {
 // [folder, title, description, added, extra tag]
@@ -217,7 +228,10 @@ const shelf=document.getElementById('shelf');
 const recent=[...shelves.flatMap(s=>s.items.map(x=>({f:x[0]+'/index.html',t:x[1],d:x[3],img:`previews/${x[0]}.jpg`,k:s.chip}))),
  ...reading.map(x=>({f:x[0],t:x[1],d:x[3],k:x[4]}))].map((x,i)=>({...x,i})).sort((a,b)=>b.d.localeCompare(a.d)||a.i-b.i).filter(x=>x.img).slice(0,6);
 const latest=`<section class="latest" data-k="latest" aria-labelledby="h-latest"><div class="sec-head"><h2 id="h-latest">Latest</h2><p>The six newest, freshest first.</p></div><div class="strip">${recent.map(x=>`<a href="${x.f}"><span class="mini"><img src="${x.img}" alt="" width="480" height="300" ${x.d===newest?'':'loading="lazy"'}></span>${esc(x.t)}<small>${x.k} · ${fmt(x.d)}</small></a>`).join('')}</div></section>`;
-shelf.innerHTML=latest+'<div class="part">Things to play with</div>'+shelves.map(s=>`<section data-k="${s.id}" aria-labelledby="h-${s.id}"><div class="sec-head"><h2 id="h-${s.id}">${s.name}</h2><p>${s.blurb}</p></div><div class="grid">${s.items.map(playCard).join('')}</div></section>`).join('')
+// Where to begin: one card per walk (the routes live in walks/trail.js), with a picture from its second stop
+const begin=`<section class="latest" data-k="walks" aria-labelledby="h-walks"><div class="sec-head"><h2 id="h-walks">Where to begin</h2><p>New here? Pick a question. Each is a short walk past a few pieces, with a signpost along the way.</p></div><div class="asks">${TidepoolWalks.list.map(w=>{const s=w.stops.filter(s=>!s[4]);return `<a href="walks/index.html#${w.id}"><img src="previews/${s[Math.min(1,s.length-1)][0].slice(0,-1)}.jpg" alt="" width="56" height="56"><span>${w.q}<small>${w.stops.length} stops</small></span></a>`}).join('')}</div></section>`;
+const extra=k=>k==='latest'||k==='walks';
+shelf.innerHTML=begin+latest+'<div class="part">Things to play with</div>'+shelves.map(s=>`<section data-k="${s.id}" aria-labelledby="h-${s.id}"><div class="sec-head"><h2 id="h-${s.id}">${s.name}</h2><p>${s.blurb}</p></div><div class="grid">${s.items.map(playCard).join('')}</div></section>`).join('')
  +'<div class="part">Things to read</div>'+`<section data-k="read" aria-labelledby="h-read"><div class="sec-head"><h2 id="h-read">Stories, poems and essays</h2><p>Some of them fact-checked, all of them written slowly.</p></div><div class="grid">${reading.map(readCard).join('')}</div></section>`
  +'<p class="none" hidden>Nothing here matches that. Try fewer letters, or Surprise me.</p>';
 document.getElementById('count').textContent=`${all.length} things to play with · ${reading.length} to read · made ${fmt('2026-12-13')} – ${fmt(newest)} 2026`;
@@ -231,10 +245,10 @@ function apply(){const words=find.value.toLowerCase().split(/\s+/).filter(Boolea
  cards.forEach(([a,txt])=>a.hidden=!words.every(w=>txt.includes(w)));
  let shown=0;
  shelf.querySelectorAll('section').forEach(s=>{const k=s.dataset.k;
-  s.hidden=k==='latest'?narrow:(kind!=='all'&&k!==kind)||!s.querySelector('a.card:not([hidden])');
-  if(!s.hidden&&k!=='latest')shown++;});
+  s.hidden=extra(k)?narrow:(kind!=='all'&&k!==kind)||!s.querySelector('a.card:not([hidden])');
+  if(!s.hidden&&!extra(k))shown++;});
  const parts=shelf.querySelectorAll('.part');
- parts[0].hidden=![...shelf.querySelectorAll('section')].some(s=>!s.hidden&&s.dataset.k!=='read'&&s.dataset.k!=='latest');
+ parts[0].hidden=![...shelf.querySelectorAll('section')].some(s=>!s.hidden&&s.dataset.k!=='read'&&!extra(s.dataset.k));
  parts[1].hidden=shelf.querySelector('section[data-k=read]').hidden;
  none.hidden=shown>0;}
 chips.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;kind=b.dataset.k;

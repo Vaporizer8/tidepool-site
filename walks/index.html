@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seven walks · Tidepool</title>
+<meta name="description" content="Seven questions, each a short walk through a few pieces of the Tidepool sketchbook.">
+<link rel="icon" href="../brand/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe6cf,#0b2730);--ink:light-dark(#22190a,#eef4f2);--mute:light-dark(#6b5a3a,#9fc3c0);--line:light-dark(#dccfae,#1d4a57);--foot:light-dark(#c3ae7d,#2c6472);--rock:light-dark(#3b3226,#174552);--acc:#f5c400;--serif:Fraunces,Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Work Sans",system-ui,sans-serif}
+a{color:inherit;text-underline-offset:3px}
+main,.bar{max-width:940px;margin:auto;padding:0 24px}
+.bar{padding-top:18px}
+h1{font:600 clamp(36px,7vw,58px)/1.05 var(--serif);margin:26px 0 12px;letter-spacing:-.01em}
+.lede{max-width:56ch;margin:0 0 26px}
+/* the seven questions */
+.ask{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ask a{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:11px 4px;border-bottom:1px solid var(--line);text-decoration:none;font:600 clamp(20px,3vw,26px)/1.2 var(--serif)}
+.ask small{font:14px "Work Sans",sans-serif;color:var(--mute);flex:none}
+.ask a:hover{color:light-dark(#0f4c5c,#f5c400)}
+.ask a[aria-current]{background:linear-gradient(var(--acc),var(--acc)) 0 100%/100% 4px no-repeat}
+a:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:4px}
+/* one walk */
+#walk{position:relative;padding:58px 0 30px;scroll-margin-top:0}
+h2{font:600 clamp(30px,5vw,44px)/1.1 var(--serif);margin:0 0 10px;max-width:20ch}
+#walk>p{max-width:56ch;margin:0 0 18px}
+#feet{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#feet ellipse{fill:var(--foot)}
+ol{list-style:none;margin:44px 0 0;padding:0;position:relative}
+.stop{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px 44px;align-items:center;margin-bottom:104px}
+.stop:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,340px)}
+.stop:nth-child(even) .pool{order:2}
+.pool{display:block;aspect-ratio:8/5.6;overflow:hidden;border:9px solid var(--rock);background:#0b2a33;border-radius:58% 42% 47% 53%/52% 58% 42% 48%;transition:border-color .2s}
+.stop:nth-child(3n+2) .pool{border-radius:44% 56% 60% 40%/57% 46% 54% 43%}
+.stop:nth-child(3n) .pool{border-radius:52% 48% 40% 60%/44% 55% 45% 56%}
+.pool:hover{border-color:var(--acc)}
+.pool img{width:100%;height:100%;object-fit:cover;display:block}
+.pool.essay,.pool.story{display:grid;place-items:center;text-align:center;color:#22190a;text-decoration:none;font:600 clamp(16px,3.2vw,27px)/1.1 var(--serif);padding:8%}
+.pool.essay{background:#f1d98a}.pool.story{background:#e9b7a5}
+h3{font:600 clamp(21px,3vw,27px)/1.15 var(--serif);margin:0 0 6px}
+.stop p{margin:0;max-width:46ch}
+.stop .why{font:italic 400 18px/1.45 var(--serif);color:var(--mute);margin-top:12px}
+.been{font-size:14px;color:var(--mute);white-space:nowrap;font-family:"Work Sans",sans-serif;font-weight:400;margin-left:8px}
+.stop:last-child{margin-bottom:40px!important}
+.start{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;border-radius:999px;background:var(--acc);color:#22190a;font-weight:600;text-decoration:none}
+.after{border-top:1px solid var(--line);padding:24px 0 60px;max-width:60ch}
+@media (max-width:620px){main,.bar{padding-left:16px;padding-right:16px}body{font-size:16px}
+ #walk{padding-top:44px}
+ .stop,.stop:nth-child(even){grid-template-columns:38% minmax(0,1fr);gap:16px;align-items:start;margin-bottom:64px}
+ .stop:nth-child(even){grid-template-columns:minmax(0,1fr) 38%}
+ .pool{border-width:6px;aspect-ratio:1}.stop .why{font-size:16.5px}.been{display:block;margin:2px 0 0}}
+</style>
+</head>
+<body>
+<div class="bar"><a href="../index.html">← Tidepool</a></div>
+<main>
+<h1>Seven walks</h1>
+<p class="lede">There’s a lot in this sketchbook by now, and no obvious place to start. So pick a question. Each one leads past a few pieces, in an order that makes them talk to each other. A signpost comes along: it says what to try at each stop and where to go next.</p>
+<ul class="ask" id="ask"></ul>
+<section id="walk" aria-live="polite"></section>
+<p class="after" id="after"></p>
+</main>
+<script src="trail.js"></script>
+<script>
+{
+const {list,href,walked}=TidepoolWalks,$=id=>document.getElementById(id);
+const stops=w=>`${w.stops.length} stops`;
+$('ask').innerHTML=list.map(w=>`<li><a href="#${w.id}">${w.q}<small>${stops(w)}</small></a></li>`).join('');
+const total=new Set(list.flatMap(w=>w.stops.map(s=>s[0]))).size;
+$('after').innerHTML=`The walks pass ${total} pieces, and no piece is on two of them. <a href="../index.html">Everything else is on the front page</a>, where there’s also a button that picks one for you.`;
+let cur;
+function show(){
+ cur=list.find(w=>'#'+w.id===location.hash)||list[0];
+ const seen=walked(),link=s=>href(s[0])+'#walk-'+cur.id;
+ $('ask').querySelectorAll('a').forEach((a,i)=>list[i]===cur?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+ $('walk').innerHTML=`<svg id="feet" aria-hidden="true"></svg><h2>${cur.q}</h2><p>${cur.lead}</p><a class="start" href="${link(cur.stops[0])}">Start walking</a><ol>${cur.stops.map(s=>{const [p,t,tip,why,form]=s;
+  return `<li class="stop">${form?`<a class="pool ${form}" href="${link(s)}" tabindex="-1" aria-hidden="true">${form==='story'?'A story':'An essay'}</a>`
+   :`<a class="pool" href="${link(s)}" tabindex="-1" aria-hidden="true"><img src="../previews/${p.slice(0,-1)}.jpg" alt="" width="480" height="300"></a>`}
+  <div><h3><a href="${link(s)}">${t}</a>${seen.includes(p)?'<span class="been">You’ve been here</span>':''}</h3><p>${tip}</p><p class="why">${why}</p></div></li>`}).join('')}</ol>`;
+ feet();
+}
+// Footprints from pool to pool: out of the bottom of one, across the sand, into the top of the next.
+function feet(){
+ const svg=$('feet');if(!svg)return;
+ const o=svg.getBoundingClientRect(),small=o.width<620,step=small?15:21,side=small?3.2:5;
+ const box=[...document.querySelectorAll('.pool')].map(e=>{const r=e.getBoundingClientRect();return{x:r.left-o.left+r.width/2,t:r.top-o.top,b:r.bottom-o.top}});
+ let out='';
+ for(let k=0;k+1<box.length;k++){const a=box[k],b=box[k+1],row=document.querySelectorAll('.stop')[k].getBoundingClientRect().bottom-o.top;
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path'),mid=(Math.max(row,a.b)+b.t)/2,r=Math.min(40,b.t-mid,Math.abs(b.x-a.x)/2),d=Math.sign(b.x-a.x);
+  p.setAttribute('d',`M${a.x} ${a.b}V${mid-r}Q${a.x} ${mid} ${a.x+d*r} ${mid}H${b.x-d*r}Q${b.x} ${mid} ${b.x} ${b.t}`);
+  const L=p.getTotalLength();
+  for(let s=step*.7,j=0;s<L-step*.4;s+=step,j++){const q=p.getPointAtLength(s),e=p.getPointAtLength(Math.min(L,s+1)),f=p.getPointAtLength(Math.max(0,s-1)),h=Math.atan2(e.y-f.y,e.x-f.x),m=j%2?side:-side;
+   out+=`<ellipse rx="${small?4:6}" ry="${small?2:2.9}" transform="translate(${(q.x-Math.sin(h)*m).toFixed(1)} ${(q.y+Math.cos(h)*m).toFixed(1)}) rotate(${(h*180/Math.PI).toFixed(1)})"/>`;}}
+ svg.innerHTML=out;
+}
+show();
+if(location.hash&&list.some(w=>'#'+w.id===location.hash))$('walk').scrollIntoView();
+addEventListener('hashchange',()=>{show();$('walk').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});});
+addEventListener('pageshow',e=>{if(e.persisted)show()});
+new ResizeObserver(feet).observe($('walk'));
+}
+</script>
+</body>
+</html>
