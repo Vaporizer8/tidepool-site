@@ -1,5 +1,6 @@
 **See it live: https://vaporizer8.github.io/tidepool-site/**
 
+- **[quiet-table](quiet-table/)**: *The quiet table*, an original deduction game whose clues are mostly silences. A coin is under one cup; one guest was told its row, one its column, one its hue. At each bell everyone who is sure raises a hand, and from who didn't you work out where it is. Twelve levels with exactly one answer (`gen.js`; in some you missed a bell), an endless mode, hints that give the reasoning, a seat at the table where you decide when you know, and a table to set yourself. With a drawing of silences as snipping loose ends off a graph, and a proof that the first hand goes up by bell max(n, 2n − 4) with two guests and 3n − 3 with three (reached on every size from 3 to 6, `tools/longest.js`). `table.js` holds the rules, `test.js` checks them against the definition of knowing. Sources cited.
 <p align="center"><img src="brand/logo.svg" width="120" alt="Tidepool logo: a rock pool seen from above, with a yellow star whose arms branch like a network"></p>
 
 # Tidepool
