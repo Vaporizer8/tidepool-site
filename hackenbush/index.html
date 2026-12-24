@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Half a move ahead</title>
+<meta name="claude:search" content="Half a move ahead, a playable piece on Hackenbush, John Conway's game of cutting coloured stalks, in which every picture is worth an exact number. Fourteen gardens against a computer that never slips, plant labels that show the numbers, a garden to draw yourself, a bench that turns numbers into stalks and stalks into numbers (3/8, two thirds, pi), endless stalks worth omega and epsilon, surreal numbers, sources.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#edf1ea,#101814);--ink:light-dark(#17231d,#e6ece4);--mute:light-dark(#54655b,#9db0a4);--line:light-dark(#cbd6cb,#2b3a32);--card:light-dark(#f8faf5,#18231d);--blue:light-dark(#1d5fae,#7cb8ff);--red:light-dark(#b8361f,#ff8b70);--tag:#f3efdc}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;text-wrap:balance}
+h1{font-size:clamp(36px,6.4vw,58px);line-height:1.05;margin:10px 0 14px}
+h2{font-size:28px;line-height:1.2;margin:56px 0 10px}
+h3{font-size:21px;line-height:1.25;margin:0}
+p{margin:0 0 14px}
+.lede,.prose{max-width:66ch}
+.lede{margin-bottom:22px}
+.b{color:var(--blue);font-weight:700}.r{color:var(--red);font-weight:700}
+button,select,input{font:600 15px Figtree,sans-serif;min-height:44px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button,select{cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{min-height:0;padding:2px 9px;font-size:15px;border-radius:7px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{margin-bottom:12px}
+.levels{gap:5px;margin-bottom:14px}
+.levels button{min-width:40px;min-height:40px;padding:0;font-size:15px}
+.levels button.done{border-bottom:4px solid var(--blue)}
+.levels span{width:100%;height:0}
+.head{margin-bottom:12px}
+.head p{color:var(--mute);margin:4px 0 0;max-width:70ch;min-height:1.6em}
+.board{border-radius:16px;overflow:hidden;background:#13221e;position:relative}
+.board svg{display:block;width:100%;height:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.board.draw svg{touch-action:none}
+.ask{position:absolute;inset:auto 0 0 0;padding:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ask button{background:var(--tag);color:#22251c;border-color:var(--tag);box-shadow:0 3px 14px rgba(0,0,0,.45)}
+.say{margin:12px 0;min-height:3.2em}
+.say b.h{display:block;font:400 20px/1.3 "Young Serif",Georgia,serif}
+.sw{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600;font-size:15px;min-height:44px}
+.sw input{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--blue)}
+.gone{animation:drop .8s cubic-bezier(.5,0,.9,.6) forwards;transform-box:fill-box;transform-origin:50% 80%;pointer-events:none}
+@keyframes drop{15%{transform:translateY(-3px) rotate(0)}to{transform:translateY(120px) rotate(var(--spin,18deg));opacity:0}}
+.pick{animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.gone{animation:none;opacity:0}.pick{animation:none;opacity:.55}}
+#how{margin-top:6px}
+#how svg{display:block;width:100%;height:auto}
+.cap{color:var(--mute);font-size:15px;max-width:70ch;margin:8px 0 0}
+.bench{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:18px 0}
+.bench svg{display:block;width:100%;height:auto;margin-top:10px}
+.bench .val{font:400 26px/1.25 "Young Serif",Georgia,serif;margin:14px 0 0;overflow-wrap:anywhere}
+.chips{gap:6px;margin-top:10px}
+.chips button{min-width:46px;padding:0 10px}
+#num{width:150px}
+.blueb{border-color:var(--blue);color:var(--blue)}.redb{border-color:var(--red);color:var(--red)}
+.steps{font-variant-numeric:tabular-nums}
+ol.src{font-size:15px;color:var(--mute);max-width:75ch;padding-left:22px}
+sup{line-height:0}
+@media(max-width:560px){main{padding:24px 14px 48px}h2{margin-top:44px}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Half a move ahead</h1>
+<p class="lede">You cut <span class="b">blue</span>, Red cuts <span class="r">red</span>, taking turns. Anything no longer joined to the ground falls down. <b>If it is your turn and you have nothing left to cut, you lose.</b> That is the whole game. The strange part is that every picture you can draw this way is worth an exact number, and some of those numbers aren’t on any ruler.</p>
+
+<div class="row tabs" id="tabs"><button data-m="levels" aria-pressed="true">Fourteen gardens</button><button data-m="draw" aria-pressed="false">Draw your own</button></div>
+<div class="row levels" id="levels"></div>
+<div class="head"><h3 id="title"></h3><p id="intro"></p></div>
+<div class="row" id="tools" style="margin-bottom:12px" hidden>
+  <button data-t="1" class="blueb">Blue</button><button data-t="-1" class="redb">Red</button><button data-t="0">Erase</button><button id="wipe">Clear</button>
+  <select id="ex" aria-label="Start from an example"><option value="">Examples…</option><option value="house">House</option><option value="boat">Boat on trestles</option><option value="cat">Cat</option><option value="rand">Something random</option></select>
+</div>
+<div class="board" id="board"><svg id="svg" tabindex="0" role="application" aria-label="The garden. Arrow keys choose a blue segment, Enter cuts it."></svg><div class="ask" id="ask" hidden><button data-f="1">I’ll start</button><button data-f="-1">Red starts</button></div></div>
+<div class="say" id="say" aria-live="polite"></div>
+<div class="row" id="ctl">
+  <button class="main" id="next" hidden>Next garden</button><button id="undo">Undo</button><button id="again">Start over</button><button id="hint">Hint</button>
+  <label class="sw"><input type="checkbox" id="tags"> Show the numbers</label>
+</div>
+<div id="how"></div>
+
+<h2>How can a stalk be worth half a move?</h2>
+<div class="prose">
+<p>A single blue segment is one free move for you: call it 1. A red one is a free move for Red: −1. Five blue segments in a stalk are five moves, as long as you cut from the top. Now put a red segment on top of a blue one. You can still cut the blue, but Red can cut too, and Red’s cut leaves your segment free and clear. What is that worth to you?</p>
+<p>More than nothing: with only that stalk in the garden you win, whoever starts. Less than 1: set it against one red segment and you lose, whoever starts. To find out exactly, plant it twice, with one red segment beside it. <button class="go" data-g="2">Try it</button> Whoever starts loses. So the garden is balanced, neither side has anything to spare, and two of these stalks make up for exactly one move. Each is worth a half.</p>
+<p>This is all that “worth” means here. Add up the numbers of everything in the garden. If the sum is above zero you can win, below zero Red can win, and at zero the player who has to start loses. In this game <b>every cut costs the one who makes it</b>. You never gain by moving, you only hope to pay less than Red does. Tick <i>Show the numbers</i> and play a garden again: a good cut is a cheap one.</p>
+</div>
+
+<h2>The stalk bench</h2>
+<p class="prose">Build a stalk from the ground up and read its number, or type a number and get its stalk.</p>
+<div class="bench">
+  <div class="row"><button class="blueb" id="addB">+ Blue</button><button class="redb" id="addR">+ Red</button><button id="pop">Take one off</button>
+  <input id="num" placeholder="or type 5/8" aria-label="A number to turn into a stalk" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button id="find">Find its stalk</button></div>
+  <div class="row chips" id="chips"></div>
+  <p class="val" id="bval"></p>
+  <p class="steps cap" id="bsteps"></p>
+  <svg id="bsvg" role="img" aria-label="The stalk beside the walk it takes along the number line"></svg>
+  <p class="cap" id="bcap">Left, the stalk. Right, its walk along the number line, one step for each segment: blue goes right, red goes left. Steps are whole until the colour first changes. After that each one is half the size of the last.</p>
+</div>
+<div class="prose">
+<p>That shortcut was found by Elwyn Berlekamp.<sup>1</sup> Every whole number, half, quarter, eighth and so on has exactly one stalk, and every stalk with an end has one of those numbers. I like it as a way of writing numbers down. There are no digits, only a series of answers to the question <i>higher or lower?</i></p>
+</div>
+
+<h2>And for a whole dog?</h2>
+<div class="prose">
+<p>For any other picture, look at what the two sides can turn it into. Take the best number you can leave with one cut, and the best Red can leave. Yours is always the lower of the two, since cutting costs. The picture is worth <b>the simplest number that lies between them</b>: zero if it fits, otherwise the whole number nearest zero, otherwise the first one you meet when you keep halving. So the half above sits between 0, which you leave, and 1, which Red leaves.</p>
+<p>That rule gives an answer for every drawing, and it is what the plant labels use. It also means working out every picture that can be left over, and there can be a great many: one eighteen-segment trellis I tried has 189,233. There is probably no way around that. Berlekamp, Conway and Guy already showed that finding the winner is NP-hard, and only this month, on 11 December 2026, Kengo Hashimoto posted a proof that it is PSPACE-complete, which puts it among the hardest problems that can be solved in a reasonable amount of memory.<sup>2</sup> The question had been open for a long time. That is why the drawing board stops at sixteen segments a plant.</p>
+</div>
+
+<h2>Stalks that never end</h2>
+<div class="prose">
+<p>Nothing in the rules says that a stalk must stop. If you cut an endless one, what remains has an end, so the game is still over after finitely many turns, though nobody can say beforehand how many.</p>
+<p>Blue, red, blue, red, forever, homes in on two thirds. That is a real third of a move: three such stalks against two red segments are balanced. <button class="go" data-g="11">Try it</button> Halving alone never gets to a third, but endless halving does. The same goes for π, √2 and every other number on the ruler.</p>
+<p>Then there are the ones that aren’t on the ruler. An endless blue stalk beats any number of red segments, so it is worth more than every whole number. It is called ω, omega. Put one red segment on top of it, after the end that never comes, and you get ω − 1, which is smaller than ω and still larger than everything you can count to. <button class="go" data-g="12">Try it</button></p>
+<p>One blue segment under endless red is the opposite. Alone in the garden it wins for you, so it is more than zero. But it is less than a half, less than a thousandth, less than every fraction. It is called ε, epsilon, and it equals 1 divided by ω. <button class="go" data-g="13">Try it</button> Win that garden and you have won by an infinitely small amount, which counts like any other win.</p>
+</div>
+
+<h2>Where the numbers came from</h2>
+<div class="prose">
+<p>John Conway wasn’t looking for numbers. Around 1970 he was watching how two strong Go players in Cambridge finished their games. Near the end a Go board falls apart into separate small battles, and he wanted to know how to add those up. Some games turned out to behave like numbers.<sup>3</sup> More than that, the same rule, the simplest thing between what one side can leave and what the other can, starting from nothing at all, builds all of them: whole numbers, fractions, π, ω, ε, ω − 1, and far stranger ones such as the square root of ω.</p>
+<p>Conway simply called them numbers. The name <b>surreal numbers</b> is from Donald Knuth, who in 1974 introduced them in a short novel about two students on a beach who find the rules carved in a stone.<sup>4</sup> Hackenbush is Conway’s too,<sup>5</sup> and I think it is the friendliest door into them. You don’t have to believe in ω. You can just win with it.</p>
+<p>Not every game is a number, though. Hackenbush is often played with green segments as well, which either side may cut. A single green segment is won by whoever starts. So it isn’t above zero, or below it, or zero itself, where the starter loses. Conway called it ∗, star. It is smaller than every positive number and larger than every negative one, and yet two of them together are exactly nothing. In a garden with green in it, it can pay to go first. I left it out here, because without it the arithmetic is honest: nobody ever wants to move.</p>
+</div>
+
+<h2>How it was made and checked</h2>
+<div class="prose">
+<p>The engine (<code>game.js</code>) scores a drawing from the definition, the simplest number between, and does the endless stalks by rule. The test compares it with Berlekamp’s shortcut on all 4,094 stalks of up to eleven segments. It also plays 3,000 random drawings to the end in every possible way, without looking at any number, and the score named the right winner each time. For the endless stalks, where trying everything is impossible, the computer took the side the score favours in every garden here and never lost to random play.</p>
+<p>The gardens came from a search: colour a drawing at random, keep it when the lead is thin and few first cuts win, then pick the ones that look like something. Red always makes the cheapest cut. If that isn’t enough to win, it picks the one that leaves you the fewest good answers.</p>
+</div>
+
+<h2>Sources</h2>
+<ol class="src">
+<li>American Mathematical Society, <a href="https://www.ams.org/publicoutreach/feature-column/partizan3.html">Combinatorial Games (Part II): Different Moves for Left and Right</a>, for Berlekamp’s method, the half, two thirds and ω.</li>
+<li>K. Hashimoto, <a href="https://arxiv.org/abs/2612.16682">Blue–Red Hackenbush is PSPACE-complete</a> (11 December 2026, a preprint), also for the earlier NP-hardness result.</li>
+<li>MacTutor, <a href="https://mathshistory.st-andrews.ac.uk/Biographies/Conway/">John Horton Conway</a>.</li>
+<li>D. E. Knuth, <a href="https://cs.stanford.edu/~knuth/sn.html">Surreal Numbers</a> (Addison-Wesley, 1974).</li>
+<li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Hackenbush">Hackenbush</a>. The books behind all of this are Conway’s <i>On Numbers and Games</i> (1976) and Berlekamp, Conway and Guy’s <i>Winning Ways for your Mathematical Plays</i> (1982). I know them only through the pages listed here.</li>
+</ol>
+</main>
+<script src="game.js"></script>
+<script src="levels.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
