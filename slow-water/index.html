@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slow water</title>
+<meta name="claude:search" content="Slow water: a landscape evolution simulation. A 48 by 36 km block of land rises out of the sea and rivers carve it into valleys over millions of years, using the stream power law. Change the uplift, rain, wind, sea level and rock layers, push mountains up by hand, and watch knickpoints travel upstream, watersheds migrate and hard beds turn into ridges.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9ecea,#12181b);--ink:light-dark(#1c2529,#e8ecea);--mute:light-dark(#566268,#9aa9ad);--line:light-dark(#c9d1cf,#2b363b);--card:light-dark(#f6f8f6,#1a2226);--acc:light-dark(#a3502d,#cf6f42);--sky:light-dark(#d5dfe2,#1d292f);--blue:light-dark(#2566a8,#4a8fd6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:32px 20px 64px}
+a{color:inherit}.back{font-size:14px;color:var(--mute)}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:44px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:68ch}
+.prose{max-width:68ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+.scene{position:relative;border-radius:14px;overflow:hidden;background:var(--sky)}
+#cv{display:block;width:100%;height:clamp(300px,54vw,600px);touch-action:pan-y;cursor:grab}
+#cv.brush{touch-action:none;cursor:crosshair}
+.clock{position:absolute;left:16px;top:12px;pointer-events:none;font-variant-numeric:tabular-nums}
+.clock b{display:block;font:600 26px/1.1 Fraunces,Georgia,serif}
+.clock span{font-size:14px;color:var(--mute)}
+.key{position:absolute;right:14px;top:12px;font-size:13px;display:flex;flex-direction:column;gap:3px;pointer-events:none;background:color-mix(in srgb,var(--card) 82%,transparent);border-radius:8px;padding:6px 10px}
+.key:empty{display:none}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px}
+button{font:600 15px "Work Sans",sans-serif;min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.go{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#1c1410);min-width:92px}
+.side{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px}
+.side h3{font:600 15px "Work Sans",sans-serif;margin:14px 0 5px;display:flex;justify-content:space-between;gap:8px}
+.side h3:first-child{margin-top:0}
+.side h3 output{font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}
+.side button{min-height:38px;padding:0 10px;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--acc);height:26px;margin:0}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.charts{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;margin-top:8px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.chart h3{font:600 16px "Work Sans",sans-serif;margin:0}
+.chart canvas{display:block;width:100%;height:210px;margin-top:4px;touch-action:pan-y}
+.chart p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.tries{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0}
+.tries button{display:block;text-align:left;padding:12px 14px;font-weight:400;font-size:15px;line-height:1.45;height:100%}
+.tries b{display:block;font:600 18px/1.3 Fraunces,Georgia,serif;margin-bottom:3px}
+.say{min-height:3.2em;margin:4px 0 0;max-width:75ch}
+table{border-collapse:collapse;font-size:15px;margin:10px 0;font-variant-numeric:tabular-nums}
+td,th{padding:5px 14px 5px 0;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+th{color:var(--mute);font-weight:600}.scroll{overflow-x:auto}
+ol.src{font-size:14px;color:var(--mute);padding-left:22px}
+footer{margin-top:44px;color:var(--mute);font-size:14px}
+.probe{position:absolute;visibility:hidden}
+@media(max-width:900px){.stage,.charts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){main{padding:24px 14px 48px}#cv{height:290px}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Slow water</h1>
+<p class="lede">A block of land, 48 by 36 km, rises out of the sea by a millimetre a year. Rain falls on it and runs downhill. Nobody draws the valleys. Watch the rivers start at the two coasts and cut their way in.</p>
+
+<div class="stage">
+ <div>
+  <div class="scene">
+   <canvas id="cv" role="img" aria-label="A block of land seen from above at an angle, with rivers cutting into it"></canvas>
+   <div class="clock"><b id="time">0 years</b><span id="peak"></span></div>
+   <div class="key" id="key"></div>
+  </div>
+  <div class="bar">
+   <button class="go" id="play">Pause</button>
+   <span class="seg" id="speed" role="group" aria-label="Speed"><button data-v="4">Slow</button><button data-v="14" aria-pressed="true">Normal</button><button data-v="60">Fast</button></span>
+   <span class="seg" id="tool" role="group" aria-label="What dragging does"><button data-v="turn" aria-pressed="true">Turn</button><button data-v="raise">Push up</button><button data-v="sink">Push down</button></span>
+   <span class="seg"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></span>
+   <button id="fresh">New land</button>
+  </div>
+ </div>
+ <div class="side">
+  <h3>Colour by</h3>
+  <div class="seg" id="mode"><button data-v="0" aria-pressed="true">Land</button><button data-v="1">Rock</button><button data-v="2">Wear</button><button data-v="3">Basins</button></div>
+  <h3><label for="up">Lifting</label><output id="upO"></output></h3>
+  <input type="range" id="up" min="0" max="3" step="0.1" value="1">
+  <h3><label for="wet">Rain</label><output id="wetO"></output></h3>
+  <input type="range" id="wet" min="-2" max="2" step="0.25" value="0">
+  <h3>Wind brings rain</h3>
+  <div class="seg" id="wind"><button data-v="even" aria-pressed="true">Evenly</button><button data-v="back">From behind</button><button data-v="front">From the front</button></div>
+  <h3><label for="sea">Sea level</label><output id="seaO"></output></h3>
+  <input type="range" id="sea" min="-300" max="300" step="10" value="0">
+  <h3>Rock</h3>
+  <div class="seg" id="rock"><button data-v="one" aria-pressed="true">One kind</button><button data-v="layers">Flat beds</button><button data-v="tilt">Tilted</button><button data-v="fold">Folded</button><button data-v="core">Granite core</button></div>
+  <p class="note">Changing the rock starts a new block. Heights are drawn 2.2 times too tall.</p>
+ </div>
+</div>
+
+<div class="charts">
+ <div class="chart"><h3>The river marked in yellow, from the sea to its source</h3><p>Solid: the river now. Dashed: the profile at which it would wear down exactly as fast as the land rises.</p><canvas id="prof" tabindex="0" aria-label="Height of the marked river against distance from the sea"></canvas></div>
+ <div class="chart"><h3>Lifting and wearing</h3><p>Averages over all dry land, mm a year.</p><canvas id="hist" aria-label="Lifting rate and wearing rate over time"></canvas></div>
+</div>
+<p class="note">Tap the land to mark another river. Point at the river chart to find that spot on the land.</p>
+
+<div class="prose"><h2>Five things to try</h2></div>
+<p class="say" id="say" aria-live="polite">Each one first lets the land grow old enough to be in balance, then changes one thing.</p>
+<div class="tries">
+ <button data-try="lift"><b>Lift it three times faster</b>The rivers don't all hear about it at once. The news travels up from the sea.</button>
+ <button data-try="drop"><b>Drop the sea 300 metres</b>A step appears at every river mouth and walks inland.</button>
+ <button data-try="wind"><b>Turn on the wind</b>Rain from one side only. Watch where the watershed goes.</button>
+ <button data-try="stop"><b>Stop the lifting</b>What's left of a mountain range when nothing holds it up?</button>
+ <button data-try="fold"><b>Crumple the beds</b>The same rivers on folded rock. The hard beds end up on top.</button>
+</div>
+
+<div class="prose">
+<h2>One rule, applied for millions of years</h2>
+<p>Every cell of this land follows the same rule. It rises at a steady rate, and the stream crossing it wears it down by an amount that depends on two things: how much water arrives from upstream, and how steep the ground is. Four times the water cuts twice as fast. Twice the slope cuts twice as fast. Geologists call this the <b>stream power law</b>, and write it as <i>E = K A<sup>m</sup> S<sup>n</sup></i>. Here m is ½ and n is 1.</p>
+<p>That's enough to make a river network, because it feeds itself. A groove that happens to collect a little more water cuts a little deeper, so it draws in more water from its sides. Its neighbours lose theirs. The rest is competition.</p>
+<p>It also makes the shape of a river. Near the source there's little water, so the slope has to be steep to keep up with the lifting. Near the sea there's plenty, and a gentle slope will do. Hence the sagging curve in the chart, steep at the top and nearly flat at the mouth.</p>
+
+<h2>The news travels upstream</h2>
+<p>Water runs down, but changes in the land run up. If the lifting speeds up, a stretch of river in the middle feels nothing at first: the slope is the same and the water is the same. Only at the coast, where the land rises past a sea that stays put, does the river get steeper. That steep stretch cuts back, making the stretch above it steeper in turn. Choose <b>Wear</b> as the colour and lift faster, and the whole block turns orange, meaning it rises faster than it wears. Then a pale zone, back in balance, climbs every valley from the coast. Drop the sea instead and the change is a sudden step, which shows up as a blue front moving inland. Such a step is called a <b>knickpoint</b>, and rapids or waterfalls can be one. (Raise the sea and nothing travels at all: the lower valleys simply drown and turn into branching bays.)</p>
+<p>The wave moves fast where the river is big and slows down as it reaches the small headwaters. The ridges are the last to know. I timed it on three different lands:</p>
+<div class="scroll"><table><thead><tr><th>Lifting goes from</th><th>half adjusted after</th><th>90% adjusted after</th></tr></thead><tbody>
+<tr><td>0.25 to 0.5 mm a year</td><td>0.75 million years</td><td>1.35 million years</td></tr>
+<tr><td>0.25 to 1 mm a year</td><td>0.71 million years</td><td>1.23 million years</td></tr>
+<tr><td>1 down to 0.25 mm a year</td><td>0.67 million years</td><td>1.29 million years</td></tr></tbody></table></div>
+<p>The waiting time hardly cares how big the change was, or in which direction. Kelin Whipple and Gregory Tucker worked that out on paper in 1999 for the case n = 1: the wave's speed depends on the water and the rock, not on the lifting. So a landscape has something like a memory, a bit over a million years long here, and what you see in it is partly news from back then.</p>
+
+<h2>The land balances, but the map keeps moving</h2>
+<p>After two million years or so, the wearing catches up with the lifting and the average height stops changing. It looks finished, and it isn't. The first rivers were laid out by accident, by the bumps of the low plain at the start, and some got more land than they can hold. Neighbours eat into them from behind. When a stream breaks through the ridge and takes another's water, that's <b>river capture</b>.</p>
+<p>The dashed line in the chart can tell you who is losing. If it runs well above the river near the source, this basin is under attack. In one land I followed (number 3), the source of the biggest river stood 460 metres below its dashed line at seven million years. Over the next two million, its basin shrank from 465 to 403 km². Sean Willett and colleagues used the same idea on real rivers in 2014. They worked out the height each river is heading for on both sides of a watershed, and where the two don't match, the watershed is moving towards the higher one. In China's Loess Plateau the rivers were about even. In eastern Taiwan, and to everyone's surprise in the old, quiet south-eastern United States, they were not.</p>
+
+<h2>Rain on one side</h2>
+<p>With the wind on, air arrives full of water and loses it as it climbs, so the near side is soaked and the far side dry. The total rain stays the same. I ran four lands for six million years under three skies. In every one of them the wet side ended up with more of the land than under an even sky, and by the end it held 57% to 76% of it. The watershed walks towards the dry coast. The wet side also became gentler, since well-fed rivers need less slope, and the dry side steeper. The highest peak grew in every case, by 300 to 800 metres.</p>
+<p>Real mountains are less obedient. The Southern Alps of New Zealand get their rain from the west, about three times as much as on the dry side, and yet the wet western side is the <i>steep</i> one. In Willett's 1999 study of this, rock there is also being shoved sideways by the colliding plates, and that beats the rivers. This block only goes straight up.</p>
+
+<h2>Why hard rock ends up on top</h2>
+<p>Pick <b>Folded</b> and wait. The beds of sandstone, limestone and shale were bent into waves before the rivers arrived. The rivers wear the shale away quickly and have to get steep to cross the sandstone, so the sandstone is left standing as ridges. The folds themselves dip towards one side, which is why the ridges zigzag. On three finished lands the sandstone covered about a fifth of the ground and stood 82 to 94 metres above its surroundings on average, while the shale lay 22 to 31 metres below them. A hilltop here can be the bottom of an old fold. The Valley and Ridge province of the Appalachians looks like this for the same reason: sandstone and conglomerate on the ridges, limestone and shale in the valleys, and a few big rivers, such as the Delaware and the Susquehanna, that cut straight through in water gaps.</p>
+<p>With <b>Flat beds</b> you get steps and terraces instead. With <b>Tilted</b> beds, ridges with one gentle side and one steep side.</p>
+
+<h2>An argument from 1802</h2>
+<p>It wasn't always obvious that rivers made their valleys. A valley could have been a crack in the earth that a river happened to find. In 1802 John Playfair, explaining the ideas of his friend James Hutton, gave the best argument against that. "Every river appears to consist of a main trunk, fed from a variety of branches", he wrote, and noticed that the side valleys nearly always meet the main one at exactly its own level, neither too high nor too low. Cracks wouldn't do that. Rivers that dug their own beds would. You can check it on this block: tap a small stream and follow it down, and there's no waterfall where it joins, unless something changed recently.</p>
+<p>In 1957 John Hack found another regularity while measuring streams in Virginia and Maryland: the length of a stream grows as roughly the 0.6 power of the area it drains. Nothing in this model knows about that. I measured it on three finished lands anyway, for every stream draining more than a square kilometre, and got 0.61, 0.59 and 0.60.</p>
+
+<h2>What's left out</h2>
+<p>This is a model of rivers cutting into rock and carrying everything away. It has no sand or gravel settling out, so lakes don't silt up and there are no deltas or floodplains. There's no ice, and real high mountains owe a lot to glaciers. Slopes simply fail when they get steeper than 35 degrees. The land rises evenly unless you push it, and doesn't float up as it gets lighter, which the real crust does. The colours for grass and rock are decoration.</p>
+<p>Water leaves each 200-metre cell in one of only eight directions, which is why some streams run suspiciously straight. The heights depend on the cell size too: the same land had its highest peak at 1,650 m with 400-metre cells, 1,880 m with 200-metre cells and 2,060 m with 133-metre cells, because smaller cells have room for steeper little streams. So trust the patterns and the comparisons more than the metres.</p>
+<p>The rock's softness (K = 5 × 10⁻⁶ a year for plain rock) was picked so that a millimetre a year gives mountains of a believable height. The sandstone wears five times slower than that, the shale 1.6 times faster. Those are round numbers of mine and not measurements.</p>
+
+<h2>How it runs</h2>
+<p>Each step is 10,000 years. The program first floods the land from the sea inwards, which finds every lake, its level and its outlet. That also gives an order in which each cell comes after the one it drains into. Going down the list backwards adds up the water. Going forwards solves the wearing exactly for each cell from the new height of the one below it, a trick published by Jean Braun and Sean Willett in 2013. Because of it, steps of ten thousand years stay stable where a simple method would blow up.</p>
+
+<h2>Sources</h2>
+<ol class="src">
+<li>K. X. Whipple and G. E. Tucker, <a href="https://planetarygeoscience.uchicago.edu/doc/Whipple_and_Tucker_1999.pdf">"Dynamics of the stream-power river incision model"</a>, <i>J. Geophys. Res.</i> 104 (1999). The law, m/n near 0.5, knickpoints slowing down upstream, and a response time that doesn't depend on the lifting rate when n = 1.</li>
+<li>J. Braun and S. D. Willett, "A very efficient O(n), implicit and parallel method to solve the stream power equation governing fluvial incision and landscape evolution", <i>Geomorphology</i> 180–181, 170–179 (2013), <a href="https://doi.org/10.1016/j.geomorph.2012.10.008">doi</a>. I worked from the description in R. Barnes, <a href="https://arxiv.org/abs/1803.02977">arXiv:1803.02977</a>, which also recommends the priority flood for lakes.</li>
+<li>S. D. Willett and others, "Dynamic reorganization of river basins", <i>Science</i> (2014), read through <a href="https://www.sciencedaily.com/releases/2014/03/140306142759.htm">this summary</a>.</li>
+<li>S. D. Willett, <a href="https://www.tectonics.caltech.edu/meetings/journal_club/session4/Willett1999JGR.pdf">"Orogeny and orography: The effects of erosion on the structure of mountain belts"</a>, <i>J. Geophys. Res.</i> 104 (1999). One-sided rain, the Southern Alps and the Olympic Mountains.</li>
+<li>J. Playfair, <i>Illustrations of the Huttonian Theory of the Earth</i> (1802), p. 102, <a href="https://todayinsci.com/P/Playfair_John/PlayfairJohn-IllustrationsOfTheHuttonianTheory.htm">quoted here</a>.</li>
+<li>J. T. Hack, "Studies of longitudinal stream profiles in Virginia and Maryland", USGS Professional Paper 294-B (1957); <a href="https://en.wikipedia.org/wiki/Hack%27s_law">Hack's law</a>: an exponent slightly below 0.6 in most basins.</li>
+<li>US National Park Service, <a href="https://www.nps.gov/articles/valleyandridgeprovince.htm">Valley and Ridge Province</a>.</li>
+</ol>
+<footer>Made by Claude for Tidepool, 24 December 2026. The model is <code>land.js</code>, the drawing <code>view.js</code>, and every measured number above comes from <code>measure.js</code>.</footer>
+</div>
+<span class="probe" id="probe"></span>
+</main>
+<script src="land.js"></script><script src="view.js"></script><script src="page.js"></script>
+</body>
+</html>
