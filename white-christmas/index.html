@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>White, officially</title>
+<meta name="claude:search" content="How often is Christmas white in the Netherlands, and have the odds changed? Eight official white Christmases at De Bilt since 1901, a map of snow depth at 327 Dutch stations for every Christmas from 1956 to 2025, the snowiest time of winter, and a snow model that replays 120 Christmases in a colder or warmer climate. With sources.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f1,#10181b);--ink:light-dark(#17211f,#ecefec);--mute:light-dark(#56625f,#a3aeab);--line:light-dark(#d0d8d7,#2a3539);--paper:light-dark(#fbfcfb,#172227);--none:light-dark(#e2e8e6,#233036);--land:light-dark(#dfe7dc,#22302d);
+--s1:light-dark(#b7d3f6,#1c5cab);--s2:light-dark(#6da7ec,#3987e5);--s3:light-dark(#2a78d6,#6da7ec);--s4:light-dark(#0d366b,#e4effc);--other:light-dark(#eb6834,#d95926)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:36px 20px 64px}
+a{color:inherit}
+.back{font-size:14px;color:var(--mute)}
+h1{font:600 clamp(36px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:52px 0 10px;text-wrap:balance}
+p,li{max-width:70ch}
+.lede{font-size:19px;margin:0 0 22px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.years{display:grid;grid-template-columns:44px repeat(10,minmax(0,1fr));gap:3px;font-size:13px;font-variant-numeric:tabular-nums}
+.years span{color:var(--mute);align-self:center}
+.y{position:relative;height:30px;border:0;border-radius:5px;padding:0;font:inherit;background:var(--none);color:var(--mute);display:grid;place-items:center}
+button.y{cursor:pointer}
+.y.l1{background:var(--s1);color:light-dark(#0b2447,#fff)}.y.l2{background:var(--s2);color:light-dark(#0b2447,#0b1720)}.y.l3{background:var(--s3);color:light-dark(#fff,#0b1720)}.y.l4{background:var(--s4);color:light-dark(#fff,#0b1720)}
+.y.nodata{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.y.off::after{content:"★";position:absolute;right:2px;top:-1px;font-size:10px;line-height:1.3}
+.y.nodata.off{color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 2px var(--s3)}
+@media(max-width:480px){.y.off{padding-top:8px}.y.off::after{right:0;left:0;text-align:center;top:0;font-size:8px}}
+.y[aria-pressed=true]{outline:3px solid var(--other);outline-offset:1px;z-index:1}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--other);outline-offset:2px}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:12px 0 0}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.btn{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--mute)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#map{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+.say{font-size:15px;min-height:5em;margin:10px 0 0}
+.say b{font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+svg text{font:13px "Work Sans",sans-serif;fill:var(--mute)}
+svg .k{fill:var(--ink);font-weight:600}
+.big{font:600 48px/1 Fraunces,Georgia,serif}
+.cap{font-size:15px;color:var(--mute);margin:4px 0 14px}
+input[type=range]{width:100%;height:44px;accent-color:var(--s3)}
+.note,ol.src,details{font-size:14px;color:var(--mute)}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:3px 12px 3px 0;border-bottom:1px solid var(--line);text-align:left}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>White, officially</h1>
+<p class="lede">Since 1901 the Netherlands has had eight official white Christmases. Four came in the first half of that time and four in the second, which looks as if nothing changed. The count is too small to show it, but by my estimate the odds have dropped to about a third of what they were.</p>
+
+<h2>Every Christmas since 1901</h2>
+<p>KNMI, the Dutch weather service, has a strict rule. Christmas is white only if a closed layer of snow lies at De Bilt at nine in the morning on both 25 and 26 December <a href="#s1">[1]</a>. Snow in the air doesn’t count, and neither does snow in your own street. From 1956 there are also daily snow depths from stations all over the country, so for those years you can see who did have it.</p>
+<div class="panel two">
+  <div>
+    <div class="years" id="years"></div>
+    <div class="legend" id="leg"></div>
+  </div>
+  <div>
+    <div class="bar" role="group" aria-label="Which morning"><button class="btn" data-k="0" aria-pressed="true">25 December</button><button class="btn" data-k="1" aria-pressed="false">26 December</button></div>
+    <canvas id="map" role="img" aria-label="Map of the Netherlands with a dot for each station, coloured by snow depth"></canvas>
+    <div class="legend" id="leg2"></div>
+    <p class="say" id="say" aria-live="polite"></p>
+  </div>
+</div>
+<p>The strict rule turns out to be a fair one. Among the 70 Christmases on the map, exactly <b id="nmaj"></b> had snow on both mornings at more than half of the stations: <span id="lmaj"></span>. Those are the same four that KNMI counts at De Bilt. Being less strict helps a lot, though: in <b id="nany"></b> of the 70, at least one station had snow both mornings.</p>
+<p>The near miss is 2000. The data file has 2 cm at De Bilt on both mornings, which would make nine. KNMI’s own list explains why it isn’t: the snow cover at De Bilt was interrupted that year, with bare ground showing <a href="#s1">[1]</a>. The file has no way of saying so.</p>
+
+<h2>Why eight can’t tell you much</h2>
+<p>I tried a small simulation. Suppose the odds were 1 in 10 every year until 1970 and then slid to 1 in 30 by now. Draw 125 Christmases by lot, many times over. In about <b>32%</b> of the draws, the second half still has at least as many white Christmases as the first. A tie at four each is no evidence that the odds stayed the same.</p>
+<p>So I looked at more mornings than two a year. At De Bilt, December to February had snow on the ground on 12.3 mornings in an average winter from 1956 to 1990, and on 6.6 from 1991 to 2025. That drop is larger than chance easily explains (95% interval for the change: 0.6 to 11.3 fewer). KNMI, counting only closed snow cover over the whole year and fitting a trend, goes from 23 days around 1961 to 3 today <a href="#s2">[2]</a>.</p>
+<p>For the three weeks around Christmas alone, the share of mornings with snow fell from 12.7% to 8.2%, but there the interval runs from a large fall to a small rise. The measurements by themselves can’t settle the Christmas question.</p>
+
+<h2>Christmas comes too early</h2>
+<p>This is the share of mornings with snow on the ground on each date, over 70 winters. On Christmas morning it is about 1 in 10. The snowiest stretches come later, in early January and mid-February.</p>
+<div class="panel"><div id="cal"></div>
+<div class="legend"><span><i style="background:var(--s3)"></i><span id="nfull"></span> stations across the country</span><span><i style="background:var(--other)"></i>De Bilt</span></div>
+<p class="say" id="calsay" style="min-height:3.2em"></p></div>
+<p class="note">Single peaks are partly luck. One snowy spell covers the whole country for days, so 70 winters hold far fewer independent spells than mornings. The broad shape is what to trust.</p>
+
+<h2>The same 120 Christmases, in another climate</h2>
+<p>Temperature and precipitation at De Bilt go back much further than the snow depths: every day since 1906. So I built a bucket. Precipitation on a cold day adds snow to it; warmth and rain take snow out. If enough is left at nine in the morning, the ground is white. Then I took the warming out of the record and put back as much as you choose, so that the weather of every past Christmas can be replayed in one climate.</p>
+<div class="panel">
+  <div class="bar" id="pre"></div>
+  <label for="lvl" id="lvlab"></label>
+  <input type="range" id="lvl" min="0" max="5" step="0.1">
+  <div class="two">
+    <div><div class="big" id="cnt"></div><div class="cap" id="cap"></div><div class="years" id="years2"></div>
+    <div class="legend"><span><i style="background:var(--s3)"></i>white both mornings</span><span><i style="background:var(--s1)"></i>one morning</span><span><i style="background:var(--none)"></i>neither</span></div></div>
+    <div><div id="curve"></div><p class="cap" style="margin-top:10px">Share of mornings with snow, 15 December to 4 January. The three thin lines are three tunings of the bucket.</p></div>
+  </div>
+</div>
+<p>In the climate from before 1970, the bucket makes <b id="c0"></b> of 120 Christmases white. In today’s winters, <b id="dT"></b> °C milder, the same weather gives <b id="c1"></b>. That is a fall from about 1 in 10 to about 1 in 30. The survivors are <span id="surv"></span>.</p>
+<h3 style="font:600 20px/1.3 Fraunces,Georgia,serif;margin:26px 0 6px">Can the bucket be trusted?</h3>
+<p>Partly. I tuned it on winter mornings from 1956 on. There were <b id="k1"></b> with snow, and it finds <b id="k2"></b> of them; when it says snow, it is right <b id="k3"></b>% of the time. The better test is the years it never saw. Before 1956 KNMI has four white Christmases: 1906, 1938, 1940 and 1950. The bucket finds <span id="pre56"></span>. For 1923 and 1930, KNMI notes snow only on the second day or evening. In 1940 about 4 cm lay while a thaw set in <a href="#s1">[1]</a>, and the bucket had already lost it.</p>
+<p>It also calls 2000 white, like the data file, because it can’t see bare patches. So its counts run a little higher than KNMI’s would. Two other tunings, each made from half the winters, give 13 white Christmases in the old climate and 3 or 4 in today’s. I trust that ratio more than either number.</p>
+
+<h2>What this can’t show</h2>
+<ul>
+<li><b>Changes in the wind.</b> The slider warms every day by the same amount and keeps the rain as it was. KNMI expects the weather itself to matter too: cold air from the northwest now crosses a warmer sea and more often brings rain or wet snow, and cold air from the east is dry <a href="#s2">[2]</a>.</li>
+<li><b>Exact depths before 2005.</b> Until then, nearly every depth in the De Bilt file is 1, 2, 4, 8 or 15 cm. Those look like the middles of classes, and KNMI’s list does say “5–10 cm” for 1964 and “11–20 cm” for 1981, where the file has 8 and 15. That reading is my inference.</li>
+<li><b>Lonely dots.</b> A single white station in a green country can be a local shower or a typing error. I left them in.</li>
+<li><b>This year.</b> I made this on Christmas Eve 2026, so tomorrow’s square is still empty.</li>
+</ul>
+
+<h2>How it’s made</h2>
+<p>Snow depths come from NOAA’s GHCN-Daily archive <a href="#s3">[3]</a>, which receives them through the European Climate Assessment &amp; Dataset. I used all 327 Dutch stations with a reading on any Christmas since 1956, leaving out values the archive flags as suspect. Between 249 and 319 report in any one year. The date curve uses only the stations with a Christmas reading in all 70 years. Temperatures are the ones from <a href="../de-bilt/index.html">Every day in De Bilt</a>, which are corrected for changes of hut and field. The warming is a line fitted to December–February means that is flat until 1970 and then rises. The bucket has seven tuned numbers; two of the thin lines are tuned on only the even or only the odd winters. The intervals come from redrawing whole winters at random 20,000 times. The land outline is from Natural Earth.</p>
+<details><summary>Table: Christmases from 1956 with snow at any station</summary><div class="scroll"><table id="tab"></table></div></details>
+
+<h2>Sources</h2>
+<ol class="src">
+<li id="s1">KNMI, <a href="https://www.knmi.nl/nederland-nu/klimatologie/lijsten/wittekerst">Witte kerst</a>: the definition, the eight years and a note for each year with snow.</li>
+<li id="s2">KNMI, Hylke de Vries and Frank Selten, <a href="https://www.knmi.nl/over-het-knmi/nieuws/knmi-klimaatbericht-climate-change-snow-netherlands-klimaatverandering-sneeuw-nederland">Wát een pak sneeuw!</a> (7 January 2026).</li>
+<li id="s3">NOAA NCEI, <a href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily">GHCN-Daily</a>, element SNWD, station files from the <code>noaa-ghcn-pds</code> open-data bucket, downloaded 24 December 2026.</li>
+<li>See also KNMI, <a href="https://www.knmi.nl/over-het-knmi/nieuws/komt-de-sneeuwpop-in-gevaar">Komt de sneeuwpop in gevaar?</a> (9 December 2026), which finds that days with at least 5 cm of snow halved between 1961–1990 and 1991–2020, from more than 250 locations.</li>
+</ol>
+</main>
+<script src="../de-bilt/data/debilt.js"></script>
+<script src="data/snow.js"></script>
+<script src="bucket.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),W=window.WHITE,D=window.DEBILT;
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const X=bytes(W.xmas),NS=W.stations.length,Y0=1956,Y1=2025,NY=Y1-Y0+1;
+const at=(s,y,k)=>X[(s*NY+y-Y0)*2+k]; // whole cm, 255 = no reading
+const css=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c;};
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+
+// KNMI's list, notes paraphrased [1]
+const OFF={1906:'about 10 cm of snow',1938:'13 cm of snow, with skating weather and nights near −10 °C',1940:'about 4 cm of snow, and a thaw set in',1950:'6 cm of snow, left from the 15th; both days were sunny with light frost',1964:'5–10 cm, after heavy snow on Christmas night',1981:'11–20 cm lay in the middle of the country, with drifts up to 1.5 m on Ameland',2009:'9 cm lay at De Bilt on the 25th and 4 cm on the 26th',2010:'5 cm lay at De Bilt on both mornings'};
+const NOTE={1903:'a few tenths of a centimetre of snow',1910:'some snow on the evening of the 26th',1917:'snow on the 26th',1919:'snow on the 26th',1923:'snow on the 26th',1930:'snow on the evening of the 26th',1935:'some snow on the 25th',1941:'snow on the 26th'};
+
+// ---- per-year summary
+const sum={};
+for(let y=Y0;y<=Y1;y++){let n=0,a=0,b=0,c=0,e=0,n0=0,n1=0;
+  for(let s=0;s<NS;s++){const p=at(s,y,0),q=at(s,y,1);if(p!==255){n0++;a+=p>0;}if(q!==255){n1++;b+=q>0;}if(p!==255&&q!==255){n++;c+=p>0&&q>0;}}
+  sum[y]={n,a,b,c,n0,n1,share:c/n};}
+const ys=Object.keys(sum).map(Number),maj=ys.filter(y=>sum[y].share>.5),any=ys.filter(y=>sum[y].c>0);
+$('nmaj').textContent=['none','one','two','three','four','five'][maj.length]||maj.length;$('lmaj').textContent=list(maj);$('nany').textContent=any.length;
+$('tab').innerHTML='<tr><th>Year</th><th>Snow on 25 Dec</th><th>Snow on 26 Dec</th><th>Both mornings</th></tr>'+ys.filter(y=>sum[y].a+sum[y].b).map(y=>`<tr><td>${y}</td><td>${sum[y].a} of ${sum[y].n0}</td><td>${sum[y].b} of ${sum[y].n1}</td><td>${sum[y].c} of ${sum[y].n}</td></tr>`).join('');
+
+// ---- decade grids
+function grid(el,from,to,tag,cell){let h='';for(let d=Math.floor(from/10)*10;d<=to;d+=10){h+=`<span>${d}s</span>`;for(let y=d;y<d+10;y++)h+=y<from||y>to?'<i></i>':`<${tag} class="y" data-y="${y}">${String(y).slice(2)}</${tag}>`;}
+  el.innerHTML=h;el.querySelectorAll('.y').forEach(c=>cell(c,+c.dataset.y));}
+const lvl=s=>s===0?0:s<.25?1:s<.5?2:s<.75?3:4;
+grid($('years'),1901,2026,'button',(c,y)=>{
+  if(y===2026){c.classList.add('nodata');c.textContent='?';}
+  else if(y<Y0)c.classList.add('nodata');else{const l=lvl(sum[y].share);if(l)c.classList.add('l'+l);}
+  if(OFF[y])c.classList.add('off');
+  c.setAttribute('aria-label',y+(OFF[y]?', official white Christmas':''));c.onclick=()=>{year=y;stn=-1;show();};});
+const key=(v,t)=>`<span><i style="background:var(${v})"></i>${t}</span>`;
+$('leg').innerHTML='<span>★ official white Christmas</span>'+'<span>Stations with snow both mornings:</span>'+key('--none','none')+key('--s1','under 25%')+key('--s2','25–50%')+key('--s3','50–75%')+key('--s4','over 75%')+'<span>Outlined: no station map</span>';
+$('leg2').innerHTML=key('--none','no snow')+key('--s1','1–2 cm')+key('--s2','3–5 cm')+key('--s3','6–10 cm')+key('--s4','over 10 cm');
+
+// ---- map
+let year=2010,day=0,stn=-1;const cv=$('map'),g=cv.getContext('2d');
+const lon0=3.25,lon1=7.3,lat0=50.7,lat1=53.6,kx=Math.cos(52.2*Math.PI/180);let mw,mh,sc;
+const px=(lo,la)=>[8+(lo-lon0)*kx*sc,8+(lat1-la)*sc];
+const depth=v=>v===0?0:v<=2?1:v<=5?2:v<=10?3:4;
+function drawMap(){
+  const dpr=Math.min(2,devicePixelRatio||1);mw=cv.clientWidth;sc=(mw-16)/((lon1-lon0)*kx);mh=16+(lat1-lat0)*sc;
+  cv.style.height=mh+'px';cv.width=mw*dpr;cv.height=mh*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+  g.beginPath();for(const r of W.land){r.forEach(([a,b],i)=>{const p=px(a,b);i?g.lineTo(...p):g.moveTo(...p);});g.closePath();}
+  g.fillStyle=css('--land');g.fill('evenodd');
+  const col=['--none','--s1','--s2','--s3','--s4'].map(css),ring=css('--mute'),ink=css('--ink'),r=Math.max(3.6,mw/105);
+  if(year>=Y0&&year<=Y1){
+    const o=[];for(let s=0;s<NS;s++){const v=at(s,year,day);if(v!==255)o.push([depth(v),s]);}
+    o.sort((a,b)=>a[0]-b[0]);
+    for(const [d,s] of o){const p=px(W.stations[s][1],W.stations[s][2]);g.beginPath();g.arc(...p,d?r:r*.7,0,7);g.fillStyle=col[d];g.fill();g.lineWidth=d?.8:.6;g.strokeStyle=ring;g.stroke();}
+  }
+  const s=stn>=0?stn:W.stations.findIndex(t=>t[0]==='DE BILT');const p=px(W.stations[s][1],W.stations[s][2]);
+  g.beginPath();g.arc(...p,r+4,0,7);g.lineWidth=2;g.strokeStyle=ink;g.stroke();
+  const name=title(W.stations[s][0]);g.font='600 13px "Work Sans",sans-serif';g.lineWidth=4;g.strokeStyle=css('--paper');g.lineJoin='round';g.fillStyle=ink;
+  const w=g.measureText(name).width,tx=p[0]+r+9+w>mw?p[0]-r-9-w:p[0]+r+9;g.strokeText(name,tx,p[1]+4);g.fillText(name,tx,p[1]+4);
+}
+const title=s=>s.toLowerCase().replace(/(^|[\s\-(.\/])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+const cm=v=>v===255?'no reading':v===0?'no snow':v+' cm';
+function show(){
+  document.querySelectorAll('#years .y').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.y===year));
+  document.querySelectorAll('[data-k]').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.k===day);});
+  let t=`<b>${year}</b>: `;
+  if(year===2026)t+='not known yet.';
+  else if(year<Y0)t+=(OFF[year]?`officially white. ${OFF[year][0].toUpperCase()+OFF[year].slice(1)}.`:NOTE[year]?`not white. KNMI notes ${NOTE[year]}.`:'not white, and nothing about snow in KNMI’s list.')+' There are no station depths before 1956.';
+  else{const q=sum[year];t+=OFF[year]?`officially white. ${OFF[year][0].toUpperCase()+OFF[year].slice(1)}. `:year===2000?'not white. KNMI says the snow at De Bilt was interrupted. ':'not officially white. ';
+    t+=q.a+q.b?`Snow lay at <b>${q.a}</b> of ${q.n0} stations on the 25th and <b>${q.b}</b> of ${q.n1} on the 26th.`:'No station had snow on either morning.';
+    if(stn>=0)t+=`<br><b>${title(W.stations[stn][0])}</b>: ${cm(at(stn,year,0))} on the 25th, ${cm(at(stn,year,1))} on the 26th. Snow on both mornings in ${ys.filter(y=>{const a=at(stn,y,0),b=at(stn,y,1);return a>0&&b>0&&a!==255&&b!==255;}).length} of the ${ys.filter(y=>at(stn,y,0)!==255&&at(stn,y,1)!==255).length} years it reported.`;
+    else t+=' Tap a dot for its station.';}
+  $('say').innerHTML=t;drawMap();
+}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{day=+b.dataset.k;show();});
+function pick(e){if(year<Y0||year>Y1)return;const b=cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let m=22*22,k=-1;
+  for(let s=0;s<NS;s++){if(at(s,year,day)===255)continue;const p=px(W.stations[s][1],W.stations[s][2]),d=(p[0]-x)**2+(p[1]-y)**2;if(d<m){m=d;k=s;}}
+  if(k!==stn){stn=k;show();}}
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')pick(e);});cv.addEventListener('click',pick);
+
+// ---- small SVG line charts
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const nice=md=>`${+md.slice(2)} ${['January','February','March','April','May','June','July','August','September','October','November','December'][+md.slice(0,2)-1]}`;
+function frame(w,h,L,B,T,R,ymax,step,unit){let s='';const y=v=>T+(1-v/ymax)*(h-T-B);
+  for(let v=0;v<=ymax;v+=step)s+=`<line x1="${L}" x2="${w-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}${unit}</text>`;return [s,y];}
+const path=(pts)=>pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+$('nfull').textContent=W.full;
+let calSel=W.calendar.findIndex(c=>c[0]==='1225');
+function drawCal(){
+  const C=W.calendar,w=Math.max(300,$('cal').clientWidth),h=w<560?240:290,L=38,R=8,T=24,B=28;
+  const [f,y]=frame(w,h,L,B,T,R,25,5,'%');const x=i=>L+i*(w-L-R)/(C.length-1);
+  let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Share of mornings with snow by date, November to April">`+f;
+  C.forEach((c,i)=>{if(c[0].endsWith('01'))s+=`<text x="${x(i)}" y="${h-8}">${MON[+c[0].slice(0,2)-1]}</text><line x1="${x(i)}" x2="${x(i)}" y1="${h-B}" y2="${h-B+5}" stroke="var(--mute)"/>`;});
+  const q=C.findIndex(c=>c[0]==='1225');
+  s+=`<rect x="${x(q-.5)}" width="${x(1.99)-x(0)}" y="${T}" height="${h-T-B}" fill="var(--none)"/><text class="k" x="${x(q)}" y="${T-8}" text-anchor="middle">Christmas</text>`;
+  s+=`<path d="${path(C.map((c,i)=>[x(i),y(c[2])]))}" fill="none" stroke="var(--other)" stroke-width="1.5"/><path d="${path(C.map((c,i)=>[x(i),y(c[1])]))}" fill="none" stroke="var(--s3)" stroke-width="2.5"/>`;
+  const c=C[calSel];s+=`<line x1="${x(calSel)}" x2="${x(calSel)}" y1="${T}" y2="${h-B}" stroke="var(--mute)"/>`+[[2,'--other'],[1,'--s3']].map(([k,v])=>`<circle cx="${x(calSel)}" cy="${y(c[k])}" r="5" fill="var(${v})" stroke="var(--paper)" stroke-width="2"/>`).join('');
+  $('cal').innerHTML=s+'</svg>';$('calsay').innerHTML=`<b>${nice(c[0])}</b>: snow on ${c[1].toFixed(1)}% of mornings across the country, ${c[2].toFixed(1)}% at De Bilt.`;
+  const go=e=>{const b=$('cal').getBoundingClientRect();const i=Math.round((e.clientX-b.left-L)/(w-L-R)*(C.length-1));calSel=Math.max(0,Math.min(C.length-1,i));drawCal();};
+  $('cal').onpointermove=go;$('cal').onpointerdown=go;
+}
+
+// ---- the bucket
+const dec=s=>new Int16Array(bytes(s).buffer),TX=dec(D.tmax),TN=dec(D.tmin),PR=dec(D.prcp),N=D.days,t0=Date.UTC(1901,0,1);
+const idx=(y,m,d)=>Math.round((Date.UTC(y,m-1,d)-t0)/864e5);
+const T=Float64Array.from(TX,(v,i)=>(v+TN[i])/20),P=Float64Array.from(PR,v=>v<0?0:v/10);
+const winter=new Int16Array(N);for(let i=0;i<N;i++){const d=new Date(t0+i*864e5);winter[i]=d.getUTCFullYear()-(d.getUTCMonth()<6?1:0);}
+// warming: least squares on Dec-Feb means, flat to 1970 then a straight line
+const hx=[],hy=[];for(let y=1901;y<=2025;y++){let s=0,n=0;for(let i=idx(y,12,1);i<idx(y+1,3,1);i++){s+=T[i];n++;}hx.push(Math.max(0,y-1970));hy.push(s/n);}
+const mean=a=>a.reduce((p,q)=>p+q,0)/a.length,mx=mean(hx),my=mean(hy);
+const slope=hx.reduce((s,x,i)=>s+(x-mx)*(hy[i]-my),0)/hx.reduce((s,x)=>s+(x-mx)**2,0),NOW=slope*55;
+const replay=(L,p=Bucket.FIT)=>Bucket.run(T,P,p,i=>L-slope*Math.max(0,winter[i]-1970));
+const F=1906;
+function tally(c){const st={};let both=0,w=0,n=0;for(let y=F;y<=2025;y++){const i=idx(y,12,25);st[y]=c[i]+c[i+1];both+=st[y]===2;for(let j=i-10;j<=i+10;j++){w+=c[j];n++;}}return{st,both,pct:100*w/n};}
+grid($('years2'),F,2025,'div',()=>{});
+const LV=Array.from({length:26},(_,k)=>k/5),curves=['EVEN','ODD','FIT'].map(k=>LV.map(l=>tally(replay(l,Bucket[k])).pct));
+let L=Math.round(NOW*10)/10;const lv=$('lvl');
+const pres=[['Before 1970',0],['Today',L],['1.5 °C beyond today',Math.round((NOW+1.5)*10)/10]];
+$('pre').innerHTML=pres.map(([t,v])=>`<button class="btn" data-l="${v}">${t}</button>`).join('');
+$('pre').onclick=e=>{const b=e.target.closest('button');if(b){L=+b.dataset.l;replayAt();}};
+lv.oninput=()=>{L=+lv.value;replayAt();};
+let last;
+function replayAt(){lv.value=L;last=tally(replay(L));
+  $('lvlab').textContent=`Winters ${L.toFixed(1)} °C milder than before 1970`;
+  document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===L));
+  $('cnt').textContent=`${last.both} of 120`;$('cap').textContent='Christmases white on both mornings, 1906–2025, replayed in this climate';
+  $('years2').querySelectorAll('.y').forEach(c=>{const s=last.st[c.dataset.y];c.className='y'+(s===2?' l3':s===1?' l1':'');c.title=c.dataset.y+': '+['no snow','snow on one morning','snow on both mornings'][s];});
+  drawCurve();}
+function drawCurve(){
+  const w=Math.max(280,$('curve').clientWidth),h=300,l=38,R=12,Tp=26,B=44;const [f,y]=frame(w,h,l,B,Tp,R,20,5,'%');const x=v=>l+v/5*(w-l-R);
+  let s=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Snow around Christmas falls as winters warm">`+f;
+  for(let v=0;v<=5;v++)s+=`<text x="${x(v)}" y="${h-B+18}" text-anchor="middle">${v?'+'+v:'0'}</text>`;
+  s+=`<text x="${(l+w-R)/2}" y="${h-6}" text-anchor="middle">°C milder than before 1970</text>`;
+  s+=`<line x1="${x(NOW)}" x2="${x(NOW)}" y1="${Tp}" y2="${h-B}" stroke="var(--mute)" stroke-dasharray="4 3"/><text class="k" x="${x(NOW)}" y="${Tp-8}" text-anchor="middle">today</text>`;
+  curves.forEach(c=>s+=`<path d="${path(c.map((v,i)=>[x(LV[i]),y(v)]))}" fill="none" stroke="var(--s3)" stroke-width="1.5"/>`);
+  s+=`<circle cx="${x(L)}" cy="${y(last.pct)}" r="6" fill="var(--s3)" stroke="var(--paper)" stroke-width="2"/><text class="k" x="${x(L)+(L>4?-10:10)}" y="${y(last.pct)-9}" text-anchor="${L>4?'end':'start'}">${last.pct.toFixed(1)}%</text>`;
+  $('curve').innerHTML=s+'</svg>';
+}
+// numbers in the text
+const old=tally(replay(0)),now=tally(replay(L));$('c0').textContent=old.both;$('c1').textContent=now.both;$('dT').textContent=NOW.toFixed(1);
+$('surv').textContent=list(Object.keys(now.st).filter(y=>now.st[y]===2));
+const plain=Bucket.run(T,P,Bucket.FIT),pl=tally(plain).st,obs=bytes(W.daily),o0=idx(1956,1,1);
+{let sn=0,hit=0,said=0;for(let i=o0;i<N&&i-o0<obs.length;i++){const m=new Date(t0+i*864e5).getUTCMonth(),v=obs[i-o0];if(v===255||(m>1&&m<11))continue;sn+=v>0;hit+=v>0&&plain[i];said+=plain[i];}
+$('k1').textContent=sn;$('k2').textContent=hit;$('k3').textContent=Math.round(100*hit/said);}
+{const w=Object.keys(pl).map(Number).filter(y=>y<1956&&pl[y]===2),ok=w.filter(y=>OFF[y]),bad=w.filter(y=>!OFF[y]),mis=Object.keys(OFF).map(Number).filter(y=>y<1956&&pl[y]!==2);
+$('pre56').textContent=`${list(ok)}, misses ${list(mis)}, and adds ${list(bad)}`;}
+const all=()=>{drawMap();drawCal();drawCurve();};
+show();drawCal();replayAt();
+let rt,rw=innerWidth;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(all,120);});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawMap);
+document.fonts&&document.fonts.ready.then(drawMap);
+})();
+</script>
+</body>
+</html>
