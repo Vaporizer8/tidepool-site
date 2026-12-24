@@ -317,7 +317,7 @@ function finishOwn() {
   own = p; drawing = null; load(p, 'own' + Math.random());
 }
 const DEFAULT = { square: 49, circle: 16, triangle: 34, hexagon: 14, violin: 24, heart: 22, tree: 40 }; // mode numbers
-$('shape').onchange = () => { stopClimb(); drawing = null; const k = $('shape').value; if (k === 'own') { drawing = []; $('busy').innerHTML = ASK; } else load(P.SHAPES[k].poly(), k, DEFAULT[k]); };
+$('shape').onchange = () => { stopClimb(); drawing = null; const k = $('shape').value; if (k === 'own') { drawing = []; cv.style.touchAction = 'none'; $('busy').innerHTML = ASK; } else load(P.SHAPES[k].poly(), k, DEFAULT[k]); };
 $('mat').onchange = () => { stopClimb(); if (drawing) return; const k = $('shape').value; load(k === 'own' ? own : P.SHAPES[k].poly(), k === 'own' ? 'own' + Math.random() : k, DEFAULT[k]); };
 $('thick').oninput = () => { if (!sol) return; const r = f / fLo; retune(); names(); setF(fLo * r, true); };
 $('force').oninput = () => { dirty = true; };
@@ -330,7 +330,7 @@ const step = d => { const p = d > 0 ? peaks.find(v => v > f * 1.0005) : peaks.fi
 $('next').onclick = () => { stopClimb(); step(1); }; $('prev').onclick = () => { stopClimb(); step(-1); };
 $('climb').onclick = () => { if (climbing) return stopClimb(); climbing = true; $('climb').setAttribute('aria-pressed', true); $('climb').textContent = 'Stop climbing'; setF(peaks[0]); climbAt = performance.now(); };
 function stopClimb() { climbing = false; $('climb').setAttribute('aria-pressed', false); $('climb').textContent = 'Climb through the notes'; }
-for (const b of document.querySelectorAll('[data-tool]')) b.onclick = () => { tool = b.dataset.tool; for (const c of document.querySelectorAll('[data-tool]')) c.setAttribute('aria-pressed', c === b); };
+for (const b of document.querySelectorAll('[data-tool]')) b.onclick = () => { tool = b.dataset.tool; cv.style.touchAction = tool === 'tap' ? 'auto' : ''; for (const c of document.querySelectorAll('[data-tool]')) c.setAttribute('aria-pressed', c === b); };
 
 // ---------- the comparison table: numbers from check.js ----------
 [[14.116, 14.117, 5.263, 5.262], [20.387, 20.392, 9.071, 9.069], [23.878, 23.883, 12.246, 12.244], [35.977, 35.986, 20.517, 20.513], [61.369, 61.384, 21.532, 21.527]]

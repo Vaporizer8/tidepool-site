@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twenty-four windows</title>
+<meta name="claude:search" content="A paper Christmas village at dusk, cut from seven sheets of paper with lamps between them, and an advent calendar of 24 windows. In each one is a small moving shadow play: a baker, a weaver, bell ringers, a juggler, a clock showing your own time, a cat. Every window you light helps a lighthouse keeper walk home along the hill. Six more things to find outside the windows, a music box tune collected one note per window, and change ringing at the end.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceaf4,#12152a);--ink:light-dark(#23243b,#ecebf6);--mute:light-dark(#5c5e7b,#a3a6c6);--line:light-dark(#cfcee0,#2c3154);--card:light-dark(#f8f7fc,#1a1e39);--acc:light-dark(#a8541a,#f6b85a);--red:#b4392d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1320px;margin:auto;padding:22px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(32px,4.4vw,46px)/1.05 Fraunces,Georgia,serif;margin:6px 0 14px}
+h2{font:600 25px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
+#stage{position:relative;height:clamp(400px,min(calc(100vh - 330px),47vw),760px);max-width:100%;border-radius:14px;overflow:hidden;background:#5a6a9c}
+#cv{display:block;width:100%;height:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#hint{position:absolute;left:50%;bottom:10px;translate:-50% 0;background:rgba(24,26,56,.78);color:#fff;font-size:14px;padding:5px 14px;border-radius:99px;pointer-events:none;transition:opacity .5s;white-space:nowrap}
+#hint.gone{opacity:0}
+#card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;min-height:166px;margin-top:14px}
+#peekbox{width:124px;height:153px;border:6px solid #f3e9d6;box-shadow:0 3px 10px rgba(20,14,48,.35);background:#fbbf5c}
+#peekbox[hidden]{display:none}
+#peekbox[hidden]+div{grid-column:1/-1}
+#peek{display:block;width:100%;height:100%}
+#cnum{font-size:14px;color:var(--mute)}
+#cname{font:600 25px/1.2 Fraunces,Georgia,serif;margin:2px 0 4px}
+#ctext{margin:0 0 4px;max-width:60ch}
+#clink{font-size:15px}
+#nums{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:5px;margin:14px 0}
+button{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#nums button{padding:0;border-radius:4px;background:var(--card);font-variant-numeric:tabular-nums}
+#nums .lit{background:#fbbf5c;color:#3a1d10;border-color:#e3943f}
+#nums .cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--acc)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#hidden{font-size:15px;color:var(--mute);margin-left:6px}
+.prose{max-width:66ch;margin-top:52px}
+.prose p{margin:0 0 14px}
+@media(max-width:900px){#nums{grid-template-columns:repeat(12,minmax(0,1fr))}}
+@media(max-width:560px){main{padding:14px 0 48px}main>*:not(#stage){margin-left:16px;margin-right:16px}#stage{border-radius:0;height:clamp(360px,58vh,560px)}#nums{grid-template-columns:repeat(8,minmax(0,1fr))}#card{gap:14px;align-items:start;min-height:190px}#peekbox{width:96px;height:118px;border-width:5px}#cname{font-size:21px}#ctext{font-size:16px}#hidden{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Twenty-four windows</h1>
+<div id="stage"><canvas id="cv" role="img" aria-label="A village cut from layers of paper, at dusk in the snow. A person with a lantern walks along the hill from a lighthouse towards the last house. The numbered buttons below open the same windows as the picture."></canvas><div id="hint" aria-hidden="true"></div></div>
+<div id="card" aria-live="polite"><div id="peekbox" hidden><canvas id="peek" aria-hidden="true"></canvas></div><div><div id="cnum"></div><div id="cname"></div><p id="ctext"></p><a id="clink" href="#" hidden></a></div></div>
+<div id="nums" role="group" aria-label="The 24 windows"></div>
+<div class="bar"><button id="sound" aria-pressed="false">Sound: off</button><button id="auto" aria-pressed="false">Light them for me</button><button id="shut">Close every window</button><span id="hidden"></span></div>
+<section class="prose">
+<h2>How it is put together</h2>
+<p>The village is seven sheets of paper standing one behind the other, like the scenery in a toy theatre: sky, mountains, the hill road, pines, the back street, the front street and the snow in front. Each sheet is cut out in code, with its own shadow, grain and pale cut edge. They slide by different amounts when you move, which is where the depth comes from.</p>
+<p>The windows are holes with lit tissue paper behind them. Each has a small shadow play that keeps running, whether or not you’re looking. Many of them borrow from other pieces in this sketchbook, and a few borrow the actual rule. The baubles on the tree in window 19 blink in the drum machine’s five-in-eight. The knife in window 22 turns by the golden angle, so its slices only ever come in two or three sizes. The clock in window 8 reads your clock.</p>
+<p>With the sound on, each window you light plays one note. In the order you light them, whichever order that is, the 24 notes are a small waltz I wrote for this. When the last window is lit you hear all of it, and then the three ringers in the tower are joined by three more for a plain hunt on six bells.</p>
+</section>
+</main>
+<script src="scenes.js"></script>
+<script src="village.js"></script>
+</body>
+</html>
