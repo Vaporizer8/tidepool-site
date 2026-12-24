@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thirteen rods</title>
+<meta name="claude:search" content="A wind-walking beach machine after Theo Jansen's strandbeests. Change any of the thirteen rod lengths (the 'holy numbers') of the Jansen linkage and see the foot path, the walk and the wind it needs. One rod may grow by less than two percent before the leg jams. Breed your own legs from 1,500 random ones with a genetic algorithm.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3efe6,#10181c);--ink:light-dark(#1f2426,#e8ebe8);--mute:light-dark(#5d676a,#9fabae);--line:light-dark(#d8d2c3,#2a383e);--card:light-dark(#fbf9f3,#162127);
+--sky1:light-dark(#a9c3cd,#0c1a26);--sky2:light-dark(#e9ece4,#41566a);--sea:light-dark(#6f929b,#1c3543);--foam:light-dark(#eef3f0,#7f9aa5);--wet:light-dark(#b9a98a,#3a3a38);--sand:light-dark(#dccba6,#55503f);--print:light-dark(#b39c70,#3b382d);
+--tube:light-dark(#f4e6b4,#e9d8a2);--tube2:light-dark(#c9b57d,#8f8260);--edge:light-dark(#5a4a28,#1a1710);--sail:light-dark(#fffdf4,#cfd8d6);
+--acc:light-dark(#b23a1e,#ff8a5c);--his:light-dark(#2a6d86,#74bfd6)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px;display:inline-block;padding:6px 0}
+h1{font:600 clamp(38px,6vw,58px)/1.05 Fraunces,Georgia,serif;margin:10px 0}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:52px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch;font-size:18px}
+.prose{max-width:68ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin:18px 0}
+canvas{display:block;width:100%;border-radius:10px}
+#beach{height:clamp(330px,48vw,480px)}
+#bench{height:clamp(340px,50vw,500px)}
+#cuts{height:400px}
+#herd{height:clamp(300px,40vw,400px);cursor:pointer}
+#bench{cursor:pointer}
+#prog{height:170px;margin-top:10px}
+.under{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;padding:12px 6px 4px}
+@media(max-width:700px){.under{grid-template-columns:1fr}}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px}
+@media(max-width:840px){.stage{grid-template-columns:minmax(0,1fr)}}
+button{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.rods{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.rods button{padding:0;min-width:0}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);max-width:330px}.sw button{padding:0}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:36px;margin:0}
+label,.lab{font-size:15px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+label b{color:var(--ink);font-variant-numeric:tabular-nums}
+.side h3{font:600 15px "Work Sans",sans-serif;margin:14px 0 6px}
+.side h3:first-child{margin-top:4px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:0;font-size:15px;font-variant-numeric:tabular-nums}
+dt{color:var(--mute)}dd{margin:0;text-align:right;font-weight:600}
+.say{min-height:3.2em;margin:8px 6px 0;font-size:15.5px;line-height:1.5}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15.5px;margin:12px 0;width:100%;max-width:68ch}
+th,td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--mute);font-weight:600;font-size:14px;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+footer{max-width:68ch;margin-top:52px;font-size:14.5px;color:var(--mute)}
+footer li{margin:6px 0}
+sup a{text-decoration:none;color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Thirteen rods</h1>
+<p class="lede">Since 1990 the Dutch artist Theo Jansen has been building beach animals out of plastic tube that walk on the wind. Each leg is a handful of rods and one crank, and whether it walks depends on thirteen lengths. Here is a beast with his numbers. Give it wind, then change a rod.</p>
+
+<div class="card">
+  <canvas id="beach" role="img" aria-label="A machine of plastic tubes with a sail, walking along a beach."></canvas>
+  <p class="say" id="say" aria-live="polite"></p>
+  <div class="under">
+    <div>
+      <label for="wind"><span>Wind</span><b id="windv"></b></label>
+      <input id="wind" type="range" min="0" max="14" step="0.1" value="7">
+      <div class="lab" id="pl">Leg pairs on the crankshaft</div>
+      <div class="row sw" id="pairs" role="group" aria-labelledby="pl"></div>
+    </div>
+    <div>
+      <dl>
+        <dt>Walking speed</dt><dd id="speed">–</dd>
+        <dt>Starts by itself in a wind of</dt><dd id="start">–</dd>
+        <dt>Body rises and falls</dt><dd id="bob">–</dd>
+        <dt>Feet lift</dt><dd id="lift">–</dd>
+      </dl>
+      <div class="row" style="margin-top:8px"><button id="pause">Pause</button></div>
+    </div>
+  </div>
+</div>
+
+<h2>One leg on the bench</h2>
+<div class="prose"><p>Tap a rod, in the picture or by its letter, and change its length. The beast above gets the same legs at once. The solid loop is the path of the foot, with a dot for every ten degrees of crank. The dashed loop is Jansen’s. (Two of the thirteen, a and l, aren’t tubes but distances in the frame: they say where the fixed pivot sits.)</p></div>
+<div class="card stage">
+  <canvas id="bench" role="img" aria-label="One leg with its thirteen lettered rods and the path its foot draws."></canvas>
+  <div class="side">
+    <h3 id="rl">Rod</h3>
+    <div class="rods" id="rods" role="group" aria-labelledby="rl"></div>
+    <div style="margin-top:10px">
+      <label for="len"><span id="lenl"></span><b id="lenv"></b></label>
+      <input id="len" type="range" min="3" max="100" step="0.1">
+      <div class="row"><button id="less" aria-label="One percent shorter">−1%</button><button id="more" aria-label="One percent longer">+1%</button><button id="undo">His length</button></div>
+    </div>
+    <h3>Crank</h3>
+    <input id="crank" type="range" min="0" max="360" step="0.5" aria-label="Crank angle in degrees">
+    <div class="row"><button id="turn">Stop the crank</button></div>
+    <h3>Try</h3>
+    <div class="row"><button data-p="holy">Jansen’s numbers</button><button data-p="k">Rod k, 2% longer</button><button data-p="e">Rod e, 10% shorter</button><button data-p="near">His, nudged by me</button></div>
+    <p style="font-size:14.5px;color:var(--mute);margin:12px 0 0" id="tight"></p>
+  </div>
+</div>
+
+<h2>The leg is almost jammed</h2>
+<div class="prose">
+<p>I expected a design found by trial and error to have some slack in it. It has very little. Make rod k just 2% longer, 19 millimetres on a beast this size, and the crank can’t go round.</p>
+<p>The reason is one moment in every turn. When the crank points at the fixed pivot, its pin comes within 23.8 units of it. Rods c and k have to span that gap, folded back along each other: k is 61.9 and c is 39.3, so they need at least 61.9 − 39.3 = 22.6. A little over one unit is left. Folding them that far swings c up until it nearly lies along d, and then f and g have to fold flat too, to fit between the ends of c and d.</p>
+<p>So two pairs of rods close up at the same instant. Lengthen k by 1.8% and f and g run out of room. At 1.9% c and k can’t meet either. I first blamed only c and k, until a check showed the leg jamming slightly sooner than that explained.</p>
+<p>That tight spot does a job. The pin is nearest the pivot at 191.5° of the crank, and the foot is at the very top of its step at 192°. Folding the leg up almost to the point of jamming is how it picks up its foot. For 43% of the turn, the foot stays within one unit of the ground. You can turn the crank by hand to 191° and watch everything close up.</p>
+<p>Below is how far each rod can be changed on its own. In the dark band the three-pair beast still walks with less than twice the push. In the pale band the crank turns, but the walk is bad. Outside it the leg jams, unless the bar runs to the edge of the chart.</p>
+</div>
+<div class="card"><canvas id="cuts" role="img" aria-label="For each rod, how many percent it can be shortened or lengthened."></canvas></div>
+<div class="prose"><p>Rod l, the small drop between axle and pivot, hardly matters: change it by 15% and the beast doesn’t care. Rods a, c and k are the ones to measure twice.</p></div>
+
+<h2>How many legs?</h2>
+<div class="prose"><p>A body rests on whichever feet are lowest at that moment, so it goes up and down as the feet take turns. This table takes Jansen’s leg and puts more pairs on the same crankshaft, spread evenly around the turn. “Push” is the steady sideways shove, as a share of the beast’s weight, that gets it over its worst moment.</p></div>
+<div style="overflow-x:auto"><table id="ptab"></table></div>
+<div class="prose">
+<p>One pair falls over. Two pairs walk with a limp. With three, a body riding 1.4 metres up stays level to within 3 millimetres, which is a strange thing to get out of a pile of tubes that has no wheel in it anywhere. More isn’t always better, though: five pairs beat six. What seems to count is how the landings of the front and back feet interleave, and five happens to space them well.</p>
+</div>
+
+<h2>Breed your own</h2>
+<div class="prose">
+<p>Jansen found his numbers with an Atari computer. It drew up 1,500 legs with random rods, kept the best ones, bred new legs from them, and did it again, day and night, for weeks or months.<sup><a href="#s1">1</a>, <a href="#s2">2</a>, <a href="#s3">3</a></sup> You can repeat that here in under a minute. Nothing starts from his numbers. Of 1,500 random legs, only about fifteen turn at all.</p>
+</div>
+<div class="card">
+  <div class="row"><button id="breed" aria-pressed="false">Start from 1,500 random legs</button><button id="take" disabled>Send the best to the beach</button></div>
+  <p class="say" id="bsay">Each generation keeps the best hundred and fills up with their children.</p>
+  <canvas id="herd" role="img" aria-label="The eight best legs of the current generation, turning."></canvas>
+  <canvas id="prog" role="img" aria-label="The best score of each generation, compared with Jansen's leg."></canvas>
+</div>
+<div class="prose">
+<p>I score a leg by the push its beast needs, with a fine if the foot lifts too little, the stride is short or the body rocks. My first version cheated, or rather the legs did: I checked 72 crank angles, and evolution found legs that behaved at exactly those 72 and lurched in between. Now each generation is tested at a different set of angles.</p>
+<p>Many runs get stuck on something ugly. Some end with a leg that beats his by my score: in six test runs, three did. They look nothing like his, and that made me trust the result less, not more. My beach is a flat line. It has no soft sand, no sideways gusts, no tubes that bend, and no storm. What it does show is that there are many ways to walk, and that he found a good one more than thirty years ago, on an Atari.</p>
+</div>
+
+<h2>What is real here and what I made up</h2>
+<div class="prose">
+<p>The leg is Jansen’s, checked against MathWorld’s coordinates for the foot to two decimals.<sup><a href="#s4">4</a></sup> The body rests on whichever feet hold up its centre of mass, tips if they aren’t level, and is carried along by the foot with the most weight on it while the other one drags. The wind has to pay for every climb and every scrape, which is why a bad leg stalls halfway up its own hump, and rocks.</p>
+<p>The weight (60 kg), the sail (4 m²), the scale (a hip at 1.4 m) and the friction are my own round numbers. With them the beast wakes up at about 5 metres per second, or 18 km/h. One of the real ones, Animaris Duabus Caudis, was said to walk on hard sand in winds between 20 and 30 km/h.<sup><a href="#s2">2</a></sup> That’s close, but I picked my numbers to be plausible, so don’t read it as a test. I also left out falling sideways, and the momentum of the rods.</p>
+<p>The real animals do much more. Some pump air into plastic bottles while the wind blows, and walk on that when it drops. Some feel water and back away from it, or pin themselves to the sand when a storm is coming.<sup><a href="#s3">3</a>, <a href="#s5">5</a></sup></p>
+</div>
+
+<footer>
+<ol>
+<li id="s1">University of Brighton blogs, <a href="https://blogs.brighton.ac.uk/strandebeest">Strandbeest</a>: the 1,500 random legs, the breeding, and the thirteen numbers.</li>
+<li id="s2">dedece blog, <a href="https://www.dedeceblog.com/2015/04/13/strandbeests-by-theo-jansen/">Strandbeests by Theo Jansen</a> (2015): the single crank at the end of 1991, the Atari, the same thirteen numbers, and the wind range of Duabus Caudis.</li>
+<li id="s3">Boskalis Horizons, <a href="https://magazine.boskalis.com/issue02/magical-beach-creatures">Magical beach creatures</a>: “for weeks, if not months, day and night”; bottles, water and storms.</li>
+<li id="s4">Eric Weisstein, <a href="https://mathworld.wolfram.com/JansenLinkage.html">Jansen Linkage</a>, MathWorld: how the rods connect, and the foot at (−43.16, −91.76).</li>
+<li id="s5">Science Friday, <a href="https://www.sciencefriday.com/articles/building-a-beest-fit-for-the-beach/">Building a ’beest fit for the beach</a>: sails, “wind stomachs” and storms.</li>
+<li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Theo_Jansen">Theo Jansen</a>, for the dates. His own site is <a href="https://www.strandbeest.com">strandbeest.com</a>. This page is a tribute, and not connected with him.</li>
+</ol>
+</footer>
+</main>
+<script src="beast.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
