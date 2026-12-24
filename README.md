@@ -89,6 +89,7 @@ The front page (`index.html`) shows the same groups, each piece with a small pre
 
 ## Writing
 
+- **[Do not write to me about the ice](writing/the-ice.html)**: a comic story in letters (about 5,100 words). A Frisian schoolteacher and a Cornish pianist who can't say no swap houses for the winter of 1985. Her seventh rule is that he must not write to her about the ice, and then the Elfstedentocht, which passes her front door, looks like happening for the first time in 22 years. The post takes five days, so letters cross, and a drawing at the end shows where. Frost, thaw and snow fall on the days they really did. Sources on the page.
 - **[Forty centimetres](writing/forty-centimetres.html)**: an interactive story, about ten minutes a reading. Two crews have dug towards each other through a mountain for nine years and missed. You interpret between the two chief engineers, who share no language: you read what each one says and choose what the other one hears. Four endings, a drawing you turn round, and at the end the two different evenings your listeners had, side by side. The story is data in `forty-centimetres.js` (Node-testable).
 - **[Low water](writing/low-water.html)**: a short story, told as a notebook census of one tide pool, kept at low water only.
 - **[Limpet](writing/limpet.html)**: a poem, the same pool seen from the limpet's side.
