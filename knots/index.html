@@ -50,8 +50,9 @@ sub,sup{line-height:0;font-size:.72em}
 .dye{width:42px;padding:0;color:#fff;border:2px solid var(--line)}.dye[aria-pressed=true]{color:#fff;border-color:var(--ink);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
 figure{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 figcaption{color:var(--mute);font-size:14px;margin-top:6px}
-#chart{width:100%;height:auto;display:block;touch-action:pan-y}#chart text{font:13px "Work Sans",sans-serif;fill:var(--mute)}
+#chart{width:100%;height:auto;display:block;touch-action:pan-x pan-y}#chart text{font:13px "Work Sans",sans-serif;fill:var(--mute)}
 #moves{width:100%;height:auto;display:block}#moves path{fill:none;stroke:var(--rope);stroke-width:7;stroke-linecap:round}#moves .b{stroke:var(--card);stroke-width:15;stroke-linecap:butt}#moves .a{stroke:var(--mute);stroke-width:2}#moves text{font:13px "Work Sans",sans-serif;fill:var(--mute);text-anchor:middle}
+@media(max-width:560px){#moves text{font-size:24px}.scroll{overflow-x:auto}#chart{width:560px;max-width:none}#chart text{font-size:14px}}
 details{font-size:14px;color:var(--mute)}table{border-collapse:collapse;margin-top:8px}td,th{padding:2px 12px 2px 0;text-align:right;font-weight:400}
 ol.src{font-size:14px;color:var(--mute)}
 footer{margin-top:44px;color:var(--mute);font-size:14px}
@@ -130,8 +131,8 @@ footer{margin-top:44px;color:var(--mute);font-size:14px}
 <h2>How often is a scribble a knot?</h2>
 <p>Suppose you scribble without thinking and toss a coin at each crossing. How often do you get a knot? I drew 300 random smooth loops for every number of crossings and counted all the ways to cross each one.</p>
 <figure>
-  <svg id="chart" viewBox="0 0 640 284" role="img" aria-label="Share of random scribbles that come undone, by number of crossings. It falls from 93 percent at 3 crossings to 36 percent at 14."></svg>
-  <figcaption id="chartTip" style="min-height:3.2em">With eleven crossings it’s about even. The trefoil is always the most common real knot. Point at the chart for numbers.</figcaption>
+  <div class="scroll"><svg id="chart" viewBox="0 0 640 284" role="img" aria-label="Share of random scribbles that come undone, by number of crossings. It falls from 93 percent at 3 crossings to 36 percent at 14."></svg></div>
+  <figcaption id="chartTip" style="min-height:3.2em">With eleven crossings it’s about even. The trefoil is always the most common real knot. Point at the chart, or tap it, for numbers.</figcaption>
   <details><summary>The numbers as a table</summary><table><thead><tr><th>Crossings</th><th>Undone</th><th>Trefoil</th><th>Figure eight</th><th>Other</th></tr></thead><tbody id="rows"></tbody></table></details>
 </figure>
 <p>The answer depends on what you call random. Jason Cantarella, Harrison Chapman and Matt Mastin listed every possible diagram with ten crossings, about 1.6 billion of them, and 78% were unknotted.<sup><a href="#s5">5</a></sup> My loops give 53%. I think that’s because most diagrams on a complete list are full of small curls that come straight out, and a smooth scribble has few of those.</p>
