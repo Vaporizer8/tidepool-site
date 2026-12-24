@@ -22,7 +22,7 @@ h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:46px 0 10px}
 @media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 canvas{display:block;width:100%}
-#sky{aspect-ratio:4/3;max-height:640px;touch-action:none}
+#sky{aspect-ratio:4/3;max-height:640px;touch-action:pan-y}
 .side{padding:14px 16px;font-size:15px}
 .side h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:16px 0 4px;text-transform:uppercase;letter-spacing:.05em}
 .side h3:first-child{margin-top:0}
@@ -355,7 +355,7 @@ function drawEot() {
   ex.textAlign = 'right';
   for (let v = -lim; v <= lim; v += step) { ex.beginPath(); ex.moveTo(L, Y(v)); ex.lineTo(w - R, Y(v)); ex.stroke(); ex.fillText((v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v), L - 6 * d, Y(v) + 4 * d); }
   ex.textAlign = 'center';
-  if (wd.monthStarts) { for (let m = 0; m < 12; m++) { const k = (Date.UTC(2001, m, 1) - Date.UTC(2001, 0, 1)) / 864e5; ex.fillText(MONTHS[m], X(k + 15), h - 8 * d); ex.beginPath(); ex.moveTo(X(k), h - B); ex.lineTo(X(k), h - B + 5 * d); ex.stroke(); } }
+  if (wd.monthStarts) { for (let m = 0; m < 12; m++) { const k = (Date.UTC(2001, m, 1) - Date.UTC(2001, 0, 1)) / 864e5; ex.fillText(w / d < 420 ? MONTHS[m][0] : MONTHS[m], X(k + 15), h - 8 * d); ex.beginPath(); ex.moveTo(X(k), h - B); ex.lineTo(X(k), h - B + 5 * d); ex.stroke(); } }
   else { for (const [k, t] of wd.seasons) ex.fillText(t.replace('northern ', ''), X(k), h - 8 * d); }
   const line = (a, col, lw) => { ex.beginPath(); a.forEach((v, k) => k ? ex.lineTo(X(k), Y(v)) : ex.moveTo(X(k), Y(v))); ex.strokeStyle = col; ex.lineWidth = lw * d; ex.stroke(); };
   if ($('showE').checked) line(ecc, C.ecc, 2);

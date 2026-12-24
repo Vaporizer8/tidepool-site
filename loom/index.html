@@ -53,6 +53,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .note{color:var(--mute);font-size:14px;margin:8px 0 0}
 .verdict{font:600 21px/1.25 Fraunces,Georgia,serif;margin:10px 2px 2px}
 input[type=range]{accent-color:var(--acc);width:150px}
+@media(pointer:coarse){input[type=range]{min-height:36px}}
+.slide{overflow-x:auto}
 label.r{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
 figure{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 figcaption{color:var(--mute);font-size:14px;margin-top:6px}
@@ -83,7 +85,8 @@ footer{margin-top:44px;color:var(--mute);font-size:14px}
     <div class="row" id="treadles"></div>
   </div>
   <div class="panel">
-    <canvas id="draft" role="img" aria-label="Weaving draft: threading, tie-up, treadling and the resulting pattern"></canvas>
+    <div class="slide" id="slide"><canvas id="draft" role="img" aria-label="Weaving draft: threading, tie-up, treadling and the resulting pattern"></canvas></div>
+    <p class="note" id="slidenote" hidden>Slide the draft sideways to reach the treadles.</p>
     <div class="row gap" id="dyes" role="group" aria-label="Dye"></div>
     <p class="say" id="say"></p>
     <p class="stat" id="stat"></p>

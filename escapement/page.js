@@ -104,6 +104,7 @@ let frameCount = 0;
 // ---------- drawing the mechanism ----------
 const cv = $('mech'), cx = cv.getContext('2d');
 const W = cv.width, H = cv.height;
+let small = false; // a phone: the picture is a third of its drawn size, so letter it larger
 function toothShape(g, i, phi) {
   // a ratchet tooth with its tip leading (the wheel turns clockwise)
   const p = g.p, a = Math.PI / 2 + 7.5 * p / 2 - i * p - phi;
@@ -152,8 +153,8 @@ function drawAnchor() {
     anchorParts(S * M, ix + (ox - sx) * M, iy + (oy - sy) * M, 1.6);
     cx.restore();
     cx.strokeStyle = C.line; cx.lineWidth = 2; cx.beginPath(); cx.arc(ix, iy, r, 0, 7); cx.stroke();
-    cx.fillStyle = C.mute; cx.font = '12.5px "Work Sans",sans-serif'; cx.textAlign = 'center';
-    cx.fillText(k ? 'exit pallet' : 'entry pallet', ix, iy + r + 16);
+    cx.fillStyle = C.mute; cx.font = `${small ? 28 : 12.5}px "Work Sans",sans-serif`; cx.textAlign = 'center';
+    cx.fillText(k ? 'exit pallet' : 'entry pallet', ix, iy + r + (small ? 26 : 16));
   });
   label('Escape wheel (30 teeth) and anchor, from the front', 18, 28);
   drawDial(W - 92, 92, 62, -clock.phi * 1, 'seconds');
@@ -163,14 +164,14 @@ function drawPendulum(X, Y, A, bob, S, th) {
   cx.strokeStyle = alpha(C.steel, 0.55); cx.lineWidth = 6; cx.beginPath(); cx.moveTo(X(A), Y(A)); cx.lineTo(X(bob), Y(bob)); cx.stroke();
   // swing scale, true size, at the bob
   const Lp = Math.hypot(bob[0] - A[0], bob[1] - A[1]);
-  cx.strokeStyle = C.mute; cx.fillStyle = C.mute; cx.lineWidth = 1; cx.font = '12px "Work Sans",sans-serif'; cx.textAlign = 'center';
+  cx.strokeStyle = C.mute; cx.fillStyle = C.mute; cx.lineWidth = 1; cx.font = `${small ? 27 : 12}px "Work Sans",sans-serif`; cx.textAlign = 'center';
   const ticks = key === 'anchor' || key === 'deadbeat' ? [-4, -3, -2, -1, 0, 1, 2, 3, 4] : [-60, -45, -30, -15, 0, 15, 30, 45, 60];
   for (const t of ticks) {
     const a = t * D, r0 = Lp + 0.08, r1 = Lp + (t % (ticks[1] - ticks[0] === 1 ? 2 : 30) === 0 ? 0.16 : 0.12);
     const p0 = [A[0] + r0 * Math.sin(a), A[1] - r0 * Math.cos(a)], p1 = [A[0] + r1 * Math.sin(a), A[1] - r1 * Math.cos(a)];
     if (Y(p0) > H - 4) continue;
     cx.beginPath(); cx.moveTo(X(p0), Y(p0)); cx.lineTo(X(p1), Y(p1)); cx.stroke();
-    if (t % (ticks[1] - ticks[0] === 1 ? 2 : 30) === 0) { const p2 = [A[0] + (r1 + 0.09) * Math.sin(a), A[1] - (r1 + 0.09) * Math.cos(a)]; if (Y(p2) < H - 2) cx.fillText(t + '°', X(p2), Y(p2) + 4); }
+    if (t % (ticks[1] - ticks[0] === 1 ? 2 : 30) === 0) { const p2 = [A[0] + (r1 + 0.09) * Math.sin(a), A[1] - (r1 + 0.09) * Math.cos(a)]; if (Y(p2) < H - 2 && !(small && Math.abs(t) < 4)) cx.fillText(t + '°', X(p2), Y(p2) + (small ? 12 : 4)); }
   }
   // trail of the bob
   trail.push([X(bob), Y(bob)]); if (trail.length > 90) trail.shift();
@@ -183,9 +184,13 @@ function drawDial(x, y, r, ang, name) {
   for (let k = 0; k < 60; k++) { const a = k / 60 * 2 * Math.PI, l = k % 5 ? 4 : 9; cx.lineWidth = k % 5 ? 1 : 2;
     cx.beginPath(); cx.moveTo(x + (r - 3) * Math.sin(a), y - (r - 3) * Math.cos(a)); cx.lineTo(x + (r - 3 - l) * Math.sin(a), y - (r - 3 - l) * Math.cos(a)); cx.stroke(); }
   cx.strokeStyle = C.acc; cx.lineWidth = 2.5; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x + (r - 10) * Math.sin(-ang), y - (r - 10) * Math.cos(-ang)); cx.stroke();
-  cx.fillStyle = C.mute; cx.font = '12px "Work Sans",sans-serif'; cx.textAlign = 'center'; cx.fillText(name, x, y + r + 16);
+  cx.fillStyle = C.mute; cx.font = `${small ? 27 : 12}px "Work Sans",sans-serif`; cx.textAlign = 'center'; cx.fillText(name, x, y + r + (small ? 28 : 16));
 }
-function label(t, x, y) { cx.fillStyle = C.mute; cx.font = '600 14px "Work Sans",sans-serif'; cx.textAlign = 'left'; cx.fillText(t, x, y); }
+function label(t, x, y) {
+  cx.fillStyle = C.mute; cx.font = `600 ${small ? 28 : 14}px "Work Sans",sans-serif`; cx.textAlign = 'left';
+  if (!small) { cx.fillText(t, x, y); return; }
+  const cut = t.lastIndexOf(',') + 1; cx.fillText(t.slice(0, cut), x, y + 8); cx.fillText(t.slice(cut).trim(), x, y + 42);
+}
 
 function crownTeeth(g) { const t = []; for (let i = 0; i < g.N; i++) { const psi = g.psi(i, clock.phi); t.push({ i, psi, z: Math.sin(psi) }); } return t; }
 // Verge pendulum, seen along the verge (Huygens's layout: the pendulum swings across the picture).
@@ -267,6 +272,7 @@ function drawFoliot() {
   drawDial(W - 92, 92, 62, -clock.phi, 'crown wheel');
 }
 function draw() {
+  small = cv.clientWidth > 0 && cv.clientWidth < 520;
   cx.clearRect(0, 0, W, H);
   if (key === 'anchor' || key === 'deadbeat') drawAnchor(); else if (key === 'foliot') drawFoliot(); else drawVerge();
 }
@@ -277,26 +283,34 @@ const NAMES = { foliot: 'Verge and foliot', verge: 'Verge pendulum', anchor: 'Re
 
 const sl = v => Math.sign(v) * Math.log10(1 + Math.abs(v));
 function drawCharts() { if (!C.ink) return; drawRates(); drawCirc(); }
+addEventListener('resize', drawCharts);
+// On a phone a wide chart would shrink until its lettering can't be read, so it gets its own, narrower drawing size there.
+const fit = (c, W, H, w, h) => {
+  const small = c.clientWidth > 0 && c.clientWidth < 520, s = small ? 2.5 : 1, a = small ? w : W, b = small ? h : H;
+  if (c.width !== a * s || c.height !== b * s) { c.width = a * s; c.height = b * s; c.style.aspectRatio = a + ' / ' + b; }
+  const g = c.getContext('2d'); g.setTransform(s, 0, 0, s, 0, 0);
+  return [g, a, b, small];
+};
 // one small panel per escapement, each with its own unit: hours, minutes or seconds a day
 function drawRates() {
-  const c = $('rates'), x = c.getContext('2d'), w = c.width, h = c.height;
+  const [x, w, h, sm] = fit($('rates'), 960, 540, 340, 400);
   x.clearRect(0, 0, w, h);
   const pw = w / 2, ph = h / 2;
   KEYS.forEach((k, idx) => {
     const ox = (idx % 2) * pw, oy = Math.floor(idx / 2) * ph;
-    const L = ox + 74, R = ox + pw - 18, T = oy + 34, B = oy + ph - 34;
+    const L = ox + (sm ? 58 : 74), R = ox + pw - (sm ? 12 : 18), T = oy + 34, B = oy + ph - 34;
     const rows = Esc.SWEEP[k].filter(r => isFinite(r.rate));
     const mx = Math.max(...rows.map(r => Math.abs(r.rate)));
     const [unit, div] = mx > 3 * 3600 ? ['h', 3600] : mx > 180 ? ['min', 60] : ['s', 1];
     const nice = v => { const p = Math.pow(10, Math.floor(Math.log10(v))); for (const f of [1, 2, 2.5, 5, 10]) if (f * p >= v) return f * p; };
     const top = nice(mx / div * 1.05), step = top / 2;
     const X = m => L + (m - 0.5) / 1.5 * (R - L), Y = v => T + (1 - (v / div + top) / (2 * top)) * (B - T);
-    x.font = '600 15px "Work Sans",sans-serif'; x.fillStyle = COL(k); x.textAlign = 'left'; x.fillText(NAMES[k], L, oy + 20);
+    x.font = '600 15px "Work Sans",sans-serif'; x.fillStyle = COL(k); x.textAlign = 'left'; x.fillText(NAMES[k], sm ? ox + 8 : L, oy + 20);
     x.font = '12.5px "Work Sans",sans-serif'; x.fillStyle = C.mute; x.strokeStyle = C.grid; x.lineWidth = 1; x.textAlign = 'right';
     for (let v = -top; v <= top + 1e-9; v += step) { const y = Y(v * div); x.globalAlpha = v ? 0.55 : 1; x.beginPath(); x.moveTo(L, y); x.lineTo(R, y); x.stroke(); x.globalAlpha = 1;
       x.fillText(v ? `${v > 0 ? '+' : '−'}${+Math.abs(v).toPrecision(3)} ${unit}` : '0', L - 7, y + 4); }
     x.textAlign = 'center';
-    for (const m of [0.5, 1, 1.5, 2]) x.fillText('× ' + m, X(m), B + 18);
+    for (const m of sm ? [0.5, 1, 2] : [0.5, 1, 1.5, 2]) x.fillText('× ' + m, X(m), B + 18);
     x.strokeStyle = COL(k); x.lineWidth = k === key ? 3.5 : 2.2; x.beginPath();
     rows.forEach((r, i) => i ? x.lineTo(X(r.m), Y(r.rate)) : x.moveTo(X(r.m), Y(r.rate))); x.stroke();
     x.fillStyle = COL(k); for (const r of rows) { x.beginPath(); x.arc(X(r.m), Y(r.rate), 3, 0, 7); x.fill(); }
@@ -306,8 +320,8 @@ function drawRates() {
 }
 // circular error on log-log axes, where it is a straight line (it grows as the square of the swing)
 function drawCirc() {
-  const c = $('circ'), x = c.getContext('2d'), w = c.width, h = c.height;
-  const L = 96, R = 20, T = 16, B = 46;
+  const [x, w, h, sm] = fit($('circ'), 960, 420, 340, 320);
+  const L = sm ? 68 : 96, R = 20, T = 16, B = 46;
   x.clearRect(0, 0, w, h);
   const a0 = 0.5, a1 = 70, y0 = 0.1, y1 = 3 * 3600;
   const X = a => L + Math.log(a / a0) / Math.log(a1 / a0) * (w - L - R);
@@ -317,7 +331,7 @@ function drawCirc() {
   for (const [v, t] of [[0.1, '0.1 s'], [1, '1 s'], [10, '10 s'], [60, '1 min'], [600, '10 min'], [3600, '1 h']]) {
     const y = Y(v); x.beginPath(); x.moveTo(L, y); x.lineTo(w - R, y); x.stroke(); x.fillText(t, L - 8, y + 4); }
   x.textAlign = 'center';
-  for (const a of [0.5, 1, 2, 5, 10, 20, 50]) { x.beginPath(); x.moveTo(X(a), T); x.lineTo(X(a), h - B); x.globalAlpha = 0.4; x.stroke(); x.globalAlpha = 1; x.fillText('± ' + a + '°', X(a), h - B + 20); }
+  for (const a of sm ? [0.5, 2, 10, 50] : [0.5, 1, 2, 5, 10, 20, 50]) { x.beginPath(); x.moveTo(X(a), T); x.lineTo(X(a), h - B); x.globalAlpha = 0.4; x.stroke(); x.globalAlpha = 1; x.fillText('± ' + a + '°', X(a), h - B + 20); }
   x.fillText('swing (each side)', (L + w - R) / 2, h - 6);
   x.save(); x.translate(16, (T + h - B) / 2); x.rotate(-Math.PI / 2); x.fillText('slower per day', 0, 0); x.restore();
   x.strokeStyle = C.ink; x.lineWidth = 2; x.beginPath();
@@ -328,9 +342,9 @@ function drawCirc() {
     const shift = k === 'anchor' ? -7 : k === 'deadbeat' ? 7 : 0;
     x.strokeStyle = COL(k); x.lineWidth = 8; x.globalAlpha = 0.8; x.beginPath();
     for (let i = 0; i <= 30; i++) { const a = lo + (hi - lo) * i / 30, q = [X(a), Y(day(a)) + shift]; i ? x.lineTo(...q) : x.moveTo(...q); } x.stroke(); x.globalAlpha = 1;
-    const [dx, dy, al] = off[k], am = k === 'anchor' ? hi : lo;
+    const [dx, dy, al] = sm && k === 'deadbeat' ? [10, 16, 'left'] : off[k], am = k === 'anchor' || (sm && k === 'deadbeat') ? hi : lo;
     x.fillStyle = COL(k); x.textAlign = al; x.font = '600 13px "Work Sans",sans-serif';
-    x.fillText(NAMES[k] + `, ± ${lo.toFixed(lo < 10 ? 1 : 0)}° to ${hi.toFixed(hi < 10 ? 1 : 0)}°`, X(am) + dx, Y(day(am)) + shift + dy);
+    x.fillText(sm ? NAMES[k] : NAMES[k] + `, ± ${lo.toFixed(lo < 10 ? 1 : 0)}° to ${hi.toFixed(hi < 10 ? 1 : 0)}°`, X(am) + dx, Y(day(am)) + shift + dy);
     x.font = '13px "Work Sans",sans-serif';
   }
 }

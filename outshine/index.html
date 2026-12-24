@@ -258,6 +258,7 @@ cv.addEventListener('pointerleave',()=>{hover=-1;draw();});
 let holdT=null,held=false;
 cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;held=false;const c=cellAt(e);holdT=setTimeout(()=>{held=true;hover=c;draw();},380);});
 cv.addEventListener('pointerup',e=>{clearTimeout(holdT);if(e.pointerType==='touch'&&held){hover=-1;draw();return;}const c=cellAt(e);if(c>=0)place(c);});
+cv.addEventListener('pointercancel',()=>{clearTimeout(holdT);held=false;hover=-1;draw();}); // the finger was scrolling
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 function newGame(){gen++;busy=false;st=S.newGame(B);st.last=-1;hist=[];lastThink=null;after('');}

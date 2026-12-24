@@ -26,14 +26,15 @@ h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:46px 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
 h3{font:600 13px "Work Sans",sans-serif;color:var(--mute);margin:0 0 8px;text-transform:uppercase;letter-spacing:.05em}
 ol.rules{list-style:none;margin:0;padding:0}
-.rule{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 6px;margin-bottom:7px;touch-action:none;user-select:none}
+.rule{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 6px;margin-bottom:7px;user-select:none}
 .rule.drag{border-color:var(--acc);box-shadow:0 6px 18px #0003;position:relative;z-index:2}
-.grip{cursor:grab;color:var(--mute);font-size:20px;text-align:center;line-height:1}
+.grip{touch-action:none;align-self:stretch;display:grid;place-items:center;cursor:grab;color:var(--mute);font-size:20px;text-align:center;line-height:1}
 .rule b{display:block;font-weight:600;font-size:15px;line-height:1.3}
 .rule .sh{font-size:14px;color:var(--mute);font-family:Fraunces,Georgia,serif}
 .rule .n{font:600 12px "Work Sans";color:var(--acc);margin-right:4px}
 .mv{display:flex;flex-direction:column;gap:3px}
 .mv button{min-height:24px;min-width:34px;padding:0 6px;font-size:12px}
+@media(pointer:coarse){.mv{flex-direction:row}.mv button{min-height:44px;min-width:40px}}
 button{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--acc)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -187,10 +188,10 @@ $('rules').addEventListener('click',e=>{
   const again=$('rules').querySelector(`[data-${b.dataset.up!==undefined?'up':'dn'}="${j}"]`)||$('rules').querySelectorAll('button')[0];
   again&&!again.disabled&&again.focus();
 });
-// Drag to reorder by the grip (or anywhere on the card except the arrows).
+// Drag to reorder by the grip (with a mouse, anywhere on the card except the arrows; a finger elsewhere scrolls the page).
 let drag=null;
 $('rules').addEventListener('pointerdown',e=>{
-  const li=e.target.closest('.rule'); if(!li||e.target.closest('button'))return;
+  const li=e.target.closest('.rule'); if(!li||e.target.closest('button')||(e.pointerType==='touch'&&!e.target.closest('.grip')))return;
   e.preventDefault();
   drag={li,id:li.dataset.id,y0:e.clientY,pid:e.pointerId};
   li.setPointerCapture(e.pointerId); li.classList.add('drag');

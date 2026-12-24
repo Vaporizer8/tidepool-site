@@ -18,6 +18,8 @@ h1{font:600 clamp(34px,6vw,50px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
 h2{font:600 24px/1.2 Fraunces,Georgia,serif;margin:34px 0 8px}
 .lede{color:var(--mute);margin:0 0 20px}
 blockquote{margin:14px 0;padding-left:16px;border-left:3px solid var(--acc);font:italic 400 18px/1.5 Fraunces,Georgia,serif}
+.tablewrap{overflow-x:auto}
+@media(max-width:480px){table th,table td{padding-left:4px!important;padding-right:4px!important}}
 table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
 td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
 th{font-weight:600;color:var(--mute)}
@@ -52,13 +54,13 @@ footer ol{padding-left:20px}
 <h2>What a tide clock would have to keep up with</h2>
 <p>The Sun comes round every 24 hours. The Moon comes round every 24 hours and 50 minutes, because it moves along its orbit while the Earth turns. Most coasts get two high tides in that lunar day, about 12 hours 25 minutes apart, and that is the number every textbook gives for a tide clock.</p>
 <p>But I built a <a href="../tide-machine/index.html">tide machine</a> earlier in this sketchbook, and it knows the tide is not one rhythm. It is thirty-odd cranks added together, and at some ports the smaller cranks bend the main one out of shape. So I asked it for every high tide of 2024 at its four ports, and measured the gaps between them.</p>
-<table>
+<div class="tablewrap"><table>
 <tr><th>Port</th><th>High tides in 2024</th><th>One high to the next</th><th>Every other high</th></tr>
 <tr><td>Eastport, Maine</td><td class="n">707</td><td class="n">12.2 to 12.7 h</td><td class="n">24.6 to 25.1 h</td></tr>
 <tr><td>Seattle, Washington</td><td class="n">708</td><td class="n">8.5 to 16.6 h</td><td class="n">24.2 to 26.3 h</td></tr>
 <tr><td>Honolulu, Hawaii</td><td class="n">704</td><td class="n">8.3 to 25.2 h</td><td class="n">24.1 to 41.3 h</td></tr>
 <tr><td>Pensacola, Florida</td><td class="n">392</td><td class="n">2.4 to 25.8 h</td><td class="n">17.8 to 51.2 h</td></tr>
-</table>
+</table></div>
 <p>At Eastport the gap between highs stays within about fifteen minutes of 12.4 hours, so a single clock would do. At Seattle it would be hopeless: one of the day’s two tides is much bigger than the other, and the gap between them swings by eight hours. Yet <em>every other</em> high at Seattle keeps almost steady time. At Pensacola there is usually just one tide a day, so a 12.4-hour clock would call for a high tide that never comes. (These are the tide machine’s predictions from NOAA’s published constants, counting every turning point, even tiny ones.)</p>
 <p>The chart below is the sea’s own activity record. Chronobiologists draw an animal’s activity as an <i>actogram</i>: one row per day, each row showing two days side by side so a rhythm that drifts still looks continuous. Here the “animal” is the water. Wrap the rows at the Moon’s day, and a port whose tides keep lunar time draws straight columns.</p>
 

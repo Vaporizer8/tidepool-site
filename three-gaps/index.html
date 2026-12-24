@@ -346,7 +346,7 @@ function paintStair() {
   sx.font = `${Math.round(12 * d)}px "Work Sans",sans-serif`; sx.fillStyle = C.mute; sx.strokeStyle = C.line; sx.lineWidth = d;
   for (let e = -6; e <= 3; e++) for (const m of [1]) { const v = m * 10 ** e; const lv = Math.log(v); if (lv < sc._lo || lv > sc._hi) continue; const y = Y(v / 360); sx.beginPath(); sx.moveTo(l, y); sx.lineTo(r, y); sx.stroke(); sx.textAlign = 'right'; sx.textBaseline = 'middle'; sx.fillText(v >= 1 ? v + '°' : v + '°', l - 6 * d, y); }
   sx.textAlign = 'center'; sx.textBaseline = 'top';
-  for (let n = 50; n <= SMAX; n += 50) { sx.fillText(n, X(n), b + 8 * d); }
+  for (let n = W / d < 420 ? 100 : 50; n <= SMAX; n += W / d < 420 ? 100 : 50) { sx.fillText(n, X(n), b + 8 * d); }
   sx.fillText('cuts', X(25), b + 8 * d);
   // two-size columns
   sx.fillStyle = C.line;

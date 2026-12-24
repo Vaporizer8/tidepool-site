@@ -247,7 +247,7 @@ function draw() {
     const q = toScreen(p.x, p.y, S.T); if (!q) continue;
     g.strokeStyle = COL.lp; g.lineWidth = 1.5 * dpr; const z = 4 * dpr;
     g.beginPath(); g.moveTo(q[0] - z, q[1] - z); g.lineTo(q[0] + z, q[1] + z); g.moveTo(q[0] + z, q[1] - z); g.lineTo(q[0] - z, q[1] + z); g.stroke();
-    g.fillStyle = COL.lp; g.fillText(p.name, q[0] + 6 * dpr, q[1] - 6 * dpr);
+    g.fillStyle = COL.lp; g.fillText(p.name, Math.min(q[0] + 6 * dpr, W - 16 * dpr), q[1] - 6 * dpr);
   }
   // asteroids
   for (const a of S.parts) {

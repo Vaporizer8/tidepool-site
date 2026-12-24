@@ -201,12 +201,19 @@
     'Pinhole → weak lens. The clear tissue in the opening thickens into a lens with a slightly higher index.',
     'Weak lens → stronger lens. The index keeps rising and the focus moves closer to the retina; the opening widens again to let in more light.',
     'Stronger lens → focused. At index 1.52 the lens focuses on the retina: a camera eye.'];
+  // On a phone a wide chart would shrink until its lettering can't be read, so it gets its own, narrower drawing size there.
+  const fit = (c, W, H, w, h) => {
+    const small = c.clientWidth > 0 && c.clientWidth < 520, s = small ? 2.5 : 1, a = small ? w : W, b = small ? h : H;
+    if (c.width !== a * s || c.height !== b * s) { c.width = a * s; c.height = b * s; c.style.aspectRatio = a + ' / ' + b; }
+    const g = c.getContext('2d'); g.setTransform(s, 0, 0, s, 0, 0);
+    return [g, a, b, small];
+  };
   function drawPathChart() {
-    const c = $('pathChart'), ctx = c.getContext('2d'), W = c.width, H = c.height;
-    const L = 56, R = 14, T = 16, B = 34, pw = W - L - R, ph = H - T - B;
+    const [ctx, W, H, small] = fit($('pathChart'), 960, 300, 340, 190);
+    const L = small ? 34 : 56, R = 14, T = 16, B = 34, pw = W - L - R, ph = H - T - B;
     ctx.clearRect(0, 0, W, H);
     const ymax = 6;
-    ctx.font = '22px "Work Sans",sans-serif'; ctx.fillStyle = css('--mute'); ctx.strokeStyle = css('--line'); ctx.lineWidth = 1;
+    ctx.font = `${small ? 13 : 22}px "Work Sans",sans-serif`; ctx.fillStyle = css('--mute'); ctx.strokeStyle = css('--line'); ctx.lineWidth = 1;
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     for (let e = 0; e <= ymax; e += 2) {
       const y = T + ph * (1 - e / ymax);
@@ -223,8 +230,10 @@
     for (let j = 0; j <= E.TOTAL; j += 2) { const x = L + pw * j / E.TOTAL, y = T + ph * (1 - Math.min(ymax, pathVals[j]) / ymax); j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
     ctx.stroke();
     const x = L + pw * k / E.TOTAL, y = T + ph * (1 - Math.min(ymax, pathVals[k]) / ymax);
-    ctx.fillStyle = css('--ink'); ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = css('--ink'); ctx.beginPath(); ctx.arc(x, y, small ? 5 : 7, 0, Math.PI * 2); ctx.fill();
+    pathMap = { L, pw, W };
   }
+  let pathMap = { L: 56, pw: 890, W: 960 };
   function updateRoute() {
     const st = E.atStep(k), I = lightI(lightX);
     $('kOut').textContent = fmtInt(k) + ' of 1,829';
@@ -244,8 +253,8 @@
   $('play').onclick = () => { playing = !playing; if (playing && k >= E.TOTAL) k = 0; $('play').textContent = playing ? 'Pause' : 'Play'; };
   $('toStart').onclick = () => { k = 0; updateRoute(); };
   function chartToStep(ev) {
-    const c = $('pathChart'), r = c.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * c.width;
-    k = Math.round(Math.max(0, Math.min(E.TOTAL, (x - 56) / (c.width - 70) * E.TOTAL))); updateRoute();
+    const c = $('pathChart'), r = c.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * pathMap.W;
+    k = Math.round(Math.max(0, Math.min(E.TOTAL, (x - pathMap.L) / pathMap.pw * E.TOTAL))); updateRoute();
   }
   $('pathChart').addEventListener('pointerdown', ev => { chartToStep(ev); $('pathChart').setPointerCapture(ev.pointerId); });
   $('pathChart').addEventListener('pointermove', ev => { if (ev.buttons) chartToStep(ev); });
@@ -289,9 +298,11 @@
     for (let q = 0; q < GW * GH; q++) { const c = ramp(Math.sqrt(vals[q] / mx)); img.data.set([c[0], c[1], c[2], 255], 4 * q); }
     ctx.putImageData(img, 0, 0);
   }
-  const LM = { L: 70, R: 16, T: 14, B: 46 };
+  let LM = { L: 70, R: 16, T: 14, B: 46 };
   function drawLand() {
-    const c = $('land'), ctx = c.getContext('2d'), W = c.width, H = c.height, pw = W - LM.L - LM.R, ph = H - LM.T - LM.B;
+    const [ctx, W, H, small] = fit($('land'), 960, 540, 340, 250), fs = small ? 12 : 18;
+    LM = small ? { L: 42, R: 10, T: 10, B: 38 } : { L: 70, R: 16, T: 14, B: 46 };
+    const pw = W - LM.L - LM.R, ph = H - LM.T - LM.B;
     ctx.clearRect(0, 0, W, H);
     ctx.imageSmoothingEnabled = true; ctx.drawImage(land, LM.L, LM.T, pw, ph);
     const X = phi => LM.L + pw * phi / PHIMAX, Y = n => LM.T + ph * (1 - (n - E.N0) / (E.NMAX - E.N0));
@@ -299,24 +310,24 @@
     ctx.setLineDash([8, 6]); ctx.strokeStyle = css('--gold'); ctx.lineWidth = 2.5; ctx.beginPath();
     for (let j = 0; j <= E.TOTAL; j += 4) { const st = E.atStep(j); j ? ctx.lineTo(X(st.phi), Y(st.n)) : ctx.moveTo(X(st.phi), Y(st.n)); }
     ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = css('--gold'); ctx.font = '600 18px "Work Sans",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    E.STAGES.forEach((s, i) => { const x = X(s.phi), y = Y(s.n); ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill(); ctx.fillText(String(i + 1), x + (i === 0 ? 12 : 0), y - 16 > LM.T + 8 ? y - 16 : y + 18); });
+    ctx.fillStyle = css('--gold'); ctx.font = `600 ${fs}px "Work Sans",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    E.STAGES.forEach((s, i) => { const x = X(s.phi), y = Y(s.n); ctx.beginPath(); ctx.arc(x, y, small ? 3 : 5, 0, Math.PI * 2); ctx.fill(); ctx.fillText(String(i + 1), x + (i === 0 ? 12 : 0), y - 16 > LM.T + 8 ? y - (small ? 11 : 16) : y + (small ? 12 : 18)); });
     // animals
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
-    for (let i = 0; i < P.length; i++) { ctx.beginPath(); ctx.arc(X(P[i]) + (rand() - 0.5) * 2, Y(Nn[i]) + (rand() - 0.5) * 2, 3, 0, Math.PI * 2); ctx.fill(); }
+    for (let i = 0; i < P.length; i++) { ctx.beginPath(); ctx.arc(X(P[i]) + (rand() - 0.5) * 2, Y(Nn[i]) + (rand() - 0.5) * 2, small ? 1.6 : 3, 0, Math.PI * 2); ctx.fill(); }
     // axes
-    ctx.fillStyle = css('--mute'); ctx.font = '18px "Work Sans",sans-serif'; ctx.textBaseline = 'top';
-    [[0, 'flat'], [45, '45°'], [90, 'hemisphere'], [135, '135°'], [179.5, 'closed']].forEach(([d, t]) => { ctx.textAlign = d === 0 ? 'left' : d > 170 ? 'right' : 'center'; ctx.fillText(t, X(d * DEG), H - LM.B + 8); });
-    ctx.textAlign = 'center'; ctx.fillText('how far the retina curls round →', LM.L + pw / 2, H - 20);
-    ctx.save(); ctx.translate(18, LM.T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('lens index →', 0, -8); ctx.restore();
+    ctx.fillStyle = css('--mute'); ctx.font = `${fs}px "Work Sans",sans-serif`; ctx.textBaseline = 'top';
+    [[0, 'flat'], [45, '45°'], [90, 'hemisphere'], [135, '135°'], [179.5, 'closed']].forEach(([d, t]) => { ctx.textAlign = d === 0 ? 'left' : d > 170 ? 'right' : 'center'; ctx.fillText(t, X(d * DEG), H - LM.B + (small ? 5 : 8)); });
+    ctx.textAlign = 'center'; ctx.fillText('how far the retina curls round →', LM.L + pw / 2, H - (small ? 15 : 20));
+    ctx.save(); ctx.translate(small ? 12 : 18, LM.T + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('lens index →', 0, -8); ctx.restore();
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     ctx.fillText('1.52', LM.L - 8, LM.T + 8); ctx.fillText('1.35', LM.L - 8, LM.T + ph - 8);
   }
   function drawHist() {
-    const c = $('hist'), ctx = c.getContext('2d'), W = c.width, H = c.height, L = 56, R = 14, T = 14, B = 34, pw = W - L - R, ph = H - T - B;
+    const [ctx, W, H, small] = fit($('hist'), 960, 300, 340, 180), L = small ? 34 : 56, R = small ? 18 : 14, T = 14, B = small ? 26 : 34, pw = W - L - R, ph = H - T - B;
     ctx.clearRect(0, 0, W, H);
     const gmax = Math.max(500, Math.ceil(gen / 500) * 500), ymax = Math.ceil(landMax / 4) * 4;
-    ctx.strokeStyle = css('--line'); ctx.fillStyle = css('--mute'); ctx.font = '20px "Work Sans",sans-serif'; ctx.lineWidth = 1;
+    ctx.strokeStyle = css('--line'); ctx.fillStyle = css('--mute'); ctx.font = `${small ? 12.5 : 20}px "Work Sans",sans-serif`; ctx.lineWidth = 1;
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     for (let e = 0; e <= ymax; e += 4) { const y = T + ph * (1 - e / ymax); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - R, y); ctx.stroke(); ctx.fillText(String(e), L - 8, y); }
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
@@ -383,9 +394,10 @@
   $('light2').oninput = () => { syncControls(); computeLand(); drawLand(); };
   $('evo').onclick = () => { running = !running; $('evo').textContent = running ? 'Pause' : 'Run'; };
   $('evoReset').onclick = () => { resetPop(); drawLand(); drawHist(); updateEvoText(); drawEvoEye(); };
-  $('land').addEventListener('pointerdown', ev => {
-    const c = $('land'), r = c.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * c.width, y = (ev.clientY - r.top) / r.height * c.height;
-    const pw = c.width - LM.L - LM.R, ph = c.height - LM.T - LM.B;
+  addEventListener('resize', () => { drawPathChart(); drawLand(); drawHist(); });
+  $('land').addEventListener('click', ev => {
+    const c = $('land'), r = c.getBoundingClientRect(), [, W, H] = fit(c, 960, 540, 340, 250), x = (ev.clientX - r.left) / r.width * W, y = (ev.clientY - r.top) / r.height * H;
+    const pw = W - LM.L - LM.R, ph = H - LM.T - LM.B;
     const phi = Math.max(0, Math.min(PHIMAX, (x - LM.L) / pw * PHIMAX)), n = Math.max(E.N0, Math.min(E.NMAX, E.N0 + (E.NMAX - E.N0) * (1 - (y - LM.T) / ph)));
     resetPop(phi, n); drawLand(); drawHist(); updateEvoText(); drawEvoEye();
   });

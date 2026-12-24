@@ -383,7 +383,7 @@
     // axes
     cx.strokeStyle = C.line; cx.lineWidth = 1; cx.fillStyle = C.mute;
     cx.textAlign = 'center';
-    for (let y = 1900; y <= 2030; y += 20) { cx.beginPath(); cx.moveTo(X(y), T); cx.lineTo(X(y), h - B); cx.stroke(); cx.fillText(y, X(y), h - B + 16); }
+    for (let y = 1900; y <= 2030; y += 20) { cx.beginPath(); cx.moveTo(X(y), T); cx.lineTo(X(y), h - B); cx.stroke(); if (w > 420 || y % 40 === 20) cx.fillText(y, X(y), h - B + 16); }
     cx.textAlign = 'right';
     const show = ['Miami Beach', 'Melbourne Beach', 'Jacksonville Beach', 'Tybee Island', 'Charleston', 'Cape Fear', 'Cape Hatteras', 'Virginia Beach'];
     for (const n of named) if (show.includes(n.name)) {

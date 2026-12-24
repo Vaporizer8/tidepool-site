@@ -433,7 +433,7 @@ function drawOne() {
   og.fillStyle = col.acc; og.beginPath(); og.arc(sx, yc, 7 + 6 * oneCtxFlash, 0, 7); og.fill();
   // bars
   const ps = C.partials(ONE_F, oneS, 0.45).slice(0, 4), bx = OW - barW - 10;
-  og.fillStyle = col.mute; og.fillText(barW < 150 ? 'how much it rings' : 'how much each mode rings', bx, 18);
+  og.fillStyle = col.mute; og.fillText(barW < 150 ? 'how it rings' : 'how much each mode rings', bx, 18);
   ps.forEach((p, n) => {
     const rowH = (OH - 40) / 4, y = 30 + n * rowH, h = Math.min(22, rowH - 12), wv = Math.abs(C.modeShape(n, oneS)) * (barW - 4);
     og.fillStyle = col.ink; og.fillText(barW < 150 ? `mode ${n + 1} ×${C.RATIO[n].toFixed(2)}` : `mode ${n + 1} · ×${C.RATIO[n].toFixed(2)} · ${Math.round(ONE_F * C.RATIO[n])} Hz`, bx, y + 10);

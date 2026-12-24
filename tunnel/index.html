@@ -35,6 +35,7 @@ button:hover{border-color:var(--acc)}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 input[type=range]{width:100%;accent-color:var(--acc)}
+@media(pointer:coarse){input[type=range]{min-height:34px}}
 .big{font:600 30px/1.1 Fraunces,Georgia,serif}
 .ticks{position:relative;height:30px;font-size:11.5px;color:var(--mute);margin-top:-4px}
 .ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap;text-align:center;line-height:1.2}
@@ -44,6 +45,8 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .note{color:var(--mute);font-size:14px;margin:8px 0 0}
 figure{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 figcaption{color:var(--mute);font-size:14px;margin-top:6px}
+.tablewrap{overflow-x:auto}
+@media(max-width:480px){#sttab th,#sttab td{padding-left:5px;padding-right:5px}}
 table{border-collapse:collapse;font-size:15px;margin:10px 0;font-variant-numeric:tabular-nums}
 td,th{padding:4px 12px;border-bottom:1px solid var(--line);text-align:right}
 th{color:var(--mute);font-weight:600}
@@ -133,7 +136,7 @@ footer{margin-top:44px;color:var(--mute);font-size:14px}
   <div style="position:relative"><svg id="chart" viewBox="0 0 640 300" role="img" aria-label="Strouhal number against Reynolds number"></svg><div class="tip" id="tip"></div></div>
   <figcaption id="chartcap"></figcaption>
 </figure>
-<table id="sttab"><thead><tr><th>Re</th><th>St, this tunnel</th><th>St, Williamson</th><th>Gap</th><th>Drag</th></tr></thead><tbody></tbody></table>
+<div class="tablewrap"><table id="sttab"><thead><tr><th>Re</th><th>St, this tunnel</th><th>St, Williamson</th><th>Gap</th><th>Drag</th></tr></thead><tbody></tbody></table></div>
 <p id="verdict"></p>
 
 <h2>Whose street?</h2>
@@ -434,11 +437,13 @@ document.getElementById('hear').onclick = () => {
 // ---------- the check chart ----------
 function drawChart() {
   const svg = document.getElementById('chart'), R = window.RESULTS || { runs: [] };
-  const x0 = 50, x1 = 620, y0 = 270, y1 = 14, rx = [40, 200], ry = [0.10, 0.22];
+  const phone = svg.clientWidth < 520, vw = phone ? 330 : 640, vh = phone ? 230 : 300; // a narrower drawing on a phone, so the numbers stay readable
+  svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+  const x0 = phone ? 36 : 50, x1 = vw - (phone ? 12 : 20), y0 = vh - 30, y1 = 14, rx = [40, 200], ry = [0.10, 0.22];
   const X = r => x0 + (r - rx[0]) / (rx[1] - rx[0]) * (x1 - x0), Y = s => y0 - (s - ry[0]) / (ry[1] - ry[0]) * (y0 - y1);
   let h = '';
   for (let s = 0.10; s <= 0.2201; s += 0.02) h += `<line x1="${x0}" x2="${x1}" y1="${Y(s)}" y2="${Y(s)}" stroke="${C.line}"/><text x="${x0 - 8}" y="${Y(s) + 4}" text-anchor="end">${s.toFixed(2)}</text>`;
-  for (let r = 40; r <= 200; r += 20) h += `<text x="${X(r)}" y="${y0 + 18}" text-anchor="middle">${r}</text>`;
+  for (let r = 40; r <= 200; r += phone ? 40 : 20) h += `<text x="${X(r)}" y="${y0 + 18}" text-anchor="middle">${r}</text>`;
   h += `<text x="${x1}" y="${y0 - 6}" text-anchor="end">Reynolds number</text><text x="${x0 + 4}" y="${y1 + 10}">Strouhal number</text>`;
   const line = (f, a, b, dash, col) => { let d = ''; for (let r = a; r <= b; r += 1) d += (d ? 'L' : 'M') + X(r).toFixed(1) + ',' + Y(f(r)).toFixed(1); return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2"${dash ? ' stroke-dasharray="6 5"' : ''}/>`; };
   h += line(LBM.roshko, 50, 150, true, C.mute);
@@ -455,7 +460,7 @@ function drawChart() {
   svg.onpointermove = e => {
     const t = e.target.dataset && e.target.dataset.t;
     if (!t) { tip.style.display = 'none'; return; }
-    const b = svg.getBoundingClientRect(), k = b.width / 640;
+    const b = svg.getBoundingClientRect(), k = b.width / vw;
     tip.textContent = t; tip.style.display = 'block';
     tip.style.left = Math.min(b.width - tip.offsetWidth, +e.target.getAttribute('cx') * k + 10) + 'px'; tip.style.top = (+e.target.getAttribute('cy') * k - 34) + 'px';
   };
@@ -473,6 +478,7 @@ function fillTable() {
   document.getElementById('chartcap').textContent = R.caption || '';
 }
 drawChart(); fillTable();
+{ let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; drawChart(); } }); }
 
 setRe(100);
 placeShape('cylinder');

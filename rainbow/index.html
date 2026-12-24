@@ -45,7 +45,8 @@ label.ck input{width:20px;height:20px;accent-color:var(--acc)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .panel b.t{display:block;font-size:14px;color:var(--mute);font-weight:600;margin-bottom:6px}
 #prof,#lee{display:block;width:100%;height:auto}
-#lee{cursor:crosshair;touch-action:none}
+#lee{cursor:crosshair;touch-action:pan-y}
+@media(max-width:640px){.sky .readout{position:static;padding:8px 14px 10px;text-shadow:none}}
 .drop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:860px){.drop{grid-template-columns:minmax(0,1fr)}}
 #ray,#dev{display:block;width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:16px}
@@ -281,15 +282,19 @@ const pc = $('prof'), pg = pc.getContext('2d');
 const G0 = 34, G1 = 56;
 function css(v) { return getComputedStyle(document.body).getPropertyValue(v).trim(); }
 function probe(v) { const s = document.createElement('span'); s.style.color = `var(${v})`; document.body.appendChild(s); const c = getComputedStyle(s).color; s.remove(); return c; }
+// On a phone the charts are shown at about half their drawn size, so their lettering is drawn larger there.
+const onPhone = () => innerWidth < 520;
 function drawProfile(P, m) {
-  const w = pc.width, h = pc.height, L = 40, R = w - 10, top = 10, stripH = 34, bot = h - 30 - stripH - 8;
+  const sm = onPhone(), ch = sm ? 400 : 230;
+  if (pc.height !== ch) pc.height = ch;
+  const w = pc.width, h = pc.height, L = sm ? 14 : 40, R = w - (sm ? 14 : 10), top = sm ? 70 : 10, stripH = sm ? 60 : 34, bot = h - (sm ? 38 : 30) - stripH - 8;
   pg.clearRect(0, 0, w, h);
   const ink = probe('--ink'), mute = probe('--mute'), line = probe('--line');
   const X = g => L + (g - G0) / (G1 - G0) * (R - L);
   let ymax = 0; for (let a = aOf(G1); a <= aOf(G0); a++) ymax = Math.max(ymax, lum(P, a));
   ymax *= 1.08;
-  pg.strokeStyle = line; pg.lineWidth = 1; pg.font = '12px Work Sans, sans-serif'; pg.fillStyle = mute;
-  for (let g = 35; g <= 55; g += 5) { pg.beginPath(); pg.moveTo(X(g), top); pg.lineTo(X(g), bot); pg.stroke(); pg.fillText(g + '°', X(g) - 9, h - 6); }
+  pg.strokeStyle = line; pg.lineWidth = 1; pg.font = `${sm ? 25 : 12}px Work Sans, sans-serif`; pg.fillStyle = mute;
+  for (let g = 35; g <= 55; g += 5) { pg.beginPath(); pg.moveTo(X(g), top); pg.lineTo(X(g), bot); pg.stroke(); pg.fillText(g + '°', X(g) - (sm ? 18 : 9), h - 6); }
   // colour strip: actual colours at fixed exposure
   const im = pg.createImageData(R - L, stripH), px = new Uint8ClampedArray(3);
   for (let x = 0; x < R - L; x++) {
@@ -308,7 +313,12 @@ function drawProfile(P, m) {
   curve(a => lum(P, a, 1) / 2, mute, 1, [4, 3]);
   curve(a => lum(P, a, 2) / 2, mute, 1, [1, 3]);
   curve(a => lum(P, a), ink, 2);
-  pg.fillStyle = ink; pg.fillText('main bow ' + m.gp.toFixed(1) + '°', Math.min(X(m.gp) + 4, R - 100), top + 12);
+  pg.fillStyle = ink; pg.fillText('main bow ' + m.gp.toFixed(1) + '°', sm ? Math.min(X(m.gp) + 14, R - 200) : Math.min(X(m.gp) + 4, R - 100), top + (sm ? 26 : 12));
+  if (sm) {
+    pg.fillStyle = mute; pg.fillText('dashes: the two polarisations', L, 24);
+    pg.fillText('← inside', L, 58); pg.fillText('outside →', R - pg.measureText('outside →').width, 58);
+    return;
+  }
   pg.fillStyle = mute; pg.fillText('brightness', 2, top + 12);
   pg.fillText('dashes: the two polarisations', Math.max(L, X(50) - 40), top + 12);
   pg.fillText('← inside', L + 4, top + 30); pg.fillText('outside →', R - 64, top + 30);
@@ -318,8 +328,8 @@ function drawProfile(P, m) {
 const lc = $('lee'), lg = lc.getContext('2d');
 let leeKey = '', leeImg = null;
 function drawLee(rf) {
-  const w = lc.width, h = lc.height, L = 40, R = w - 8, top = 8, bot = h - 26;
-  const key = $('mix').checked + '|' + $('disc').checked;
+  const sm = onPhone(), w = lc.width, h = lc.height, L = sm ? 50 : 40, R = w - (sm ? 16 : 8), top = 8, bot = h - (sm ? 32 : 26);
+  const key = $('mix').checked + '|' + $('disc').checked + '|' + sm;
   if (key !== leeKey) {
     leeKey = key; leeImg = lg.createImageData(R - L, bot - top);
     const px = new Uint8ClampedArray(3), cols = [];
@@ -336,9 +346,9 @@ function drawLee(rf) {
   }
   lg.clearRect(0, 0, w, h); lg.putImageData(leeImg, L, top);
   const mute = probe('--mute'), ink = probe('--ink');
-  lg.font = '12px Work Sans, sans-serif'; lg.fillStyle = mute;
+  lg.font = `${sm ? 19 : 12}px Work Sans, sans-serif`; lg.fillStyle = mute;
   for (const g of [35, 40, 45, 50, 55]) lg.fillText(g + '°', 4, top + (G1 - g) / (G1 - G0) * (bot - top) + 4);
-  for (const r of [0.01, 0.1, 1]) { const x = L + Math.log(r * 1000 / T.R0) / Math.log(T.R1 / T.R0) * (R - L); lg.fillText(r + ' mm', x - 14, h - 6); lg.fillRect(x, bot, 1, 4); }
+  for (const r of [0.01, 0.1, 1]) { const x = L + Math.log(r * 1000 / T.R0) / Math.log(T.R1 / T.R0) * (R - L); lg.fillText(r + ' mm', Math.min(x - (sm ? 26 : 14), w - lg.measureText(r + ' mm').width), h - 6); lg.fillRect(x, bot, 1, 4); }
   const x = L + rf / (NR - 1) * (R - L);
   lg.strokeStyle = '#fff'; lg.lineWidth = 2; lg.beginPath(); lg.moveTo(x, top); lg.lineTo(x, bot); lg.stroke();
   lg.strokeStyle = '#000'; lg.lineWidth = 1; lg.beginPath(); lg.moveTo(x + 1.5, top); lg.lineTo(x + 1.5, bot); lg.stroke();
@@ -434,20 +444,20 @@ function drawRay() {
   const b = +$('b').value;
   const tr = trace(b, NRED, K), tv = trace(b, NVIO, K);
   path(tv.pts, '#8a5cff', 2.2, 1); path(tr.pts, '#e5483a', 2.2, 1);
-  rg.fillStyle = mute; rg.font = '13px Work Sans, sans-serif';
+  rg.fillStyle = mute; rg.font = `${onPhone() ? 20 : 13}px Work Sans, sans-serif`;
   rg.fillText('sunlight →', 12, P([0, b])[1] - 8);
   rg.fillText(`red leaves ${tr.gam.toFixed(1)}° from the shadow, violet ${tv.gam.toFixed(1)}°`, 12, h - 14);
   $('bOut').textContent = b.toFixed(3);
 }
 function drawDev() {
-  const w = dc.width, h = dc.height, L = 44, R = w * 0.68, top = 16, bot = h - 36, HX = w - 12;
+  const sm = onPhone(), w = dc.width, h = dc.height, L = sm ? 50 : 44, R = w * 0.68, top = 16, bot = h - 36, HX = w - 12;
   const g0 = K === 1 ? 0 : 50, g1 = K === 1 ? 45 : 70;
   const ink = probe('--ink'), mute = probe('--mute'), line = probe('--line');
-  dg.clearRect(0, 0, w, h); dg.font = '12px Work Sans, sans-serif';
+  dg.clearRect(0, 0, w, h); dg.font = `${sm ? 20 : 12}px Work Sans, sans-serif`;
   const Y = g => bot - (g - g0) / (g1 - g0) * (bot - top), X = b => L + b * (R - L);
   dg.strokeStyle = line; dg.fillStyle = mute;
   for (let g = g0; g <= g1; g += 5) { dg.beginPath(); dg.moveTo(L, Y(g)); dg.lineTo(HX, Y(g)); dg.stroke(); dg.fillText(g + '°', 6, Y(g) + 4); }
-  dg.fillText('entry point →', L, h - 12); dg.fillText('0', L - 3, bot + 14); dg.fillText('1', R - 3, bot + 14);
+  dg.fillText('entry point →', L, h - 12); if (!sm) { dg.fillText('0', L - 3, bot + 14); dg.fillText('1', R - 3, bot + 14); }
   dg.fillText('rays per ½°', R + 12, h - 12);
   for (const [n, col] of [[NRED, '#e5483a'], [NVIO, '#8a5cff']]) {
     dg.strokeStyle = col; dg.lineWidth = 2; dg.beginPath();
@@ -472,6 +482,8 @@ $('k1').onclick = () => { K = 1; $('k1').classList.add('on'); $('k2').classList.
 $('k2').onclick = () => { K = 2; $('k2').classList.add('on'); $('k1').classList.remove('on'); $('b').value = 0.95; rayUpdate(); };
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', rayUpdate);
 
+let wasPhone = onPhone();
+addEventListener('resize', () => { if (onPhone() !== wasPhone) { wasPhone = !wasPhone; update(); rayUpdate(); } });
 update(); rayUpdate();
 </script>
 </body>

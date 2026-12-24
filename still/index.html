@@ -42,6 +42,8 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
 .note{color:var(--mute);font-size:14px;margin:8px 0 0}
 figure{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 figcaption{color:var(--mute);font-size:14px;margin-top:6px}
+.tablewrap{overflow-x:auto}
+@media(max-width:480px){#stats th,#stats td{padding-left:6px;padding-right:6px}}
 table{border-collapse:collapse;font-size:15px;margin:10px 0;font-variant-numeric:tabular-nums}
 td,th{padding:4px 12px;border-bottom:1px solid var(--line);text-align:right}
 th{color:var(--mute);font-weight:600}
@@ -109,7 +111,7 @@ kbd{font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:
 <p>I expected uniqueness to be rare and to need lots of pinned stones. It's the other way round: with twelve possible weights, most random balanced mobiles have only one answer. A spare stone hurts about as much as two extra stones (six stones and a spare are unique about as often as eight without), because it can stand in for any of the others:</p>
 </div>
 <figure>
-  <table id="stats"><thead><tr><th>Stones</th><th>Only one answer</th><th>Mean answers</th><th>Most found</th></tr></thead><tbody></tbody></table>
+  <div class="tablewrap"><table id="stats"><thead><tr><th>Stones</th><th>Only one answer</th><th>Mean answers</th><th>Most found</th></tr></thead><tbody></tbody></table></div>
   <figcaption>150 random balanced mobiles per row, made by <code>tools/stats.js</code> with stones 1–12, no two alike, and nothing pinned. "+1" rows add one spare stone.</figcaption>
 </figure>
 
@@ -408,17 +410,18 @@ cv.addEventListener('pointerdown', e => {
     else sel = -1;
   }
 });
+const lift = e => e.pointerType === 'touch' ? 30 : 0; // carry the stone above the finger, so you can see where it goes
 cv.addEventListener('pointermove', e => {
   if (!drag) return;
-  const [x, y] = pt(e); drag.x = x; drag.y = y;
-  if (!drag.moved && Math.hypot(x - drag.sx, y - drag.sy) > 6) { drag.moved = true; sel = -1; if (drag.from >= 0) { place[drag.from] = -1; drag.lifted = true; } }
+  const [x, py] = pt(e), y = py - lift(e); drag.x = x; drag.y = y;
+  if (!drag.moved && Math.hypot(x - drag.sx, py - drag.sy) > 6) { drag.moved = true; sel = -1; if (drag.from >= 0) { place[drag.from] = -1; drag.lifted = true; } }
   if (drag.moved) hover = slotAt(x, y, view.s * 0.8);
 });
 function endDrag(e) {
   if (!drag) return;
   const d = drag; drag = null; hover = -1;
   if (!d.moved) { sel = sel === d.ti ? -1 : d.ti; return; }
-  const [x, y] = pt(e);
+  const [x, py] = pt(e), y = py - lift(e);
   const sid = y > view.trayTop ? -1 : slotAt(x, y, view.s * 0.8);
   if (sid >= 0) {
     const occ = place[sid];

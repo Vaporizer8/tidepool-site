@@ -28,14 +28,18 @@ input[type=range]{accent-color:var(--accent);flex:1 1 260px;min-height:44px}
 .count{color:var(--mute);font-size:15px}
 .count b{color:var(--ink);font-variant-numeric:tabular-nums}
 .map{position:relative;border-radius:14px;overflow:hidden;background:#0a1418;border:1px solid var(--line)}
-.map canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.map canvas{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+.finger{display:none}
+@media(pointer:coarse){.mouse{display:none}.finger{display:inline}}
+#whole{position:absolute;right:8px;top:8px;background:#0b1418cc;color:#e9eef0;border-color:#41545c}
+#whole[hidden]{display:none}
 .zoomhint{position:absolute;right:10px;bottom:8px;font-size:12px;color:#8fa1a6;pointer-events:none}
 .tip{position:absolute;pointer-events:none;background:#0f1d22ee;color:#efe9dc;border:1px solid #3a4b50;border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.35;max-width:280px;display:none;z-index:2}
 .tip b{font-weight:600}
 .key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:8px 2px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .chart{position:relative;margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px 8px 0}
-.chart canvas{display:block;width:100%;height:150px;cursor:pointer;touch-action:none}
+.chart canvas{display:block;width:100%;height:150px;cursor:pointer;touch-action:pan-y}
 .stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:12px}
 .story{text-align:left;padding:12px 14px;min-height:0;font-weight:400;line-height:1.4;font-size:15px;background:var(--paper)}
 .story b{display:block;font:600 18px/1.2 Fraunces,Georgia,serif;margin-bottom:3px}
@@ -65,7 +69,8 @@ summary{cursor:pointer;color:var(--mute);font-size:15px}
 <div class="map" id="mapwrap">
   <canvas id="map" tabindex="0" aria-label="World map of weather stations with records in the chosen year. Scroll or pinch to zoom, drag to pan, hover or tap a dot for its name."></canvas>
   <div class="tip" id="tip"></div>
-  <div class="zoomhint">scroll or pinch to zoom · drag to pan · double-click to reset</div>
+  <div class="zoomhint"><span class="mouse">scroll or pinch to zoom · drag to pan · double-click to reset</span><span class="finger">pinch to zoom · drag to pan</span></div>
+  <button id="whole" hidden>Whole map</button>
 </div>
 <div class="key">
   <span><span class="dot" style="background:#ffb347"></span>measures temperature (and usually rain)</span>
@@ -142,7 +147,10 @@ function resize(){
   acc=new Float32Array(W*H*3);img=ctx.createImageData(W,H);landDirty=true;draw();
 }
 function toScreen(u,v){return [((u-view.x)*view.s)*W,((v-view.y)*view.s)*H];}
+const whole=document.getElementById('whole');
 function clampView(){
+  // the whole world on screen: a vertical swipe scrolls the page; zoomed in: it moves the map
+  map.style.touchAction=view.s>1.01?'none':'pan-y';whole.hidden=view.s<=1.01;
   const span=1/view.s;
   view.x=Math.min(Math.max(view.x,0),1-span);view.y=Math.min(Math.max(view.y,0),1-span);
 }
@@ -229,7 +237,7 @@ function chartYear(e){const b=chart.getBoundingClientRect();const w=b.width,L=44
 let chartDown=false;
 chart.addEventListener('pointerdown',e=>{chartDown=true;chart.setPointerCapture(e.pointerId);setYear(chartYear(e));});
 chart.addEventListener('pointermove',e=>{if(chartDown)setYear(chartYear(e));});
-chart.addEventListener('pointerup',()=>chartDown=false);
+chart.addEventListener('pointerup',()=>chartDown=false);chart.addEventListener('pointercancel',()=>chartDown=false);
 
 // ---- controls
 const slider=document.getElementById('year');
@@ -271,8 +279,10 @@ map.addEventListener('pointermove',e=>{
   if(e.pointerType==='mouse')hover(e);
 });
 map.addEventListener('pointerup',e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!moved&&drag)hover(e);drag=null;});
+map.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);pinch=null;drag=null;});
 map.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')tip.style.display='none';});
-map.addEventListener('dblclick',()=>{view.s=1;view.x=0;view.y=0;landDirty=true;draw();});
+function wholeMap(){view.s=1;clampView();landDirty=true;draw();}
+map.addEventListener('dblclick',wholeMap);whole.onclick=wholeMap;
 map.addEventListener('keydown',e=>{
   const step=0.1/view.s;
   if(e.key==='+'||e.key==='=')zoomAt(.5,.5,1.5);else if(e.key==='-')zoomAt(.5,.5,1/1.5);

@@ -37,6 +37,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .bar{height:5px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--acc)}
 input[type=range]{width:100%}
+@media(pointer:coarse){input[type=range]{min-height:34px}}
+#d1,#d2{touch-action:auto;cursor:auto}
 .math{font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;overflow-x:auto;white-space:pre}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:640px}
 @media(max-width:600px){.duo{grid-template-columns:1fr}}

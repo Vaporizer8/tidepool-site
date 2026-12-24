@@ -141,10 +141,13 @@ function thump() {
 // ---- the draft ----
 const dc = $('draft'), dg = dc.getContext('2d');
 let dv = {};
-const span = (a, b) => { let n = W.lcm(a, b); if (n > 24) n = a; if (n > 24) return 24; while (n < 14) n += W.lcm(a, b) <= 24 ? W.lcm(a, b) : a; return n; };
+// on a phone, show one repeat where it can be shown, so that the squares are big enough for a finger
+const span = (a, b, least = 14) => { let n = W.lcm(a, b); if (n > 24) n = a; if (n > 24) return 24; while (n < least) n += W.lcm(a, b) <= 24 ? W.lcm(a, b) : a; return n; };
 function drawDraft() {
-  const E = span(d.threading.length, d.warp.length), P = span(d.treadling.length, d.weft.length), S = d.shafts, T = d.tie.length;
-  const cols = E + 0.6 + T + 0.6 + 1, rows = 1 + 0.6 + S + 0.6 + P, wcss = dc.parentElement.clientWidth - 24, q = Math.min(20, wcss / cols);
+  const room = $('slide').clientWidth, narrow = innerWidth < 560, least = narrow ? 8 : 14;
+  const E = span(d.threading.length, d.warp.length, least), P = span(d.treadling.length, d.weft.length, least), S = d.shafts, T = d.tie.length;
+  const cols = E + 0.6 + T + 0.6 + 1, rows = 1 + 0.6 + S + 0.6 + P, q = Math.max(narrow ? 17 : 0, Math.min(narrow ? 24 : 20, room / cols));
+  $('slidenote').hidden = q * cols <= room + 1;
   dc.style.width = q * cols + 'px'; dc.style.height = q * rows + 'px';
   const r = fit(dc), z = q * r, g = dg;
   dv = { E, P, S, T, q, xT: E + 0.6, xW: E + 0.6 + T + 0.6, yT: 1.6, yD: 1.6 + S + 0.6 };

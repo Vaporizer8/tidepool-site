@@ -112,31 +112,41 @@
     $('vmsg').innerHTML = `Rotors I II III, rings AAA, start AAA, no plugs: AAAAA → <b class="mono">${M.tapeOut}</b>${M.tapeOut === 'BDZGO' ? ' ✓' : ' ✗'}`;
   };
 
-  const pathCv = $('path'), px = pathCv.getContext('2d');
+  // On a phone a wide chart would shrink until its lettering can't be read, so it gets its own, narrower drawing size there.
+  const fit = (c, W, H, w, h) => {
+    const small = c.clientWidth > 0 && c.clientWidth < 520, s = small ? 2.5 : 1, a = small ? w : W, b = small ? h : H;
+    if (c.width !== a * s || c.height !== b * s) { c.width = a * s; c.height = b * s; c.style.aspectRatio = a + ' / ' + b; }
+    const g = c.getContext('2d'); g.setTransform(s, 0, 0, s, 0, 0);
+    return [g, a, b, small];
+  };
+  const pathCv = $('path');
   function drawPath() {
-    const W = pathCv.width, H = pathCv.height; px.clearRect(0, 0, W, H);
+    const [px, W, H, sm] = fit(pathCv, 960, 440, 360, 410); px.clearRect(0, 0, W, H);
+    const bw = sm ? 42 : 100, bh = bw / 2, rw = sm ? 14 : 30, lead = sm ? 14 : 30, fs = sm ? 11 : 15; // box, half box, half reflector, lead-in wire
     const top = 58, dy = (H - top - 14) / 26;
-    const cols = [
+    const cols = sm ? [
+      { x: 36, name: 'plugs' }, { x: 104, name: 'right ' + M.order[2] }, { x: 172, name: 'mid ' + M.order[1] },
+      { x: 240, name: 'left ' + M.order[0] }, { x: 328, name: 'refl. B' }] : [
       { x: 120, name: 'plugboard' }, { x: 290, name: 'right · ' + M.order[2] }, { x: 460, name: 'middle · ' + M.order[1] },
       { x: 630, name: 'left · ' + M.order[0] }, { x: 870, name: 'reflector B' }];
     const yy = (k) => top + (k + 0.5) * dy;
-    px.font = `600 15px "Work Sans", sans-serif`; px.textAlign = 'center'; px.fillStyle = col.mute;
-    cols.forEach(c => px.fillText(c.name, c.x + (c.name.startsWith('refl') ? 0 : 50), 22));
+    px.font = `600 ${fs}px "Work Sans", sans-serif`; px.textAlign = 'center'; px.fillStyle = col.mute;
+    cols.forEach(c => px.fillText(c.name, c.x + (c.name.startsWith('refl') ? 0 : bh), 22));
     // contact columns: each box is 'in' on the left side, 'out' on the right, entry plate between boxes
     px.font = `400 11px ${MONO}`;
     for (let i = 0; i < 4; i++) {
       const x = cols[i].x;
       px.fillStyle = col.bg; px.strokeStyle = col.line; px.lineWidth = 1;
-      px.beginPath(); px.roundRect(x, top - 4, 100, 26 * dy + 8, 8); px.fill(); px.stroke();
+      px.beginPath(); px.roundRect(x, top - 4, bw, 26 * dy + 8, 8); px.fill(); px.stroke();
     }
-    px.beginPath(); px.roundRect(cols[4].x - 30, top - 4, 60, 26 * dy + 8, 8); px.fillStyle = col.bg; px.fill(); px.stroke();
+    px.beginPath(); px.roundRect(cols[4].x - rw, top - 4, 2 * rw, 26 * dy + 8, 8); px.fillStyle = col.bg; px.fill(); px.stroke();
     px.fillStyle = col.mute; px.textAlign = 'right';
     for (let k = 0; k < 26; k++) px.fillText(A[k], cols[0].x - 8, yy(k) + 4);
     px.textAlign = 'left';
-    for (let k = 0; k < 26; k++) { for (let i = 0; i < 4; i++) { px.fillStyle = col.line; px.fillRect(cols[i].x - 2, yy(k) - 1, 4, 2); px.fillRect(cols[i].x + 98, yy(k) - 1, 4, 2); } }
+    for (let k = 0; k < 26; k++) { for (let i = 0; i < 4; i++) { px.fillStyle = col.line; px.fillRect(cols[i].x - 2, yy(k) - 1, 4, 2); px.fillRect(cols[i].x + bw - 2, yy(k) - 1, 4, 2); } }
     // rotor windows
     px.font = `600 14px ${MONO}`; px.textAlign = 'center';
-    for (let i = 1; i <= 3; i++) { px.fillStyle = col.ink; px.fillText('window ' + A[M.pos[3 - i]], cols[i].x + 50, 40); }
+    for (let i = 1; i <= 3; i++) { px.fillStyle = col.ink; px.fillText((sm ? '' : 'window ') + A[M.pos[3 - i]], cols[i].x + bh, 41); }
     if (!M.last) {
       px.fillStyle = col.mute; px.font = `400 15px "Work Sans", sans-serif`; px.fillText('Press a key to see its path.', W / 2, top + 13 * dy);
       return;
@@ -149,14 +159,16 @@
     };
     // forward: key at left edge -> plugboard -> right rotor -> middle -> left -> reflector
     const xs = [cols[0].x, cols[1].x, cols[2].x, cols[3].x, cols[4].x];
-    const f = [[xs[0] - 30, yy(inp[0])], [xs[0], yy(inp[0])], [xs[0] + 100, yy(inp[1])], [xs[1], yy(inp[1])], [xs[1] + 100, yy(inp[2])], [xs[2], yy(inp[2])], [xs[2] + 100, yy(inp[3])], [xs[3], yy(inp[3])], [xs[3] + 100, yy(inp[4])], [xs[4] - 30, yy(inp[4])], [xs[4], yy(inp[4])], [xs[4], yy(back[0])]];
-    const b = [[xs[4], yy(back[0])], [xs[4] - 30, yy(back[0])], [xs[3] + 100, yy(back[0])], [xs[3], yy(back[1])], [xs[2] + 100, yy(back[1])], [xs[2], yy(back[2])], [xs[1] + 100, yy(back[2])], [xs[1], yy(back[3])], [xs[0] + 100, yy(back[3])], [xs[0], yy(back[4])], [xs[0] - 30, yy(back[4])]];
+    const f = [[xs[0] - lead, yy(inp[0])], [xs[0], yy(inp[0])], [xs[0] + bw, yy(inp[1])], [xs[1], yy(inp[1])], [xs[1] + bw, yy(inp[2])], [xs[2], yy(inp[2])], [xs[2] + bw, yy(inp[3])], [xs[3], yy(inp[3])], [xs[3] + bw, yy(inp[4])], [xs[4] - rw, yy(inp[4])], [xs[4], yy(inp[4])], [xs[4], yy(back[0])]];
+    const b = [[xs[4], yy(back[0])], [xs[4] - rw, yy(back[0])], [xs[3] + bw, yy(back[0])], [xs[3], yy(back[1])], [xs[2] + bw, yy(back[1])], [xs[2], yy(back[2])], [xs[1] + bw, yy(back[2])], [xs[1], yy(back[3])], [xs[0] + bw, yy(back[3])], [xs[0], yy(back[4])], [xs[0] - lead, yy(back[4])]];
     line(f, col.acc, -1.5); line(b, col.blue, 1.5);
     px.font = `600 15px ${MONO}`; px.textAlign = 'right';
-    px.fillStyle = col.acc; px.fillText('key ' + A[inp[0]], xs[0] - 34, yy(inp[0]) + 5);
-    px.fillStyle = col.blue; px.fillText('lamp ' + A[back[4]], xs[0] - 34, yy(back[4]) + 5);
+    px.fillStyle = col.acc; px.fillText(sm ? A[inp[0]] : 'key ' + A[inp[0]], xs[0] - lead - 4, yy(inp[0]) + 5);
+    px.fillStyle = col.blue; px.fillText(sm ? A[back[4]] : 'lamp ' + A[back[4]], xs[0] - lead - 4, yy(back[4]) + 5);
   }
   drawPath();
+  let lastW = innerWidth;
+  addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; drawPath(); if (I.cipher) { buildMenuLayout(); drawMenu(); drawBombe(); } });
 
   // =====================================================================
   // 2. Intercept and crib
@@ -298,31 +310,38 @@
     });
     return onLoop;
   }
-  let layout = null;
-  function buildMenu() {
-    MN = E.menu(I.cipher, I.crib, I.at);
-    MN.onLoop = bridges(MN);
+  let layout = null, menuW = 960, menuH = 520;
+  function buildMenuLayout() {
+    const small = $('menuSvg').clientWidth < 520;
+    [menuW, menuH] = small ? [400, 480] : [960, 520];
+    const push = small ? 3600 : 9000, len = small ? 62 : 95;
+    $('menuSvg').setAttribute('viewBox', `0 0 ${menuW} ${menuH}`);
     // force layout, seeded by letter so it is stable
-    const nodes = MN.letters.map((L, i) => ({ L, x: 480 + 300 * Math.cos(i * 2.4 + L), y: 260 + 200 * Math.sin(i * 2.4 + L), vx: 0, vy: 0 }));
+    const nodes = MN.letters.map((L, i) => ({ L, x: menuW * (0.5 + 0.31 * Math.cos(i * 2.4 + L)), y: menuH * (0.5 + 0.38 * Math.sin(i * 2.4 + L)), vx: 0, vy: 0 }));
     const byL = {}; nodes.forEach(n => byL[n.L] = n);
     for (let it = 0; it < 600; it++) {
       const t = 1 - it / 600;
       for (const a of nodes) for (const b of nodes) {
         if (a === b) continue; let dx = a.x - b.x, dy = a.y - b.y; let d2 = dx * dx + dy * dy + 0.01;
-        const f = 9000 / d2; a.vx += dx * f / Math.sqrt(d2); a.vy += dy * f / Math.sqrt(d2);
+        const f = push / d2; a.vx += dx * f / Math.sqrt(d2); a.vy += dy * f / Math.sqrt(d2);
       }
       for (const e of MN.edges) {
         if (e.a === e.b) continue; const a = byL[e.a], b = byL[e.b];
-        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) + 0.01, f = (d - 95) * 0.04;
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) + 0.01, f = (d - len) * 0.04;
         a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f;
       }
       for (const n of nodes) {
-        n.vx += (480 - n.x) * 0.004; n.vy += (260 - n.y) * 0.006;
+        n.vx += (menuW / 2 - n.x) * 0.004; n.vy += (menuH / 2 - 10 - n.y) * 0.006;
         n.x += Math.max(-20, Math.min(20, n.vx)) * t; n.y += Math.max(-20, Math.min(20, n.vy)) * t; n.vx *= 0.5; n.vy *= 0.5;
-        n.x = Math.max(30, Math.min(930, n.x)); n.y = Math.max(30, Math.min(490, n.y));
+        n.x = Math.max(30, Math.min(menuW - 30, n.x)); n.y = Math.max(30, Math.min(menuH - (small ? 60 : 30), n.y));
       }
     }
     layout = byL;
+  }
+  function buildMenu() {
+    MN = E.menu(I.cipher, I.crib, I.at);
+    MN.onLoop = bridges(MN);
+    buildMenuLayout();
     drawMenu();
     const main = MN.mainEdges.length;
     $('menuBig').textContent = `${MN.loops} loop${MN.loops === 1 ? '' : 's'}`;
@@ -362,7 +381,8 @@
       if (t) h += `<circle cx="${n.x}" cy="${n.y}" r="22" fill="none" stroke="${col.ink}" stroke-width="1.5"/>`;
       h += `<text x="${n.x}" y="${n.y + 5}" text-anchor="middle" fill="${t ? '#1e1b16' : inMain ? col.ink : col.mute}">${A[L]}</text>`;
     }
-    h += `<text class="el" x="10" y="510" fill="${col.mute}">orange: links on a loop · numbers: place in the crib · yellow: the test letter · grey: pieces the bombe ignores</text>`;
+    const key = menuW < 500 ? ['orange: links on a loop · yellow: the test letter', 'numbers: place in the crib · grey: ignored by the bombe'] : ['orange: links on a loop · numbers: place in the crib · yellow: the test letter · grey: pieces the bombe ignores'];
+    key.forEach((t, k) => h += `<text class="el" x="10" y="${menuH - 10 - 18 * (key.length - 1 - k)}" fill="${col.mute}">${t}</text>`);
     svg.innerHTML = h;
   }
 
@@ -465,33 +485,40 @@
   $('runBtn').onclick = () => run(false);
   $('runAll').onclick = () => run(true);
 
-  const bcv = $('bombeCv'), bx = bcv.getContext('2d');
+  const bcv = $('bombeCv');
   function drawBombe() {
-    const W = bcv.width, H = bcv.height; bx.clearRect(0, 0, W, H);
+    const edges = MN ? MN.mainEdges : [], n = edges.length;
+    const phone = bcv.clientWidth > 0 && bcv.clientWidth < 520, rows = phone && n > 8 ? 2 : 1, per = Math.ceil(n / rows);
+    const pcw = Math.min(46, 344 / Math.max(per, 1)), prr = Math.min(17, pcw * 0.36), rowH = 3 * (2 * prr + 6) + 50;
+    const [bx, W, H, sm] = fit(bcv, 960, 640, 360, Math.round((rows * rowH + 48 + 12.8 * 26 + 96) / 2) * 2); bx.clearRect(0, 0, W, H);
     if (!MN) return;
-    const edges = MN.mainEdges; const n = edges.length;
+    const say = (t, x, y) => { // one line on a wide screen, wrapped on a phone; returns the next line's y
+      if (!sm) { bx.fillText(t, x, y); return y + 20; }
+      let l = ''; for (const w of t.split(' ')) { if (l && bx.measureText(l + ' ' + w).width > W - 16) { bx.fillText(l, 8, y); y += 17; l = w; } else l = l ? l + ' ' + w : w; }
+      bx.fillText(l, 8, y); return y + 18;
+    };
     const pos = R.cur ? R.cur.pos : [0, 0, 0];
     // scramblers
-    const cw = Math.min(64, (W - 20) / Math.max(n, 1)); const x0 = (W - cw * n) / 2;
+    const cw = sm ? pcw : Math.min(64, (W - 20) / Math.max(n, 1)); const x0 = (W - cw * per) / 2;
     bx.textAlign = 'center';
     bx.font = `600 12px "Work Sans", sans-serif`; bx.fillStyle = col.mute;
-    bx.fillText(`One scrambler per link · drums at ${pos.map(v => A[v]).join('')} · ${E.ORDERS[R.bombe ? R.orderIdx : +orderSel.value].join('–')}`, W / 2, 16);
+    bx.fillText(`${sm ? 'One per link' : 'One scrambler per link'} · drums at ${pos.map(v => A[v]).join('')} · ${E.ORDERS[R.bombe ? R.orderIdx : +orderSel.value].join('–')}`, W / 2, 16);
     const rr = Math.min(17, cw * 0.36);
     edges.forEach((e, k) => {
-      const cx = x0 + cw * (k + 0.5);
+      const cx = x0 + cw * (k % per + 0.5), dy = Math.floor(k / per) * rowH;
       const drums = [pos[0], pos[1], (pos[2] + e.i + 1) % 26];
-      bx.fillStyle = col.metal; bx.beginPath(); bx.roundRect(cx - cw * 0.44, 26, cw * 0.88, 3 * (2 * rr + 6) + 8, 8); bx.fill();
+      bx.fillStyle = col.metal; bx.beginPath(); bx.roundRect(cx - cw * 0.44, 26 + dy, cw * 0.88, 3 * (2 * rr + 6) + 8, 8); bx.fill();
       drums.forEach((d, j) => {
-        const cy = 30 + rr + 4 + j * (2 * rr + 6);
+        const cy = dy + 30 + rr + 4 + j * (2 * rr + 6);
         bx.fillStyle = j === 2 ? '#e9dfc9' : '#cdbf9f'; bx.beginPath(); bx.arc(cx, cy, rr, 0, 7); bx.fill();
         bx.fillStyle = '#1e1b16'; bx.font = `600 ${Math.round(rr * 0.95)}px ${MONO}`; bx.fillText(A[d], cx, cy + rr * 0.34);
       });
-      const yb = 30 + 3 * (2 * rr + 6) + 22;
+      const yb = dy + 30 + 3 * (2 * rr + 6) + 22;
       bx.fillStyle = col.ink; bx.font = `600 12px ${MONO}`; bx.fillText(`${A[e.a]}${A[e.b]}`, cx, yb);
       bx.fillStyle = col.mute; bx.font = `400 11px ${MONO}`; bx.fillText(`${e.i + 1}`, cx, yb + 14);
     });
     // diagonal board grid
-    const gy = 200, cell = Math.min(15.5, (H - gy - 70) / 26); const gx = (W - cell * 26) / 2 + 12;
+    const gy = sm ? rows * rowH + 48 : 200, cell = sm ? 12.8 : Math.min(15.5, (H - gy - 70) / 26); const gx = (W - cell * 26) / 2 + 12;
     let grid = null, upto = Infinity;
     if (R.trace) {
       grid = new Array(26).fill(0);
@@ -521,18 +548,18 @@
     const capY = gy + cell * 26 + 22;
     if (R.trace) {
       const tl = grid ? popc(grid[T]) : 0;
-      bx.fillText(`Guess: ${A[T]} is plugged to A. Lit so far: ${upto} of ${R.trace.order.length} wires; the test letter has ${tl} of 26 lit.`, gx - 20, capY);
+      const next = say(`Guess: ${A[T]} is plugged to A. Lit so far: ${upto} of ${R.trace.order.length} wires; the test letter has ${tl} of 26 lit.`, gx - 20, capY);
       const fin = upto >= R.trace.order.length;
       if (fin) {
         bx.font = `600 14px "Work Sans", sans-serif`;
         const full = popc(R.trace.grid[T]) === 26;
         bx.fillStyle = full ? col.bad : col.ok;
-        bx.fillText(full ? 'Every wire of the test letter is lit: this position is impossible.' : 'Some wires stayed dark: the bombe stops here.', gx - 20, capY + 20);
+        say(full ? 'Every wire of the test letter is lit: this position is impossible.' : 'Some wires stayed dark: the bombe stops here.', gx - 20, next);
       }
     } else if (R.running) {
-      bx.fillText('Running too fast to draw the current: choose "Watch each position" to see it.', gx - 20, capY);
+      say('Running too fast to draw the current: choose "Watch each position" to see it.', gx - 20, capY);
     } else {
-      bx.fillText('Rows: what each letter might be plugged to. Lit: a guess that follows from the first guess.', gx - 20, capY);
+      say('Rows: what each letter might be plugged to. Lit: a guess that follows from the first guess.', gx - 20, capY);
     }
   }
   function popc(v) { let c = 0; while (v) { v &= v - 1; c++; } return c; }

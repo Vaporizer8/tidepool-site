@@ -26,7 +26,7 @@ button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid 
 input[type=date]{font:15px "Work Sans",sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
 .lab{font-size:14px;color:var(--mute)}
 .panel{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px}
-.panel canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.panel canvas{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
 .read{min-height:52px;padding:8px 4px 0;font-size:15px;color:var(--mute)}
 .read b{color:var(--ink);font-variant-numeric:tabular-nums}
 .legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute);margin:8px 2px}
@@ -173,7 +173,7 @@ function draw(){
   for(let y=1910;y<=2020;y+=10)c.fillText(y,L-6,T+(y-Y0)*rowH+rowH);
   c.fillText(1901,L-6,T+rowH);c.fillText(2026,L-6,T+ROWS*rowH);
   c.textAlign='left';const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],md=[0,31,59,90,120,151,181,212,243,273,304,334];
-  md.forEach((d,k)=>c.fillText(mon[k],L+d*colW+2,T-7));
+  md.forEach((d,k)=>c.fillText(W<420?mon[k][0]:mon[k],L+d*colW+2,T-7));
   if(document.getElementById('hut').checked){
     const y=T+(1950-Y0)*rowH;c.strokeStyle=ink();c.setLineDash([4,3]);c.lineWidth=1;
     for(const yy of [y,y+2*rowH]){c.beginPath();c.moveTo(L-4,yy+.5);c.lineTo(W-R,yy+.5);c.stroke();}

@@ -79,7 +79,8 @@ function rowsFor(q) { return R ? (q === 'gentle' ? R.accGentle.rows : R.accStead
 function axes(g, x0, y0, x1, y1, xs, ys, xl, yl, dpr) {
   g.strokeStyle = C['--line']; g.lineWidth = dpr; g.fillStyle = C['--mute']; g.font = `${12 * dpr}px "Work Sans",sans-serif`;
   for (const [v, lab] of ys) { const y = y1 - (v - ys[0][0]) / (ys[ys.length - 1][0] - ys[0][0]) * (y1 - y0); g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); g.textAlign = 'right'; g.fillText(lab, x0 - 6 * dpr, y + 4 * dpr); }
-  for (const [v, lab] of xs) { const x = x0 + (v - xs[0][0]) / (xs[xs.length - 1][0] - xs[0][0]) * (x1 - x0); g.textAlign = 'center'; g.fillText(lab, x, y1 + 16 * dpr); }
+  const tight = (x1 - x0) / dpr < 200; // on a phone, label every other tick
+  for (const [i, [v, lab]] of xs.entries()) { if (tight && i % 2) continue; const x = x0 + (v - xs[0][0]) / (xs[xs.length - 1][0] - xs[0][0]) * (x1 - x0); g.textAlign = 'center'; g.fillText(lab, x, y1 + 16 * dpr); }
   g.fillStyle = C['--mute']; g.textAlign = 'center'; g.fillText(xl, (x0 + x1) / 2, y1 + 34 * dpr);
   g.save(); g.translate(x0 - 40 * dpr, (y0 + y1) / 2); g.rotate(-Math.PI / 2); g.fillText(yl, 0, 0); g.restore();
 }

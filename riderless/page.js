@@ -290,7 +290,7 @@
   let dragging = false;
   eig.addEventListener('pointerdown', (e) => { dragging = true; eig.setPointerCapture(e.pointerId); setSpeedFromChart(e); });
   eig.addEventListener('pointermove', (e) => { if (dragging) setSpeedFromChart(e); });
-  eig.addEventListener('pointerup', () => { dragging = false; });
+  for (const t of ['pointerup', 'pointercancel']) eig.addEventListener(t, () => { dragging = false; });
   eig.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { setSpeed(Math.min(10, v + 0.1)); e.preventDefault(); } if (e.key === 'ArrowLeft') { setSpeed(Math.max(0, v - 0.1)); e.preventDefault(); } });
 
   function describeMode() {
@@ -321,7 +321,8 @@
   let slow = false;
   $('slow').onclick = () => { slow = !slow; $('slow').classList.toggle('on', slow); $('slow').setAttribute('aria-pressed', slow); };
   world.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { nudge(-1); e.preventDefault(); } if (e.key === 'ArrowRight') { nudge(1); e.preventDefault(); } if (e.key === ' ') { launch(); e.preventDefault(); } });
-  world.addEventListener('pointerdown', (e) => { const r = world.getBoundingClientRect(); nudge(e.clientX - r.left < r.width / 2 ? -1 : 1); });
+  // a click, not a press: a finger that only scrolls past shouldn't shove the bike
+  world.addEventListener('click', (e) => { const r = world.getBoundingClientRect(); nudge(e.clientX - r.left < r.width / 2 ? -1 : 1); });
   $('preset').addEventListener('change', () => {
     base = PRESETS[$('preset').value](); resetKnobs(); applyKnobs();
     if ($('preset').value === 'tms' && (v < 2.5 || v > 6)) setSpeed(3); else setSpeed(v);

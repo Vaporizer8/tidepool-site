@@ -551,6 +551,15 @@ document.querySelectorAll('#routeTry button').forEach(b => b.onclick = () => {
 const SC = {};
 const chart = $('chart'), cg = chart.getContext('2d');
 let chartPts = [];
+const taken = [];
+function putName(t, x, y, w) {
+  if (w < 480) {
+    const l = cg.measureText(t).width, x0 = cg.textAlign === 'right' ? x - l : cg.textAlign === 'center' ? x - l / 2 : x, b = [x0, y - 10, x0 + l, y + 3];
+    if (x0 < 44 || x0 + l > w || y > chart.clientHeight - 42 || taken.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return;
+    taken.push(b);
+  }
+  cg.fillText(t, x, y);
+}
 function drawChart() {
   const r = chart.getBoundingClientRect(); if (!r.width) return;
   const w = r.width, h = r.height, d = Math.min(window.devicePixelRatio || 1, 2);
@@ -566,8 +575,9 @@ function drawChart() {
   // the globe
   cg.fillStyle = css(col.acc); cg.beginPath(); cg.arc(X(0), Y(0), 5, 0, 7); cg.fill();
   cg.textAlign = 'left'; cg.fillText('globe', X(0) + 8, Y(0) - 6);
-  chartPts = [];
-  for (const id of ORDER) {
+  chartPts = []; taken.length = 0;
+  // the current map's name goes first; on a narrow screen a name that would land on another is left out
+  for (const id of [S.proj, ...ORDER.filter(o => o !== S.proj)]) {
     const s = SC[id]; if (!s) continue;
     const x = X(s.I), y = Y(s.A), cur = id === S.proj;
     cg.fillStyle = cur ? css(col.carry) : css(col.ink, 0.85);
@@ -577,7 +587,7 @@ function drawChart() {
     const right = x > w - 110;
     const [al, dx, dy] = lab || [right ? 'right' : 'left', right ? -8 : 8, -8];
     cg.textAlign = al;
-    cg.fillText(P[id].name + (s.shown < 0.99 ? '*' : ''), x + dx, y + dy);
+    putName(P[id].name + (s.shown < 0.99 ? '*' : ''), x + dx, y + dy, w);
     chartPts.push({ id, x, y });
   }
   drawDoubles(X, Y);
@@ -589,7 +599,7 @@ function drawDoubles(X, Y) {
     const x = X(s.I), y = Y(s.A);
     cg.beginPath(); cg.arc(x, y, 4.5, 0, 7); cg.stroke();
     const lab = { laea: ['center', 0, 18], aeqd: ['left', 8, 4], stereo: ['left', 8, 4] }[id];
-    cg.textAlign = lab[0]; cg.fillText(name, x + lab[1], y + lab[2]);
+    cg.textAlign = lab[0]; putName(name, x + lab[1], y + lab[2], chart.clientWidth);
   }
 }
 chart.addEventListener('click', ev => {

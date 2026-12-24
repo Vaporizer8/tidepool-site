@@ -246,7 +246,7 @@
 
   function hoverText() {
     const h = state.hover;
-    if (!h) return 'Point at a street.';
+    if (!h) return 'Point at a street, or tap one.';
     if (h.pump != null) {
       const p = A.P[h.pump], on = !state.off.has(h.pump);
       return `${PUMP_LABEL(p)} pump. Tap or click to ${on ? 'take its handle off' : 'put its handle back'}. ${on ? A.walkN[h.pump] + ' bars are nearest to it on foot.' : ''}`;
@@ -350,23 +350,25 @@
       dx.fillText('?', x + g.bw / 2, g.base + 16);
     }
     dx.globalAlpha = 1; dx.fillStyle = C.mute; dx.textAlign = 'center'; dx.font = '12px "Work Sans",sans-serif';
-    days.forEach((r, i) => { if (['1854-08-19', '1854-08-26', '1854-09-01', '1854-09-08', '1854-09-15', '1854-09-22', '1854-09-29'].includes(r[0])) dx.fillText(fmt(r[0]), g.L + (i + 0.5) * g.bw, g.base + 16); });
+    days.forEach((r, i) => { if ((DW < 420 ? ['1854-08-19', '1854-09-01', '1854-09-15'] : ['1854-08-19', '1854-08-26', '1854-09-01', '1854-09-08', '1854-09-15', '1854-09-22', '1854-09-29']).includes(r[0])) dx.fillText(fmt(r[0]), g.L + (i + 0.5) * g.bw, g.base + 16); });
   }
   function dayText() {
-    if (dayHover < 0) return 'Point at a day to read it.';
+    if (dayHover < 0) return 'Point at a day, or tap it, to read it.';
     if (dayHover === days.length + 1) return `${unknown[1]} attacks whose date Snow couldn’t find.`;
     const r = days[dayHover];
-    if (!r) return 'Point at a day to read it.';
+    if (!r) return 'Point at a day, or tap it, to read it.';
     return `${fmt(r[0])} 1854: ${r[1]} fell ill, ${r[2]} died.`;
   }
-  dv.addEventListener('pointermove', (e) => {
+  // a tap counts too, and its reading stays: a finger "leaves" the chart the moment it lifts
+  const readDay = (e) => {
     const r = dv.getBoundingClientRect(), g = dayGeom();
     const i = Math.floor((e.clientX - r.left - g.L) / g.bw);
     dayHover = i >= 0 && i < days.length + 2 && i !== days.length ? i : -1;
     if (showDie && dayHover === days.length + 1) dayHover = -1;
     $('dayRead').textContent = dayText(); drawDays();
-  });
-  dv.addEventListener('pointerleave', () => { dayHover = -1; $('dayRead').textContent = dayText(); drawDays(); });
+  };
+  dv.addEventListener('pointermove', readDay); dv.addEventListener('click', readDay);
+  dv.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'mouse') return; dayHover = -1; $('dayRead').textContent = dayText(); drawDays(); });
   $('showAtt').addEventListener('click', () => { showDie = false; $('showAtt').classList.add('on'); $('showDie').classList.remove('on'); drawDays(); });
   $('showDie').addEventListener('click', () => { showDie = true; $('showDie').classList.add('on'); $('showAtt').classList.remove('on'); drawDays(); });
 

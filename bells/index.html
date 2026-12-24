@@ -243,6 +243,7 @@ function draw(){
   for(const c of ring.calls){const r=c.row+ring.pre;if(cur>=r-3&&cur<=r){callEl.textContent=c.call==='-'?'Bob!':'Single!';shown=true}}
   callEl.classList.toggle('show',shown);
   g.textAlign='left';g.font='13px Work Sans,system-ui,sans-serif';
+  if(w<520){g.fillStyle=C.card;g.globalAlpha=.88;g.fillRect(0,h-70,w,70);g.globalAlpha=1} // narrow: the key sits on the rows, so give it its own ground
   const fname=$('follow').selectedOptions[0]?$('follow').selectedOptions[0].text:'';g.fillStyle=C.blue;g.fillText('blue line: '+fname+(mine?' (yours)':''),10,h-34);if(follow!==1){g.fillStyle=C.red;g.fillText('red line: the treble',10,h-54)}
   g.fillStyle=C.mute;
   const i=cur-ring.pre;g.fillText(i<0?'rounds':i>=ring.rows.length-1?'rounds: that’s all':(cur%2===0?'handstroke':'backstroke'),10,h-14);

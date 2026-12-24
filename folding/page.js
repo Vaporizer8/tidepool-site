@@ -33,6 +33,8 @@
   const cp = $('cp'), cpx = cp.getContext('2d');
   const fo = $('folded'), fox = fo.getContext('2d');
   const C = 320, HALF = 284;
+  // on a phone the sheets are shown at under half their drawn size: larger letters and handles
+  const big = () => innerWidth < 640 ? 1.7 : 1;
 
   function fromSectors(start, th) { const d = [start]; for (let i = 0; i < th.length - 1; i++) d.push(d[i] + th[i]); return d.map(x => ((x % 360) + 360) % 360); }
   function normalise() {
@@ -167,7 +169,8 @@
     }
     g.restore();
     // sector angle labels
-    g.font = '600 19px "Work Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const z = big();
+    g.font = `600 ${z > 1 ? 27 : 19}px "Work Sans", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     for (let i = 0; i < n; i++) {
       const mid = dirs[i] + th[i] / 2, r = th[i] < 30 ? 118 : 86;
       g.fillStyle = col.mute;
@@ -182,11 +185,11 @@
       g.beginPath(); g.moveTo(C, C); g.lineTo(x, y); g.stroke();
       g.setLineDash([]);
       const hx = C + 226 * Math.cos(dirs[i] * RAD), hy = C - 226 * Math.sin(dirs[i] * RAD);
-      g.beginPath(); g.arc(hx, hy, i === sel ? 13 : 10, 0, TAU);
+      g.beginPath(); g.arc(hx, hy, (i === sel ? 13 : 10) * z, 0, TAU);
       g.fillStyle = i === sel ? g.strokeStyle : col.front; g.fill();
       g.lineWidth = 2.5; g.stroke();
       g.fillStyle = i === sel ? col.front : g.strokeStyle;
-      g.font = '600 13px "Work Sans", sans-serif';
+      g.font = `600 ${13 * z}px "Work Sans", sans-serif`;
       g.fillText(mv[i], hx, hy + 1);
     }
     g.beginPath(); g.arc(C, C, 5, 0, TAU); g.fillStyle = col.ink; g.fill();
@@ -423,7 +426,8 @@
     const [bxs, bys] = toS([0, 0]);
     g.strokeStyle = col.mute; g.lineWidth = 1.5; g.beginPath(); g.arc(bxs, bys, 120, 0, -theta, true); g.stroke();
     g.restore();
-    const label = (p, t, c, dx, dy) => { const [x, y] = toS(p); g.fillStyle = c; g.font = '600 18px "Work Sans", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x + (dx || 0), y + (dy || 0)); };
+    const z = big(), zl = z > 1 ? 1.4 : 1;
+    const label = (p, t, c, dx, dy) => { const [x, y] = toS(p); g.fillStyle = c; g.font = `600 ${18 * z}px "Work Sans", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x + (dx || 0) * (Math.abs(dx) > 60 ? 1 : zl), y + (dy || 0) * (Math.abs(dy) > 60 ? 1 : zl)); };
     const l1e = lineToEdge([0, 0], theta);
     label(l1e, 'l1', col.ink, -18, 14);
     label([1, 2 * h], 'l2', col.vall, 18, 0);
@@ -442,7 +446,7 @@
       g.save(); g.beginPath(); g.rect(M0, M0, SIDE, SIDE); g.clip(); line(pA, pB, col.gold, 3.2); g.restore();
     }
     // points
-    const dot = (p, c, r) => { const [x, y] = toS(p); g.beginPath(); g.arc(x, y, r || 6, 0, TAU); g.fillStyle = c; g.fill(); };
+    const dot = (p, c, r) => { const [x, y] = toS(p); g.beginPath(); g.arc(x, y, (r || 6) * zl, 0, TAU); g.fillStyle = c; g.fill(); };
     const ring = (p, c, r) => { const [x, y] = toS(p); g.beginPath(); g.arc(x, y, r, 0, TAU); g.strokeStyle = c; g.lineWidth = 2; g.stroke(); };
     if (bx === null) { dot([0, 2 * h], col.ink); dot([0, h], col.mute, 4); }
     else { ring([0, 2 * h], col.mute, 5); ring([0, h], col.mute, 3.5); }
@@ -451,8 +455,8 @@
     if (bx === null) {
       dot([0, 0], col.ink); label([0, 0], 'B', col.ink, -18, 10);
       const [x, y] = toS([0.1, 0.02]);
-      g.fillStyle = col.mute; g.font = 'italic 17px Fraunces, Georgia, serif'; g.textAlign = 'left';
-      g.fillText('drag the corner B up onto l3, then along it', x + 10, y - 26);
+      g.fillStyle = col.mute; g.font = `italic ${17 * z}px Fraunces, Georgia, serif`; g.textAlign = 'left';
+      g.fillText('drag the corner B up onto l3, then along it', z > 1 ? M0 + 30 : x + 10, z > 1 ? AW - 16 : y - 26);
     } else {
       dot([0, 0], col.mute, 4); label([0, 0], 'B', col.mute, -18, 10);
       const miss = Fold.abeMiss(bx, h, theta);
