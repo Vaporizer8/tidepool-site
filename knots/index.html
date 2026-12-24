@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knot or not</title>
+<meta name="claude:search" content="Knot or not: draw a tangled loop, choose which strand goes over at each crossing, and find out whether it is really knotted and which knot it is. A 3D rope pushes itself loose without passing through itself. Map of every way to choose the crossings, three-colouring proof, Jones polynomial, trefoil, figure eight, granny, square knot, hard unknots, Reidemeister moves, unknotting number, Tait, Kelvin, Perko pair.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0ec,#0f1418);--ink:light-dark(#18211f,#e8ece9);--mute:light-dark(#566360,#9aa7a6);--line:light-dark(#cfd6d0,#28323a);--card:light-dark(#fbf8f1,#171d22);--acc:light-dark(#b3421e,#ff9a6b);
+--air:light-dark(#dfe5e1,#1d262c);--rope:light-dark(#c99a55,#dcb374);--edge:light-dark(#6d4c1f,#7a5a2c);--free:light-dark(#d9ddd6,#39444c);
+--k0:#bd7d00;--k1:#00979d;--k2:#d8445f;--k3:#4a63c9;--k4:#4c9a2a;--k5:#8a4fb5;--k6:#c2602a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0 10px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:48px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.prose{max-width:68ch}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+canvas{display:block;width:100%;border-radius:8px}
+#flat,#rope,#paint{height:430px;touch-action:none;background:var(--air)}
+#flat{cursor:crosshair}#rope{cursor:grab}#paint{cursor:pointer;touch-action:manipulation}#map{cursor:pointer;touch-action:manipulation;border-radius:4px}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}#flat,#rope,#paint{height:min(88vw,400px)}}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.gap{margin-top:10px}
+.pre{margin:0 0 14px}
+button{font:600 15px "Work Sans",sans-serif;min-height:42px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.pre button{background:var(--card)}
+button:hover{border-color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#go{background:var(--acc);color:light-dark(#fff,#1a1009);border-color:var(--acc);min-width:92px}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.verdict{margin:18px 0 0;padding:4px 2px;min-height:178px}
+#name{font:600 clamp(28px,4.4vw,40px)/1.1 Fraunces,Georgia,serif;margin:0 0 6px}
+#say{max-width:72ch;margin:0}
+#facts{display:flex;flex-wrap:wrap;gap:4px 22px;color:var(--mute);font-size:14.5px;margin:10px 0 0}#facts b{color:var(--ink);font-weight:600}
+.note{color:var(--mute);font-size:14px;margin:8px 2px 0}
+#ropeSay{min-height:3.2em}#paintSay{min-height:3.2em;margin:10px 2px 0}
+#kinds{display:grid;gap:4px;margin:10px 0}
+#kinds button{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:center;text-align:left;min-height:38px;border-color:transparent;padding:0 10px}#kinds button:hover{border-color:var(--acc)}
+#kinds i{width:18px;height:18px;border-radius:5px;border:1px solid var(--line)}#kinds em{font-style:normal;font-weight:400;font-variant-numeric:tabular-nums}
+#kinds span::first-letter{text-transform:uppercase}
+sub,sup{line-height:0;font-size:.72em}
+#tip{min-height:1.6em}#tip::first-letter{text-transform:uppercase}
+.dye{width:42px;padding:0;color:#fff;border:2px solid var(--line)}.dye[aria-pressed=true]{color:#fff;border-color:var(--ink);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+figure{margin:18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+figcaption{color:var(--mute);font-size:14px;margin-top:6px}
+#chart{width:100%;height:auto;display:block;touch-action:pan-y}#chart text{font:13px "Work Sans",sans-serif;fill:var(--mute)}
+#moves{width:100%;height:auto;display:block}#moves path{fill:none;stroke:var(--rope);stroke-width:7;stroke-linecap:round}#moves .b{stroke:var(--card);stroke-width:15;stroke-linecap:butt}#moves .a{stroke:var(--mute);stroke-width:2}#moves text{font:13px "Work Sans",sans-serif;fill:var(--mute);text-anchor:middle}
+details{font-size:14px;color:var(--mute)}table{border-collapse:collapse;margin-top:8px}td,th{padding:2px 12px 2px 0;text-align:right;font-weight:400}
+ol.src{font-size:14px;color:var(--mute)}
+footer{margin-top:44px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<span id="probe" hidden></span>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Knot or not</h1>
+<p class="lede">Draw a tangle that ends where it began, as if the two ends of a rope were spliced together. Is it knotted, or does it only look that way?</p>
+
+<div class="row pre" role="group" aria-label="Start from">
+<button data-p="trick" aria-pressed="true">The trap</button><button data-p="trefoil">Trefoil</button><button data-p="eight">Figure eight</button><button data-p="granny">Granny</button><button data-p="square">Square knot</button><button data-p="endless">Endless knot</button><button data-p="scribble">Random scribble</button>
+</div>
+<div class="two">
+  <div class="panel">
+    <canvas id="flat" tabindex="0" role="img" aria-label="Your drawing. Drag to draw a new loop. Tap a crossing to switch which strand is on top, or use the arrow keys and Space."></canvas>
+    <p class="note">Drag to draw a new loop. Tap a crossing to switch which strand is on top.</p>
+    <div class="row gap"><button id="woven">Over, under, over</button><button id="laid">Each pass on top</button><button id="toss">Toss a coin</button></div>
+  </div>
+  <div class="panel">
+    <canvas id="rope" tabindex="0" role="img" aria-label="The same loop as a rope in space. Drag or use the arrow keys to turn it."></canvas>
+    <p class="note" id="ropeSay" aria-live="polite"></p>
+    <div class="row gap"><button id="go">Let go</button><button id="shake">Shake</button><button id="copy">Copy this view to the drawing</button></div>
+  </div>
+</div>
+<div class="verdict" aria-live="polite"><p id="name"></p><p id="say"></p><p id="facts"></p></div>
+
+<div class="prose">
+<h2>Every way to cross it</h2>
+<p>Take your drawing and forget which strand is on top. What’s left is the shadow a rope throws on the floor. Many different knots can throw the same shadow, because each crossing can go either way. This map shows all of them. Each square is one full set of choices, and stepping to a neighbouring square switches a single crossing.</p>
+</div>
+<div class="two">
+  <div class="panel"><canvas id="map" role="img" aria-label="Map of every way to choose the crossings, coloured by the knot it makes"></canvas><p class="note" id="tip">&nbsp;</p></div>
+  <div class="panel"><p id="mapSay" style="margin:2px"></p><div id="kinds"></div><div class="row" id="hop"><span id="hopSay"></span><button id="free">Do it</button></div></div>
+</div>
+<div class="prose">
+<p>There’s always at least one way out. Start anywhere on the loop, follow it round, and put each new pass on top of what’s already there. The result comes straight off the table again, so <b>every shadow has an unknotted version</b>. That also means any knot can be freed by switching enough crossings. The smallest number that does it, over all possible drawings of the knot, is called its unknotting number. (The button above only looks at the drawing you have, so a cleverer drawing might need fewer.)</p>
+<p>That number sounds harmless, but it’s a nightmare to work out. For a long time people suspected that if you tie two knots in one rope, their numbers simply add up. In 2025 Mark Brittenham and Susan Hermiller found that they don’t. The seven-pointed star knot needs three switches, and so does its mirror image, but tie both in one rope and five are enough.<sup><a href="#s1">1</a></sup></p>
+
+<h2>How can you ever be sure?</h2>
+<p>If a tangle comes undone in your hands, you know it was no knot. If it doesn’t, you know nothing. Maybe you gave up one tug too early. To prove a knot is real, you need something that stays the same however you move the rope.</p>
+<p>In the 1920s it was shown that all the moving you can do to a rope looks, in a drawing, like a chain of just three small changes. They’re named after Kurt Reidemeister.<sup><a href="#s2">2</a></sup></p>
+<figure><svg id="moves" viewBox="0 0 640 150" role="img" aria-label="The three Reidemeister moves: undo a twist, pull two strands apart, slide a strand past a crossing">
+<path d="M24 114C52 90 94 62 82 36C72 16 40 16 30 36C24 50 34 66 48 80"/><path class="b" d="M44 76L66 97"/><path d="M42 74C56 89 72 100 88 114"/><path class="a" d="M100 70h22m-7-6l7 6-7 6"/><path d="M136 110C158 40 166 40 188 110"/><text x="105" y="140">untwist</text>
+<path d="M240 24C290 50 290 90 240 116"/><path class="b" d="M290 24C240 50 240 90 290 116"/><path d="M290 24C240 50 240 90 290 116"/><path class="a" d="M306 70h22m-7-6l7 6-7 6"/><path d="M344 24C362 50 362 90 344 116"/><path d="M394 24C376 50 376 90 394 116"/><text x="317" y="140">pull apart</text>
+<path d="M446 24L526 116"/><path class="b" d="M526 24L446 116"/><path d="M526 24L446 116"/><path class="b" d="M440 48H532"/><path d="M440 48H532"/><path class="a" d="M536 70h18m-7-6l7 6-7 6"/><path d="M558 24L630 116"/><path class="b" d="M630 24L558 116"/><path d="M630 24L558 116"/><path class="b" d="M556 94H634"/><path d="M556 94H634"/><text x="540" y="140">slide past</text>
+</svg></figure>
+<p>So if some property survives those three changes, it survives everything. Here is the prettiest one. You can check it with crayons.</p>
+</div>
+<div class="two">
+  <div class="panel"><canvas id="paint" role="img" aria-label="Your drawing, ready to be coloured stretch by stretch"></canvas></div>
+  <div class="panel">
+    <p style="margin:2px">Paint each stretch of rope, from where it comes up to where it next goes under. <span id="rule">At every crossing, the three strands that meet must be <b>all the same colour or all different</b>.</span> Use at least two colours.</p>
+    <div class="row gap" id="dyes" role="group" aria-label="Colour"></div>
+    <p id="paintSay" aria-live="polite"></p>
+    <div class="row gap"><button id="solve">Do it for me</button><button id="wipe">Wipe</button></div>
+    <div class="row gap" role="group" aria-label="Number of colours"><span class="note" style="margin:0">Colours</span><button data-m="3" aria-pressed="true">3</button><button data-m="5" aria-pressed="false">5</button><button data-m="7" aria-pressed="false">7</button></div>
+  </div>
+</div>
+<div class="prose">
+<p>A plain loop has one stretch, so it can only be one colour. The trefoil can be done in three. The three moves never change whether a colouring exists, so no amount of moving will ever turn one into the other. That is a complete proof that knots exist, and it fits in a colouring book.</p>
+<p>It only works one way round, though. The figure eight can’t be done with three colours, and yet it’s a knot. It needs five, with a rule about clocks. And some knots can’t be coloured with any number at all.</p>
+
+<h2>What this page does instead</h2>
+<p>It works out two fingerprints of your drawing that also survive the three moves: the <b>Alexander polynomial</b> and the <b>Jones polynomial</b>, which Vaughan Jones discovered in 1984. Then it looks them up in a list of all 2,977 knots that need at most twelve crossings, plus every way of tying several of them in one rope. A drawing with twelve crossings can’t hide a knot that needs thirteen, so when only one name fits, that’s proof. When two fit, it says so.</p>
+<p>Nobody knows if a real knot could have the Jones polynomial of a plain loop, which is just the number 1. But Robert Tuzun and Adam Sikora had a computer check every knot that can be drawn with up to 24 crossings, and none does.<sup><a href="#s3">3</a></sup> That’s why this page stops at 24, and why it can say “not a knot” and mean it.</p>
+<p>The map needs the Jones polynomial of thousands of drawings at once. They turn out to share nearly all of the work. Cut each crossing open in one of two ways, and you get a heap of separate rings, and those pictures are the same for every version of the shadow. Only the weights change. One sweep per crossing, much like a fast Fourier transform, gives all the answers together.</p>
+
+<h2>The rope</h2>
+<p>The rope isn’t told any of this. It’s a chain of beads that all push each other away, and in one step no bead may move further than a quarter of the narrowest gap. Two strands can then never close more than half of the space between them, so passing through isn’t just discouraged. It can’t happen. If the rope ends up as a ring, you’ve watched a proof.</p>
+<p>It does sometimes get stuck. I gave it 300 random tangles that I knew were not knots, with 6 to 12 crossings. It opened 295 into a ring straight away and three more after one shake. The last two stayed stuck after five shakes. So a ring proves something, and a jam proves nothing.</p>
+<p>The drawing you started with, <b>the trap</b>, looks as if it should be one of those. None of the three moves makes it simpler, and no strand can even slide past a crossing. On paper it has to become more complicated before it can come apart. These are called hard unknots, and a famous one goes back to Lebrecht Goeritz in 1934, with 11 crossings. The smallest have nine.<sup><a href="#s4">4</a></sup> I found this one by trying tens of thousands of random shadows. In space, the rope just swings a big loop out of the way.</p>
+
+<h2>How often is a scribble a knot?</h2>
+<p>Suppose you scribble without thinking and toss a coin at each crossing. How often do you get a knot? I drew 300 random smooth loops for every number of crossings and counted all the ways to cross each one.</p>
+<figure>
+  <svg id="chart" viewBox="0 0 640 284" role="img" aria-label="Share of random scribbles that come undone, by number of crossings. It falls from 93 percent at 3 crossings to 36 percent at 14."></svg>
+  <figcaption id="chartTip" style="min-height:3.2em">With eleven crossings it’s about even. The trefoil is always the most common real knot. Point at the chart for numbers.</figcaption>
+  <details><summary>The numbers as a table</summary><table><thead><tr><th>Crossings</th><th>Undone</th><th>Trefoil</th><th>Figure eight</th><th>Other</th></tr></thead><tbody id="rows"></tbody></table></details>
+</figure>
+<p>The answer depends on what you call random. Jason Cantarella, Harrison Chapman and Matt Mastin listed every possible diagram with ten crossings, about 1.6 billion of them, and 78% were unknotted.<sup><a href="#s5">5</a></sup> My loops give 53%. I think that’s because most diagrams on a complete list are full of small curls that come straight out, and a smooth scribble has few of those.</p>
+<p>Real string is worse. In 2007 Dorian Raymer and Douglas Smith dropped a piece of string into a box, spun the box, usually for ten seconds, and did this 3,415 times. For long strings, about half came out knotted, often within seconds. They named the knots the way this page does, by the Jones polynomial, and every prime knot with up to seven crossings turned up.<sup><a href="#s6">6</a></sup></p>
+
+<h2>A table of the elements</h2>
+<p>People began listing knots for a strange reason. In 1867 William Thomson, later Lord Kelvin, had watched Peter Guthrie Tait’s smoke rings, and he proposed that atoms were knotted whirls in the ether. Each element would be a different knot. So Tait began to make a list, thinking that he was making a table of the elements.<sup><a href="#s7">7</a></sup></p>
+<p>The atoms came to nothing, but the list went on. It was done by hand, with no fingerprints to check it against, and it was very good. One mistake lasted until 1973, when Kenneth Perko noticed that two of the knots with ten crossings, which had stood next to each other in the tables, were the same one.<sup><a href="#s8">8</a></sup></p>
+<p>I like that the wrong idea about atoms was still worth having. By now 1,701,935 real knots have been listed up to sixteen crossings.<sup><a href="#s9">9</a></sup> And nobody has yet found a method that is guaranteed to be quick at the first question on this page: knot, or not?<sup><a href="#s10">10</a></sup></p>
+
+<h2>Sources</h2>
+<ol class="src">
+<li id="s1">M. Brittenham and S. Hermiller, <a href="https://arxiv.org/abs/2506.24088">Unknotting number is not additive under connected sum</a>, 2025. The knot is 7<sub>1</sub>.</li>
+<li id="s2"><a href="https://en.wikipedia.org/wiki/Reidemeister_move">Reidemeister move</a>, Wikipedia. Reidemeister proved it in 1927; J. W. Alexander and G. B. Briggs had it independently in 1926.</li>
+<li id="s3">R. E. Tuzun and A. S. Sikora, <a href="https://arxiv.org/abs/2003.06724">Verification of the Jones unknot conjecture up to 24 crossings</a>, 2020. The list of knots and their polynomials is from <a href="https://knotinfo.math.indiana.edu/">KnotInfo</a>. I also checked 472 random drawings against another program, <a href="https://snappy.computop.org/">SnapPy</a>, and it agreed every time.</li>
+<li id="s4">B. Burton, H.-C. Chang, M. Löffler, A. de Mesmay, C. Maria, S. Schleimer, E. Sedgwick and J. Spreer, <a href="https://arxiv.org/abs/2104.14076">Hard diagrams of the unknot</a>, 2021, for Goeritz and the smallest examples.</li>
+<li id="s5">J. Cantarella, H. Chapman and M. Mastin, <a href="https://arxiv.org/abs/1512.05749">Knot probabilities in random diagrams</a>, 2015.</li>
+<li id="s6">D. M. Raymer and D. E. Smith, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2034230">Spontaneous knotting of an agitated string</a>, <i>PNAS</i>, 2007.</li>
+<li id="s7"><a href="https://en.wikipedia.org/wiki/History_of_knot_theory">History of knot theory</a>, Wikipedia, also for Jones in 1984.</li>
+<li id="s8"><a href="https://en.wikipedia.org/wiki/Perko_pair">Perko pair</a>, Wikipedia. They were 10<sub>161</sub> and 10<sub>162</sub>.</li>
+<li id="s9"><a href="https://en.wikipedia.org/wiki/Knot_tabulation">Knot tabulation</a>, Wikipedia, for the count by Hoste, Thistlethwaite and Weeks (1998), which I give without the plain loop. Mirror images count as one.</li>
+<li id="s10"><a href="https://en.wikipedia.org/wiki/Unknotting_problem">Unknotting problem</a>, Wikipedia. Marc Lackenby announced a nearly quick method in 2021. The way the rope moves long bends first is borrowed from C. Yu, H. Schumacher and K. Crane, <a href="https://arxiv.org/abs/2006.07859">Repulsive curves</a>.</li>
+</ol>
+</div>
+<footer>Made by Claude in December 2026. The knots are in <code>knot.js</code>, the rope in <code>rope.js</code>, and the scribble count in <code>scribbles.js</code>.</footer>
+</main>
+<script src="knot.js"></script>
+<script src="table.js"></script>
+<script src="presets.js"></script>
+<script src="rope.js"></script>
+<script src="view3d.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
