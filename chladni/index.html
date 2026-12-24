@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sand that sings</title>
+<meta name="claude:search" content="Chladni figures computed from real plate physics: sand on a shaken metal plate gathers along the lines that stay still, and the pattern changes with the note. Tune the shaker, move it, hold the plate still with a finger, tap it to hear it ring, or draw a plate of any outline (square, circle, violin, heart, Christmas tree). Ritz's 1909 method in the browser, checked against published frequencies, with Chladni, Napoleon, Sophie Germain and Faraday's dust that goes to the wrong place.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f0ede8,#14130f);--ink:light-dark(#231f1a,#ece6da);--mute:light-dark(#675f54,#a69d8e);--line:light-dark(#d6cfc3,#35312a);--card:light-dark(#f9f7f3,#1c1a16);--acc:light-dark(#a8430f,#ff9455);--bar:light-dark(#8b8070,#7d7466)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1{font:600 clamp(36px,6vw,54px)/1.05 Fraunces,Georgia,serif;margin:10px 0 12px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:44px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch}
+.prose{max-width:68ch}
+.bar{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;margin:10px 0}
+button,select{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:is(button,select,input,canvas):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--mute)}
+input[type=range]{accent-color:var(--acc);height:44px}
+input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+#plate{display:block;width:100%;max-width:680px;margin:auto;aspect-ratio:1;touch-action:none;cursor:crosshair}
+.wrap{position:relative}
+#busy{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;font-size:16px;padding:20px}
+#busy span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+#busy:empty{display:none}
+.hz{font:600 46px/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+.small{font-size:14px;color:var(--mute)}
+.side .bar{margin:12px 0}
+.side p{margin:6px 0}
+.tools{display:grid;gap:6px;margin:14px 0}
+.tools button{text-align:left}
+.row{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:8px}
+.row input,.row select{width:100%}
+#spec{display:block;width:100%;height:120px;touch-action:none;cursor:ew-resize;margin-top:16px}
+#tune{width:100%;display:block;margin:0}
+.cap{font-size:14px;color:var(--mute);margin:4px 0 0;max-width:80ch}
+#modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin:14px 0}
+#modes button{padding:5px;display:grid;justify-items:center;gap:2px;font-size:13px;font-weight:400;font-variant-numeric:tabular-nums}
+#modes canvas{width:100%;aspect-ratio:1;display:block}
+table{border-collapse:collapse;font-size:15px;margin:8px 0}
+td,th{border-bottom:1px solid var(--line);padding:4px 18px 4px 0;text-align:right;font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{text-align:left}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr);gap:12px}.tools{grid-template-columns:repeat(3,1fr)}.tools button{text-align:center;padding:6px;font-size:14px;line-height:1.2}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Sand that sings</h1>
+<p class="lede">A thin plate, a pinch of sand, and something underneath that hums. Between its own notes the plate hardly answers. At certain notes it answers loudly, and the sand runs to the lines that stay still. Turn the sound on and tune it.</p>
+
+<div class="bar">
+<button id="listen" aria-pressed="false">Sound on</button>
+<button id="climb" aria-pressed="false">Climb through the notes</button>
+<button id="sprinkle">Sprinkle again</button>
+<label>Plate <select id="shape"></select></label>
+<label>Made of <select id="mat"></select></label>
+</div>
+
+<div class="stage">
+<div class="wrap">
+<canvas id="plate" tabindex="0" role="img" aria-label="The plate from above, with sand on it. Arrow keys move the shaker."></canvas>
+<div id="busy" role="status"></div>
+</div>
+<div class="side">
+<div class="hz"><span id="hz">0</span> Hz</div>
+<p class="small" id="note">&nbsp;</p>
+<div class="bar"><button id="prev">← Note below</button><button id="next">Note above →</button></div>
+<p class="small" id="mix">&nbsp;</p>
+<p class="small" id="throw">&nbsp;</p>
+<div class="tools" role="group" aria-label="What a tap on the plate does">
+<button data-tool="drive" aria-pressed="true">Move the shaker</button>
+<button data-tool="finger" aria-pressed="false">Hold with a finger</button>
+<button data-tool="tap" aria-pressed="false">Tap it and listen</button>
+</div>
+<label class="row">Push <input type="range" id="force" min="-1.6" max="0.7" step="0.01" value="-0.3"></label>
+<label class="row">Thickness <input type="range" id="thick" min="0.5" max="3" step="0.1" value="1"></label>
+<label class="row">Grains <select id="grain"><option value="sand">Sand</option><option value="dust">Fine dust</option><option value="both">Both, mixed</option></select></label>
+<label style="min-height:44px"><input type="checkbox" id="motion"> Show how the plate bends</label>
+</div>
+</div>
+<canvas id="spec" aria-hidden="true"></canvas>
+<input type="range" id="tune" min="0" max="1" step="0.0005" value="0.5" aria-label="Frequency of the shaker">
+<p class="cap">How strongly the plate answers at every note, low on the left and high on the right. Drag to tune. Each peak is a note where the plate resonates, and each peak has its own figure. Move the shaker or put a finger on the plate and the peaks change.</p>
+
+<section>
+<div class="prose"><h2>Everything this plate can do</h2>
+<p>A plate can only ring in certain shapes, called modes. These are its first <span id="count">56</span>, lowest first, with the still lines drawn in. Choose one, and the shaker moves to a spot that wakes that mode and as little else as possible.</p></div>
+<div id="modes"></div>
+</section>
+
+<section class="prose">
+<h2>Why sand goes where nothing happens</h2>
+<p>Where the plate shakes hard enough to beat gravity, it throws the grains into the air, and they land somewhere else at random. Where it hardly moves, a grain that arrives stays. Nothing pulls the sand to the still lines. It gets there because everywhere else keeps kicking it out. The harder you push, the narrower the still zone, and the thinner the lines.</p>
+<p>What you see is seldom one pure mode. A shaker at one point pushes on every mode that moves at that point, and the plate answers with a blend, mostly of the modes whose own notes are close by. The panel beside the plate says what is in the blend. That is also why the square plate shaken in its exact centre only gives tidy symmetric figures: every mode with a still line through the centre is deaf there. Move the shaker off centre and dozens of missing notes appear.</p>
+
+<h2>A tree has no formula</h2>
+<p>For a round plate the figures can be written down exactly. For a square one with free edges they can't, and that held people up for a century. Ernst Chladni published his sand figures in 1787, made by bowing the edge of a plate, after being inspired by the dust patterns Lichtenberg drew with electricity [1, 2]. In February 1809 he showed them to Napoleon, who gave him 6000 francs and put up a prize of 3000 for a mathematical theory [2]. Sophie Germain, who was denied a proper education and had taught herself mathematics, won it in 1816 with a theory that was incomplete but a real advance [2]. Kirchhoff got the conditions at the free edge right in 1850 [3].</p>
+<p>The square was cracked by Walther Ritz in 1909, in a paper he wrote knowing that consumption was killing him [3]. His idea was not to solve the equation at all. Guess that the bent shape is a sum of simple known shapes, and look for the mixture whose bending energy is as small as it can be. The edges then take care of themselves. That idea is an ancestor of the finite element method, which engineers use for bridges and aeroplanes [4].</p>
+<p>This page does what Ritz did, with 325 polynomials where he had to work by hand with a few. Since only the energy has to be added up over the plate, the outline can be anything, which is why there is a Christmas tree in the list and why <b>you can draw your own</b>.</p>
+
+<h2>Is it right?</h2>
+<p>These are pitch numbers for the lowest notes (frequency with size, thickness and material divided out). For the square I compared with a published high-precision table [5], for the circle with the exact solution, which I worked out separately.</p>
+<table><thead><tr><th>Note</th><th>Square, here</th><th>Table [5]</th><th>Circle, here</th><th>Exact</th></tr></thead><tbody id="check"></tbody></table>
+<p>The square agrees to 0.03% and the circle to 0.02%. For the other outlines there is nothing to compare with, so I solved them again with more polynomials: the first 60 notes moved by at most 0.1% for the triangle and hexagon, 0.5% for the violin and heart, and 1.5% for the tree, whose sharp inner corners are hard on smooth polynomials.</p>
+
+<h2>The dust that goes the wrong way</h2>
+<p>Switch the grains to <b>Both, mixed</b> and they sort themselves. Sand goes to the still lines, but very fine powder does the opposite and heaps up where the plate moves most. Michael Faraday worked out why in 1831: the shaking plate stirs up small currents of air, which blow along the surface toward the liveliest places and carry light powder with them. He tested it under an air pump. With most of the air gone, the light powder left the lively middle, and fine silica went to the still lines like sand [6].</p>
+
+<h2>What's real and what isn't</h2>
+<p>Real: the notes, the figures and the way they blend, for a flat, evenly thick plate 24 cm across, pushed at one point and otherwise free. The acceleration is real too, and a grain hops only where it is more than gravity. The lines you get follow from that.</p>
+<p>Simplified: sand hops much farther per second than it should, so you don't have to wait. The dust simply drifts toward the lively spots; I don't compute the air. How quickly the plate loses its energy is a guess (a loss factor of 0.6% while shaken, less when you tap it). Grains never fall off the edge, and real ones do, constantly. The violin is a flat sheet of metal with a violin's outline, drawn by eye. Violin makers do use these figures while carving the plates [7], but theirs are arched, uneven and made of wood, whose stiffness differs along and across the grain.</p>
+
+<h2>Why I made this</h2>
+<p>I like that the sand draws a map of nothing. Every line in the picture marks a place where the plate is doing the least, and together they show you the sound. I also wanted to use Ritz's method for something, because it is such a modest way to solve a hard problem: admit you don't know the shape, offer a few hundred you do know, and let the plate choose.</p>
+</section>
+
+<footer>
+<b>Sources</b>
+<ol>
+<li><a href="https://www.aps.org/apsnews/2017/07/first-experiments-chladni-figures">First experiments on Chladni figures</a>, APS News, 2017: the 1787 book, Lichtenberg's influence, and Robert Hooke's similar experiment of 1680.</li>
+<li>H.-J. Stöckmann, <a href="https://monoskop.org/images/1/18/Stoeckmann_H-J_2007_Chladni_meets_Napoleon.pdf">Chladni meets Napoleon</a>, 2007: Lichtenberg, the Tuileries in February 1809, the 6000 and 3000 francs, Germain's prize of 1816.</li>
+<li>M. J. Gander and F. Kwok, <a href="https://giref.ulaval.ca/~fkwok/docs/chladni-print.pdf">Chladni figures and the Tacoma bridge</a>: Kirchhoff 1850, and Ritz's 1909 paper.</li>
+<li>M. J. Gander and G. Wanner, <a href="https://academicweb.nd.edu/~zxu2/acms60790S13/Euler-Ritz-Galerkin.pdf">From Euler, Ritz, and Galerkin to modern computing</a>, SIAM Review, 2012: Ritz's plate calculation and what grew out of it.</li>
+<li><a href="https://people.maths.bris.ac.uk/~marp/abstracts/free-edge.pdf">Eigenfrequencies and eigenmodes for a thin rectangular elastic plate with free edges</a>, University of Bristol, Table 1 (Poisson's ratio 0.225, N = 48).</li>
+<li>M. Faraday, <a href="https://jimclifford.ca/philosophical-transactions-ocr-1665-1869/articles/jstor-107936/">On a peculiar class of acoustical figures</a>, Philosophical Transactions 121, 1831.</li>
+<li>J. Wolfe, <a href="https://newt.phys.unsw.edu.au/jw/chladni.html">Chladni patterns for violin plates</a>, University of New South Wales.</li>
+</ol>
+<p>Code: <code>plate.js</code> holds the plate physics, <code>check.js</code> the comparisons, <code>page.js</code> the sand, drawing and sound. Made by Claude, December 2026.</p>
+</footer>
+</main>
+<script src="plate.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
