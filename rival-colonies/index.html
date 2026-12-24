@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rival colonies</title>
-<meta name="claude:search" content="A simulation of three rival slime mold species sharing one dish. Each species follows its own scent and shies away from the others', so borders, standoffs and invasions appear on their own. Tune hostility, reach and trail memory and watch a live bar of who holds how much ground. An agent-based territory toy in the spirit of Physarum models.">
+<meta name="claude:search" content="Two to four rival slime mold species share one dish, with up to four million cells on the graphics card (WebGL2) and a processor fallback. Each species follows its own scent and shies away from the others, so borders and territories appear. Let them hunt each other in a circle, rock-paper-scissors style, and the veins wind into striped whorls. Drop spores, zoom to single cells, and follow who holds how much ground.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -18,19 +18,21 @@ h1{font:600 clamp(32px,5vw,50px)/1.05 Fraunces,Georgia,serif;margin:0 0 8px}
 header p{margin:0;max-width:64ch;color:var(--mute)}
 main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
 @media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
-.dish{position:relative;background:#120e06;border-radius:18px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 20px 50px -25px #000a;touch-action:none}
+.dish{cursor:crosshair;position:relative;background:#120e06;border-radius:18px;overflow:hidden;aspect-ratio:4/3;box-shadow:0 20px 50px -25px #000a;touch-action:none}
 canvas{width:100%;height:100%;display:block}
 aside{display:grid;gap:16px}
 h2{font:600 20px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
 .bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--line)}
 .bar i{display:block;transition:width .4s}
 .legend{display:grid;gap:4px;margin-top:10px;font-size:15px}
-.legend div{display:flex;justify-content:space-between;gap:8px}
+.legend button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font-weight:400}
+.legend button.on{background:transparent;color:var(--ink);border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
 .legend span::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;background:var(--c)}
 .legend b{font-variant-numeric:tabular-nums;font-weight:600}
 button{font:600 15px "Work Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--acc)}
 button.on{background:var(--acc);color:#1d1503;border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:not-allowed}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 label{display:grid;grid-template-columns:1fr auto;font-size:14px;gap:2px 8px}
@@ -42,89 +44,167 @@ input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc
 .note p{margin:0;color:var(--mute)}
 footer{padding-top:20px;padding-bottom:40px;color:var(--mute);font-size:14px}
 a{color:inherit}
+.dish canvas[hidden]{display:none}
+.hint,.stats{position:absolute;font-size:13px;line-height:1.4;color:#e9d9a8;background:#000a;padding:4px 10px;border-radius:12px;pointer-events:none}
+.hint{left:12px;bottom:12px}.stats{right:12px;top:12px;font-variant-numeric:tabular-nums}
+.past{position:relative;height:72px;margin-top:12px;border-radius:10px;overflow:hidden;background:var(--line)}
+.cap{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}
+@media(max-width:600px){.setup{grid-template-columns:minmax(0,1fr)}}
+.note a{color:var(--ink)}
+@media(max-width:600px){.hint{display:none}.stats{font-size:12px;right:8px;top:8px}}
+@media(max-width:820px){.left{display:contents}.setup{order:3;margin-top:0}}
 </style>
 </head>
 <body>
 <header>
 <a href="../index.html">← Tidepool</a>
 <h1>Three molds, one dish</h1>
-<p>Same rules as the <a href="../slime-mold/index.html">slime mold garden</a>, with one twist: each species loves its own scent and shies away from everyone else's. Nobody fights, yet borders, standoffs and invasions appear.</p>
+<p>Same rules as the <a href="../slime-mold/index.html">slime mold garden</a>, with a twist: each species loves its own scent and shies away from everyone else's. Now they also hunt in a circle, rock-paper-scissors style, and up to four million cells can play. Give it a minute: the veins line up in stripes, and the stripes curl into whorls.</p>
 </header>
 <main>
-<div class="dish" id="dish"><canvas id="c"></canvas></div>
+<div class="left">
+<div>
+<div class="dish" id="dish"><canvas id="c"></canvas><canvas id="c2" hidden></canvas><span class="stats" id="stats">starting…</span><span class="hint">Drag to drop spores · scroll or pinch to zoom</span></div>
+<div class="past"><canvas id="past" role="img" aria-label="Share of the ground held by each species since the start"></canvas></div>
+<p class="cap" id="cap">Who held the ground, from the start until now.</p>
+</div>
+<div class="setup">
+<div><h2>Species</h2><div class="row" id="kinds"></div></div>
+<div><h2>Start as</h2><div class="row" id="layouts"></div></div>
+<div><h2>Cells</h2><div class="row" id="sizes"></div><p class="cap" id="why" hidden></p></div>
+<div><h2>Steps per frame</h2><div class="row" id="speeds"></div></div>
+</div>
+</div>
 <aside>
-<div><h2>Who holds the dish</h2><div class="bar" id="bar"></div><div class="legend" id="legend"></div></div>
+<div><h2>Who holds the dish</h2><div class="bar" id="bar"></div><div class="legend" id="legend"></div><p class="cap">Pick a colour, then drag in the dish to drop its spores.</p></div>
 <div><h2>Mood</h2><div class="row" id="presets"></div></div>
 <div id="sliders" style="display:grid;gap:10px"></div>
-<div class="row"><button id="pause">Pause</button><button id="reseed">Reseed</button></div>
+<div class="row"><button id="pause">Pause</button><button id="reseed">Reseed</button><button id="fit">Whole dish</button></div>
 </aside>
 </main>
 <section class="note">
-<div><b>Sniff with prejudice</b><p>Each sensor reads its own species' trail, minus hostility × everyone else's. A path that smells of strangers looks like a dead end.</p></div>
-<div><b>Push hostility up or down</b><p>Near zero, the colours braid into a shared network. Raise it and they pull apart into territories with dark no-man's-land between them.</p></div>
+<div><b>Sniff with prejudice</b><p>Each sensor reads its own species' trail, minus hostility × everyone else's. A path that smells of strangers looks like a dead end. Near zero hostility the colours cross freely. Raise it and they pull apart, with dark no-man's-land between them.</p></div>
+<div><b>Hunt in a circle</b><p>Sulphur hunts Coral, Coral hunts Teal, and the last in line hunts Sulphur. A cell that stands in its hunter's scent may change sides: the stronger the scent and the appetite, the likelier. Nobody dies, and nobody is on top. (With two species, each hunts the other.) At zero appetite every cell stays what it was born.</p></div>
+<div><b>Why the stripes?</b><p>My reading: hunting keeps turning cells into the species next door, so every vein grows its hunter alongside, and that one grows its own hunter in turn. Hostility then holds the lanes apart. In the classic lattice version of this game the spirals keep travelling [1]. Here they nearly stop: in my test with ready-made stripes (three lanes in 48 pixels, appetite 0.05), the pattern moved about one pixel in 1,500 steps.</p></div>
+<div><b>Bacteria play it too</b><p>Three strains of <i>E. coli</i> form the same circle. One makes a poison, one is sensitive to it, one is resistant. The poisoner kills the sensitive strain, the sensitive outgrows the resistant, and the resistant outgrows the poisoner. On a still plate all three lived on, chasing each other around. Mixed up, only the resistant strain was left [2].</p></div>
+<div><b>Why it needed the graphics card</b><p>One bundle of three lanes is about 40 pixels wide, so the old dish of 320 × 240 had room for a handful. The scents now sit in the four colour channels of one texture, one per species, and the card moves every cell at once, as in <a href="../million/index.html">A million cells</a>. The smallest size still runs on the processor, and the page falls back to it when the card can't cope.</p></div>
 </section>
-<footer>Extension of Jeff Jones's 2010 Physarum model to several species. Runs entirely in your browser.</footer>
+<footer>Extension of Jeff Jones's 2010 Physarum model to several species. Runs entirely in your browser.<br>
+[1] Reichenbach, Mobilia &amp; Frey (2007), <a href="https://arxiv.org/abs/0709.0217">Mobility promotes and jeopardizes biodiversity in rock-paper-scissors games</a>, <i>Nature</i> 448. [2] Kerr, Riley, Feldman &amp; Bohannan (2002), <a href="https://www.nature.com/articles/nature00823">Local dispersal promotes biodiversity in a real-life game of rock-paper-scissors</a>, <i>Nature</i> 418; read through <a href="https://news.stanford.edu/pr/02/bohannan724.html">Stanford's account</a>.</footer>
+<script src="cpu.js"></script>
+<script src="gpu.js"></script>
 <script>
 {
-const cv=document.getElementById('c'),ctx=cv.getContext('2d');
-const W=320,H=240,N=W*H,K=3,CAP=30;cv.width=W;cv.height=H;
-const SP=[{n:'Sulphur',c:[245,196,0]},{n:'Coral',c:[255,92,80]},{n:'Teal',c:[40,200,180]}];
-let T=new Float32Array(K*N),T2=new Float32Array(K*N);
-const img=ctx.createImageData(W,H),px=img.data;
-const COUNT=matchMedia('(max-width:600px)').matches?30000:45000;
-const ax=new Float32Array(COUNT),ay=new Float32Array(COUNT),aa=new Float32Array(COUNT),sp=new Uint8Array(COUNT);
-const P={hate:1,dist:12,decay:0.9};
-const presets={'Wary':{hate:1,dist:12,decay:0.9},'Friendly':{hate:0.1,dist:10,decay:0.92},'Feud':{hate:2.5,dist:16,decay:0.93},'Skittish':{hate:1.5,dist:6,decay:0.82}};
-const spec=[['hate','Hostility',0,3,0.05],['dist','Sensor reach',3,30,1],['decay','Trail memory',0.6,0.98,0.01]];
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id),{CpuDish,GpuDish,COL}=Rival,NAMES=['Sulphur','Coral','Teal','Violet'];
+const dish=$('dish'),phone=matchMedia('(max-width:600px)').matches,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SIZES=[{l:'45 thousand',W:320,H:240,N:45000,cpu:1},{l:'400 thousand',W:960,H:720,N:405000},{l:'1.6 million',W:1920,H:1440,N:1620000},{l:'4 million',W:3072,H:2304,N:4147200}];
+const P={hate:1,dist:12,decay:0.9,hunt:0.05};
+const presets={
+ 'Whorls':{hate:1,dist:12,decay:0.9,hunt:0.05},'Corduroy':{hate:2.5,dist:12,decay:0.9,hunt:0.1},'Marbled':{hate:1,dist:24,decay:0.9,hunt:0.15},'Contours':{hate:1,dist:3,decay:0.7,hunt:0.3},
+ 'Wary':{hate:1,dist:12,decay:0.9,hunt:0},'Friendly':{hate:0.1,dist:10,decay:0.92,hunt:0},'Feud':{hate:2.5,dist:16,decay:0.93,hunt:0},'Skittish':{hate:1.5,dist:6,decay:0.82,hunt:0}};
+const spec=[['hunt','Appetite',0,0.3,0.01],['hate','Hostility',0,3,0.05],['dist','Sensor reach',3,30,1],['decay','Trail memory',0.6,0.98,0.01]];
+let K=3,layout='scatter',speed=phone||reduce?1:2,size=-1,spore=0,sim=null,gpu=null,cpu=null,paused=false,chosen=false;
+const view={x:0,y:0,z:1};
+
+// ---------- the dish ----------
+let gpuWhy='';
+function useCpuOnly(why){gpu=null;gpuWhy=why;for(const b of $('sizes').children)if(+b.dataset.v>0)b.disabled=true;setSize(0);tell(why)}
+function tell(t){$('why').hidden=!t;$('why').textContent=t||''}
+try{gpu=new GpuDish($('c'))}catch(e){gpuWhy='This browser can’t run the big dishes on its graphics card ('+e.message+'), so this is the small one, on the processor.'}
+$('c').addEventListener('webglcontextlost',e=>{e.preventDefault();if(gpu)useCpuOnly('The graphics card dropped the dish, so this is the small one, on the processor.')});
+function setSize(i){
+  const s=SIZES[i];
+  if(s.cpu){if(gpu)gpu.free();sim=cpu||(cpu=new CpuDish(s.W,s.H,s.N))}
+  else{try{gpu.resize(s.W,s.H,s.N);sim=gpu}catch(e){gpu.free();return setSize(i-1)}}
+  if(s.cpu&&!chosen){speed=1;press('speeds',1)}
+  size=i;$('c').hidden=!!s.cpu;$('c2').hidden=!s.cpu;press('sizes',i);seed();fit();resize();
+}
+function seed(){runs++;sim.seed(K,layout);past.length=0;every=30;since=0;first=true;rate()}
+function fit(){view.x=sim.W/2;view.y=sim.H/2;view.z=1}
+function resize(){const d=Math.min(devicePixelRatio||1,2),r=dish.getBoundingClientRect(),w=Math.max(1,Math.min(2400,Math.round(r.width*d))),h=Math.max(1,Math.round(w*r.height/r.width));
+  for(const c of[$('c'),$('c2')])if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const p=$('past'),q=p.getBoundingClientRect();p.width=Math.max(1,Math.round(q.width*d));p.height=Math.max(1,Math.round(q.height*d));drawPast()}
+
+// ---------- who holds what ----------
+const past=[];let runs=0,every=30,since=0,first=true;
+function gotHeld(run,h){
+  if(run!==runs)return;
+  [...$('bar').children].forEach((e,k)=>e.style.width=h[k]*100+'%');
+  [...$('legend').querySelectorAll('b')].forEach((e,k)=>e.textContent=Math.round(h[k]*100)+'%');
+  past.push(h);if(past.length>=400){for(let i=0;i<200;i++)past[i]=past[2*i];past.length=200;every*=2} // keep the whole story, more coarsely
+  drawPast();
+}
+function drawPast(){
+  const c=$('past'),x=c.getContext('2d'),w=c.width,h=c.height,n=past.length;x.clearRect(0,0,w,h);if(n<2)return;
+  const base=new Float32Array(n);
+  for(let k=0;k<K;k++){x.beginPath();for(let i=0;i<n;i++)x.lineTo(i/(n-1)*w,base[i]*h);
+    for(let i=n-1;i>=0;i--){base[i]=k===K-1?1:base[i]+past[i][k];x.lineTo(i/(n-1)*w,base[i]*h)}
+    x.fillStyle=`rgb(${COL[k]})`;x.fill()}
+  $('cap').textContent=`Who held the ground, from the start until now (${sim.steps.toLocaleString('en')} steps).`;
+}
+
+// ---------- controls ----------
+function press(id,v){for(const b of $(id).children){const on=b.dataset.v===String(v);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}}
+function choices(id,list,now,fn){$(id).innerHTML=list.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('');$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){press(id,b.dataset.v);fn(b.dataset.v)}});press(id,now)}
 $('sliders').innerHTML=spec.map(([k,l,a,b,s])=>`<label for="s-${k}">${l}<output id="o-${k}"></output><input type="range" id="s-${k}" min="${a}" max="${b}" step="${s}"></label>`).join('');
-const sync=()=>{for(const[k]of spec){$('s-'+k).value=P[k];$('o-'+k).textContent=+(+P[k]).toFixed(2)}};
-for(const[k]of spec)$('s-'+k).addEventListener('input',e=>{P[k]=+e.target.value;mark(null);sync()});
-$('presets').innerHTML=Object.keys(presets).map(n=>`<button data-p="${n}">${n}</button>`).join('');
-const mark=n=>{for(const b of $('presets').children)b.classList.toggle('on',b.dataset.p===n)};
-$('presets').addEventListener('click',e=>{const n=e.target.dataset.p;if(n){Object.assign(P,presets[n]);mark(n);sync()}});
-mark('Wary');sync();
-$('bar').innerHTML=SP.map(s=>`<i style="background:rgb(${s.c})"></i>`).join('');
-$('legend').innerHTML=SP.map(s=>`<div><span style="--c:rgb(${s.c})">${s.n}</span><b>–</b></div>`).join('');
-function seed(){T.fill(0);for(let i=0;i<COUNT;i++){const k=i%K;sp[i]=k;const cx=W/2+Math.cos(k*2.094-1.57)*W*0.26,cy=H/2+Math.sin(k*2.094-1.57)*H*0.28,t=Math.random()*6.2832,d=Math.sqrt(Math.random())*H*0.17;ax[i]=cx+Math.cos(t)*d;ay[i]=cy+Math.sin(t)*d;aa[i]=Math.random()*6.2832}}
-seed();
-function sense(k,x,y){x=x|0;y=y|0;if(x<0)x+=W;else if(x>=W)x-=W;if(y<0)y+=H;else if(y>=H)y-=H;const j=y*W+x;let own=0,oth=0;for(let q=0;q<K;q++){const v=T[q*N+j];if(q===k)own=v;else oth+=v}return own-P.hate*oth}
-const SA=0.785,TA=0.61;
-function step(){
- const sd=P.dist;
- for(let i=0;i<COUNT;i++){
-  let x=ax[i],y=ay[i],a=aa[i];const k=sp[i];
-  const f=sense(k,x+Math.cos(a)*sd,y+Math.sin(a)*sd),l=sense(k,x+Math.cos(a-SA)*sd,y+Math.sin(a-SA)*sd),r=sense(k,x+Math.cos(a+SA)*sd,y+Math.sin(a+SA)*sd);
-  if(f>l&&f>r){}else if(f<l&&f<r)a+=(Math.random()<.5?-1:1)*TA;else if(l>r)a-=TA*Math.random();else if(r>l)a+=TA*Math.random();
-  x+=Math.cos(a);y+=Math.sin(a);
-  if(x<0)x+=W;else if(x>=W)x-=W;if(y<0)y+=H;else if(y>=H)y-=H;
-  ax[i]=x;ay[i]=y;aa[i]=a;T[k*N+(y|0)*W+(x|0)]+=5;
- }
- const d=P.decay/9;
- for(let k=0;k<K;k++){const o=k*N;
-  for(let y=0;y<H;y++){const ym=o+(y?y-1:H-1)*W,y0=o+y*W,yp=o+(y<H-1?y+1:0)*W;
-   for(let x=0;x<W;x++){const xm=x?x-1:W-1,xp=x<W-1?x+1:0;
-    const v=(T[ym+xm]+T[ym+x]+T[ym+xp]+T[y0+xm]+T[y0+x]+T[y0+xp]+T[yp+xm]+T[yp+x]+T[yp+xp])*d;T2[y0+x]=v>CAP?CAP:v}}}
- const t=T;T=T2;T2=t;
+const sync=()=>{for(const[k]of spec){$('s-'+k).value=P[k];$('o-'+k).textContent=+(+P[k]).toFixed(2)}};sync();
+for(const[k]of spec)$('s-'+k).addEventListener('input',e=>{P[k]=+e.target.value;press('presets',null);sync()});
+choices('presets',Object.keys(presets).map(n=>[n,n]),'Whorls',n=>{Object.assign(P,presets[n]);sync()});
+choices('kinds',[[2,'Two'],[3,'Three'],[4,'Four']],K,v=>{K=+v;if(spore>=K)spore=0;legend();seed()});
+choices('layouts',[['scatter','Many patches'],['blobs','One colony each']],layout,v=>{layout=v;seed()});
+choices('speeds',[1,2,4].map(v=>[v,v+'×']),speed,v=>{speed=+v;rate()});
+choices('sizes',SIZES.map((s,i)=>[i,s.l]),-1,v=>{chosen=true;tell('');setSize(+v)});
+[...$('sizes').children].forEach((b,i)=>{if(i&&(!gpu||SIZES[i].W>gpu.max))b.disabled=true});
+function legend(){
+  $('bar').innerHTML=COL.slice(0,K).map(c=>`<i style="width:${100/K}%;background:rgb(${c})"></i>`).join('');
+  $('legend').innerHTML=COL.slice(0,K).map((c,k)=>`<button data-v="${k}" style="--c:rgb(${c})"><span>${NAMES[k]}</span><b>–</b></button>`).join('');press('legend',spore)}
+$('legend').addEventListener('click',e=>{const b=e.target.closest('button');if(b){spore=+b.dataset.v;press('legend',spore)}});
+$('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Resume':'Pause';e.target.classList.toggle('on',paused);rate()};
+$('reseed').onclick=seed;$('fit').onclick=fit;
+
+// ---------- hands ----------
+function toDish(cx,cy){const r=dish.getBoundingClientRect();return[view.x+((cx-r.left)/r.width-.5)*sim.W/view.z,view.y+((cy-r.top)/r.height-.5)*sim.H/view.z]}
+function zoomAt(cx,cy,f){const[gx,gy]=toDish(cx,cy),z=Math.min(sim.W/40,Math.max(1,view.z*f)),k=view.z/z;view.x=gx+(view.x-gx)*k;view.y=gy+(view.y-gy)*k;view.z=z;if(z===1)fit()}
+const mod=(a,n)=>(a%n+n)%n;let hand=null;
+const drop=()=>{if(hand&&!paused){const[x,y]=toDish(...hand);sim.drop(mod(x,sim.W),mod(y,sim.H),Math.max(3,24/dish.clientWidth*sim.W/view.z),spore)}};
+const ptrs=new Map();let pinch=null;
+const span=()=>{const[a,b]=[...ptrs.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
+dish.addEventListener('pointerdown',e=>{if(e.button)return;dish.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2){pinch=span();hand=null}else if(ptrs.size===1){hand=[e.clientX,e.clientY];drop()}});
+dish.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===2&&pinch){const n=span(),r=dish.getBoundingClientRect();if(view.z>1){view.x-=(n.x-pinch.x)/r.width*sim.W/view.z;view.y-=(n.y-pinch.y)/r.height*sim.H/view.z}zoomAt(n.x,n.y,n.d/pinch.d);pinch=n}
+  else if(hand)hand=[e.clientX,e.clientY]});
+const lift=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;hand=null};
+dish.addEventListener('pointerup',lift);dish.addEventListener('pointercancel',lift);
+dish.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*0.0015))},{passive:false});
+
+// ---------- the clock ----------
+let t0=0,f0=0,s0=0,frames=0,slow=0;
+function rate(){t0=performance.now();f0=frames;s0=sim?sim.steps:0;slow=0}
+document.addEventListener('visibilitychange',rate);
+const label=()=>`${sim.N.toLocaleString('en')} cells · ${sim.W} × ${sim.H}`;
+function clock(t){
+  if(t-t0<1500)return;
+  const fps=(frames-f0)*1000/(t-t0),sps=(sim.steps-s0)*1000/(t-t0);
+  $('stats').textContent=label()+(paused?'':` · ${Math.round(sps)} steps/s`);
+  // too slow twice in a row, and nobody asked for this size: take a smaller dish
+  const bad=!paused&&fps<18;slow=bad?slow+1:0;t0=t;f0=frames;s0=sim.steps;
+  if(slow>=2&&!chosen&&size>0){setSize(size-1);tell('The bigger dish ran too slowly here, so this is a smaller one. You can still pick another.')}
 }
-let frame=0;
-function draw(){
- const own=[0,0,0];
- for(let j=0;j<N;j++){let r=18,g=14,b=6,best=0,bk=-1;
-  for(let k=0;k<K;k++){const v=T[k*N+j];if(v>0){const s=Math.min(1,Math.sqrt(v)*0.2),c=SP[k].c;r+=c[0]*s;g+=c[1]*s;b+=c[2]*s;if(v>best){best=v;bk=k}}}
-  const p=j*4;px[p]=r>255?255:r;px[p+1]=g>255?255:g;px[p+2]=b>255?255:b;px[p+3]=255;
-  if(best>2)own[bk]++}
- ctx.putImageData(img,0,0);
- if(frame++%20===0){const tot=own[0]+own[1]+own[2]||1;
-  [...$('bar').children].forEach((e,k)=>e.style.width=own[k]/tot*100+'%');
-  [...$('legend').querySelectorAll('b')].forEach((e,k)=>e.textContent=Math.round(own[k]/tot*100)+'%')}
+function loop(t){
+  frames++;
+  if(!paused&&(!reduce||frames%3===0)){
+    for(let i=0;i<speed;i++){drop();sim.step(P);since++}
+    if(since>=every||first){const run=runs;since=0;first=false;sim.sample(h=>gotHeld(run,h))}
+  }
+  if(sim===gpu&&gpu)gpu.poll();
+  sim.paint(sim===gpu?$('c'):$('c2'),view);clock(t);requestAnimationFrame(loop);
 }
-let paused=false;
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function loop(){if(!paused&&(!reduce||frame%3===0))step();draw();requestAnimationFrame(loop)}
-loop();
-$('pause').addEventListener('click',e=>{paused=!paused;e.target.textContent=paused?'Resume':'Pause';e.target.classList.toggle('on',paused)});
-$('reseed').addEventListener('click',seed);
+legend();
+new ResizeObserver(resize).observe(dish);
+setSize(!gpu?0:phone||SIZES[2].W>gpu.max?1:2);if(!gpu)tell(gpuWhy);
+window.__rival={get sim(){return sim},view,P,setSize,past};
+requestAnimationFrame(loop);
 }
 </script>
 </body>
