@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One more way to turn</title>
+<meta name="claude:search" content="One more way to turn, a hands-on toy for getting a feel for the fourth dimension. Each idea sits beside its flat twin: a cube sinks through a sheet while a tesseract or another regular four-dimensional solid passes through our space as a changing slice; any of the 261 nets of the tesseract folds up beside the 11 nets of the cube; a left hand made of blocks turns through the fourth dimension and comes back right; and a ten-round game asks you to name solids from their slices. Alicia Boole Stott, Hinton, Schläfli, Möbius, Dalí, H. G. Wells.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Besley:wght@500;700&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9edf0,#12161c);--ink:light-dark(#1a2230,#e8eaee);--mute:light-dark(#55606f,#9aa5b4);--line:light-dark(#c6ced6,#2d3643);--card:light-dark(#f7f9fa,#1a2029);
+--sheet:light-dark(#dfe7ec,#26303c);--grid:light-dark(#bccad3,#3a4756);--wood:light-dark(#ecd3a2,#dcc08c);--ana:light-dark(#dd4f1d,#f26a35);--kata:light-dark(#2467b0,#4b93e0);--anat:light-dark(#b23a0e,#ff9166);--katat:light-dark(#1d5a9e,#84b8f2);--edge:light-dark(#2a2118,#14100b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:36px 20px 64px}
+a{color:var(--mute)}
+.back{font-size:14px}
+h1,h2,h3{font-family:Besley,Rockwell,Georgia,serif;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(36px,6.4vw,60px);line-height:1.04;margin:10px 0 16px;letter-spacing:-.015em}
+h2{font-size:28px;line-height:1.2;margin:64px 0 10px}
+h3{font-size:18px;margin:26px 0 6px}
+p{margin:0 0 14px}
+.lede,.prose{max-width:66ch}
+.lede{font-size:18.5px}
+.ana{color:var(--anat);font-weight:700}.kata{color:var(--katat);font-weight:700}
+.toy{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:18px 0 20px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+figure{margin:0}
+canvas{display:block;width:100%;aspect-ratio:1;touch-action:pan-y;cursor:grab;border-radius:8px}
+canvas:active{cursor:grabbing}
+figcaption{font-size:15px;line-height:1.45;color:var(--mute);min-height:4.4em;padding:4px 2px 0}
+figcaption b{color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row+.row,.slide+.row,.row+.slide,.slide+.slide{margin-top:10px}
+.slide{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-size:15px}
+.slide label{font-weight:600}
+.slide output{color:var(--mute);min-width:5.5em;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--ana)}
+button,select{font:600 15px "Hanken Grotesk",system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+select{background:var(--card)}
+button:hover:not(:disabled),select:hover{border-color:var(--ink)}
+button.main,button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+:is(button,select,input,canvas,summary,a):focus-visible{outline:3px solid var(--kata);outline-offset:2px}
+.net{display:flex;gap:6px;align-items:center;font-size:15px;margin-top:4px}
+.net span{min-width:8.5em;text-align:center;font-variant-numeric:tabular-nums}
+.net button{min-width:44px;padding:0}
+.sw{display:inline-flex;gap:8px;align-items:center;font-size:15px;font-weight:600;min-height:44px;cursor:pointer}
+.sw input{width:20px;height:20px;accent-color:var(--ana)}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px}
+.game canvas{max-height:480px;aspect-ratio:auto;height:440px}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{text-align:left;min-height:48px}
+.opts button.right{background:#2c7a4b;border-color:#2c7a4b;color:#fff;opacity:1}
+.opts button.wrong{text-decoration:line-through}
+.pips{display:flex;gap:5px;margin-bottom:10px}
+.pips i{width:20px;height:8px;border-radius:2px;background:var(--line)}
+.pips i.y{background:#2c9157}.pips i.n{background:var(--ana)}.pips i.now{background:var(--ink)}
+#say{min-height:6em;font-size:16px}
+table{border-collapse:collapse;font-size:15px;width:100%;max-width:760px}
+th,td{text-align:left;padding:7px 12px 7px 0;border-top:1px solid var(--line);vertical-align:top}
+th{font-weight:700}
+.scroll{overflow-x:auto}
+details{margin:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+footer{max-width:68ch;margin-top:64px;font-size:14.5px;color:var(--mute)}
+footer ol{padding-left:22px}footer li{margin:6px 0}
+sup a{text-decoration:none;color:var(--anat)}
+.theme{position:absolute;right:14px;top:14px;min-width:44px;padding:0;background:var(--card)}
+@media(max-width:800px){.game{grid-template-columns:minmax(0,1fr)}.game canvas{height:auto;aspect-ratio:1.1}}
+@media(max-width:600px){.toy{padding:10px;margin-left:-10px;margin-right:-10px}.pair{grid-template-columns:minmax(0,1fr);gap:4px}.pair figure:first-child canvas{aspect-ratio:1.75}.pair figure:last-child canvas{aspect-ratio:1.2}figcaption{min-height:3em}.slide{grid-template-columns:1fr auto;gap:0 10px}.slide input{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<button class="theme" id="theme" aria-label="Switch light or dark">◐</button>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>One more way to turn</h1>
+<p class="lede">You can’t picture a fourth dimension, and neither can I. But you can watch somebody else be baffled by the third one, somebody who lives in a sheet of paper, and then notice that the same thing is happening to you.</p>
+<p class="lede">So everything here comes in pairs. On the left is a flat world, with you looking down on it and seeing the whole trick. On the right is our space, in the flat creature’s position. Whatever is obvious on the left is true on the right as well.</p>
+
+<h2>Passing through</h2>
+<div class="prose">
+<p>A solid sinks through a sheet of paper. The creature living in the sheet never sees the solid. It sees an outline that appears from nowhere, changes shape and is gone. On the right a four-dimensional solid is sinking through the room you are in.</p>
+</div>
+<div class="toy">
+  <div class="pair">
+    <figure><canvas id="p3" tabindex="0" role="img" aria-label="A solid sinking through a flat sheet, with the outline it cuts in the sheet drawn in. Drag or use the arrow keys to look from another side."></canvas><figcaption id="c3"></figcaption></figure>
+    <figure><canvas id="p4" tabindex="0" role="img" aria-label="The three-dimensional slice of a four-dimensional solid that is in our space right now. Drag or use the arrow keys to turn it."></canvas><figcaption id="c4"></figcaption></figure>
+  </div>
+  <div class="slide"><label for="h">How far through</label><input type="range" id="h" min="0" max="1000" value="330"><output id="hv"></output></div>
+  <div class="row">
+    <button id="play" class="main">Pause</button>
+    <select id="shape" aria-label="Which solid">
+      <option value="c5">5-cell and tetrahedron</option>
+      <option value="c8" selected>Tesseract and cube</option>
+      <option value="c16">16-cell and octahedron</option>
+      <option value="c24">24-cell and a near relation</option>
+      <option value="c120">120-cell and dodecahedron</option>
+      <option value="c600">600-cell and icosahedron</option>
+    </select>
+    <select id="lead" aria-label="Which way up it goes in">
+      <option value="corner">Corner first</option>
+      <option value="edge">Edge first</option>
+      <option value="face">Face first</option>
+      <option value="cell">Cell first</option>
+      <option value="any">Any old way up</option>
+    </select>
+    <label class="sw"><input type="checkbox" id="ghost" checked>Show what isn’t here</label>
+  </div>
+</div>
+<div class="prose">
+<p><b>The two new directions.</b> The creature knows left, right, forwards and back, and has no word for up. Charles Howard Hinton, who also gave us the word <i>tesseract</i>, made up the two words we are missing: <span class="ana">ana</span> and <span class="kata">kata</span>.<sup><a href="#r1">1</a></sup> Colour stands for them all over this page. An <span class="ana">orange</span> face is tilted towards ana, a <span class="kata">blue</span> one towards kata, and plain wood is neither. The thin lines are the shadow of the rest of the solid, the parts that aren’t in the room: orange for what is still to come, blue for what has gone by.</p>
+<p><b>Try the tesseract corner first.</b> On the left, a cube going in by its corner cuts a triangle, then a hexagon, then a triangle pointing the other way. On the right it cuts a tetrahedron, whose corners get sliced off until, exactly halfway, it is a regular octahedron. Blue faces are on their way out and growing, orange ones are closing in. Then try it cell first. A cube appears all at once, does nothing at all, and vanishes, just as a square would for the creature if a cube came down flat.</p>
+<p><b>What a face is.</b> The sides of a cube are squares, and where one crosses the sheet you see a line. The sides of a tesseract are eight whole cubes, called cells, and where one crosses our space you see a flat face. So count the faces of a slice and you have counted the cells being cut. That is the most useful thing on this page, and you’ll need it for the game at the end.</p>
+<p><b>There are six.</b> The third dimension has five regular solids. Ludwig Schläfli worked out in the middle of the nineteenth century that the fourth has six.<sup><a href="#r2">2</a></sup> Five of them pair off with ours. The 24-cell is the extra one, and the nearest thing I can put beside it is a rhombic dodecahedron: put a pyramid on every face of a cube and you get that, put a pyramid on every cell of a tesseract and you get the 24-cell.</p>
+<p>Alicia Boole Stott met four dimensions at seventeen, through Hinton’s wooden cubes; he later became her brother-in-law. She found the six solids for herself, without knowing about Schläfli, worked out their middle slices and built them all in cardboard. For about twenty years she worked with the Groningen mathematician Pieter Schoute, and Groningen gave her an honorary doctorate in 1914.<sup><a href="#r3">3</a></sup> Press Pause at 50% and you are looking at the kind of slice she made by hand.</p>
+</div>
+
+<h2>Folding a box</h2>
+<div class="prose">
+<p>Cut a cube open and it lies flat as six squares. Cut a tesseract open and it lies in our space as eight cubes. To shut it, every cube has to swing ana on its hinge, which is a square. The creature can’t see a box being folded, but with a lamp overhead it could see the box’s shadow on the sheet. The right-hand picture is that: the shadow, in our space, of a box closing.</p>
+</div>
+<div class="toy">
+  <div class="pair">
+    <figure><canvas id="u3" tabindex="0" role="img" aria-label="Six squares folding up from a sheet into a cube, with their shadow on the sheet."></canvas><figcaption>Six squares closing into a cube, and the <b>shadow</b> it throws on the sheet.</figcaption>
+      <div class="net"><button id="n3a" aria-label="Previous net of the cube">←</button><span id="n3v"></span><button id="n3b" aria-label="Next net of the cube">→</button></div></figure>
+    <figure><canvas id="u4" tabindex="0" role="img" aria-label="The three-dimensional shadow of eight cubes folding into a tesseract."></canvas><figcaption>The <b>shadow</b> of eight cubes closing into a tesseract. Orange has moved ana.</figcaption>
+      <div class="net"><button id="n4a" aria-label="Previous net of the tesseract">←</button><span id="n4v"></span><button id="n4b" aria-label="Next net of the tesseract">→</button></div></figure>
+  </div>
+  <div class="slide"><label for="fold">Fold</label><input type="range" id="fold" min="0" max="1000" value="380"><output id="foldv"></output></div>
+  <div class="slide"><label for="roll">Then roll it</label><input type="range" id="roll" min="0" max="1000" value="0"><output id="rollv"></output></div>
+  <div class="row"><button id="doFold" class="main">Fold it up</button><button id="doRoll">Roll it over</button><button id="rndNet">Any two nets</button><button id="dali">Dalí’s cross</button></div>
+</div>
+<div class="prose">
+<p><b>A cube inside a cube.</b> Fold it shut and you get the picture everyone knows. It looks as if a small cube sits inside a big one, joined by six squashed ones. Now look left: the cube’s shadow is a small square inside a big one, joined by four squashed ones, and you can see that nothing is squashed and nothing is inside anything. The big square is the lid, which looks bigger because it is nearer the lamp. All eight cubes on the right are the same size too.</p>
+<p><b>Roll it over</b> and the inside comes out. The small cube swells and swings outwards while another takes its place. The cube on the left is only being tipped onto its next side.</p>
+<p><b>261 ways.</b> A cube can be cut open into 11 different nets. For the tesseract Peter Turney counted 261 in 1984.<sup><a href="#r4">4</a></sup> I counted again for this page by walking through all 82,944 ways of leaving seven hinges uncut, and got the same 261. They are all here, with mirror images counted once. The first is the one Salvador Dalí painted as the cross in <i>Corpus Hypercubus</i> (1954).<sup><a href="#r4">4</a></sup></p>
+</div>
+
+<h2>The other hand</h2>
+<div class="prose">
+<p>Here is a left hand, and dashed around it the outline of a right one. Turn the left hand until it fits. I’ll save you some time: you can’t. I tried every turn and every shift, and the best leaves 5 of its 26 blocks outside.</p>
+<p>The creature has the same trouble with a hand cut out of card. You can see what it should do, which is pick the thing up and turn it over. It just has nowhere to turn it over <i>into</i>.</p>
+</div>
+<div class="toy">
+  <div class="pair">
+    <figure><canvas id="g3" tabindex="0" role="img" aria-label="A flat left hand on a sheet, and the outline of a right hand it should fit."></canvas><figcaption id="gc3"></figcaption>
+      <div class="row"><button id="q2">Quarter turn</button></div></figure>
+    <figure><canvas id="g4" tabindex="0" role="img" aria-label="A left hand made of blocks, and the dashed outline of a right hand it should fit."></canvas><figcaption id="gc4"></figcaption>
+      <div class="row"><button data-q="spin">Spin</button><button data-q="tip">Tip</button><button data-q="roll">Roll</button></div></figure>
+  </div>
+  <div class="slide"><label for="flip">Turn the new way</label><input type="range" id="flip" min="0" max="1000" value="0"><output id="flipv"></output></div>
+  <div class="row"><button id="doFlip" class="main">Turn it right round</button><button id="reset">Start again</button></div>
+</div>
+<div class="prose">
+<p>Halfway through, the flat hand stands on edge and only a line of it is left in the sheet. The solid hand does the same: what you see shrinking is its shadow, and all that is left of it in the room is one flat section, drawn solid in the middle. The orange half has gone ana, the blue half kata. No finger has bent, and nothing has been stretched. Then it carries on round and comes back a right hand.</p>
+<p>August Möbius pointed this out in 1827.<sup><a href="#r5">5</a></sup> H. G. Wells made a story of it: a schoolmaster, Gottfried Plattner, is blown out of the world by a green powder in a chemistry lesson, and turns up nine days later with his heart on the right side.<sup><a href="#r6">6</a></sup></p>
+</div>
+
+<h2>What was that?</h2>
+<div class="prose"><p>Something is passing through, some odd way up, and you only get the slices. Three rounds in the creature’s place, then seven in your own. Name the solid.</p></div>
+<div class="toy">
+  <div class="game">
+    <div>
+      <canvas id="q" tabindex="0" role="img" aria-label="A slice of an unknown solid."></canvas>
+      <div class="slide"><label for="qh">How far through</label><input type="range" id="qh" min="0" max="1000" value="280"><output id="qhv"></output></div>
+      <div class="row"><button id="again">Drop it another way up</button><label class="sw"><input type="checkbox" id="count">Count faces for me</label></div>
+    </div>
+    <div>
+      <div class="pips" id="pips" aria-hidden="true"></div>
+      <h3 id="qt" style="margin-top:0"></h3>
+      <div class="opts" id="opts"></div>
+      <p id="say" aria-live="polite"></p>
+      <button id="next" class="main" hidden>Next</button>
+    </div>
+  </div>
+</div>
+<details><summary>Field guide to the solids in the game</summary>
+<div class="scroll"><table>
+<tr><th>Solid</th><th>Made of</th><th>In a slice</th></tr>
+<tr><td>5-cell</td><td>5 tetrahedra</td><td>Never more than 5 faces, no two parallel.</td></tr>
+<tr><td>Tesseract</td><td>8 cubes</td><td>Never more than 8 faces. The cells come in opposite pairs, so the faces do too.</td></tr>
+<tr><td>16-cell</td><td>16 tetrahedra</td><td>Triangles and four-sided faces only, and more of them than a tesseract near the middle.</td></tr>
+<tr><td>24-cell</td><td>24 octahedra</td><td>Rounder. Faces with up to six sides.</td></tr>
+<tr><td>120-cell</td><td>120 dodecahedra</td><td>Nearly a ball, with big faces of five, six or more sides.</td></tr>
+<tr><td>600-cell</td><td>600 tetrahedra</td><td>Nearly a ball, covered in small triangles and four-sided faces.</td></tr>
+<tr><td>Tetrahedron, stretched</td><td>2 tetrahedra and 4 three-sided prisms</td><td>Up to 6 faces. Two cells are parallel: if both are cut, so are two of the faces.</td></tr>
+<tr><td>Triangle times triangle</td><td>6 three-sided prisms</td><td>Up to 6 faces, never two parallel.</td></tr>
+<tr><td>Four-dimensional ball</td><td>One curved skin</td><td>Always a ball.</td></tr>
+</table></div></details>
+
+<div class="prose">
+<h2>Does it work?</h2>
+<p>I don’t know what you’ll have at the end of this. I doubt it’s a picture. What I notice, writing the code for it, is that the surprise wears off in one place at a time. The faces of a slice stop being faces and become cells being cut. The small cube stops being inside. That may be all that having a feel for something is.</p>
+</div>
+
+<footer>
+<b>Sources</b>
+<ol>
+<li id="r1">“Charles Howard Hinton”, <a href="https://en.wikipedia.org/wiki/Charles_Howard_Hinton">Wikipedia</a>: <i>tesseract</i> first used in <i>A New Era of Thought</i> (1888, <a href="https://gutenberg.org/cache/epub/60607/pg60607-images.html">Project Gutenberg</a>); ana from the Greek for “up toward”, kata for “down from”.</li>
+<li id="r2">“Regular 4-polytope”, <a href="https://en.wikipedia.org/wiki/Regular_4-polytope">Wikipedia</a>. Most of Schläfli’s work on this was printed only in 1901, after his death: “Four-dimensional space”, <a href="https://en.wikipedia.org/wiki/4-volume">Wikipedia</a>.</li>
+<li id="r3">“Alicia Boole Stott”, <a href="https://en.wikipedia.org/wiki/Alicia_Boole_Stott">Wikipedia</a>; “Tinkering with dimensions”, <a href="https://www.rug.nl/museum/collections/collection-stories/knutselen-met-dimensies?lang=en">University Museum Groningen</a>.</li>
+<li id="r4">G. Diaz and J. O’Rourke, “Hypercube unfoldings that tile R³ and R²”, <a href="https://arxiv.org/abs/1512.02086">arXiv:1512.02086</a>: Turney’s 261, confirmed since, and Dalí’s cross, which also turns out to fill space with copies of itself.</li>
+<li id="r5"><i>Der barycentrische Calcul</i>, by way of “Four-dimensional space”, <a href="https://en.wikipedia.org/wiki/4-volume">Wikipedia</a>. Thomas Banchoff has a good page on <a href="https://www.math.brown.edu/tbanchof/Beyond3D.new/chapter9/s9_6.html">Kant’s marble hand</a>.</li>
+<li id="r6">H. G. Wells, “The Plattner Story”, <a href="https://gutenberg.org/cache/epub/42989/pg42989-images.html">Project Gutenberg</a>.</li>
+</ol>
+<p>The geometry is in <a href="four.js">four.js</a> and its tests in <a href="check.js">check.js</a>, which run under Node. Among other things they add up a thousand slices of each solid, taken some odd way up, and check that the total is its known four-dimensional volume. The game’s solids are the six regular ones, two of the next simplest and the ball.</p>
+</footer>
+</main>
+<script src="four.js"></script>
+<script src="nets.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
