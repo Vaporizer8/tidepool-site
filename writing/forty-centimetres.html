@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forty centimetres</title>
+<meta name="claude:search" content="An interactive short story, about ten minutes a reading. Two crews have dug towards each other through a mountain for nine years and missed by forty centimetres. You are the interpreter at the table where the two chief engineers, who share no language, have to agree why by morning. You hear what each one says and choose what the other one hears. Four endings, a drawing you turn round, and at the end the two different evenings your two listeners had, side by side. Invented countries and languages; short notes on what is real, with sources.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a1714;--ink:#eee6d8;--mute:#aca08e;--line:#3b342c;--card:#25201b;--n:#9fcbe0;--s:#f2ab7c;--brass:#d9b45b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.65 Fraunces,Georgia,serif;font-variation-settings:"opsz" 14}
+main{max-width:660px;margin:auto;padding:36px 22px 30vh}
+a{color:var(--mute)}
+.back,.lede,.who,.ask,.notes,.rec,.start,.plain{font-family:"Work Sans",system-ui,sans-serif}
+.back{font-size:15px}
+h1{font:600 clamp(42px,9vw,68px)/1.05 Fraunces,Georgia,serif;margin:14px 0 10px;text-wrap:balance}
+.lede{font-size:16.5px;line-height:1.6;color:var(--mute);margin:0 0 18px}
+.lede .n,.lede .s{font-weight:600}
+.n{color:var(--n)}.s{color:var(--s)}
+p{margin:0 0 .85em}
+h2{font:600 26px/1.2 Fraunces,Georgia,serif;margin:52px 0 16px}
+.beat{outline:none;scroll-margin-top:22vh}
+.beat.new{animation:in .5s ease both}
+@keyframes in{from{opacity:0}}
+/* a line of speech sits on its speaker's side of the table */
+.say{margin:22px 0;max-width:86%;font-size:21px;line-height:1.45}
+.say.N{color:var(--n);margin-right:auto}
+.say.S{color:var(--s);margin-left:auto;text-align:right}
+.say.I{color:var(--ink);margin-inline:auto;text-align:center}
+.who{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.ask{margin:24px 0 0}
+.ask .who{font-size:14px;margin:0 0 8px}
+.ask button,.start,.plain{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px}
+.ask button{display:block;width:100%;text-align:left;font:18px/1.45 Fraunces,Georgia,serif;padding:12px 16px;margin:0 0 9px;transition:border-color .15s,background .15s}
+.ask.toN button:hover{border-color:var(--n)}.ask.toS button:hover{border-color:var(--s)}
+.ask button:hover,.plain:hover{background:#2f2922;border-color:var(--brass)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--brass);outline-offset:3px;border-radius:6px}
+.start{background:var(--brass);color:#1a1714;border:0;font-weight:600;font-size:17px;padding:12px 24px}
+.start:hover{filter:brightness(1.08)}
+.plain{font-size:16px;padding:10px 18px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0}
+.letter{background:#e9dfc8;color:#2b2318;padding:18px 20px;margin:20px 0;border-radius:3px;font-style:italic}
+.plate{border:2px solid var(--brass);color:var(--brass);border-radius:6px;padding:20px 22px;margin:26px 0;text-align:center;font-size:22px;line-height:1.4;text-wrap:balance}
+figure{margin:22px 0;background:#e9dfc8;border-radius:3px;padding:6px}
+figure svg{display:block;width:100%;height:auto;font:600 12px "Work Sans",sans-serif}
+.rec{margin-top:64px;border-top:1px solid var(--line);font-size:15px;line-height:1.5}
+.rec h2,.notes h2{margin:28px 0 8px;font-size:24px}
+.rec>p{color:var(--mute)}
+.tab{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin-top:18px}
+.tab>div{padding:9px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.tab>.hd{border:0;font-weight:600;padding-bottom:6px}
+.tab .who{font-size:12.5px;margin:0}
+.tab .off{background:var(--card);box-shadow:-8px 0 0 var(--card),8px 0 0 var(--card)}
+.tab .off .who::after{content:" · changed";color:var(--brass)}
+.tab .me{grid-column:1/-1;text-align:center;padding:12px 8%}
+.notes{margin-top:44px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.6;color:var(--mute)}
+.notes h2{color:var(--ink)}
+@media (max-width:480px){body{font-size:18px}.say{font-size:19.5px;max-width:92%}.rec{font-size:14.5px}.tab{gap:0 16px}}
+@media (prefers-reduced-motion:reduce){.beat.new{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Forty centimetres</h1>
+<p class="lede">A story in which you are the interpreter. <span class="n">Harrand</span> speaks northern and <span class="s">Belisar</span> speaks southern, and neither has a word of the other’s language. You hear what each of them says. Each of them hears only what you choose to pass on. It takes about ten minutes, and you can’t take anything back.</p>
+<div class="acts" id="begin"><button class="start" id="go">Go down</button></div>
+<div id="story"></div>
+<div id="after" hidden>
+ <section class="rec" aria-labelledby="rh"><h2 id="rh">The evening each of them had</h2><p id="count"></p><div class="tab" id="tab"></div>
+ <div class="acts"><button class="start" id="again">Sit down at the table again</button></div></section>
+ <section class="notes"><h2>What’s real</h2>
+ <p>The mountain, both countries and everyone at the table are invented. These things aren’t.</p>
+ <p>Tunnels dug from both ends do miss a little. When the two halves of the Lötschberg railway tunnel in Switzerland met, they were out by 257 mm sideways, 102 mm in height and 410 mm in length, which its historian of 1948 introduces with the word “only”. <a href="https://ngzh.ch/wp-content/uploads/2024/09/Neujahrsblatt_NGZH_1948.pdf">Neujahrsblatt der Naturforschenden Gesellschaft in Zürich, 1948</a> (in German).</p>
+ <p>Interpreters in court do speak as <i>I</i> when they mean the witness, and call themselves “the interpreter” when they mean themselves. <a href="https://www.uscourts.gov/sites/default/files/document/federal-court-interpreters-reference-card.pdf">US federal courts, interpreters’ reference card</a>.</p>
+ <p><i>Skeld</i> is made up, but not from nothing: German <i>Schuld</i> and Dutch <i>schuld</i> both mean guilt and also a debt.</p>
+ <p>And the last paragraph is geometry. Turn an S-bend round half a turn and it is the same S-bend, so it begins with the same bend from either end.</p></section>
+</div>
+</main>
+<script src="forty-centimetres.js"></script>
+<script>
+{
+const {S,run,NAME}=STORY,$=id=>document.getElementById(id),KEY='forty-centimetres';
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+let picks=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(picks))}catch(e){}};
+const other=w=>w==='N'?'S':'N';
+const div=(cls,html)=>{const d=document.createElement('div');d.className=cls;d.innerHTML=html;return d;};
+const line=(cls,who,words)=>div('say '+cls,`<span class="who">${who}</span>“${words}”`);
+const toWhom={N:'You, to Harrand',S:'You, to Belisar',NS:'You, to both of them'};
+
+// Two margin sketches, each with "forward" at the top. Turning one lays them head to head.
+function sketch(turned){
+ const one=(id,name,c)=>`<g id="${id}"><path d="M0 62V-60" stroke="#2b2318" stroke-width="1.5" stroke-dasharray="4 5" fill="none"/>
+  <path d="M-34 62V-56h36V62" fill="${c}" fill-opacity=".28" stroke="${c}" stroke-width="2.5"/>
+  <path d="M-16 44V-40m-6 9l6-9 6 9" fill="none" stroke="#2b2318" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M0 24h-15m5-4l-5 4 5 4" fill="none" stroke="#2b2318" stroke-width="1.5"/><text x="7" y="28" fill="#2b2318">20 left</text><text x="7" y="-34" fill="#2b2318">${name}</text></g>`;
+ const f=document.createElement('figure');
+ f.innerHTML=`<svg viewBox="0 0 320 290" role="img" aria-label="Two margin drawings">${one('kS','Belisar','#b5561f')}${one('kN','Harrand','#22698a')}
+  <g id="miss" opacity="0"><path d="M144 145h32m-27-4l-5 4 5 4m22-8l5 4-5 4" fill="none" stroke="#2b2318" stroke-width="2"/><text x="188" y="149" fill="#2b2318">40</text></g></svg>`;
+ const svg=f.firstChild,a=f.querySelector('#kS'),b=f.querySelector('#kN'),m=f.querySelector('#miss');
+ const at=t=>{const e=t*t*(3-2*t),mix=(p,q)=>p+(q-p)*e;
+  a.setAttribute('transform',`translate(${mix(88,160)} ${mix(145,216)})`);
+  b.setAttribute('transform',`translate(${mix(232,160)} ${mix(145,74)}) rotate(${180*e})`);
+  m.setAttribute('opacity',Math.max(0,(t-.85)/.15));
+  svg.setAttribute('aria-label',t<1?'Two margin drawings, Belisar’s and Harrand’s. They are the same drawing: a tunnel going up the page, set twenty centimetres to the left of a dotted line.':'Harrand’s drawing has been turned round and laid head to head with Belisar’s. Now one tunnel is to the left of the dotted line and the other is to the right, and they miss each other by forty centimetres.');};
+ at(turned?1:0);
+ f.turn=()=>{if(calm.matches)return at(1);const t0=performance.now();(function go(now){const t=Math.min(1,Math.max(0,(now-t0)/1600));at(t);if(t<1)requestAnimationFrame(go);})(t0);};
+ return f;
+}
+
+function block(b,turned){
+ const [k,x,y]=b;
+ if(k==='p')return Object.assign(document.createElement('p'),{innerHTML:x});
+ if(k==='gap')return Object.assign(document.createElement('h2'),{textContent:x});
+ if(k==='say')return line(x,NAME[x],y);
+ if(k==='heard')return line('I',toWhom[other(x)],y);
+ if(k==='me')return line('I',toWhom[x],y);
+ if(k==='letter')return div('letter',x);
+ if(k==='plate')return div('plate',x);
+ if(k==='sketch')return sketch(turned);
+ return null;
+}
+
+// Print from scene i on. A chosen line replaces its row of buttons.
+let shown=0;
+function render(fresh){
+ const r=run(picks),box=$('story');
+ let first=null;
+ for(let i=shown;i<r.path.length;i++){
+  const {id,sc}=r.path[i],beat=div('beat'+(fresh?' new':''),'');beat.tabIndex=-1;beat.dataset.id=id;
+  const prev=r.path[i-1];
+  if(prev){const a=prev.sc.ask,c=prev.pick;
+   if(a.kind==='pass')beat.append(line('I',toWhom[other(a.from)],c.t));}
+  sc.blocks.forEach(b=>{const el=block(b,r.path[i].pick);if(el)beat.append(el);});
+  box.append(beat);first=first||beat;
+ }
+ shown=r.path.length;
+ box.querySelectorAll('.ask').forEach(a=>a.remove());
+ $('begin').hidden=true;$('after').hidden=!r.done;
+ if(r.done){record(r);return first;}
+ const ask=r.path[r.path.length-1].sc.ask,to=ask.kind==='pass'?other(ask.from):'';
+ const a=div('ask'+(to?' to'+to:''),to?`<span class="who">What does ${NAME[to]} hear?</span>`:'');
+ a.setAttribute('role','group');if(to)a.setAttribute('aria-label',`What does ${NAME[to]} hear?`);
+ ask.c.forEach(c=>{const b=document.createElement('button');b.innerHTML=ask.kind==='pass'?`“${c.t}”`:c.t;b.dataset.k=c.k;b.onclick=()=>choose(c.k,ask.kind);a.append(b);});
+ box.lastChild.append(a);
+ return first;
+}
+function choose(k,kind){
+ picks.push(k);save();
+ const f=$('story').lastChild.querySelector('figure');
+ const go=()=>{const el=render(true);el.focus({preventScroll:true});el.scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'start'});};
+ if(kind==='turn'){$('story').querySelectorAll('.ask').forEach(a=>a.remove());f.scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'center'});f.turn();
+  // leave the picture where the reader is looking; the text arrives underneath it
+  setTimeout(()=>{render(true).focus({preventScroll:true});},calm.matches?0:2000);}
+ else go();
+}
+function record(r){
+ const talk=r.log.filter(l=>l.who!=='I'),same=talk.filter(l=>l.lit).length;
+ const num=n=>['none','one','two','three','four','five','six','seven','eight','nine','ten'][n]||n;
+ $('count').textContent=`They said ${num(talk.length)} things for you to carry. You passed on ${same===talk.length?'all of them':num(same)} as spoken${same===talk.length?'.':', and the rest changed on the way. Here is the same table from both ends.'}`;
+ const cell=(cls,who,t)=>`<div class="${cls}"><span class="who">${who}</span>${t}</div>`;
+ $('tab').innerHTML='<div class="hd n">Harrand’s evening</div><div class="hd s">Belisar’s evening</div>'+r.log.map(l=>{
+  if(l.who==='I')return cell('me',l.to==='NS'?'You, to both':toWhom[l.to],l.said);
+  const own=cell(l.who==='N'?'n':'s',NAME[l.who]+' says',l.said),far=cell((l.who==='N'?'n':'s')+(l.lit?'':' off'),NAME[l.who]+' says',l.heard);
+  return l.who==='N'?own+far:far+own;}).join('');
+}
+$('go').onclick=()=>{picks=[];save();const el=render(true);el.focus({preventScroll:true});el.scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'start'});};
+$('again').onclick=()=>{picks=[];shown=0;$('story').innerHTML='';save();render(true);$('story').firstChild.focus({preventScroll:true});$('story').firstChild.scrollIntoView({block:'start'});};
+// Pick up where a reload left off
+let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(Array.isArray(old)&&old.length){
+ const r=run(old);picks=old.slice(0,r.path.filter(x=>x.pick).length);
+ render(false);
+ if(!r.done)requestAnimationFrame(()=>$('story').lastChild.scrollIntoView({block:'start'}));
+}
+}
+</script>
+</body>
+</html>
