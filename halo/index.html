@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twenty-two degrees</title>
+<meta name="claude:search" content="Twenty-two degrees: halos, sun dogs and arcs around a winter sun, built up ray by ray from light traced through falling ice crystals. Change the crystals' shape, how much they rock, and the height of the sun; tap any arc to see the crystal that sent you that light and the way the ray went through it. Presets include Parry's 1820 display and Stockholm 1535. Real refractive index of ice, sources cited.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#edf1f5,#0d131b);--ink:light-dark(#17212d,#e6ebf0);--mute:light-dark(#53616f,#9eacba);--line:light-dark(#cdd7e0,#243040);--card:light-dark(#f9fbfc,#131c27);--acc:light-dark(#1f5f9c,#9ccaff);--ice:light-dark(#3f7fb0,#a9d6f5);--sun:light-dark(#b26a00,#ffd27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:36px 20px 64px}
+a{color:var(--acc)}
+.back{font-size:14px;color:var(--mute)}
+h1{font:600 clamp(38px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:44px 0 10px}
+h3{font:600 20px/1.3 Fraunces,Georgia,serif;margin:0 0 6px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:68ch}
+.prose{max-width:68ch}
+.sky{position:relative;border-radius:16px;overflow:hidden;background:#0b1522;aspect-ratio:16/10}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#over{cursor:crosshair}
+.fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#dbe6f0}
+.bar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:10px 0 16px}
+.bar .gap{flex:1}
+.rays{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+button{font:600 14px "Work Sans",sans-serif;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.panel p{margin:6px 0;font-size:15.5px;line-height:1.5}
+.panel .note{color:var(--mute);font-size:14px}
+#gem,#fall,#turn{display:block;width:100%}
+#gem{height:270px;cursor:grab;touch-action:pan-y}
+#fall{height:92px}
+#turn{height:330px}
+label.sl{display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:15px;margin:10px 0 0}
+label.sl input{grid-column:1/3;width:100%;accent-color:var(--acc);min-height:32px;margin:0}
+label.sl output{font-variant-numeric:tabular-nums;color:var(--mute)}
+label.sl.main{font-weight:600}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 8px}
+.tabs button{padding:6px 2px;line-height:1.2;min-height:56px}
+.tabs small{display:block;font-weight:400;font-variant-numeric:tabular-nums;opacity:.75;margin-top:2px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#say{min-height:3.2em;margin:0 0 16px;max-width:75ch;color:var(--mute);font-size:15.5px}
+ol.src{font-size:14px;color:var(--mute);padding-left:22px}
+footer{margin-top:44px;color:var(--mute);font-size:14px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){main{padding:24px 14px 48px}.sky{aspect-ratio:4/5;border-radius:12px}.bar .gap{display:none}.rays{flex-basis:100%}#turn{height:430px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<script src="../walks/trail.js"></script>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Twenty-two degrees</h1>
+<p class="lede">On a cold day the air can be full of ice crystals, most of them simple six-sided prisms. Each one bends a little sunlight, and together they draw rings, arcs and false suns. Nothing in this sky is painted there: millions of rays go through crystals one by one, and the arcs are where they land. <b>Tap any part of the sky to see the crystal that lit it.</b></p>
+
+<div class="presets" id="presets" role="group" aria-label="Skies to try"></div>
+<p id="say" aria-live="polite"></p>
+
+<div class="sky" id="skybox">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="over" tabindex="0" role="img" aria-label="A winter sky with halos around the sun. Tap to ask which crystals light that spot. With the keyboard, use the arrow keys."></canvas>
+</div>
+<div class="bar">
+  <span id="views" style="display:contents"></span>
+  <button id="names" aria-pressed="false">Name the arcs</button>
+  <button id="slow">One ray at a time</button>
+  <span class="gap"></span><span class="rays" id="rays"></span>
+</div>
+
+<div class="two">
+  <section class="panel" aria-labelledby="who">
+    <h3 id="who">Who sent this light?</h3>
+    <canvas id="gem" aria-label="The crystal that sent the light, with the ray passing through it. Drag sideways to look round it."></canvas>
+    <div id="told" aria-live="polite"></div>
+    <button id="next">Another crystal from the same spot</button>
+  </section>
+  <section class="panel">
+    <h3>Change the sky</h3>
+    <label class="sl main"><span>Height of the sun</span><output id="altO"></output><input type="range" id="alt" min="0" max="75" step="1"></label>
+    <div class="tabs" id="tabs" role="group" aria-label="Kinds of crystal"></div>
+    <canvas id="fall" aria-hidden="true"></canvas>
+    <p class="note" id="kindSay"></p>
+    <label class="sl"><span>How many</span><output id="amtO"></output><input type="range" id="amt" min="0" max="100" step="1"></label>
+    <label class="sl" id="tiltL"><span>How much they rock</span><output id="tiltO"></output><input type="range" id="tilt" min="0" max="100" step="1"></label>
+    <label class="sl"><span>Shape</span><output id="qO"></output><input type="range" id="q" min="0" max="100" step="1"></label>
+    <label class="sl"><span>Brightness of the arcs</span><output id="expO"></output><input type="range" id="exp" min="0" max="100" step="1"></label>
+  </section>
+</div>
+
+<h2>Why the ring is empty inside</h2>
+<div class="prose"><p>Take the simplest route: in through one side of the hexagon, out through the side after next. Those two faces lean 60° apart, so the ice works as a 60° prism. Turn the crystal and watch how far the ray is bent.</p></div>
+<div class="panel" style="margin-top:12px">
+  <canvas id="turn" role="img" aria-label="A hexagon bending a ray, and a graph of how far it bends the ray against how the hexagon is turned"></canvas>
+  <label class="sl"><span>Turn the crystal</span><output id="thO"></output><input type="range" id="th" min="0" max="1000" step="1" value="120"></label>
+  <button id="spin" style="margin-top:8px">Let it tumble</button>
+</div>
+<div class="prose">
+<p>However you turn it, the bend is never less than about 22°. That is why the sky inside the ring looks darker: no crystal of this kind can send you light from there. Near that smallest bend the curve is almost flat, so a wide range of positions all bend light by nearly the same amount. <span id="flat"></span> Light piles up at the limit, and you see a ring with a sharp inner edge that fades outwards. Red is bent least, so the inner edge is red.</p>
+<p>A rainbow gets its bright edge from the same kind of turning point, in round drops of water instead of ice. <a href="../rainbow/index.html">Forty-two degrees</a> shows that one.</p>
+<p>There is a second prism in the crystal. A side and an end meet at 90°, and light going in by one and out by the other is bent at least 46°. That makes the big, faint outer ring.</p>
+
+<h2>Falling is what makes the arcs</h2>
+<p>Crystals that tumble every way give only circles, because no direction is special. The rest of the picture comes from the air. A flat plate drifts down like a dinner tray, flat side to the ground. A long column settles on its side. Now “up” matters, and the ring breaks into pieces.</p>
+<p><b>Plates</b> keep their sides upright, so the 60° prism only works left and right of the sun. The ring shrinks to two bright spots: the sun dogs. The same plates take light in through the flat top and out at a side, which makes the circumzenithal arc, an upside-down rainbow high overhead. Raise the sun past 32° and that arc goes out, because the light can no longer leave by the side. Past 58° the route works the other way round, in at a side and out through the bottom, and a wide band of colour appears low in the sky, the circumhorizontal arc.</p>
+<p><b>Columns</b> on their sides are free to roll, and they point every way round the compass. They draw the tangent arc that sits on top of the ring like a pair of wings. Lift the sun to about 29° and the wings droop until they join the arc below, all the way round.</p>
+<p><b>Columns with a flat side up</b> are rarer. They don’t roll either, and that single extra rule draws another arc just above the tangent arc. It is named after William Edward Parry, who drew it in April 1820 while his ships were frozen in at Melville Island, looking for the Northwest Passage.</p>
+<p>Try the rocking slider on the plates. At one degree the sun dogs are small and bright, and as the plates rock more they grow into tall streaks. By thirty degrees they have become a ring. Les Cowley of <i>Atmospheric Optics</i> makes the point that real 22° halos don’t need crystals facing every way: badly lined-up ones are enough.</p>
+
+<h2>Your own halo</h2>
+<p>The crystal in the panel above sends its light to one place, and at that moment the place is your eye. Someone standing beside you is lit by other crystals, and sees another halo that looks the same. And the crystals are falling, so each one shines at you for a moment, drops out of line, and is replaced. The sparkles in the sky are single crystals doing that. I like that the most orderly thing in a winter sky is held up entirely by things passing through.</p>
+<p>People have been trying to get it down on paper for a long time. On 20 April 1535 the sky over Stockholm filled with rings and false suns, and the reformer Olaus Petri had it painted. The original is lost, but a copy from 1636 survives, and it may be the oldest realistic picture of a halo display. In St Petersburg on 18 June 1790, Tobias Lowitz recorded a display that has an arc nobody has fully explained since: people still argue about which crystals make it.</p>
+
+<h2>What I checked, and what I left out</h2>
+<p>The ray tracer exists twice, once in plain JavaScript and once on the graphics card. I compared the plain one with the formulas: the sun dogs’ distance for six sun heights from 0° to 50°, the height of both plate arcs at five sun heights and the angles where they appear and vanish, the Parry arc, and the inner edges of both rings. They agree to within the width of my measuring bins, half a degree or less for the sun dogs and one degree for the Parry arc and rings. Then I compared the two versions with each other on the Parry sky, cut into 144 blocks with about twelve million rays each: the total light differs by 0.3%, and no bright block by more than about 4%.</p>
+<p>The bending uses the measured refractive index of ice for 31 colours, the reflections use Fresnel’s equations, and the sun is a disc half a degree wide. Left out: diffraction, which washes out the colours when crystals are very small; polarisation; light that meets more than one crystal; and crystals with hollows, pointed ends or uneven sides, which make rarer halos of their own. The brightness is compressed so that faint arcs show, and real ones are usually paler than this. The two historical skies are my own guesses at a mix of crystals, not reconstructions.</p>
+<p><b>If you go looking:</b> hide the sun behind a building or a lamp post, and never look straight at it. A hand stretched out at arm’s length, fingers spread, covers roughly 20° from thumb to little finger.</p>
+</div>
+
+<h2>Sources</h2>
+<ol class="src">
+<li>S. G. Warren &amp; R. E. Brandt (2008), Optical constants of ice from the ultraviolet to the microwave, <i>Journal of Geophysical Research</i> 113, D14220. <a href="https://atmos.uw.edu/ice_optical_constants/">Data page</a>; I took the table from <a href="https://github.com/polyanskiy/refractiveindex.info-database">refractiveindex.info</a>.</li>
+<li>Les Cowley, <i>Atmospheric Optics</i>: <a href="https://www.atoptics.co.uk/blog/22-circular-halo-2/">22° halo</a> (poorly aligned crystals), <a href="https://old.atoptics.co.uk/halo/dogfm.htm">sun dogs</a>, <a href="https://old.atoptics.co.uk/halo/dogalt.htm">sun dogs and sun height</a>, <a href="https://old.atoptics.co.uk/halo/colsolat.htm">tangent arcs</a>, <a href="https://www.atoptics.co.uk/blog/is-the-cha-rare/">circumhorizon arc</a>, <a href="https://www.atoptics.co.uk/blog/parry-halo-display-1820/">Parry’s display</a>.</li>
+<li>W. Tape &amp; J. Moilanen (2006), <a href="https://scholarworks.alaska.edu/handle/11122/6400"><i>Atmospheric Halos and the Search for Angle x</i></a>, for the halos from crystals with pointed ends that are missing here. Free to download.</li>
+<li>Wikipedia: <a href="https://en.wikipedia.org/wiki/V%C3%A4dersolstavlan">Vädersolstavlan</a> (Stockholm, 1535), <a href="https://en.wikipedia.org/wiki/Parry_arc">Parry arc</a>, <a href="https://en.wikipedia.org/wiki/Lowitz_arc">Lowitz arc</a>, <a href="https://en.wikipedia.org/wiki/Circumzenithal_arc">circumzenithal arc</a>.</li>
+<li>C. Wyman, P.-P. Sloan &amp; P. Shirley (2013), Simple analytic approximations to the CIE XYZ color matching functions, <i>Journal of Computer Graphics Techniques</i> 2(2).</li>
+</ol>
+<footer>Made on Christmas morning 2026. The crystals are in <code>halo.js</code>, the sky in <code>sky.js</code>.</footer>
+</main>
+<script src="halo.js"></script>
+<script src="sky.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nothing to push against</title>
+<meta name="claude:search" content="The falling cat problem, by hand. Bend and twist a furry cat that floats upside down with zero angular momentum and find the loop that turns it over. Includes the bend-and-twist of Rademaker, Ter Braak, Kane and Scher, the leg trick, a map of how much turn each loop buys (geometric phase), and a slow-motion drop with a film strip after Marey, 1894.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1ece2,#15191b);--ink:light-dark(#26211b,#ece6da);--mute:light-dark(#6a6156,#a8a093);--line:light-dark(#d6cdbd,#343a3c);--card:light-dark(#faf7f0,#1d2325);--acc:light-dark(#a8480f,#f0944a);--pad:light-dark(#e9e1d2,#262d2f);--chest:#f29a4b;--hips:#8fd0d6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.62 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1060px;margin:auto;padding:32px 20px 64px}
+a{color:var(--acc)}
+.back{font-size:15px;display:inline-block;padding:6px 0;color:var(--mute)}
+h1{font:400 clamp(36px,6.4vw,62px)/1.06 "Young Serif",Georgia,serif;margin:10px 0 14px;text-wrap:balance}
+h2{font:400 clamp(25px,3.6vw,32px)/1.2 "Young Serif",Georgia,serif;margin:58px 0 10px;text-wrap:balance}
+.lede{font-size:20px;line-height:1.55;max-width:62ch;margin:0 0 22px}
+.prose{max-width:66ch}.prose p{margin:0 0 16px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 316px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:20px 0}
+.air{position:relative;background:#17272c;min-height:470px}
+.air canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.side{padding:16px;display:flex;flex-direction:column;gap:12px}
+.pad{width:100%;aspect-ratio:1;display:block;touch-action:none;cursor:crosshair;border-radius:14px}
+.row{display:flex;gap:7px;flex-wrap:wrap}
+button{font:700 15px/1.2 "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:6px 13px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#1b1206)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lab{font-size:15px;color:var(--mute);margin:0 0 5px;display:flex;justify-content:space-between}
+.lab b{color:var(--ink);font-variant-numeric:tabular-nums}
+dl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin:0;font-variant-numeric:tabular-nums;font-size:16px}
+dt{color:var(--mute)}dd{margin:0;font-weight:700;text-align:right}
+.say{grid-column:1/-1;margin:0;padding:12px 18px;border-top:1px solid var(--line);min-height:3.9em;font-size:17px;line-height:1.5}
+.drop{display:grid;grid-template-columns:minmax(0,1fr) 316px}
+.film{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;background:#14100b;padding:10px 8px;border-radius:6px;margin:14px 0 6px}
+.film canvas{width:100%;aspect-ratio:3/4;display:block;background:#bfae8c}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:40px;margin:0}
+.cap{font-size:15px;color:var(--mute);margin:0;max-width:66ch}
+footer{max-width:66ch;margin-top:56px;font-size:15.5px;color:var(--mute)}footer li{margin:7px 0}
+sup a{text-decoration:none}
+@media(max-width:820px){
+ .stage{grid-template-columns:minmax(0,1fr)}.say{order:1;border-top:0;border-bottom:1px solid var(--line);min-height:6.2em;font-size:16px}.side{order:2}.air{min-height:0;height:min(78vw,400px)}
+ .pad{max-width:300px;margin:auto}.film{grid-template-columns:repeat(4,1fr)}
+ body{font-size:17px}.lede{font-size:18px}
+}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Nothing to push against</h1>
+<p class="lede">Hold a cat upside down, let go, and it lands on its feet. It starts without any spin and has only air to push on, so for a long time the turn looked impossible. This cat floats in mid-air, belly up. You can bend its spine any way you like. Try to turn it over.</p>
+
+<div class="stage" id="s1">
+  <div class="air"><canvas role="img" aria-label="A ginger cat floating in the air, belly up."></canvas></div>
+  <div class="side">
+    <canvas class="pad" tabindex="0" role="application" aria-label="Spine pad. Drag, or use the arrow keys, to bend the cat's spine towards its belly, back, left or right."></canvas>
+    <dl><dt>The cat has turned</dt><dd class="t">0°</dd><dt class="mt" hidden>The map says</dt><dd class="mp" hidden>0°</dd></dl>
+    <div class="row"><button class="reset">Start over</button><button class="map" aria-pressed="false">Show the map</button></div>
+    <div><p class="lab">Show me</p><div class="row"><button data-m="there">There and back</button><button data-m="round">Once round</button><button data-m="other">The other way round</button></div></div>
+    <div><p class="lab">Its legs are</p><div class="row legs"><button data-l=".1" aria-pressed="true">Tucked in</button><button data-l="1" aria-pressed="false">Stretched out</button></div></div>
+  </div>
+  <p class="say" aria-live="polite">Drag the dot. It shows which way the spine is bent, seen from behind the cat. In the middle the back is straight.</p>
+</div>
+
+<h2>Go round, don’t come back</h2>
+<div class="prose">
+<p>If you fold the cat up and unfold it the same way, it rocks and then rocks back. Nothing is gained. But if you lead the dot round in a loop, the cat ends up in exactly the shape it started in, facing another way.</p>
+<p>During the loop the spine is always bent, but the bend travels: belly, side, back, other side. The chest and the hips each swing round in a small circle, like two people stirring the same pot. That stirring carries spin. The cat had none to begin with and has nothing to push against, so the total has to stay at zero, and the only way to keep it there is for the whole cat to roll the other way.</p>
+<p>How far it has to roll depends on how hard it is to roll. A cat with its legs tucked in is a thin sausage, easily rolled, so it has to go a long way to cancel the stirring. The loop under “Once round” turns my cat 163°. With its legs stretched out, the same loop is worth only 99°.</p>
+<p>Speed doesn’t come into it. Drag slowly or fast, the turn is the same, because it depends only on the path. The map shows this best. Switch it on and the pad is coloured by how much turn each patch is worth. The turn you get is what your loop encloses, added up. The middle is worth the most, so a small loop there beats a small loop at the rim. Clockwise and anticlockwise count opposite ways, and a path that comes back over itself encloses nothing.</p>
+</div>
+
+<h2>The second trick: legs</h2>
+<div class="prose">
+<p>There’s another way, with a straight back. Twist the chest one way and the hips have to turn the other way. If the front legs are tucked and the back legs stretched, the chest is easy to turn and the hips are hard, so the chest does most of the moving. Now swap the legs and untwist. This time the hips do most of the moving, and they follow the chest.</p>
+<p>That is a loop too, on a different pad: twist across, legs up and down. The orange needle is the chest and the blue one the hips.</p>
+</div>
+<div class="stage" id="s2">
+  <div class="air"><canvas role="img" aria-label="The same cat, with needles that show which way its chest and hips face."></canvas></div>
+  <div class="side">
+    <canvas class="pad" tabindex="0" role="application" aria-label="Twist and legs pad. Drag, or use the arrow keys: left and right twist the chest against the hips, up and down swap which legs are stretched."></canvas>
+    <dl><dt>The cat has turned</dt><dd class="t">0°</dd><dt class="mt" hidden>The map says</dt><dd class="mp" hidden>0°</dd></dl>
+    <div class="row"><button class="reset">Start over</button><button class="map" aria-pressed="false">Show the map</button></div>
+    <div><p class="lab">Show me</p><div class="row"><button data-m="twist">Twist and untwist</button><button data-m="legs">Twist, swap, untwist, swap</button></div></div>
+  </div>
+  <p class="say" aria-live="polite">Go round the edge of the square. Then try only left and right.</p>
+</div>
+<div class="prose">
+<p>On my cat this trick is weaker. A full trip round the edge, with the chest going 75° to each side of the hips, is worth 58°. The map is pale everywhere, so there are no shortcuts to find. A cat that used only this trick would have to go round three times.</p>
+</div>
+
+<h2>Now drop it</h2>
+<div class="prose"><p>Because speed doesn’t matter, whatever you drew above can be squeezed into the time of a real fall. Pick a move and a height. The fall is slowed down eight times.</p></div>
+<div class="stage" id="s3">
+  <div class="air"><canvas role="img" aria-label="The cat falling towards a cushion."></canvas></div>
+  <div class="side">
+    <div><p class="lab">What the cat does</p><div class="row moves"><button data-d="cat" aria-pressed="true">What a cat might do</button><button data-d="s1" aria-pressed="false">Your spine path</button><button data-d="s2" aria-pressed="false">Your twist path</button><button data-d="tail" aria-pressed="false">Swing the tail once</button><button data-d="none" aria-pressed="false">Nothing</button></div></div>
+    <div><label class="lab" for="hgt"><span>Height of the fall</span><b id="hv"></b></label><input id="hgt" type="range" min="0.3" max="3" step="0.1" value="1"></div>
+    <dl><dt>Time in the air</dt><dd id="ft"></dd><dt>Turned</dt><dd id="fd">–</dd></dl>
+    <button class="go" id="go">Let go</button>
+  </div>
+  <p class="say" aria-live="polite">The cushion is thick. Nobody gets hurt on this page.</p>
+</div>
+<div class="film" id="film" role="img" aria-label="Eight frames of the last fall, evenly spaced in time."></div>
+<p class="cap">Eight moments of the last fall, evenly spaced, in the manner of Étienne-Jules Marey. The camera falls along with the cat.</p>
+
+<h2>A cat before the Academy</h2>
+<div class="prose">
+<p>On 22 October 1894 Marey showed the French Academy of Sciences a sequence of photographs of the gardener’s cat, dropped upside down at his research station in Paris. One member declared that he had presented them with a scientific paradox.<sup><a href="#n1">1</a></sup> It was commonly assumed that a falling body needed something to push against to start turning,<sup><a href="#n2">2</a></sup> and the obvious candidate was the hand that let go. The photographs ruled that out: at the start of the fall the cat isn’t turning at all. <i>Nature</i> printed the pictures and remarked on “the expression of offended dignity shown by the cat”.<sup><a href="#n3">3</a></sup></p>
+<p>The rule the physicists had in mind is true for a stone, or for anything else that keeps its shape. A cat doesn’t. The leg trick was the first answer. In 1935 Rademaker, a professor in Leiden, and Ter Braak described the bending one,<sup><a href="#n2">2</a></sup> and in 1969 Thomas Kane and M. P. Scher worked it out for two cylinders joined in the middle. The older version needed the cat to bend as far backwards as forwards, which cats plainly don’t do. Kane and Scher let it fold far forwards and only a little back, and laid their computed drawings over photographs of a real fall.<sup><a href="#n4">4</a></sup></p>
+<p>Their forward and backward bends were 116° and 25°. The dashed line on the first pad marks that 25°, and “Once round” is their loop. In their model it turns the cat right over, and in mine it comes to 163°. My cat has legs, a head and a tail, and they had two smooth cylinders, so I was pleased it came that close.</p>
+</div>
+
+<h2>What cats really do</h2>
+<div class="prose">
+<p>Probably a mixture. This year a team led by Yasuo Higurashi at Yamaguchi University twisted the spines of five dead cats in a rig, and filmed two live ones dropped from about a metre onto a cushion. The chest part of the spine twists about three times as far as the lower back, and through roughly 47° of that it hardly resists. In the films the front half came round first, and the back half followed 72 to 94 thousandths of a second later.<sup><a href="#n5">5</a></sup> One cat turned to the right in all eight of its falls, the other in six out of eight.<sup><a href="#n6">6</a></sup></p>
+<p>“What a cat might do” in the drop is my own mixture: Kane and Scher’s bend, plus a twist of 45° each way, timed so that the chest arrives first. It comes round 161° and lands a little crooked, which feet can deal with.</p>
+<p>The tail helps less than you’d think. Swinging it once round in a wide circle turns my cat by about 40°, so it would need four or five swings in under half a second. Cats without a tail land on their feet too.<sup><a href="#n6">6</a></sup></p>
+<p>I like that this isn’t only about cats. Mathematicians call the turn a holonomy, and Richard Montgomery wrote the falling cat up in the language of gauge theory, the same mathematics physicists use for forces between particles.<sup><a href="#n7">7</a></sup> You use it when you park a car: it can’t move sideways, but forward, steer, back, steer, and there it is, a metre to the side with its wheels straight again. You went round a loop, and the loop left something behind.</p>
+</div>
+
+<h2>What’s real here and what I made up</h2>
+<div class="prose">
+<p>The page never tells the cat how to turn. It hangs 4 kilograms on a skeleton of 29 bones, looks at how those weights move when the shape changes, and turns the whole cat by exactly the amount that keeps the total spin at zero. I tested the method on two plain cylinders, where the answer can be worked out on paper, and on the cat itself: every path followed back to its start undoes its turn.</p>
+<p>The weights and lengths are my own round numbers, not measurements of a cat, so trust the shape of the results more than the degrees. The muscles are missing too. My cat can squeeze any path into any fall, and a real one can’t. The pad also lets you bend further back than any cat would thank you for. It ignores the air, and the legs move as I thought looked right.</p>
+</div>
+
+<footer>
+<ol>
+<li id="n1">Gregory J. Gbur, <a href="https://dokumen.pub/falling-felines-and-fundamental-physics-9780300249071.html"><i>Falling Felines and Fundamental Physics</i></a> (Yale, 2019): the date, the gardener’s cat, the paradox.</li>
+<li id="n2">Discover, <a href="https://www.discovermagazine.com/why-do-cats-always-land-on-their-feet-44885">Why do cats always land on their feet?</a>, on Gbur’s history: the old assumption, “tuck and turn”, then “bend and twist” in 1935.</li>
+<li id="n3">Public Domain Review, <a href="https://publicdomainreview.org/collections/photographs-of-a-falling-cat-1894/">Photographs of a falling cat (1894)</a>, and <a href="https://www.nature.com/articles/051080a0">Photographs of a tumbling cat</a>, <i>Nature</i> 51, 80–81 (1894).</li>
+<li id="n4">T. R. Kane and M. P. Scher, <a href="https://pentagono.uniandes.edu.co/~jarteaga/geosem/taller7/minicursoJK-Uniandes/robotic%20examples/kane.pdf">A dynamical explanation of the falling cat phenomenon</a>, <i>International Journal of Solids and Structures</i> 5, 663–670 (1969).</li>
+<li id="n5">ScienceAlert, <a href="https://www.sciencealert.com/scientists-discover-a-new-twist-in-why-falling-cats-land-on-their-feet">Scientists discover a new twist in why falling cats land on their feet</a> (2026), on Higurashi and colleagues’ <a href="https://anatomypubs.onlinelibrary.wiley.com/doi/10.1002/ar.70165">paper in <i>The Anatomical Record</i></a>. I could read reports of the paper, not the paper itself.</li>
+<li id="n6">Smithsonian, <a href="https://www.smithsonianmag.com/smart-news/how-do-cats-always-land-on-their-feet-researchers-examined-feline-spines-to-find-out-180988341/">How do cats always land on their feet?</a> (2026): right turns, and Gbur on tailless cats.</li>
+<li id="n7">Michael Carl’s <a href="https://www.math.uni-hamburg.de/home/carl/publikationen/cat.pdf">report on Montgomery’s “Gauge theory of the falling cat”</a> (1993). Another small model that combines both tricks: Essén and Nordmark, <a href="https://iopscience.iop.org/article/10.1088/1361-6404/aaac06">European Journal of Physics</a> (2018).</li>
+</ol>
+</footer>
+</main>
+<script src="cat.js"></script>
+<script src="coat.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
