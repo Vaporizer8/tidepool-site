@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Not what it says</title>
+<meta name="claude:search" content="Not what it says, an original cryptic crossword for people who have never solved one. Cut each clue in two: one end is an honest definition, the rest is a recipe for the letters. Eight lessons teach the eight tricks (double meaning, hidden word, anagram, charade, container, reversal, homophone, picked letters), then a full 11 by 11 crossword with 22 hand-written clues, hints in three steps and letters that move to show how each clue works. Dutch cryptogram, Afrit, puzzle, word game.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;600&family=Zilla+Slab:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eef2,#11161d);--ink:light-dark(#15202c,#e6ecf2);--mute:light-dark(#556575,#9dacbb);--line:light-dark(#c3ced8,#33404e);--card:light-dark(#fbfcfd,#1b232d);--def:light-dark(#1f4fc4,#8fb2ff);--defbg:light-dark(#d9e4ff,#22386e);--word:light-dark(#b3341d,#ff9f87);--wordbg:light-dark(#ffe0d8,#5c2a1e);--sel:light-dark(#ffd84d,#8a6a00);--run:light-dark(#fff2bd,#443a14);--block:light-dark(#15202c,#05080c);--good:light-dark(#1d6b45,#86d6a9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1060px;margin:auto;padding:32px 20px 64px}
+a{color:var(--def)}.back{font-size:14px;color:var(--mute)}
+h1,h2,h3,.clue,.cutline{font-family:"Zilla Slab",Rockwell,Georgia,serif}
+h1{font-weight:600;font-size:clamp(38px,6vw,58px);line-height:1.05;margin:10px 0}
+h2{font-weight:600;font-size:28px;line-height:1.2;margin:52px 0 10px}
+h3{font-weight:600;font-size:20px;line-height:1.3;margin:0 0 6px}
+.lede,.prose{max-width:66ch}.lede{margin:0 0 20px}
+button{font:600 15px "Work Sans",system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--ink)}
+button:focus-visible,.board:focus-visible{outline:3px solid var(--def);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+button.main,button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{margin-bottom:18px}
+.d{background:var(--defbg);color:var(--def);border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 3px;margin:0 -3px}
+.w{color:var(--word)}.s{color:var(--word);text-decoration:underline wavy 1.5px;text-underline-offset:5px}
+.key{font-size:14px;color:var(--mute);margin:8px 0 0}
+
+/* lessons */
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:760px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 18px}
+.dots button{min-width:36px;min-height:38px;padding:0;font-size:14px}
+.dots .done:not([aria-current]){color:var(--good);border-color:var(--good)}
+.dots [aria-current]{background:var(--sel);border-color:var(--sel)}
+.cutline{font-weight:500;font-size:clamp(25px,5.4vw,36px);line-height:1.25;display:flex;flex-wrap:wrap;align-items:center;margin:0 0 6px}
+.cutline .gap{border:0;background:none;padding:0;min-height:48px;width:26px;display:grid;place-items:center;border-radius:6px}
+.cutline .gap::before{content:"";width:0;height:26px;border-left:2px dashed var(--mute);opacity:.55}
+.cutline .gap:hover::before{opacity:1;border-color:var(--word)}
+.cutline .gap.no::before{border-left-style:solid;opacity:.2}
+.cutline .enum{color:var(--mute);font-size:.7em;margin-left:10px}
+.split{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:clamp(25px,5.4vw,36px);line-height:1.3;font-weight:500;margin:4px 0 10px;font-family:"Zilla Slab",Rockwell,Georgia,serif}
+.split>span{padding:5px 0}
+.split>span:first-child{animation:apartL .45s ease-out}.split>span:last-of-type{animation:apartR .45s ease-out}
+@keyframes apartL{from{transform:translateX(8px)}}@keyframes apartR{from{transform:translateX(-8px)}}
+.say{min-height:3.2em;margin:8px 0 14px;max-width:60ch}
+.slots{display:flex;gap:5px;margin:4px 0 14px;outline:0;flex-wrap:wrap}
+.slot{width:40px;height:46px;border:2px solid var(--ink);border-radius:5px;display:grid;place-items:center;font:600 24px/1 "Work Sans",sans-serif;background:var(--bg)}
+.slot.at{background:var(--sel)}.slots.ok .slot{border-color:var(--good);background:none;color:var(--good)}
+.slots.bad{animation:shake .3s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* crossword */
+.stage{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:20px 32px;align-items:start}
+.board{grid-row:1/3;display:grid;grid-template-columns:repeat(11,1fr);gap:1.5px;background:var(--block);border:2px solid var(--block);border-radius:4px;user-select:none;-webkit-user-select:none;touch-action:manipulation;outline-offset:3px}
+.cell{aspect-ratio:1;background:var(--card);position:relative;display:grid;place-items:center;font:600 clamp(17px,4.9vw,25px)/1 "Work Sans",sans-serif;cursor:pointer;padding-top:3px}
+.cell.b{background:var(--block);cursor:default}
+.cell small{position:absolute;left:2px;top:1px;font:600 clamp(9px,2.5vw,11px)/1.1 "Work Sans",sans-serif;color:var(--mute)}
+.cell.run{background:var(--run)}.cell.at{background:var(--sel)}.cell.run small,.cell.at small{color:var(--ink)}
+.cell.given{color:var(--def)}.cell.wrong{color:var(--word)}
+.cell.wrong::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 48%,var(--word) 48% 52%,transparent 52%)}
+.now{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.bar{display:flex;gap:8px;align-items:flex-start}
+.bar button{flex:none;width:44px;padding:0;font-size:22px}
+.clue{flex:1;font-weight:500;font-size:21px;line-height:1.35;min-height:2.7em}
+.clue b{font:600 14px "Work Sans",sans-serif;color:var(--mute);display:block}
+.clue i,.lists i{font-style:normal;color:var(--mute);white-space:nowrap}
+.now .row{margin-top:10px}
+.now .row button{flex:1 1 auto}
+.tell{margin:10px 0 0;font-size:16px;line-height:1.5}
+.tell p{margin:0 0 8px}
+.right{color:var(--good);font-weight:600}
+.kb{display:grid;gap:6px;margin-top:12px;user-select:none;-webkit-user-select:none}
+.kb div{display:flex;gap:4px;justify-content:center}
+.kb button{flex:1 1 0;max-width:52px;min-height:46px;padding:0;font-size:18px;font-weight:600}
+.kb button.wide{flex:1.6 1 0;max-width:80px}
+@media(hover:hover) and (pointer:fine) and (min-width:821px){.kb{display:none}}
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.lists button{display:grid;grid-template-columns:24px 1fr;text-align:left;width:100%;min-height:40px;padding:6px 6px;border:0;background:none;font-weight:400;font-size:15.5px;line-height:1.4;border-radius:6px}
+.lists button b{color:var(--mute)}
+.lists button.on{background:var(--run)}.lists button.ok span{color:var(--mute)}.lists button.ok b{color:var(--good)}
+.lists button.ok b::after{content:"✓";font-size:12px}
+.lists .cap{transition:all .3s}
+.lists .lit .cap{background:var(--sel);color:var(--ink);font-weight:600;border-radius:3px;padding:1px 4px;font-size:1.25em}
+.tools{margin-top:14px;font-size:15px;color:var(--mute)}
+.tools button{min-height:40px;font-size:14px}
+label.chk{display:flex;gap:8px;align-items:center;cursor:pointer;min-height:40px}label.chk input{width:20px;height:20px;accent-color:var(--def)}
+.end{background:var(--card);border:2px solid var(--good);border-radius:14px;padding:18px 20px;margin:0 0 22px;max-width:760px}
+.end p{margin:0 0 12px;max-width:62ch}
+.msg{font:600 clamp(20px,5vw,34px)/1.3 "Zilla Slab",Georgia,serif;min-height:1.3em;letter-spacing:.03em}
+
+/* letters on the move */
+.works{margin:6px 0 10px}
+.from{display:flex;flex-wrap:wrap;gap:8px 16px}
+.from figure{margin:0}
+.from figcaption{font-size:14px;color:var(--word);line-height:1.3;margin-bottom:3px}
+.tiles{display:flex;gap:2px}
+.tile{width:26px;height:32px;border-radius:4px;display:grid;place-items:center;font:600 17px/1 "Work Sans",sans-serif;background:var(--wordbg);color:var(--ink);position:relative}
+.tile.used{opacity:.28}.tile.idle{opacity:.45;background:none}
+.to{margin-top:10px}.to .tile{background:var(--defbg)}
+.many .tile{width:clamp(15px,4.6vw,24px);font-size:clamp(13px,3.7vw,16px);height:28px}
+.many .tiles{gap:1.5px}
+
+table{border-collapse:collapse;font-size:16px;margin:14px 0;width:100%;max-width:820px}
+td,th{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:14px}
+ol.src{font-size:15px;color:var(--mute);max-width:75ch;padding-left:22px}
+@media(max-width:820px){.stage{grid-template-columns:minmax(0,1fr);gap:12px}.board{grid-row:auto;max-width:500px;width:100%;margin:auto}}
+@media(max-width:560px){main{padding:22px 12px 48px}.lesson{padding:16px 14px}.now{padding:10px}.clue{font-size:19px}.lists{gap:8px}.lists{grid-template-columns:1fr}.slot{width:36px;height:42px}.now .row{gap:6px}.now .row button{padding:0 6px;font-size:14px}
+ table,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:1px 0}tr{border-bottom:1px solid var(--line);padding:9px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Not what it says</h1>
+<p class="lede">A cryptic crossword for someone who has never done one. Every clue reads like a small sentence about something, and the sentence is a decoy. Cut it in the right place and it falls into two halves: <span class="d">an honest definition</span> of the answer, always at one end, and <span class="w">a recipe</span> for spelling it. So you get two ways in, and when both give the same word, you know you’re right.</p>
+
+<div class="row tabs"><button id="tabL">Learn the tricks</button><button id="tabX">The crossword</button></div>
+
+<section id="learn">
+ <div class="dots" id="dots"></div>
+ <div class="lesson">
+  <h3 id="lt"></h3>
+  <div id="lc"></div>
+  <p class="say" id="ls" aria-live="polite"></p>
+  <div id="lw"></div>
+  <div class="slots" id="slots" tabindex="0" aria-label="Your answer"></div>
+  <div class="row" id="lb"></div>
+  <div class="kb" id="kbL"></div>
+ </div>
+</section>
+
+<section id="cross" hidden>
+ <div class="end" id="end" hidden></div>
+ <div class="stage">
+  <div class="board" id="board" tabindex="0" role="application" aria-label="Crossword grid. Type letters, arrow keys to move, Enter for the next clue."></div>
+  <div class="now" id="now">
+   <div class="bar"><button id="prev" aria-label="Previous clue">‹</button><div class="clue" id="clue" aria-live="polite"></div><button id="next" aria-label="Next clue">›</button></div>
+   <div class="tell" id="tell" hidden></div>
+   <div class="row"><button id="hint"></button><button id="letter">One letter</button><button id="check">Check</button></div>
+   <div class="kb" id="kbX"></div>
+  </div>
+  <div>
+   <div class="lists"><div><h3>Across</h3><div id="la"></div></div><div><h3>Down</h3><div id="ld"></div></div></div>
+   <div class="row tools"><label class="chk"><input type="checkbox" id="tellme" checked> Tell me when a word is right</label><button id="reset">Start over</button></div>
+  </div>
+ </div>
+</section>
+
+<section class="prose">
+<h2>The rules a liar has to keep</h2>
+<p>This looks like a game without rules, and it has unusually strict ones. In the 1940s a setter who signed himself Afrit wrote down the bargain: <b>“You need not mean what you say, but you must say what you mean.”</b> The surface may mislead you as much as it likes. The instructions underneath have to be exactly true.<sup>1, 2</sup></p>
+<p>In practice, for every clue on this page:</p>
+<ul>
+<li>One end is a straight definition of the answer. It’s never in the middle.</li>
+<li>The rest builds the answer, letter by letter, with nothing left over.</li>
+<li>If letters have to be shuffled, they’re printed in the clue. You never have to shuffle a word you had to guess first.</li>
+<li>Punctuation and capitals belong to the story. Ignore them.</li>
+<li>The number in brackets is the length of the answer.</li>
+</ul>
+<p>A program checks the letters of all thirty clues against these rules. It can’t check whether a definition is fair, or whether two words really sound alike, so the blame for those is mine.</p>
+</section>
+
+<section>
+<h2>If you already know the Dutch kind</h2>
+<p class="prose">The Netherlands has its own cryptic puzzle, the <i lang="nl">cryptogram</i>, and most of the tricks are the same with different signal words. These examples are from the puzzle publisher Denksport:<sup>3</sup></p>
+<table><thead><tr><th>Dutch clue</th><th>Answer</th><th>Trick, and what gives it away</th></tr></thead><tbody lang="nl">
+<tr><td>Die beer zal anders wel ontzag verwekken.</td><td><b>eerbied</b></td><td lang="en">Shuffled: “die beer”, with <i lang="nl">anders</i>, differently</td></tr>
+<tr><td>Zij reden weer naar beneden.</td><td><b>neder</b></td><td lang="en">Back to front: “reden”, with <i lang="nl">weer</i>, back again</td></tr>
+<tr><td>Zo te horen is die vis verheugd.</td><td><b>blei</b></td><td lang="en">Say it aloud: a bream that sounds like <i lang="nl">blij</i>, glad, with <i lang="nl">zo te horen</i>, by the sound of it</td></tr>
+<tr><td>Dit spelen we in de vestibule, moeder.</td><td><b>halma</b></td><td lang="en">Bit by bit: <i lang="nl">hal</i> and <i lang="nl">ma</i>, and there the definition is at the front</td></tr>
+</tbody></table>
+<p class="prose">The habit to unlearn is taking the clue as one whole riddle. In many Dutch clues that’s exactly right, because one playful description of the word is all there is. In an English one, look for the cut first.</p>
+</section>
+
+<section class="prose">
+<h2>How it was made</h2>
+<p>I picked the two long answers first, because I’d found a clue for each that I wanted to keep. Then a program tried thousands of ways to fill the rest of the grid, and I chose the one whose words I thought I could be most dishonest about, swapping several by hand. The clues are mine, written one at a time. Some came at once and some took many tries. With words this short, somebody will have had the same idea before: the letters of 6 down have certainly been shuffled by other setters.</p>
+<p>The crossword had its birthday this week. The first one was printed in the <i>New York World</i> on 21 December 1913, under the name “word-cross”, and it reached Dutch magazines in January 1925.<sup>4</sup> The cryptic kind grew up in Britain. Edward Powys Mathers, who set for <i>The Observer</i> from 1926 as Torquemada, is usually named as the first to use nothing but cryptic clues.<sup>1</sup></p>
+<h2>Sources</h2>
+<ol class="src">
+<li><a href="https://en.wikipedia.org/wiki/Cryptic_crossword">Cryptic crossword</a>, Wikipedia, for Torquemada, Afrit and the conventions. It dates Afrit’s <i>Armchair Crosswords</i> to 1946.</li>
+<li><a href="https://crosswordunclued.com/2010/05/afrits-armchair-crosswords.html">Afrit’s Armchair Crosswords</a>, Crossword Unclued, for the wording. It gives 1949, hence “the 1940s” above.</li>
+<li><a href="https://www.denksport.com/inspiratie-blog-23-oplossen-cryptogrammen">Cryptogrammen uitgelegd</a>, Denksport (in Dutch), for the four Dutch clues.</li>
+<li>Ewoud Sanders, <a href="https://dbnl.org/tekst/_taa014201001_01/_taa014201001_01_0020.php">Het gebeurde in… januari 1925</a>, <i>Onze Taal</i> (in Dutch), for both dates.</li>
+</ol>
+</section>
+</main>
+<script src="clues.js"></script>
+<script>
+{
+const {TRICKS,LESSONS,GRID,ACROSS,DOWN,parts,plain,cuts,route,entries}=CW,$=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const N=11,KEY='tidepool-crossword-1';
+const Q=entries().map(e=>({...e,...(e.dir==='across'?ACROSS:DOWN).find(q=>q.n===e.n)}));
+Q.sort((a,b)=>a.dir===b.dir?a.n-b.n:a.dir==='across'?-1:1);
+const sol=GRID.join('');
+let S={mode:'learn',L:0,done:{},v:{},given:{},h:{},tell:true,said:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+
+// clue text; level 1 shows the definition, 2 the signal, 3 everything
+function dress(q,lv){return parts(q.c).map(([k,t])=>k==='d'&&lv>0?`<span class="d">${esc(t)}</span>`:k==='s'&&lv>1?`<span class="s">${esc(t)}</span>`:k==='w'&&lv>2?`<span class="w">${esc(t)}</span>`:esc(t)).join('');}
+
+// the workings: source letters on top, and the used ones travel down into the answer
+function works(box,q){box.innerHTML='';if(!q.src)return;
+ const r=route(q),L=q.src.map(s=>s[1]).join(''),many=L.replace(/ /g,'').length>9;let i=0;
+ box.className='works'+(many?' many':'');
+ const T=(ch,c='')=>`<span class="tile ${c}">${ch}</span>`;
+ box.innerHTML='<div class="from">'+q.src.map(([w,l])=>`<figure><figcaption>${esc(w)}</figcaption><div class="tiles">${[...l].map(ch=>ch===' '?'<span style="width:8px"></span>':T(ch,!r||r.includes(i++)?'':'idle')).join('')}</div></figure>`).join('')+'</div>'
+  +`<div class="to"><div class="tiles">${[...q.a].map(ch=>T(ch)).join('')}</div></div>`;
+ const from=[...box.querySelectorAll('.from .tile')],to=[...box.querySelectorAll('.to .tile')];
+ if(!r){if(!calm.matches)box.querySelector('.to').animate([{opacity:0},{opacity:1}],{duration:500,delay:500,fill:'backwards'});return;}
+ to.forEach((t,k)=>{const f=from[r[k]];f.classList.add('used');if(calm.matches)return;
+  const a=f.getBoundingClientRect(),b=t.getBoundingClientRect();
+  f.animate([{opacity:1},{opacity:.28}],{duration:300,delay:500+k*130,fill:'backwards'});
+  t.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`,opacity:0},{opacity:1,offset:.1},{transform:'none',opacity:1}],{duration:700,delay:500+k*130,easing:'cubic-bezier(.3,0,.2,1)',fill:'backwards'});});}
+
+// ---------- lessons ----------
+let lp='cut',typed='',shown=false;
+function openLesson(i,phase){S.L=i;lp=phase||(S.done[i]?'done':'cut');typed='';shown=false;save();drawLesson();}
+function drawLesson(note){const q=LESSONS[S.L],text=plain(q.c),words=text.split(' '),ok=cuts(q.c);
+ $('dots').innerHTML=LESSONS.map((_,i)=>`<button class="${S.done[i]?'done':''}" ${i===S.L?'aria-current="step"':''} aria-label="Lesson ${i+1}${S.done[i]?', done':''}">${i+1}</button>`).join('');
+ [...$('dots').children].forEach((b,i)=>b.onclick=()=>openLesson(i));
+ $('lt').textContent=lp==='cut'?`Lesson ${S.L+1} of ${LESSONS.length}`:`${S.L+1}. ${TRICKS[q.t][0]}`;
+ $('slots').hidden=$('kbL').hidden=lp!=='type';if(lp==='done')$('slots').hidden=!!q.src;
+ const lb=$('lb');lb.innerHTML='';
+ const btn=(t,f,m)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(m)b.className='main';lb.append(b);return b;};
+ if(lp==='cut'){
+  $('lw').innerHTML='';
+  $('lc').innerHTML='<div class="cutline">'+words.map((w,i)=>`<span>${esc(w)}</span>`+(i<words.length-1?`<button class="gap" data-i="${i}" aria-label="Cut after ${esc(w)}"></button>`:'')).join('')+`<span class="enum">(${q.a.length})</span></div>`;
+  $('ls').textContent=note||(S.L===0?'Tap the dashed line where this sentence should be cut in two, so that one side could be a plain dictionary meaning.':q.t==='picked'?'Last one. Cut it so that one end is a plain definition.':'Where would you cut this one?');
+  $('lc').querySelectorAll('.gap').forEach(g=>g.onclick=()=>{const i=+g.dataset.i;
+   if(ok.includes(i)){lp='type';drawLesson();try{$('slots').focus({preventScroll:true});}catch(e){}return;}
+   g.classList.add('no');
+   $('ls').textContent=`“${words.slice(0,i+1).join(' ')}” and “${words.slice(i+1).join(' ')}”. Not there. ${i<ok[0]?'The cut is further to the right.':'The cut is further to the left.'}`;});
+  btn('Cut it for me',()=>{lp='type';drawLesson();});
+ }else{
+  const ps=parts(q.c);let c=0,at=ok[ok.length-1],left=[],right=[];
+  // split the dressed clue at a legal gap, keeping joining words with whichever half they touch
+  const firstD=ps.findIndex(p=>/\w/.test(p[1])&&p[0]!=='j'),dFirst=ps[firstD][0]==='d';
+  const di=ps.findIndex(p=>p[0]==='d'),dress2=(p)=>p[0]==='j'?esc(p[1]):`<span class="${p[0]==='s'?'s':p[0]}">${esc(p[1])}</span>`;
+  const k=dFirst?di+1:ps.findLastIndex(p=>p[0]==='d');
+  $('lc').innerHTML=`<div class="split"><span>${ps.slice(0,k).map(dress2).join('')}</span><span>${ps.slice(k).map(dress2).join('')} <span style="color:var(--mute);font-size:.7em">(${q.a.length})</span></span></div>`;
+  if(lp==='type'){
+   $('ls').innerHTML=note||`${S.L<2||shown?'':esc(TRICKS[q.t][1])+' '}${esc(q.ask)}`;
+   if(!shown)$('lw').innerHTML='';
+   if(!shown)btn('Show me',()=>{shown=true;works($('lw'),q);if(!q.src){typed=q.a;lp='done';S.done[S.L]=1;save();drawLesson();return;}drawLesson('There it is. Type it in, so that your fingers know it too.');});
+  }else{S.done[S.L]=1;save();typed=q.a;
+   $('ls').innerHTML=`<span class="right">${q.a}.</span> ${esc(q.why)}`;
+   if(!shown){works($('lw'),q);shown=true;}
+   const last=S.L===LESSONS.length-1;
+   if(!last)btn('Next',()=>openLesson(S.L+1,S.done[S.L+1]?undefined:'cut'),true).id='go';
+   btn('To the crossword',()=>mode('cross'),last);
+   btn('Again',()=>openLesson(S.L,'cut'));
+  }
+  slots();}
+}
+function slots(){const q=LESSONS[S.L];$('slots').className='slots'+(lp==='done'?' ok':'');
+ $('slots').innerHTML=[...q.a].map((_,i)=>`<span class="slot ${lp==='type'&&i===Math.min(typed.length,q.a.length-1)?'at':''}">${typed[i]||''}</span>`).join('');}
+function lessonKey(k){if(lp!=='type')return;const q=LESSONS[S.L];
+ if(k==='<')typed=typed.slice(0,-1);else if(typed.length<q.a.length)typed+=k;
+ slots();
+ if(typed.length===q.a.length){if(typed===q.a){lp='done';shown=!!shown&&!!$('lw').innerHTML;drawLesson();}
+  else{$('slots').classList.add('bad');$('ls').innerHTML=`Not ${typed}. ${esc(q.ask)}`;setTimeout(()=>{if(lp==='type'){typed='';slots();}},650);}}}
+
+// ---------- crossword ----------
+let cur=Q[0],pos=0,wrong=new Set(),showing=false,revealing=0;
+const board=$('board');
+const numAt={};Q.forEach(q=>numAt[q.cells[0]]=q.n);
+board.innerHTML=[...sol].map((ch,i)=>ch==='#'?'<div class="cell b"></div>':`<div class="cell" data-i="${i}">${numAt[i]?`<small>${numAt[i]}</small>`:''}<span></span></div>`).join('');
+const cellEl=[...board.children];
+const right=q=>q.cells.every((c,i)=>S.v[c]===q.a[i]),full=q=>q.cells.every(c=>S.v[c]);
+const known=q=>right(q)&&(S.tell||S.said);
+for(const [id,dir] of [['la','across'],['ld','down']]){$(id).innerHTML=Q.filter(q=>q.dir===dir).map(q=>{
+  const t=plain(q.c),m=t.search(/[A-Za-z]/);
+  return `<button data-k="${q.n}${dir}"><b>${q.n}</b><span>${esc(t.slice(0,m))}<span class="cap">${t[m]}</span>${esc(t.slice(m+1))} <i>(${q.a.length})</i></span></button>`;}).join('');
+ $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;go(Q.find(q=>q.n+q.dir===b.dataset.k));if(innerWidth<=820)board.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'});else board.focus({preventScroll:true});};}
+const listBtn=q=>document.querySelector(`[data-k="${q.n}${q.dir}"]`);
+function go(q,p){cur=q;if(p==null){p=q.cells.findIndex(c=>!S.v[c]);if(p<0)p=0;}pos=p;showing=false;draw();}
+function draw(){
+ const run=new Set(cur.cells),at=cur.cells[pos];
+ cellEl.forEach((el,i)=>{if(sol[i]==='#')return;el.className='cell'+(i===at?' at':run.has(i)?' run':'')+(S.given[i]?' given':'')+(wrong.has(i)?' wrong':'');el.lastChild.textContent=S.v[i]||'';});
+ Q.forEach(q=>{const b=listBtn(q);b.classList.toggle('on',q===cur);b.classList.toggle('ok',known(q));});
+ const id=cur.n+cur.dir,k=known(cur),lv=showing?3:Math.min(2,S.h[id]||0);
+ $('clue').innerHTML=`<b>${cur.n} ${cur.dir}${k?' <span class="right">✓ right</span>':''}</b>${dress(cur,lv)} <i>(${cur.a.length})</i>`;
+ $('hint').textContent=k?(showing?'Close':'See why'):showing?'Close':['Where’s the cut?','What’s the trick?','Take it apart'][Math.min(2,S.h[id]||0)];
+ $('letter').disabled=$('check').disabled=k;
+ const t=$('tell');t.hidden=!(showing||lv>0);
+ if(showing){if(t.dataset.k!==id){t.dataset.k=id;t.innerHTML=`<p><b>${TRICKS[cur.t][0]}.</b> <span class="right">${cur.a}</span></p><div></div><p>${esc(cur.why)}</p>`;works(t.children[1],cur);}}
+ else{t.dataset.k='';t.innerHTML=lv===0?'':lv===1?(cur.t==='double'?'<p>Two definitions, side by side. Cut between them.</p>':'<p>The blue part is the definition. Everything else spells the answer.</p>'):`<p><b>${TRICKS[cur.t][0]}.</b> ${TRICKS[cur.t][1]}</p>`;}
+}
+function put(ch){const c=cur.cells[pos];if(S.given[c]){pos=Math.min(pos+1,cur.cells.length-1);return draw();}
+ S.v[c]=ch;wrong.delete(c);if(pos<cur.cells.length-1)pos++;after();}
+function after(){save();draw();if(Q.every(right)&&!S.said){S.said=true;save();finish(true);}}
+function crossKey(k){if(k!=='<')return put(k);
+ let c=cur.cells[pos];if((!S.v[c]||S.given[c])&&pos>0)c=cur.cells[--pos];if(!S.given[c])delete S.v[c];wrong.delete(c);save();draw();}
+function step(d){go(Q[(Q.indexOf(cur)+d+Q.length)%Q.length]);}
+board.onclick=e=>{const el=e.target.closest('[data-i]');if(!el)return;const i=+el.dataset.i,here=Q.filter(q=>q.cells.includes(i));
+ let q=here.find(x=>x.dir===cur.dir)||here[0];if(i===cur.cells[pos]&&here.length>1)q=here.find(x=>x.dir!==cur.dir);
+ go(q,q.cells.indexOf(i));
+ const b=$('kbX').getBoundingClientRect();if(b.height&&b.bottom>innerHeight+4)scrollBy({top:Math.min(b.bottom-innerHeight+6,board.getBoundingClientRect().top-4),behavior:calm.matches?'auto':'smooth'});};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('hint').onclick=()=>{const id=cur.n+cur.dir;if(showing){showing=false;return draw();}
+ if(known(cur)||(S.h[id]||0)>=2)showing=true;if(!known(cur))S.h[id]=Math.min(3,(S.h[id]||0)+1);save();draw();};
+$('letter').onclick=()=>{let p=S.v[cur.cells[pos]]===cur.a[pos]?-1:pos;if(p<0)p=cur.cells.findIndex((c,i)=>S.v[c]!==cur.a[i]);if(p<0)return;
+ const c=cur.cells[p];S.v[c]=cur.a[p];S.given[c]=1;wrong.delete(c);pos=Math.min(p+1,cur.cells.length-1);after();};
+$('check').onclick=()=>{let bad=0,any=0;Q.forEach(q=>q.cells.forEach(c=>{if(S.v[c]){any++;if(S.v[c]!==sol[c]){wrong.add(c);bad++;}}}));draw();
+ const t=$('tell');t.hidden=false;t.insertAdjacentHTML('afterbegin',`<p>${!any?'Nothing to check yet.':bad?'Crossed out: letters that can’t stay.':'Every letter so far is right.'}</p>`);};
+$('tellme').checked=S.tell;$('tellme').onchange=e=>{S.tell=e.target.checked;save();draw();};
+let sure=0;$('reset').onclick=e=>{if(Date.now()-sure>4000){sure=Date.now();e.target.textContent='Really? Tap again';setTimeout(()=>e.target.textContent='Start over',4000);return;}
+ sure=0;e.target.textContent='Start over';revealing++;S.v={};S.given={};S.h={};S.said=false;wrong.clear();$('end').hidden=true;document.querySelectorAll('.lit').forEach(b=>b.classList.remove('lit'));save();go(Q[0]);};
+
+function finish(fresh){const n=Q.filter(q=>!S.h[q.n+q.dir]&&!q.cells.some(c=>S.given[c])).length,E=$('end');E.hidden=false;
+ E.innerHTML=`<h3>That’s all of it.</h3><p>${n===Q.length?'Every clue solved without a single hint.':n?`${n} of the ${Q.length} without any help.`:'Every one of them taken apart, which is how you learn it.'} Any clue you’re not convinced by has a “See why”.</p><p>There’s one more thing, and it isn’t in the grid. Everything you just read was a decoy, so I left you one honest sentence. It’s been in front of you the whole time, and lesson 8 told you where to look.</p><div class="row"><button class="main" id="tellit">I give in, show me</button></div><p class="msg" id="msg" aria-live="polite" hidden></p>`;
+ $('tellit').onclick=reveal;
+ if(fresh)E.scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});}
+async function reveal(){const me=++revealing,words=[3,1,5,5,4,2,2],m=$('msg');m.hidden=false;m.textContent='';$('tellit').parentElement.hidden=true;
+ document.querySelectorAll('.lit').forEach(b=>b.classList.remove('lit'));
+ let i=0;for(const w of words){for(let k=0;k<w;k++){const q=Q[i++],b=listBtn(q),t=plain(q.c);b.classList.add('lit');
+   if(!calm.matches)await new Promise(r=>setTimeout(r,230));if(me!==revealing)return;
+   m.textContent+=t.match(/[A-Za-z]/)[0].toUpperCase();}m.textContent+=' ';}
+ m.textContent=m.textContent.trim()+'.';
+ m.insertAdjacentHTML('afterend','<p style="margin-top:8px">The first letter of every clue, across and then down. They’re lit up in the lists.</p>');}
+
+// ---------- both ----------
+for(const id of ['kbL','kbX']){$(id).innerHTML=['QWERTYUIOP','ASDFGHJKL','ZXCVBNM<'].map(r=>'<div>'+[...r].map(k=>`<button data-c="${k}" class="${k==='<'?'wide':''}" aria-label="${k==='<'?'Delete':k}">${k==='<'?'⌫':k}</button>`).join('')+'</div>').join('');
+ $(id).onclick=e=>{const b=e.target.closest('button');if(b)(id==='kbL'?lessonKey:crossKey)(b.dataset.c);};}
+function mode(m){S.mode=m;save();$('learn').hidden=m!=='learn';$('cross').hidden=m!=='cross';$('tabL').setAttribute('aria-pressed',m==='learn');$('tabX').setAttribute('aria-pressed',m==='cross');
+ if(m==='learn')drawLesson();else{draw();if(S.said)finish(false);}}
+$('tabL').onclick=()=>mode('learn');$('tabX').onclick=()=>mode('cross');
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const cross=S.mode==='cross',el=document.activeElement,onBtn=el&&/^(BUTTON|A|INPUT)$/.test(el.tagName);
+ if(/^[a-z]$/i.test(e.key)){(cross?crossKey:lessonKey)(e.key.toUpperCase());e.preventDefault();return;}
+ if(e.key==='Backspace'){(cross?crossKey:lessonKey)('<');e.preventDefault();return;}
+ if(onBtn)return;
+ if(e.key==='Enter'){if(cross){step(e.shiftKey?-1:1);e.preventDefault();}else if(lp==='done'&&$('go')){$('go').click();e.preventDefault();}return;}
+ if(!cross||el!==board)return;
+ const mv={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key];
+ if(mv){e.preventDefault();const dir=mv[0]?'down':'across',i=cur.cells[pos];
+  if(cur.dir!==dir){const o=Q.find(q=>q.dir===dir&&q.cells.includes(i));if(o)return go(o,o.cells.indexOf(i));}
+  let r=i/N|0,c=i%N;for(;;){r+=mv[0];c+=mv[1];if(r<0||c<0||r>=N||c>=N)return;if(sol[r*N+c]!=='#')break;}
+  const j=r*N+c,q=Q.find(q=>q.dir===dir&&q.cells.includes(j))||Q.find(q=>q.cells.includes(j));go(q,q.cells.indexOf(j));}
+ if(e.key===' '){e.preventDefault();const o=Q.find(q=>q!==cur&&q.cells.includes(cur.cells[pos]));if(o)go(o,o.cells.indexOf(cur.cells[pos]));}
+});
+S.L=Math.min(S.L||0,LESSONS.length-1);if(S.done[S.L])lp='done';
+mode(S.mode==='cross'?'cross':'learn');
+}
+</script>
+</body>
+</html>
