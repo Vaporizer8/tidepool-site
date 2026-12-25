@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nothing ahead</title>
+<meta name="claude:search" content="Phantom traffic jams. Twenty-two cars on a ring road jam with no cause, as in Sugiyama's 2008 experiment, and the jam rolls backwards at 20 km/h. Take the wheel of one car and dissolve it by holding a steady speed, then tap the brakes on a motorway and see which car has to stop. Space-time diagrams, stop-and-go waves, string stability.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceef0,#171b20);--ink:light-dark(#1b2127,#e6eaee);--mute:light-dark(#56616c,#9eaab6);--line:light-dark(#c9d0d6,#38424d);--card:light-dark(#f8f9fa,#1f252c);--sign:light-dark(#1550a0,#1c5cb4);--acc:light-dark(#1550a0,#8bb8ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.62 Overpass,"Highway Gothic",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1060px;margin:auto;padding:28px 20px 64px}
+a{color:var(--acc)}
+.back{font-size:15px;display:inline-block;padding:8px 0;color:var(--mute)}
+h1{display:inline-block;background:var(--sign);color:#fff;font:800 clamp(38px,7vw,68px)/1 Overpass,sans-serif;letter-spacing:-.02em;margin:10px 0 22px;padding:.36em .5em .24em;border-radius:.2em;box-shadow:inset 0 0 0 .05em var(--sign),inset 0 0 0 .1em #fff}
+h2{font:800 clamp(25px,3.6vw,34px)/1.15 Overpass,sans-serif;letter-spacing:-.01em;margin:60px 0 10px;text-wrap:balance}
+.lede{font-size:20px;line-height:1.55;max-width:62ch;margin:0 0 22px}
+.prose{max-width:66ch}.prose p{margin:0 0 16px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:22px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;background:#10151b}
+.two canvas{width:100%;height:500px;display:block}
+.two .ring{cursor:pointer}.two .trace{border-left:1px solid #38424d}
+.road{width:100%;height:540px;display:block;cursor:pointer;background:#10151b}
+.bars{width:100%;height:150px;display:block;border:0 solid var(--line)}
+.under{padding:14px 18px 18px;display:grid;gap:14px}
+.say{margin:0;font-size:18px;line-height:1.45;min-height:2.9em;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl{display:flex;gap:14px 30px;flex-wrap:wrap;align-items:end}
+.ctl>label,.ctl>div.s{flex:1 1 230px}
+.lab{font-size:15.5px;color:var(--mute);display:flex;justify-content:space-between;gap:10px}
+.lab b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:40px;margin:0;display:block}
+button{font:600 16px/1.2 Overpass,sans-serif;min-height:44px;padding:8px 14px 5px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--sign);border-color:var(--sign);color:#fff}
+button.go[aria-pressed=true]{background:#5ef2c2;border-color:#5ef2c2;color:#0c1f1a}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+table{border-collapse:collapse;font-size:16.5px;font-variant-numeric:tabular-nums;width:100%;max-width:560px}
+th{font-weight:400;color:var(--mute);text-align:left;padding:4px 10px 4px 0}thead th{font-size:15px}td,thead th+th{text-align:right;padding:4px 0 4px 10px}td{font-weight:600;white-space:nowrap}
+tbody tr{border-top:1px solid var(--line)}
+.cap{font-size:15.5px;color:var(--mute);margin:0;max-width:70ch;line-height:1.5}
+.key{display:inline-block;width:.8em;height:.8em;border-radius:3px;vertical-align:-.05em}
+footer{max-width:66ch;margin-top:56px;font-size:15.5px;color:var(--mute)}footer li{margin:7px 0}
+sup{line-height:0}sup a{text-decoration:none;padding:0 2px}
+@media(max-width:760px){body{font-size:17px}.lede{font-size:18px}main{padding:18px 16px 48px}.two{grid-template-columns:1fr}.two .ring{height:min(92vw,440px)}.two .trace{height:230px;border-left:0;border-top:1px solid #38424d}.road{height:440px}.under{padding:12px 14px 16px}.say{font-size:17px;min-height:4.4em}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a><br>
+<h1>Nothing ahead</h1>
+<p class="lede">You crawl along in a traffic jam for ten minutes, and then it just ends. There’s no accident and no roadworks, only open road. This page makes jams like that out of nothing, and then lets you try to get rid of one.</p>
+
+<div class="stage" id="s1">
+  <div class="two"><canvas class="ring" role="img" aria-label="Cars driving round a ring road seen from above. In the middle, the view through the windscreen of the green car."></canvas><canvas class="trace" role="img" aria-label="The same road unrolled, with a line for every car over the last two minutes. Jams show as a red band that drifts left."></canvas></div>
+  <div class="under">
+    <p class="say" aria-live="polite">22 cars, evenly spaced, all doing 33 km/h.</p>
+    <div class="ctl"><label><span class="lab">Cars on the road<b id="carsv"></b></span><input id="cars" type="range" min="10" max="28" value="22"></label>
+    <div class="row"><button class="again">Start again</button><button class="pause">Pause</button><button data-rate="1" aria-pressed="false">Real time</button><button data-rate="3" aria-pressed="true">3× faster</button></div></div>
+    <p class="cap">The circle is the road from above. Tap any car to make it touch its brakes. The striped picture is the same road unrolled, with one line for every car and the newest moment at the bottom. <span class="key" style="background:#ff382c"></span> red is crawling, <span class="key" style="background:#cddeff"></span> pale is moving, <span class="key" style="background:#5ef2c2"></span> green is the car whose windscreen you’re looking through.</p>
+  </div>
+</div>
+
+<h2>They only had to follow the car in front</h2>
+<div class="prose">
+<p>In 2008 a group led by Yuki Sugiyama put 22 real cars on a circle 230 metres round. The drivers were asked to cruise at about 30 km/h and follow the car ahead safely, and that was all. For a while everybody did. Then small differences in speed began to grow, and within a few minutes several cars had to stop dead for a moment, although nothing was in the way.<sup><a href="#n1">1</a></sup></p>
+<p>The circle above is the same length, with the same number of cars. My drivers are slightly unsteady, as people are, and they react a little late. When a gap shrinks they brake somewhat more than they needed to, which makes the next driver brake harder still.</p>
+<p>Look at the unrolled road. Every car moves to the right, but the red band moves to the left. The front car in the jam pulls away, then the one behind it, then the next, while new cars keep joining at the back. So the jam travels backwards through the traffic, at about 20 km/h, here and in the experiment. It’s made of different cars all the time. When you reach the front of one, there’s nothing to see, because whatever started it happened to somebody else, further on, some time ago.</p>
+<p>It also takes a certain crowd. With 18 cars my road stays calm and the wobbles fade. With 20 it jams every time.</p>
+</div>
+
+<h2>Take the wheel</h2>
+<div class="prose"><p>Here the jam has already formed, and you’re in the green car. You can’t overtake or get out. You can only choose a speed and stick to it. Your car will still brake if it has to.</p></div>
+<div class="stage" id="s2">
+  <div class="two"><canvas class="ring" role="img" aria-label="The ring road with a jam on it. You drive the green car and see through its windscreen in the middle."></canvas><canvas class="trace" role="img" aria-label="The road unrolled, one line for every car. Your car is green."></canvas></div>
+  <div class="under">
+    <p class="say" aria-live="polite">Right now you do what everyone does: speed up, catch up, brake, wait.</p>
+    <div class="ctl"><label><span class="lab">Speed to hold<b id="holdv"></b></span><input id="hold" type="range" min="6" max="42" value="34"></label>
+    <div class="row"><button class="go" id="wheel" aria-pressed="false">Take the wheel</button><button class="pause">Pause</button><button data-rate="1" aria-pressed="false">Real time</button><button data-rate="3" aria-pressed="true">3× faster</button></div></div>
+    <table><thead><tr><th scope="col">All cars, over one minute</th><th scope="col">Before you</th><th scope="col">Now</th></tr></thead><tbody>
+    <tr><th scope="row">Average speed</th><td data-k="mean0"></td><td data-k="mean1"></td></tr>
+    <tr><th scope="row">Slowest moment</th><td data-k="low0"></td><td data-k="low1"></td></tr>
+    <tr><th scope="row">Time each car spent crawling</th><td data-k="br0"></td><td data-k="br1"></td></tr></tbody></table>
+    <div class="row"><span class="lab">Make the road longer</span><button data-n="22" aria-pressed="true">22 cars</button><button data-n="44" aria-pressed="false">44 cars</button><button data-n="88" aria-pressed="false">88 cars</button></div>
+  </div>
+</div>
+<div class="prose">
+<p>If you haven’t found it yet, try 25. At 28 you run into the back of the jam every time round, and you become part of it. At 25 you arrive just as the last car has left. The gap in front of you looks like wasted road, and it’s what does the work: each stop ahead of you gets used up in it, so the driver behind you never has to brake. The jam loses cars at the front, gets no new ones at the back, and usually within a minute or so it’s gone.</p>
+<p>What I like most is the average. In the jam, the cars manage about 25 km/h between them, by racing at 41 and then crawling. With you holding them back they also manage 25. Nobody arrives any later. They just don’t stop.</p>
+<p>This has been done with real cars too. In 2017 a team in Arizona reported on about twenty drivers on a 260-metre circle, with one car that could steer its own speed. When it took over, the hard braking almost disappeared and fuel use fell by 43%. In another run no computer was involved. One trained driver was told to hold 14 miles an hour unless it was unsafe, and fuel use still fell by 22%.<sup><a href="#n2">2</a></sup> There’s a catch: the others had been told to close any gap that opened, so that they wouldn’t calm the traffic themselves.</p>
+<p>The longer road is where it stops working. On a ring, everyone is behind you, and everything you smooth out comes round again. With 88 cars you still keep a long stretch behind you calm, but drivers further back make new jams of their own.</p>
+</div>
+
+<h2>One tap on a motorway</h2>
+<div class="prose"><p>A motorway doesn’t go round, so here is one lane of a straight one. The white car slows down a little, for a few seconds, and then drives on as if nothing had happened. All the others only follow. Nobody is unsteady this time, so everything you see comes from that one tap.</p></div>
+<div class="stage" id="s3">
+  <canvas class="road" role="img" aria-label="A stretch of 1.4 kilometres of motorway. Cars at the top, and below them a line for every car over five minutes. After the tap a red wave travels backwards and gets worse."></canvas>
+  <div class="under">
+    <p class="say" aria-live="polite"></p>
+    <div class="ctl">
+      <label><span class="lab">The first car slows<b id="dropv"></b></span><input id="drop" type="range" min="5" max="35" step="5" value="15"></label>
+      <label><span class="lab">Traffic moves at<b id="speedv"></b></span><input id="speed" type="range" min="40" max="90" step="5" value="50"></label>
+      <label><span class="lab">Patient drivers<b id="patv"></b></span><input id="pat" type="range" min="0" max="5" value="0"></label>
+      <button class="pause">Pause</button></div>
+    <div><p class="lab">How slow each car had to go, counting back from the first (km/h)</p><canvas class="bars" role="img" aria-label="Bar chart of the lowest speed each following car reached."></canvas></div>
+    <p class="cap">Each car keeps a distance that suits its speed, so slower traffic is also denser. This lane carries <b id="flow"></b> cars an hour. Tap the picture to jump to a moment. <span class="key" style="background:#5ef2c2"></span> green drivers are patient.</p>
+  </div>
+</div>
+<div class="prose">
+<p>The first few drivers hardly notice. Each one loses a little more speed than the one in front, and far enough back somebody is standing still. They will never know why. The driver who tapped the brakes won’t know either, and is a few kilometres further on by then.</p>
+<p>A patient driver here leaves about twice the usual gap and aims for the average speed of the last forty seconds, not for the bumper ahead. One in fifty can’t save this motorway, they only move the first standstill a few cars further back. With one in ten, at the starting settings, nobody ever goes much slower than the car that tapped its brakes. The price is room. Their longer gaps mean about 7% fewer cars an hour. My lane also has no neighbours, and on a real motorway somebody might well move into the gap.</p>
+<p>More room helps as well. Set the traffic to 90, where everybody keeps a longer distance, and the same tap grows so slowly that in five minutes nobody has to stop.</p>
+</div>
+
+<h2>On real roads</h2>
+<div class="prose">
+<p>Dutch has a good word for these: <i>spookfile</i>, a ghost jam. A 2013 study of the A58 found stop-and-go waves almost every day between Tilburg and Eindhoven, outside the holidays. They rolled backwards at a fairly constant 17 km/h, some of them for about 14 kilometres.<sup><a href="#n3">3</a></sup> Real ones often do start somewhere, at a slip road or a lane change. The experiments show that they don’t need to.</p>
+<p>You might hope that a car’s own cruise control would be better at this than we are. In 2019 researchers tested the adaptive cruise control of seven car models, and all seven made the wave worse. In a line of one model, a dip of 6 miles an hour at the front had grown to 25 at the back.<sup><a href="#n4">4</a></sup></p>
+<p>The largest attempt so far put 100 specially controlled cars into the morning rush near Nashville, in November 2022.<sup><a href="#n5">5</a></sup> The team has since described how a single one of them, driving in that traffic, smoothed the waves behind it.<sup><a href="#n6">6</a></sup> I couldn’t find a final figure for what the whole hundred achieved.</p>
+</div>
+
+<h2>What’s real here and what I made up</h2>
+<div class="prose">
+<p>Nothing on this page contains a jam as an instruction. Each driver looks only at their own speed, the gap and the car ahead. On the ring I tuned that driver to the 2008 experiment: 22 cars, a cruising speed near 30, about 40 outside the jam, a jam moving at 20. My cars slow to walking pace where most of the real ones in the jam stopped. The numbers I give for your steady speed and for 18 cars belong to my drivers. Real ones would have others.</p>
+<p>The motorway uses a well-known traffic model, Martin Treiber’s intelligent driver model,<sup><a href="#n7">7</a></sup> slightly simplified, with drivers who are slow to speed up again. Sharper drivers would let the wave grow more slowly. My motorway jam rolls back at about 11 km/h, which is slower than the real ones on the A58. The patient driver is my own invention.</p>
+</div>
+
+<footer>
+<ol>
+<li id="n1">Y. Sugiyama and others, <a href="https://ir.library.osaka-u.ac.jp/repo/ouka/all/93262/NewJPhys_10_033001.pdf">Traffic jams without bottlenecks: experimental evidence for the physical mechanism of the formation of a jam</a>, <i>New Journal of Physics</i> 10, 033001 (2008). A larger repeat, with up to 40 cars inside the Nagoya Dome, again found jams moving back at about 20 km/h: <a href="https://ir.library.osaka-u.ac.jp/repo/ouka/all/93261/NewJPhys_15_103034.pdf"><i>New Journal of Physics</i> 15, 103034 (2013)</a>.</li>
+<li id="n2">R. E. Stern and others, <a href="https://arxiv.org/abs/1705.01693v1">Dissipation of stop-and-go waves via control of autonomous vehicles: field experiments</a> (2017). The 43% is the best of its three runs, the 22% is the human driver.</li>
+<li id="n3"><a href="https://www.cvs-congres.nl/cvspdfdocs_2013/cvs13_064.pdf">De ontwikkeling van filegolven op de A58</a>, Colloquium Vervoersplanologisch Speurwerk (2013), in Dutch.</li>
+<li id="n4">G. Gunter and others, <a href="https://arxiv.org/abs/1905.02108v1">Are commercially implemented adaptive cruise control systems string stable?</a> (2019).</li>
+<li id="n5">CIRCLES Consortium, <a href="https://arxiv.org/abs/2404.15533">a description of the MegaVanderTest</a> (2024).</li>
+<li id="n6"><a href="https://www.osti.gov/biblio/2545914">Traffic smoothing using explicit local controllers</a>, <i>IEEE Control Systems</i> 45. I read the abstract, not the article.</li>
+<li id="n7">M. Treiber, A. Hennecke and D. Helbing, <a href="https://arxiv.org/abs/cond-mat/0002177">Congested traffic states in empirical observations and microscopic simulations</a>, <i>Physical Review E</i> 62, 1805 (2000).</li>
+</ol>
+</footer>
+</main>
+<script src="traffic.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
