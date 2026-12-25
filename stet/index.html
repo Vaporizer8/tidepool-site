@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stet</title>
+<meta name="claude:search" content="Words that exist because somebody misread something: Iona, zenith, syllabus, sneeze, Imogen, collimate, acne, celt, dord and Ptolemy's town of Siatutanda. Copy ten slips of old handwriting and find out whose famous mistake you just made, then type any word and see which other English and Dutch words are the same row of pen strokes. With popular stories that don't hold up (tweed, kangaroo), and how sure each one is.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dfe4e1,#15191a);--ink:light-dark(#1c2122,#e6eae8);--mute:light-dark(#4f5a5b,#a2adac);--line:light-dark(#b9c3bf,#333c3d);--slip:light-dark(#fbfaf5,#ece7da);--iron:#2a2320;--blue:light-dark(#1d49b8,#9db7ff);--pencil:#1d49b8;--red:light-dark(#a92f1d,#ff9c86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Spectral,Georgia,serif;overflow-x:clip}
+main{max-width:860px;margin:auto;padding:32px 20px 64px}
+a{color:var(--blue)}
+.back{font-size:16px}
+h1{margin:26px 0 12px;color:var(--ink);line-height:0}
+h1 svg{width:min(62%,270px)}h1 .ink path{fill:currentColor}
+h2{font-weight:600;font-size:29px;line-height:1.2;margin:64px 0 10px;text-wrap:balance}
+p{max-width:64ch;margin:0 0 14px}
+.lede{font-size:20px}
+button,input[type=text]{font:inherit;color:inherit}
+button{min-height:46px;padding:4px 18px;border:1.5px solid var(--ink);border-radius:3px;background:transparent;cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+button.main{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#10131c)}
+button.main:hover{background:color-mix(in srgb,var(--blue) 86%,var(--ink))}
+button.quiet{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding:4px 8px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg{overflow:visible}
+.slip{background:var(--slip);color:var(--iron);border-radius:2px;box-shadow:0 1px 2px #0003,0 10px 26px -14px #0007;padding:26px 28px;margin:20px 0 0}
+.slip .ask{margin:0 0 6px;max-width:58ch}
+.sheet{min-height:218px;display:grid;place-items:center;padding:8px 0}
+.hand{display:block;height:auto;max-width:100%}
+.ink path{fill:var(--iron)}.join{fill:none!important;stroke:var(--iron);stroke-width:.45}
+.write .ink path{animation:ink .16s both}
+@keyframes ink{from{opacity:0}}
+.was path,.got path{fill:none;stroke:currentColor;stroke-width:.35}.was text,.got text{font:4.6px Spectral,serif;text-anchor:middle;fill:currentColor}
+.was{color:#5d5650}.got{color:var(--pencil)}.got text{font-weight:600}
+.typed{font:clamp(34px,9vw,54px)/1.2 "Courier Prime",monospace;text-align:center;white-space:pre}.typed small{display:block;font-size:18px;margin-top:10px}.typed b{color:var(--pencil)}
+.slip form,.slip .go{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.slip label{flex:1 1 200px}
+input[type=text]{width:100%;min-height:46px;padding:4px 12px;background:transparent;border:0;border-bottom:2px solid currentColor;border-radius:0;font-size:21px}
+.slip button{border-color:var(--iron)}.slip button.quiet{border-color:transparent}.slip button.main{background:var(--pencil);border-color:var(--pencil);color:#fff}
+.slip :focus-visible{outline-color:var(--pencil)}
+.verdict{font-size:22px;line-height:1.35;font-weight:600;color:var(--pencil);margin:0 0 10px}
+.facts{border-top:1px solid #2a232033;margin:14px 0 16px;padding-top:12px;font-size:16.5px}.facts p{margin:0 0 6px}
+.slip sup a{color:var(--pencil)}
+sup{line-height:0;font-size:.7em}sup a{text-decoration:none;padding:0 1px}
+.key{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px;margin:0 0 14px}.key .got{color:var(--pencil)}
+.done{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.done button{min-height:44px;min-width:44px;padding:2px 11px;font-size:16px;border:1px solid var(--line)}
+.done button[aria-current=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.done .dele{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:2px}
+.tally{margin:14px 0 0}
+.bench{border-top:2px solid var(--ink);padding-top:16px;margin-top:20px}
+.bench .hand .ink path{fill:var(--ink)}.bench .join{stroke:var(--ink)}
+.bench .sheet{min-height:150px;place-items:center start}
+.row{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}
+.row input[type=text]{max-width:300px}
+.tick{display:flex;gap:9px;align-items:center;min-height:44px;cursor:pointer}.tick input{width:20px;height:20px;accent-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.chips button{min-height:44px;padding:2px 12px;border:1px solid var(--line);font-size:16.5px}
+.twins{display:grid;grid-template-columns:1fr 1fr;gap:8px 32px;margin-top:8px}
+.twins h3{font-size:16px;font-weight:600;margin:0;color:var(--mute)}
+.twins p{margin:0;font-size:23px;line-height:1.35;overflow-wrap:anywhere}.twins .near{font-size:16.5px;color:var(--mute);margin-top:4px}
+.ear{list-style:none;padding:0;margin:20px 0}
+.ear li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:4px 24px;align-items:center;border-top:1px solid var(--line);padding:6px 0}
+.ear button{border:0;font-size:clamp(23px,6.4vw,34px);text-align:left;padding:4px 0;min-height:58px;white-space:nowrap;background:none}
+.ear b{color:var(--blue);display:inline-block;font-weight:600;transition:margin .3s}
+.ear b.l{margin:0 .5em 0 0}.ear b.r{margin:0 0 0 .5em}
+.ear span.c{font-size:16.5px;color:var(--mute)}
+dl{margin:20px 0 0}
+dl>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:4px 24px;border-top:1px solid var(--line);padding:14px 0}
+dt{font-size:23px;line-height:1.25;font-weight:600}dt small{display:block;font-weight:400;font-size:15.5px;color:var(--mute)}
+dt s{text-decoration-color:var(--red);text-decoration-thickness:2.5px}
+dd{margin:0;max-width:60ch}
+footer{margin-top:64px;border-top:2px solid var(--ink);padding-top:16px;font-size:16px}
+footer ol{padding-left:26px}footer li{margin-bottom:6px;overflow-wrap:anywhere}
+@media(max-width:620px){body{font-size:17px}.slip{padding:20px 16px;margin-inline:-8px}.sheet{min-height:150px}dl>div,.ear li{grid-template-columns:1fr}.twins{grid-template-columns:1fr}h2{font-size:25px;margin-top:52px}}
+@media(prefers-reduced-motion:reduce){.write .ink path{animation:none}.ear b{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1 id="title" aria-label="Stet"></h1>
+<p class="lede"><i>Stet</i> is what a proofreader writes in the margin to undo a correction: let it stand. This page is about words that got into the language because somebody misread something, and were let stand.</p>
+<p>You’ll make some of the mistakes yourself. Here are ten slips to copy. Type what you see, quickly, the way someone with four hundred pages to go would.</p>
+
+<section id="desk" aria-label="The copying desk">
+ <div class="slip" id="slip"></div>
+ <ol class="done" id="done"></ol>
+ <p class="tally" id="tally" aria-live="polite"></p>
+</section>
+
+<h2>Fifteen identical strokes</h2>
+<p>Half of the ten slips went wrong at the same kind of spot. In a gothic hand, i is one short upright stroke, n and u are two, and m is three. The stroke is called a <i>minim</i>, and the word <i>minimum</i> is fifteen of them in a row. A careful scribe joined the tops of an n and the bottoms of a u with a hairline. A hurried one didn’t, and then only the sense of the sentence says where one letter stops.<sup><a href="#s19">19</a></sup></p>
+<p>Type any word to see it that way. Underneath are the common words that would be exactly the same ink.</p>
+<div class="bench">
+ <div class="row"><input type="text" id="w" aria-label="A word to write" maxlength="22" autocomplete="off" autocapitalize="off" spellcheck="false" value="unite"><label class="tick"><input type="checkbox" id="joins"> Add the hairlines</label></div>
+ <div class="chips" id="chips"></div>
+ <div class="sheet" id="ink"></div>
+ <p id="count"></p>
+ <div class="twins" id="twins" aria-live="polite"></div>
+</div>
+<p style="margin-top:22px" id="sum"></p>
+<p>The pair that would worry me is Dutch. <i>Met</i> is “with” and <i>niet</i> is “not”. <i>Vermeld</i>, “mentioned”, and <i>vernield</i>, “destroyed”, are another. Scribes worried too. The dot on the i began as a tick to pick it out of the row, and the o in <i>love</i>, <i>come</i> and <i>honey</i> is often explained as a u that was changed so it wouldn’t drown among its neighbours.<sup><a href="#s19">19</a></sup></p>
+
+<h2>The ear does it too</h2>
+<p>When someone says “a nadder”, there’s one n and nobody can hear which word owns it. English gave it to the wrong one some time between the 1300s and the 1500s. Dutch did the same thing to the same snake. Tap a line to hand the n back.<sup><a href="#s38">38</a> <a href="#s39">39</a></sup></p>
+<ul class="ear" id="ear"></ul>
+
+<h2>Read correctly, misunderstood anyway</h2>
+<dl>
+<div><dt>culprit</dt><dd>When a prisoner pleaded not guilty, the clerk’s notes had the Crown’s answer in law French, cut short: <i>cul. prit</i>, roughly “guilty, and ready to prove it”. By the Earl of Pembroke’s trial for murder in 1678 it was being read aloud as if it were a form of address: “Culprit, how will you be tried?” That’s the usual explanation, and it’s a reconstruction.<sup><a href="#s20">20</a></sup></dd></div>
+<div><dt>derring-do</dt><dd>Chaucer wrote that Troilus was second to none “in durring don that longeth to a knyght”: in <i>daring to do</i> what a knight should. Lydgate borrowed the phrase, a printer turned it into <i>derrynge do</i>, and Spenser in 1579 explained it as a noun, manhood and chivalry. Walter Scott put it in <i>Ivanhoe</i>, and after that there was no stopping it.<sup><a href="#s21">21</a> <a href="#s22">22</a></sup></dd></div>
+<div><dt>sine</dt><dd>Indian astronomers called the half-chord of a circle <i>jiva</i>, bowstring. Arabic borrowed it as <i>jiba</i>, written without its vowels, and the same letters also spell <i>jayb</i>, the fold of a garment. A translator in the 1100s chose the fold, which in Latin is <i>sinus</i>. At least three men get the credit, or the blame.<sup><a href="#s23">23</a></sup></dd></div>
+</dl>
+
+<h2>More from the waste-paper basket</h2>
+<dl>
+<div><dt>the Grampians</dt><dd>Tacitus has a battle at <i>Mons Graupius</i>. An edition of 1476 printed <i>Grampius</i>, one stroke too many, and in 1520 the historian Hector Boece gave the name to a mountain range whose own people called it the Mounth. That’s the likely story. Where the battle was, nobody knows.<sup><a href="#s24">24</a> <a href="#s25">25</a></sup></dd></div>
+<div><dt><s>abacot</s></dt><dd>A <i>bycoket</i> was a peaked cap. Passed from chronicle to chronicle, <i>a bicocket</i> became <i>abococket</i> and by 1587 <i>abacot</i>. Dictionaries called it a cap of state worn by English kings. In 1882 James Murray of the OED wrote that there is not and never was such a word. The OED has since let it back in, since people had by then been using it for centuries.<sup><a href="#s26">26</a></sup></dd></div>
+<div><dt><s>morse</s></dt><dd>In Scott’s <i>The Monastery</i> a priest asks a man whether he can so soon “morse” thoughts of slaughter. Readers wrote in with learned etymologies. Scott’s manuscript says <i>nurse</i>.<sup><a href="#s27">27</a> <a href="#s28">28</a></sup></dd></div>
+<div><dt><s>verterre</s><small>Flemish</small></dt><dd>Guido Gezelle’s last poems, printed after his death, include one about dandelions: <i>en men ziet zijn groen verterre / maar van bij en nooit van verre</i>. You see its green <i>verterre</i> only from close by, never from afar. For years readers took it for one of his rare Flemish words. Then his editor Jozef Boets went back and found <i>sterre</i>, star. Which is just what a dandelion’s leaves look like, flat on the ground.<sup><a href="#s29">29</a> <a href="#s30">30</a></sup></dd></div>
+</dl>
+
+<h2>Corrections to the corrections</h2>
+<p>A good mistake makes a good story, so people also invent them. I went looking for the evidence behind these five and came back with less than I’d hoped.</p>
+<dl>
+<div><dt>tweed<small>Probably not</small></dt><dd>The story: about 1831 a London merchant misread <i>tweels</i>, twilled cloth, in a letter from Hawick, and thought of the river Tweed. The Scottish National Dictionary says the letter, if it ever existed, is no longer available, and thinks the name is more likely short for <i>tweeled</i> or <i>tweedle</i>.<sup><a href="#s31">31</a></sup></dd></div>
+<div><dt>kangaroo<small>False</small></dt><dd>It doesn’t mean “I don’t understand you”. It’s <i>gangurru</i>, from Guugu Yimidhirr in Queensland, and Cook and Banks both wrote it down in August 1770. Around Sydney, two thousand kilometres to the south, nobody knew the word, because people there spoke another language.<sup><a href="#s32">32</a></sup></dd></div>
+<div><dt>Nome, Alaska<small>Open</small></dt><dd>The story: a draughtsman saw “? Name” beside a cape on a ship’s chart and copied it as “C. Nome”. An Admiralty man is said to have explained it that way in 1900. But in 1901 another, William Wharton, wrote of the name’s source that “we have nothing to show”. A native word is also possible.<sup><a href="#s33">33</a> <a href="#s34">34</a></sup></dd></div>
+<div><dt>gravy<small>Open</small></dt><dd>Perhaps Old French <i>grané</i>, a spiced stew, with its n read as a u. It would fit this page nicely, and it’s often told as fact. It’s disputed.<sup><a href="#s35">35</a></sup></dd></div>
+<div><dt>honduree<small>Nobody knows, Dutch</small></dt><dd>According to the 1984 Van Dale, the little sheet of paper between slices of ham or cheese. Almost nobody has ever met the word outside the dictionary, and later editions dropped it. One account says it was planted to catch plagiarists. Van Dale told somebody who asked that it was simply an old word gone rare. I couldn’t find a use that settles it. If you have an uncle who was a butcher, please ask him.<sup><a href="#s36">36</a> <a href="#s37">37</a></sup></dd></div>
+</dl>
+
+<footer>
+<p>The handwriting is my own, drawn by a program that drags a slanted nib along each letter. The slips aren’t facsimiles. I wrote each word in one gothic hand and left out everything that would help you, and some of the real mistakes happened in other scripts, or in print. “Firm”, “Likely” and “Open” are my judgement of the sources below. I read the OED’s view through others who quote it.</p>
+<p>The word lists hold common English and Dutch words only, from <a href="https://github.com/rspeer/wordfreq">wordfreq</a> (CC BY-SA 4.0) checked against two open word lists. They count v as u, as scribes did.</p>
+<ol id="sources"></ol>
+</footer>
+</main>
+<script type="module" src="page.js"></script>
+</body>
+</html>
