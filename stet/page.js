@@ -83,5 +83,6 @@ const S=[['Í &gt; Ioua &gt; Iona, Iona’s Namescape, University of Glasgow','h
 ['Nome, Norton Sound, Coast View','https://coastview.org/articles/2020/06/19/nome-norton-sound/'],['Cape Nome, Wikipedia, quoting Wharton’s 1901 letter','https://en.wikipedia.org/wiki/Cape_Nome'],
 ['Gravy, Online Etymology Dictionary','https://www.etymonline.com/word/gravy'],
 ['P. J. Roggeband, Expeditie bistrokunst (Dutch), with Van Dale’s reply','https://elfletterig.nl/pjroggeband/schrijfwerk/2061-bistrokunst'],['Maarten Dessing on Van Dale’s copy protection (Dutch)','http://maartendessing.blogspot.com/2014/08/uitgeverspraktijken-de.html'],
-['Adder, Online Etymology Dictionary, also for apron and nickname','https://www.etymonline.com/word/adder'],['Onze Taal 74 (2005), on adder, arrenslee and nonkel (Dutch), DBNL','https://dbnl.org/tekst/_taa014200501_01/_taa014200501_01_0175.php']];
+['Adder, Online Etymology Dictionary, also for apron and nickname','https://www.etymonline.com/word/adder'],['Onze Taal 74 (2005), on adder, arrenslee and nonkel (Dutch), DBNL','https://dbnl.org/tekst/_taa014200501_01/_taa014200501_01_0175.php'],
+['The word “honduree”, nl.taal newsgroup, July 1999 (Dutch)','https://groups.google.com/g/nl.taal/c/oNuofK3ZcBg']];
 $('sources').innerHTML=S.map(([t,u],i)=>`<li id="s${i+1}"><a href="${u}">${t}</a></li>`).join('');
