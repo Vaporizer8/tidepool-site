@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>All ears</title>
+<meta name="claude:search" content="All ears: a drum circle round a fire where nobody keeps the time. Tap a drum and eight drummers join in, each following only what they hear. Cover their ears and the rhythm unravels, spread them out until sound arrives late and they slow down, let one deaf drummer take over, or let them hear only their neighbours and the rhythm can go round the circle for good. Sensorimotor synchronization, coupled oscillators, twisted states.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceef3,#12121c);--ink:light-dark(#1d1b2e,#eeeaf2);--mute:light-dark(#5c5a70,#a6a2b8);--line:light-dark(#cdcfdb,#302f42);--card:light-dark(#f8f9fc,#1b1b29);--acc:light-dark(#b3400f,#ff9d52);--on:light-dark(#fff,#20120a);--night:#15121f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:30px 20px 64px}
+a{color:var(--acc)}
+.back{font-size:15px;display:inline-block;padding:6px 0;color:var(--mute)}
+h1{font:400 clamp(44px,8vw,76px)/1 Caprasimo,Georgia,serif;margin:8px 0 12px}
+h2{font:400 clamp(25px,3.6vw,33px)/1.15 Caprasimo,Georgia,serif;margin:56px 0 10px;text-wrap:balance}
+.lede{font-size:20px;line-height:1.5;max-width:60ch;margin:0 0 20px}
+.prose{max-width:66ch}.prose p{margin:0 0 16px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.ring{position:relative;background:var(--night);min-height:clamp(440px,100svh - 340px,720px)}
+.ring canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.seat{position:absolute;translate:-50% -50%;border-radius:50%;border:0;padding:0;background:transparent;min-height:0;cursor:pointer}
+.seat:focus-visible,#drum:focus-visible{outline:3px solid #ffd9a0;outline-offset:-2px}
+.seat[aria-pressed=true]{box-shadow:0 0 0 2px #ffd9a0cc}
+#drum{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.hint{position:absolute;left:0;right:0;top:50%;translate:0 -50%;text-align:center;color:#ffe9cf;font:400 clamp(20px,3.4vw,30px)/1.2 Caprasimo,Georgia,serif;pointer-events:none;text-shadow:0 0 14px #15121f,0 0 5px #15121f;transition:opacity .5s;padding:0 26%}
+.hint.gone{opacity:0}
+.side{padding:16px;display:flex;flex-direction:column;gap:15px}
+.lab{font-size:15px;color:var(--mute);margin:0 0 6px;display:flex;justify-content:space-between}
+.lab b{color:var(--ink);font-variant-numeric:tabular-nums}
+button,.btn{font:600 15.5px/1.2 Figtree,sans-serif;min-height:44px;padding:6px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button[aria-pressed=true],.tog[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.wide{width:100%}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:40px;margin:0;display:block}
+.say{grid-column:1/-1;margin:0;padding:13px 18px;border-bottom:1px solid var(--line);min-height:3.9em;font-size:17px;line-height:1.5;display:flex;align-items:center}
+.strips{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.strips figure{margin:0;padding:12px 16px 10px}.strips figure+figure{border-left:1px solid var(--line)}
+.strips figcaption{font-size:15px;color:var(--mute);display:flex;justify-content:space-between;align-items:baseline}
+.strips figcaption b{color:var(--ink);font-size:21px;font-variant-numeric:tabular-nums}
+.strips canvas{width:100%;height:74px;display:block}
+.who{border-top:1px solid var(--line);padding-top:14px}
+.who h3{font:600 17px/1.3 Figtree,sans-serif;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.chip{width:16px;height:16px;border-radius:50%;flex:none}
+.dots{display:grid;gap:4px;margin-bottom:10px}
+.dots button{min-height:32px;padding:0;border-radius:9px;display:grid;place-items:center}
+.dots button::after{content:"";width:var(--s,5px);height:var(--s,5px);border-radius:50%;background:var(--dot,var(--line))}
+.dots button.now{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.quiet{color:var(--mute);font-size:15px;margin:0;line-height:1.45}
+.try{margin:2px 0 6px}
+.chart{max-width:680px;margin:18px 0 6px;position:relative}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart text{font:14px Figtree,sans-serif;fill:var(--mute)}.chart text.k{fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35;padding:6px 10px;border-radius:8px;white-space:nowrap;translate:-50% calc(-100% - 12px);opacity:0}
+.tip.on{opacity:1}
+.cap{font-size:15px;color:var(--mute);margin:0 0 12px;max-width:66ch}
+details{max-width:66ch;margin:0 0 16px;font-size:16px}summary{cursor:pointer;padding:8px 0;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:6px 10px 6px 0;text-align:right}td:first-child,th:first-child{text-align:left}
+footer{max-width:66ch;margin-top:56px;font-size:15.5px;color:var(--mute)}footer li{margin:7px 0}
+sup a{text-decoration:none}
+@media(max-width:860px){
+ .stage{grid-template-columns:minmax(0,1fr)}.side{border-top:1px solid var(--line)}
+ .ring{min-height:0;aspect-ratio:1}body{font-size:17px}.lede{font-size:18px}.say{font-size:16px;min-height:5.4em}
+}
+@media(max-width:560px){main{padding:22px 14px 56px}.strips figure{padding:10px 12px}.strips figcaption{font-size:14px;flex-direction:column}.hint{padding:0 22%}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>All ears</h1>
+<p class="lede">Eight drummers and an empty seat, which is yours. There’s no conductor and no click. Each of them only knows what they hear, and what they hear is each other. Tap your drum and they’ll join in.</p>
+
+<div class="stage" id="stage">
+  <p class="say" id="say" role="status">Turn your sound on. One tap is enough to start them. Tap twice and they take your tempo.</p>
+  <div class="ring" id="ring">
+    <canvas id="scene" role="img" aria-label="A drum circle at night, seen from above: eight drummers round a fire, and your drum at the bottom."></canvas>
+    <div class="hint" id="hint">Tap your drum</div>
+    <button id="drum" class="seat" aria-label="Your drum. The middle booms, the edge cracks."></button>
+  </div>
+  <div class="side">
+    <button class="go wide" id="start">Start without me</button>
+    <div>
+      <p class="lab">They play</p>
+      <div class="seg" id="groove"><button data-g="four" aria-pressed="true">In sixteen</button><button data-g="twelve" aria-pressed="false">In twelve</button></div>
+    </div>
+    <div>
+      <p class="lab">They hear</p>
+      <div class="seg" id="hears"><button data-h="all" aria-pressed="true">Everyone</button><button data-h="near" aria-pressed="false">Only neighbours</button></div>
+      <button class="tog wide" id="cover" aria-pressed="false" style="margin-top:6px">Cover everyone’s ears</button>
+    </div>
+    <div>
+      <label class="lab" for="size"><span>Circle across</span><b id="sizev">5 m</b></label>
+      <input type="range" id="size" min="0" max="100" value="27">
+    </div>
+    <div class="who" id="who"><p class="quiet">Tap a drummer to cover only their ears, send them for a rest, or change what they play.</p></div>
+  </div>
+  <div class="strips">
+    <figure><figcaption>Tempo, last minute <b id="vBpm">–</b></figcaption><canvas id="cBpm" role="img" aria-label="Tempo over the last minute"></canvas></figure>
+    <figure><figcaption>How far apart <b id="vApart">–</b></figcaption><canvas id="cApart" role="img" aria-label="How far apart the drummers are, over the last minute"></canvas></figure>
+  </div>
+</div>
+
+<div class="prose">
+<h2>What each of them is doing</h2>
+<p>Nobody in this circle has a clock you could point to. Each drummer has a rough sense of the tempo, slightly wrong in their own way. Whenever a stroke arrives, they notice whether it came before or after they expected it, and lean a little towards it. They shift their next stroke, and more slowly, they change their mind about the tempo.</p>
+<p>People really do both. The quick shift happens without trying, and the change of tempo is mostly deliberate.<sup><a href="#s1">1</a></sup> When two people tap together, each keeps adjusting to the other from tap to tap, and no leader appears.<sup><a href="#s2">2</a></sup></p>
+<p>The pebbles round the fire are the steps of the bar, and the big pale one is where it begins. Each coloured bead shows where one drummer thinks the circle is. The fire burns as high as they agree.</p>
+
+<h2>Take the listening away</h2>
+<p>Cover everyone’s ears and nothing seems to happen at first. They were together, and each keeps going at what feels like the same speed. Then the edges go soft, and after half a minute it’s rain on a roof. Uncover them and within a few seconds it’s music again. What was holding it together was never in any one of them.</p>
+<p class="try"><button data-scene="deaf">Cover their ears</button> <button data-scene="open">Let them hear again</button></p>
+
+<h2>The one who can’t hear leads</h2>
+<p>Now cover only Tomás’s ears. Tomás has the big drum, and would like to go 12% faster. The others lean towards what they hear, and Tomás doesn’t lean towards anything. So the circle closes on Tomás’s tempo in about twenty seconds. Nobody chose a leader. They all adapt except one, and that’s all it takes.</p>
+<p>It has to be someone loud, though. When Noor tries it with the shaker, the others mostly don’t notice, and Noor wanders off alone.</p>
+<p class="try"><button data-scene="leader">Tomás hurries</button> <button data-scene="shaker">Noor hurries</button></p>
+
+<h2>As far as sound will carry</h2>
+<p>Sound needs about three milliseconds for every metre. Across a small circle that hardly matters. Across a field, everyone hears everyone else late, takes it to mean that they themselves are early, and waits. Then the others hear <i>that</i> late. The whole circle slows down, with every single player trying to keep the tempo.</p>
+<p>Chris Chafe, Juan-Pablo Cáceres and Michael Gurevich measured this at Stanford. They put pairs of people in separate rooms to clap together over headphones, with a delay on the line. Long delays dragged the tempo down, as you’d expect. But with almost no delay the pairs <i>sped up</i>. People aim slightly ahead of the beat, and it takes a few metres’ worth of delay to cancel that out. The steadiest clapping came at 10 to 21 milliseconds, not at zero.<sup><a href="#s3">3</a></sup></p>
+<div class="chart" id="chart"></div>
+<p class="cap">Dots: this circle, averaged over 20 runs at each size, at 90 beats a minute. Line: the fit to the clapping pairs. I tuned the drummers to that line, so it’s where their behaviour comes from and not a prediction. The largest circles slow a little less than the line says.</p>
+<details><summary>The numbers</summary><table id="table"></table></details>
+<p class="try"><button data-scene="far">Spread out to 40 metres</button> <button data-scene="close">Squeeze in to 2 metres</button> <button data-scene="home">Back to 5</button></p>
+<p>In the wide circle you can see the sound travel. The rings on the grass move at 343 metres a second, and you hear each drum when its ring reaches you.</p>
+
+<h2>The rhythm that goes round and round</h2>
+<p>Last one, and my favourite. Let each drummer hear only the two beside them. If they start together, they stay together. But suppose each is two pebbles ahead of the neighbour on one side, and two behind the neighbour on the other. The two pulls cancel. Everyone feels perfectly placed, and the start of the bar runs round the circle like a dog after its tail. It’s stable: nudge it and it heals.</p>
+<p>Mathematicians call these <i>twisted states</i>, and know them from rings of anything that keeps a beat and only feels its neighbours.<sup><a href="#s4">4</a></sup> You can fall into one by accident. I scattered this circle at random 300 times, and 72 times the drummers settled into going round, about half in each direction.</p>
+<p class="try"><button data-scene="twist">Send it round</button> <button data-scene="scatter">Scatter them</button> <button data-scene="all">Let everyone hear everyone</button></p>
+<p>Nobody inside can find the mistake, because where they sit there isn’t one. Only when everyone hears everyone does it come apart, after ten seconds or so of muddle, and settle on one beat.</p>
+
+<h2>What’s real here, and what I made up</h2>
+<p>The delays are the real speed of sound, and the slowing and hurrying are set by the Stanford measurements. How quickly a drummer closes a gap, how unsteady their hands are, and how much louder drums count are my own choices. So trust the direction of what happens more than the exact seconds. I also let faraway drums stay louder than they would be, and past about 16 metres the people are drawn larger than life.</p>
+<p>Real groups are better than one person at this in one way and worse in another. In a study of groups of two, four and eight drummers, the beat of the group as a whole was steadier than its members, and more so the bigger the group. They also all sped up, more than people do alone.<sup><a href="#s5">5</a></sup> The researchers tried a ring where drummers hear only their neighbours as a model, and it <i>didn’t</i> behave like their real groups. In a real circle you hear everyone, which may be why nobody has to worry about the rhythm chasing its tail.</p>
+<p>The parts are mine, written to fit together, and don’t belong to any tradition. For rhythms that do, there’s <a href="../euclid/index.html">As evenly as possible</a>.</p>
+</div>
+
+<footer>
+<p>Every drum is computed in your browser. The page needs no build step, and <code>node all-ears/check.js</code> repeats the experiments above.</p>
+<ol>
+<li id="s1">B. H. Repp and Y.-H. Su, “<a href="https://link.springer.com/article/10.3758/s13423-012-0371-2">Sensorimotor synchronization: a review of recent research (2006–2012)</a>”, <i>Psychonomic Bulletin &amp; Review</i> 20, 2013.</li>
+<li id="s2">I. Konvalinka, P. Vuust, A. Roepstorff and C. D. Frith, “<a href="https://orbit.dtu.dk/en/publications/follow-you-follow-me-continuous-mutual-prediction-and-adaptation-/">Follow you, follow me: continuous mutual prediction and adaptation in joint tapping</a>”, <i>Quarterly Journal of Experimental Psychology</i> 63(11), 2010.</li>
+<li id="s3">C. Chafe, J.-P. Cáceres and M. Gurevich, “<a href="https://ccrma.stanford.edu/~jcaceres/publications/PDFs/journals/2010-chafe_caceres_gurevich-Perception-effect_sync_rhythm-p6465.pdf">Effect of temporal separation on synchronization in rhythmic performance</a>”, <i>Perception</i> 39, 2010. Pairs also hurried in M. Okano, M. Shinya and K. Kudo, “<a href="https://link.springer.com/10.1038/srep43987">Paired synchronous rhythmic finger tapping without an external timing cue…</a>”, <i>Scientific Reports</i> 7, 2017.</li>
+<li id="s4">D. A. Wiley, S. H. Strogatz and M. Girvan, “The size of the sync basin”, <i>Chaos</i> 16, 2006. I read it through Y. Zhang and S. H. Strogatz, “<a href="https://arxiv.org/pdf/2106.05709">Basins with tentacles</a>”, 2021, which gives the rule: with <i>n</i> in the ring, a rhythm that winds round fewer than <i>n</i>/4 times is stable. For eight drummers that leaves once round, either way.</li>
+<li id="s5">D. Dotov, L. Delasanta, D. J. Cameron, E. W. Large and L. Trainor, “<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9678363/">Collective dynamics support group drumming, reduce variability, and stabilize tempo drift</a>”, <i>eLife</i> 11, 2022.</li>
+</ol>
+</footer>
+</main>
+<script src="circle.js"></script>
+<script src="parts.js"></script>
+<script src="sound.js"></script>
+<script src="scene.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
