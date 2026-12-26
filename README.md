@@ -17,6 +17,8 @@ The front page (`index.html`) shows the same groups, each piece with a small pre
 
 - **[walks](walks/)**: *Seven walks* for new visitors. Each is a question ("Who's in charge here?", "What time is it?", "How do you find your way home?") that leads past three to six pieces, with a line on what to try at each stop and why the next one follows. Links from a walk end in `#walk-<id>`; on such a visit `walks/trail.js` puts a signpost at the top and bottom of the piece, and otherwise it does nothing. The routes are data at the top of that file; `node walks/check.js` checks them.
 
+- **[favourites](favourites/)**: *Evert's favourites*, seventeen pieces the owner of this repo likes, on one page to share with friends. The picks and their order are Evert's, not a ranking by the sketchbook. `share.jpg` is the picture chat apps show with the link.
+
 ### Crowds that organise themselves
 
 - **[slime-mold](slime-mold/)**: a living *Physarum* simulation. About 50,000 blind cells sniff, turn and leave scent, and a vein network grows out of those rules. Drag on the dish to drop oat flakes and the network reroutes to reach them.

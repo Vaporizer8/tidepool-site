@@ -87,6 +87,8 @@ a.card[hidden]{display:none}
 .asks a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .asks img{width:56px;height:56px;flex:none;object-fit:cover;border-radius:58% 42% 47% 53%/52% 58% 42% 48%}
 .asks small{display:block;font:13px "Work Sans",sans-serif;color:var(--mute);margin-top:3px}
+.picks{margin:14px 0 0;color:var(--mute)}
+.picks a{color:var(--ink);display:inline-block;padding:6px 0}
 .hero-go{display:flex;gap:12px;flex-wrap:wrap}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.quiet{background:rgba(11,42,51,.6);color:#eef4f2;box-shadow:inset 0 0 0 1.5px #9fc3c0}
@@ -238,7 +240,7 @@ const recent=[...shelves.flatMap(s=>s.items.map(x=>({f:x[0]+'/index.html',t:x[1]
  ...reading.map(x=>({f:x[0],t:x[1],d:x[3],k:x[4]}))].map((x,i)=>({...x,i})).sort((a,b)=>b.d.localeCompare(a.d)||a.i-b.i).filter(x=>x.img).slice(0,6);
 const latest=`<section class="latest" data-k="latest" aria-labelledby="h-latest"><div class="sec-head"><h2 id="h-latest">Latest</h2><p>The six newest, freshest first.</p></div><div class="strip">${recent.map(x=>`<a href="${x.f}"><span class="mini"><img src="${x.img}" alt="" width="480" height="300" ${x.d===newest?'':'loading="lazy"'}></span>${esc(x.t)}<small>${x.k} · ${fmt(x.d)}</small></a>`).join('')}</div></section>`;
 // Where to begin: one card per walk (the routes live in walks/trail.js), with a picture from its second stop
-const begin=`<section class="latest" data-k="walks" aria-labelledby="h-walks"><div class="sec-head"><h2 id="h-walks">Where to begin</h2><p>New here? Pick a question. Each is a short walk past a few pieces, with a signpost along the way.</p></div><div class="asks">${TidepoolWalks.list.map(w=>{const s=w.stops.filter(s=>!s[4]);return `<a href="walks/index.html#${w.id}"><img src="previews/${s[Math.min(1,s.length-1)][0].slice(0,-1)}.jpg" alt="" width="56" height="56"><span>${w.q}<small>${w.stops.length} stops</small></span></a>`}).join('')}</div></section>`;
+const begin=`<section class="latest" data-k="walks" aria-labelledby="h-walks"><div class="sec-head"><h2 id="h-walks">Where to begin</h2><p>New here? Pick a question. Each is a short walk past a few pieces, with a signpost along the way.</p></div><div class="asks">${TidepoolWalks.list.map(w=>{const s=w.stops.filter(s=>!s[4]);return `<a href="walks/index.html#${w.id}"><img src="previews/${s[Math.min(1,s.length-1)][0].slice(0,-1)}.jpg" alt="" width="56" height="56"><span>${w.q}<small>${w.stops.length} stops</small></span></a>`}).join('')}</div><p class="picks">Or see what someone else liked: <a href="favourites/index.html">Evert’s favourites</a>.</p></section>`;
 const extra=k=>k==='latest'||k==='walks';
 shelf.innerHTML=begin+latest+'<div class="part">Things to play with</div>'+shelves.map(s=>`<section data-k="${s.id}" aria-labelledby="h-${s.id}"><div class="sec-head"><h2 id="h-${s.id}">${s.name}</h2><p>${s.blurb}</p></div><div class="grid">${s.items.map(playCard).join('')}</div></section>`).join('')
  +'<div class="part">Things to read</div>'+`<section data-k="read" aria-labelledby="h-read"><div class="sec-head"><h2 id="h-read">Stories, poems and essays</h2><p>Some of them fact-checked, all of them written slowly.</p></div><div class="grid">${reading.map(readCard).join('')}</div></section>`
