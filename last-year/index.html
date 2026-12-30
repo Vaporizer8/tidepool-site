@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last year in Florence</title>
+<meta name="claude:search" content="When does a year begin? In 1245 Venice started its year on 1 March, Florence on 25 March, France at Easter, Milan at Christmas and Bari in September, so a traveller could walk from 1245 into 1244 and on into 1246. Walk it yourself on a map, follow a Dutch road of 1570 where the year changed in every town, take a boat from Amsterdam to Utrecht that arrives ten days before it left, and see who is already in next year today.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Alegreya:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#12161c);--ink:light-dark(#1b2230,#e6eaf0);--mute:light-dark(#535d6d,#a3adbc);--line:light-dark(#c3cad4,#38414e);--sea:light-dark(#d3dde7,#1a222d);--land:light-dark(#fbfcfd,#2a3340);--road:light-dark(#aab4c2,#56616f);
+--back:light-dark(#2456a6,#8db8ff);--this:light-dark(#1f6b4a,#7fd3a8);--next:light-dark(#b8341a,#ff9c80);--era:light-dark(#7b3a92,#d9a0ee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 Alegreya,Georgia,serif;overflow-x:clip}
+main{max-width:1040px;margin:auto;padding:28px 20px 64px}
+a{color:var(--back)}
+h1{font-size:clamp(40px,8vw,76px);line-height:1;letter-spacing:-.015em;margin:34px 0 18px;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(28px,4.6vw,38px);line-height:1.12;margin:76px 0 12px;font-weight:700;text-wrap:balance}
+p{max-width:62ch;margin:0 0 14px}.lede{font-size:22px;line-height:1.45}
+.ui,button,label,table,figcaption,footer,.back{font-family:"Alegreya Sans",system-ui,sans-serif}
+.back{font-size:17px}
+button{font-size:17px;color:inherit;min-height:44px;padding:4px 15px;border:1.5px solid var(--ink);border-radius:22px;background:none;cursor:pointer}
+button:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 9%,transparent)}button:disabled{opacity:.4;cursor:default}
+button.main{background:var(--ink);color:var(--bg)}button.main:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 85%,var(--bg))}
+button.quiet{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:8px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--back);outline-offset:2px}
+.row{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink);touch-action:pan-y}
+.y{font-weight:700;font-variant-numeric:lining-nums tabular-nums}
+.back1{color:var(--back)}.this{color:var(--this)}.next{color:var(--next)}.era{color:var(--era)}
+figure{margin:26px 0 0}
+.scroll{overflow-x:auto;border-radius:6px;background:var(--sea);overscroll-behavior-x:contain}
+#map{display:block;width:100%;min-width:820px;height:auto}
+#map .land{fill:var(--land);stroke:var(--line);stroke-width:1}
+#map .road{stroke:var(--road);stroke-width:1.4;stroke-dasharray:2 4;fill:none}
+#map .went{stroke:var(--ink);stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.town{cursor:pointer;outline:none}.town text{paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round}
+.town .n{font:15px "Alegreya Sans",sans-serif;fill:var(--ink)}
+.town .yr{font:700 24px Alegreya,serif;font-variant-numeric:lining-nums;fill:currentColor}
+.town circle.dot{fill:currentColor;stroke:var(--land);stroke-width:1.5}.town:hover .n{text-decoration:underline}
+.town:focus-visible{outline:none}.town:focus-visible .dot{stroke:var(--ink);stroke-width:4}
+.town.flip .yr{animation:flip .7s}@keyframes flip{0%{opacity:0}}
+#me circle{fill:var(--ink);stroke:var(--land);stroke-width:2.5}
+.date{font-size:clamp(23px,4vw,30px);font-weight:700;margin:14px 0 0;line-height:1.2}.date small{display:block;font:17px/1.4 "Alegreya Sans",sans-serif;color:var(--mute)}
+.panel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 44px;margin-top:18px}
+.log{list-style:none;margin:0;padding:0;max-height:330px;overflow:auto;border-top:2px solid var(--ink)}
+.log li{display:flex;gap:4px 14px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:7px 2px;font-size:20px;line-height:1.25}
+.log small{font:16px "Alegreya Sans",sans-serif;color:var(--mute);margin-left:auto;text-align:right}
+.log .nil{font:17px/1.4 "Alegreya Sans",sans-serif;color:var(--mute)}
+.tasks{list-style:none;margin:0;padding:0;font:17px/1.4 "Alegreya Sans",sans-serif}
+.tasks li{padding:9px 0 9px 32px;position:relative;border-bottom:1px solid var(--line)}
+.tasks li:before{content:"";position:absolute;left:3px;top:12px;width:16px;height:16px;border:1.5px solid var(--ink);border-radius:50%}
+.tasks li.ok:before{background:var(--this);border-color:var(--this)}.tasks li.ok:after{content:"";position:absolute;left:9px;top:14px;width:5px;height:9px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(42deg)}
+.about{min-height:3em;margin:10px 0 0;font:17px/1.45 "Alegreya Sans",sans-serif}
+.streetbox{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);border-top:3px solid var(--ink)}
+.streetbox li{padding:16px 8px 12px 0;position:relative}
+.streetbox li:before{content:"";position:absolute;top:-9px;left:0;width:11px;height:11px;border-radius:50%;background:currentColor;border:2px solid var(--bg)}
+.streetbox .y{display:block;font-size:clamp(30px,4.6vw,46px);line-height:1}
+.streetbox b,.streetbox span:not(.y){display:block;color:var(--ink);font:700 18px "Alegreya Sans",sans-serif}.streetbox span:not(.y){font-weight:400;font-size:16px;color:var(--mute)}
+.days{display:grid;gap:10px;margin:20px 0 0}
+.bank{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:12px}
+.bank b{font:700 18px/1.2 "Alegreya Sans",sans-serif}
+.cells{position:relative;height:74px;overflow:hidden;background:var(--land);border-radius:4px}
+.cells ol{list-style:none;margin:0;padding:0;display:flex;position:absolute;left:50%;top:0;height:100%;transition:transform .25s}
+.cells li{width:58px;flex:none;border-right:1px solid var(--line);text-align:center;padding-top:9px;font-size:25px;line-height:1;font-variant-numeric:lining-nums}
+.cells li small{display:block;font:14px/1.3 "Alegreya Sans",sans-serif;color:var(--mute)}
+.cells li.feast{background:color-mix(in srgb,var(--next) 17%,var(--land))}.cells li.feast small{color:var(--ink)}
+.cells.here:after{content:"";position:absolute;left:calc(50% - 29px);width:58px;inset-block:0;border:3px solid var(--ink);border-radius:4px;pointer-events:none}
+.cells:not(.here) ol{opacity:.55}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:17.5px;line-height:1.35;margin-top:18px}
+th{text-align:left;font-weight:700}td,th{border-bottom:1px solid var(--line);padding:9px 16px 9px 0;vertical-align:top}thead th{border-bottom:2px solid var(--ink)}
+sup{white-space:nowrap;line-height:0;font-size:.68em}sup a{text-decoration:none;padding:0 1px}
+#today .y{font-size:25px;line-height:1}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 44px}
+footer{margin-top:72px;border-top:2px solid var(--ink);padding-top:16px;font-size:16.5px;line-height:1.45}footer ol{padding-left:26px}footer li{margin-bottom:6px;overflow-wrap:anywhere}
+@media(max-width:680px){body{font-size:18px}main{padding-inline:16px}h2{margin-top:58px}.panel,.pair{grid-template-columns:1fr}.lede{font-size:20px}
+ .streetbox{grid-template-columns:1fr;border-top:0;border-left:3px solid var(--ink);margin-left:6px}.streetbox li{display:grid;grid-template-columns:92px 1fr;gap:0 12px;padding:9px 0 9px 18px}.streetbox li:before{left:-9px;top:20px}.streetbox .y{font-size:34px;grid-row:1/3}
+ .bank{grid-template-columns:1fr;gap:4px}.scroll{margin-inline:-16px;border-radius:0}}
+@media(prefers-reduced-motion:reduce){.town.flip .yr{animation:none}.cells ol{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Last year in Florence</h1>
+<p class="lede">In March 1245 you could leave Venice, walk for nine days, and arrive in Florence in 1244. Carry on to Pisa after the 25th and it was 1246.</p>
+<p>Everyone agreed on the day and the month. What they didn’t agree on was the day the number of the year went up. Venice did it on 1 March, Florence on 25 March, the king of France at Easter, Milan at Christmas. Pisa used the same day as Florence and was a whole year ahead of it.<sup><a href="#s1">1</a> <a href="#s2">2</a></sup></p>
+
+<h2>A year of walking</h2>
+<p>Each town shows the year its own clerks would write on a letter today. Drag the day to watch the numbers turn over. Then tap a town to start there, and tap others to travel.</p>
+<figure>
+ <div class="scroll" id="scroll"><svg id="map" role="group" aria-label="Map of western Europe in 1245, each town marked with the year it was there"></svg></div>
+ <p class="date" id="date" aria-live="polite"></p>
+ <input type="range" id="day" min="0" max="364" step="1" aria-label="The day, from Christmas 1244 to Christmas Eve 1245">
+ <div class="row ui"><span id="paces" class="row"><button data-p="30" aria-pressed="true">On foot</button><button data-p="75" aria-pressed="false">Riding hard</button></span><button id="wait">Stay a day</button><button id="week">Stay a week</button><button id="again" class="quiet">Start over</button></div>
+ <p class="about" id="about"></p>
+</figure>
+<div class="panel">
+ <div><ol class="log" id="log" aria-label="Your letters home"></ol></div>
+ <div><ul class="tasks">
+  <li id="t1">Arrive in the year before the one you left.</li>
+  <li id="t2">Go from 1244 straight to 1246.</li>
+  <li id="t3">Be in town for as many New Year’s Days as you can between Christmas 1244 and Christmas Eve 1245. <span id="t3n"></span></li></ul>
+  <div class="row" style="margin-top:12px"><button id="poole">Follow Poole’s traveller</button><button id="show" class="quiet">Show me a best route</button></div>
+ </div>
+</div>
+<p style="margin-top:26px">The journey isn’t my idea. The historian Reginald Poole sent an imaginary traveller this way in a 1918 booklet on medieval dates, and people have repeated it ever since, not always with his name on it.<sup><a href="#s1">1</a> <a href="#s3">3</a></sup> When I put his route on a map I found he’s in more of a hurry than he looks. Pisa only turns 1246 on 25 March, and Easter is on 16 April. Poole just needs him over the French border by then. To reach Paris itself, he’d have to cover some 65 kilometres every single day.</p>
+<p>The French year had a stranger habit. Easter moves, so the year had no fixed length. The French 1244 ran for 378 days and had two 10 Aprils in it, one at each end. The French 1245 ran for 357 and had no 10 April at all.</p>
+
+<h2>Six towns, one road</h2>
+<p>You didn’t need the Alps in the way. Around 1570 the towns of Holland still disagreed among themselves. Dordrecht turned the year at Easter, Delft and Haarlem on 25 March, Rotterdam, Leiden and Amsterdam on 1 January.<sup><a href="#s4">4</a></sup> Put them in order along the road north and look what happens in winter.</p>
+<p class="date" id="rdate"></p>
+<input type="range" id="rday" min="0" max="364" value="40" aria-label="The day, in 1570 as we count it">
+<ol class="streetbox" id="road"></ol>
+<p class="about" id="rnote" aria-live="polite"></p>
+<p style="margin-top:20px">I hadn’t expected that. The six towns come from one description of the letters of William of Orange, and I’d gone looking for one odd town, not for every other one. (The Hague, just off this road, spoils the pattern slightly: the Court of Holland there used Easter.)<sup><a href="#s4">4</a></sup></p>
+<p>It caught people out later. A chronicle says the monastery of Sion near Delft burned on 30 January 1544, <i>stilo Delfensi</i>, in Delft style. By our count that’s 1545.<sup><a href="#s5">5</a></sup> Haarlem’s habit was puzzling enough that Johan Huizinga, the historian of <i>The Autumn of the Middle Ages</i>, wrote a whole article to pin it down, working through the city’s council minutes to catch the number changing.<sup><a href="#s6">6</a></sup></p>
+<p>In 1580 the States of Holland told everybody to use 1 January. Delft’s council took a year over it, so Delft’s 1581 began on 25 March, stopped on 31 December, and was 282 days long.<sup><a href="#s5">5</a></sup></p>
+
+<h2>The boat that arrives before it leaves</h2>
+<p>Hardly had they agreed on the year when they stopped agreeing on the day. Pope Gregory’s calendar reform dropped ten days in 1582. Holland took it up that winter. Utrecht, next door, didn’t until 1700.<sup><a href="#s4">4</a> <a href="#s7">7</a></sup></p>
+<p>By 1665 the horse-drawn passenger boat between Amsterdam and Utrecht was carrying about 110,000 people a year. It took around seven hours, and ten days.<sup><a href="#s8">8</a> <a href="#s9">9</a></sup></p>
+<div class="days" id="banks"></div>
+<div class="row" style="margin-top:14px"><button class="main" id="boat"></button><button id="sleep">Sleep a night</button><button id="bagain" class="quiet">Start over</button></div>
+<p class="about" id="bnote" aria-live="polite"></p>
+<p style="margin-top:14px">Letters between the two had a neat solution: a fraction. A minister in Maarssen, on the Utrecht side, wrote to Weesp, on the Holland side, with his own date above the line and theirs below it.<sup><a href="#s10">10</a></sup></p>
+<div class="tw"><table><thead><tr><th>Where</th><th>Went to bed on</th><th>Woke up on</th></tr></thead><tbody>
+<tr><td>Brabant, Zeeland</td><td>14 December 1582</td><td>25 December 1582, Christmas Day</td></tr>
+<tr><td>Holland</td><td>1 January 1583</td><td>12 January 1583</td></tr>
+<tr><td>Groningen, the city</td><td>28 February 1583</td><td>11 March 1583, then back again in 1594</td></tr>
+<tr><td>Gelderland</td><td>30 June 1700</td><td>12 July 1700</td></tr>
+<tr><td>Utrecht, Overijssel</td><td>30 November 1700</td><td>12 December 1700</td></tr>
+<tr><td>Friesland, Groningen</td><td>31 December 1700</td><td>12 January 1701</td></tr>
+<tr><td>Drenthe</td><td>30 April 1701</td><td>12 May 1701</td></tr></tbody></table></div>
+<p style="margin-top:14px">From the Dutch academy’s history of science site and an article by Jaap Osinga.<sup><a href="#s7">7</a> <a href="#s11">11</a></sup> The later ones lost eleven days, because 1700 was a leap year in the old calendar and not in the new.</p>
+
+<h2>How confusing was it?</h2>
+<p>Probably less than this page makes it look. Poole says so himself, straight after sending his traveller off. The man would keep track of days and months and hardly think about the year, and if he did write one in his diary it would be the year at home.<sup><a href="#s1">1</a></sup> The styles belonged to clerks. In daily life 1 January stayed New Year’s Day right through the Middle Ages, even where the number waited another three months.<sup><a href="#s2">2</a></sup> English almanacs kept starting in January too.<sup><a href="#s12">12</a></sup></p>
+<p>So the person who really suffers is the historian, five centuries on, holding a letter dated February.</p>
+<p>There’s also a story that April Fools’ Day began as a joke on French people who kept the old spring New Year after the king moved it to January in 1564. A Flemish poem about a servant sent on fool’s errands on 1 April is from 1561. The Library of Congress folklorist who went through the evidence calls the calendar story a migrating legend.<sup><a href="#s13">13</a></sup></p>
+<p><b>Where I’m less sure.</b> The sources disagree about that first winter. Some lists have Holland jumping from 21 December 1582 to 1 January.<sup><a href="#s14">14</a></sup> I’ve followed the Huygens Institute, which cites the actual order: 1 January, then the 12th. (It puts Zeeland with Holland. The academy puts it with Brabant.) For Provence in 1245 I only have Poole’s word that it was 1245 there in spring. That Rotterdam used 1 January rests on one source. And one town didn’t always mean one habit: a bishop, a notary and a town hall could each have their own. The map shows the usual one.</p>
+
+<h2>Who is already in next year?</h2>
+<p id="tline"></p>
+<div class="tw"><table id="today"><thead><tr><th>By the old rule of</th><th>It is</th><th>Next change</th></tr></thead><tbody></tbody></table></div>
+<p style="margin-top:16px">So if you’re late with your good wishes, somebody’s year hasn’t started yet. Happy new year, whenever yours begins.</p>
+
+<footer>
+<p>The roads on the 1245 map are straight lines made a quarter longer, on foot at 30 km a day or riding hard at 75, with no weather and no trouble in the Alps. Those numbers are mine. The coastline is today’s, from Natural Earth. Up to 1582 days are given in the Julian calendar, as people counted them then. “A New Year’s Day” here means being in a town on the first day of its year, counting Easter Sunday for Easter places, though the change was sometimes reckoned from the evening before or from Good Friday.<sup><a href="#s4">4</a> <a href="#s15">15</a></sup></p>
+<ol>
+<li id="s1">Reginald L. Poole, <i>Medieval Reckonings of Time</i> (1918), pp. 46–47, quoted at length on <a href="https://rjtx.hopto.org/computo/eras.htm">Computus</a>. See also his “The Beginning of the Year in the Middle Ages”, <i>Proceedings of the British Academy</i> 10 (1921). I read the first in quotation, not the book.</li>
+<li id="s2">Hermann Grotefend, <a href="https://ia800303.us.archive.org/14/items/taschenbuchderze00grot/taschenbuchderze00grot.pdf"><i>Taschenbuch der Zeitrechnung</i></a>, the section “Jahresanfang”, pp. 11–13. The main source for the map. For Castile and Catalonia: <a href="https://en.wikipedia.org/wiki/Spanish_era">Spanish era</a>. For 1749: <a href="https://en.wikipedia.org/wiki/Pisan_calendar">Pisan calendar</a>. For Venice to 1797: <a href="https://en.wikipedia.org/wiki/More_veneto">More veneto</a>.</li>
+<li id="s3">Sandra Alvarez, <a href="https://www.medievalists.net/2026/01/new-year-medieval/">Celebrating the New Year, Medieval Style</a>, where the traveller appears by way of Frances and Joseph Gies.</li>
+<li id="s4">Huygens Institute, <a href="https://resources.huygens.knaw.nl/wvo/help_toelichting_pagina/datum">Briefwisseling van Willem van Oranje: Datum</a> (Dutch).</li>
+<li id="s5">Stadsarchief Delft, <a href="https://www.stadsarchiefdelft.nl/delft365/25-maart-nieuwjaarsdag/">25 maart: Nieuwjaarsdag!</a> (Dutch).</li>
+<li id="s6">J. Huizinga, <a href="https://www.dbnl.org/tekst/huiz003verz02_01/huiz003verz02_01_0020.php">De jaarstijl van Haarlem</a>, in <i>Verzamelde werken</i> 1 (Dutch).</li>
+<li id="s7">KNAW, <a href="https://dwc.knaw.nl/toegangen/eenheden/kalender-en-tijdrekening/">Kalender en tijdrekening</a> (Dutch; also <a href="https://dwc.knaw.nl/en/?p=293">in English</a>).</li>
+<li id="s8">Kunst Centraal, <a href="https://kunstcentraal.nl/content/uploads/2022/12/Info_werkblad_1.pdf">Trekvaart over de Vecht</a> (Dutch), for the passenger number.</li>
+<li id="s9">Oneindig Noord-Holland, <a href="https://onh.nl/verhaal/de-trekschuit-het-openbaar-vervoer-van-de-17e-eeuw">De trekschuit</a> (Dutch), for the seven hours.</li>
+<li id="s10">Regionaal Archief Noordwest Utrecht, <a href="https://www.regionaalarchiefnoordwestutrecht.nl/blog/dubbele-datum-oude-stijl-en-nieuwe-stijl">Dubbele datum</a> (Dutch).</li>
+<li id="s11">Jaap Osinga, <a href="https://ugp.rug.nl/groniek/article/download/27608/25021/32103">De noodzaak van een dubbele Juliaans-Gregoriaanse datering</a>, <i>Groniek</i> (Dutch).</li>
+<li id="s12">Folger Shakespeare Library, <a href="https://www.folger.edu/blogs/collation/untangling-dating/">Untangling dating</a>.</li>
+<li id="s13">Library of Congress, <a href="https://blogs.loc.gov/folklife/2016/03/april-fools/">April Fools</a>. For the French edict: <a href="https://francearchives.gouv.fr/article/293787022">FranceArchives</a>.</li>
+<li id="s14">For instance <a href="https://www.dutchgenealogy.nl/a-tale-of-two-calendars">A tale of two calendars</a> and the notes in the <a href="https://ftp.iana.org/tz/tzdb-2025a/calendars">time zone database</a>.</li>
+<li id="s15">Huygens Institute, <a href="https://resources.huygens.knaw.nl/registershollandsegrafelijkheid/inleiding/Jaarstijl">De jaarstijl</a> (Dutch), on the counts of Holland changing over on Good Friday.</li>
+</ol>
+</footer>
+</main>
+<script src="cal.js"></script><script src="towns.js"></script><script src="coast.js"></script><script src="page.js"></script>
+</body>
+</html>
