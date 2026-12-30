@@ -1,0 +1,177 @@
+// Orrima: the eleven stations. For any station and any moment, programme() says what is on the air, down to the
+// fraction of a second. Nothing is stored: today's news is worked out from today.
+(function (root) {
+'use strict';
+const node = typeof module !== 'undefined' && module.exports, O = node ? require('./country.js') : root.Orrima, W = node ? require('./words.js') : root.OWords, X = node ? require('./scripts.js') : root.OScripts, S = node ? require('./speech.js') : root.OSpeech, M = node ? require('./music.js') : root.OMusic, F = node ? require('./fax.js') : root.OFax;
+const { num, clock, enNum, enClock } = W;
+const CAST = {
+  halen: { f0: 108, range: .9, rate: .93, breath: .08 }, miska: { f0: 188, size: .87, range: .95, rate: .93, breath: .16 }, doli: { f0: 212, size: .9, range: 1.45, rate: .9, breath: .28, creak: .45 }, kapu: { f0: 138, size: .97, range: 1.7, rate: 1.16, breath: .12 },
+  zozo: { f0: 88, size: 1.05, range: .7, rate: .84, breath: .5, creak: .3 }, i: { f0: 172, size: .89, range: .95, rate: .9, breath: .24, creak: .15 }, t: { f0: 98, size: 1.03, range: .9, rate: .86, breath: .2, creak: .25 }, c: { f0: 122, size: 1, range: 1, rate: 1.02 },
+  coast: { f0: 170, size: .9, range: .8, rate: 1.08, breath: .1 }, time: { f0: 178, size: .88, range: .55, rate: .92, breath: .1 }, knit: { f0: 160, size: .9, range: .4, rate: .78, breath: .18 }, kid: { f0: 270, size: .76, range: 1.4, rate: .95, breath: .2 },
+  vantu: { f0: 182, size: .87, range: 1.05, rate: .88, breath: .16, lang: 'en' }, prof: { f0: 112, size: 1, range: 1.05, rate: .86, breath: .1, lang: 'en' }, vor: { f0: 182, size: .87, range: 1.05, rate: .8, breath: .16 } };
+const SKIPPERS = [{ f0: 92, size: 1.06, creak: .6, rate: .95 }, { f0: 118, size: 1.02, rate: 1.1, range: 1.3 }, { f0: 150, size: .93, breath: .2 }, { f0: 104, size: 1.04, creak: .3, rate: .85 }];
+
+// ---------- a programme is a row of parts with a time on each ----------
+class Prog {
+  constructor(t0, t1, or, en, who) { Object.assign(this, { t0, t1, or, en, who: who || '', parts: [], caps: [], at: 0, len: (t1 - t0) / 1000, open: true }); }
+  left() { return this.len - this.at; }
+  put(p) { this.parts.push(p); return p; }
+  wait(s) { this.at += s; return this; }
+  say(who, or, en, o) { // English-service voices speak the second text, everybody else the first
+    o = o || {}; const v = typeof who === 'string' ? CAST[who] : who, text = v.lang === 'en' ? (o.say || en) : or.replace(/!/g, '!').replace(/\bO\./g, 'O.'), pl = S.plan(text, v); if (pl.dur > this.left()) return false;
+    this.put({ kind: 'say', t: this.at, dur: pl.dur, say: text, voice: v, room: o.room, g: o.g }); if (o.cap !== false) this.caps.push({ t: this.at, d: pl.dur, or: or.replace(/ ?\{\d+\}/g, ''), en, w: o.who }); this.at += pl.dur + (o.gap == null ? .15 : o.gap); return true;
+  }
+  both(who, pair, o) { return this.say(who, pair[0], pair[1], o); }
+  fx(name, dur, o) { o = o || {}; if (!o.over && dur > this.left()) return false; this.put(Object.assign({ kind: 'fx', name, t: this.at + (o.after || 0), dur, seed: this.t0 / 1000 + this.at }, o)); if (!o.over) this.at += dur; return true; }
+  bed(name, from, to, g, o) { for (let t = from; t < to - .5; t += 9) { const d = Math.min(10, to - t + .5); this.put(Object.assign({ kind: 'fx', name, t, dur: d, g, fade: 1, at: t, seed: this.t0 / 1000 + t }, o)); } return this; }
+  music(style, seed, len, o) { // false if it doesn't fit
+    o = o || {}; const pc = M.piece(style, seed, len || 80); if (pc.dur + 1 > this.left()) return false;
+    M.cut(pc).forEach(p => { p.t += this.at; p.g = o.g; this.put(p); }); (pc.caps || []).forEach(c => this.caps.push({ t: this.at + c[0], d: c[1], or: c[2], en: c[3], song: true })); if (!pc.caps && o.name !== false) this.caps.push({ t: this.at, d: pc.dur, note: o.note || 'music' }); this.at += pc.dur + .4; return true;
+  }
+  interval(until) { while (this.at + 9 < (until || this.len)) { if (!this.music('interval', 0, 7, { note: 'interval signal' })) break; this.at += 1.8; } return this; }
+}
+const cap1 = s => s[0].toUpperCase() + s.slice(1), hOf = s => Math.floor(s / 3600), mOf = s => Math.floor(s / 60) % 60;
+
+// ---------- things several stations say ----------
+const WX = (a, b) => a.fog ? ['Mumo sen.', 'Fog.'] : b.fog ? ['Mumo ru.', 'Fog later.'] : a.snow ? ['Sefa.', 'Snow.'] : a.rain ? (b.rain ? ['Pishi sen.', 'Rain.'] : ['Pishi lo.', 'Rain, clearing.']) : b.rain ? ['Pishi ru.', 'Rain later.'] : ['Zo pishi.', 'Dry.'];
+const trend = (x, y, or, en) => y > x ? [`${or(x)} ru ${or(y)}`, `${en(x)}, rising to ${en(y)}`] : y < x ? [`${or(x)} lo ${or(y)}`, `${en(x)}, falling to ${en(y)}`] : [`${or(x)}`, `${en(x)}`];
+function area(ms, a) { const x = a.at[0] * 2.4, y = a.at[1] * 2.4, w = O.weather(ms, x, y), l = O.weather(ms + 9 * O.HOUR, x, y), d = O.dir(w.from), f = trend(w.bf, l.bf, num, enNum), r = WX(w, l), bad = w.mist > .3 || w.wet > .75; return { or: `${a.id}. Hesha ${d[0]}, ${f[0]}. ${r[0]} Wina ${bad ? 'guzo' : 'sana'}.`, en: `${a.id}. Wind ${d[1]}, ${f[1]}. ${r[1]} You can see ${bad ? 'badly' : 'well'}.`, gale: Math.max(w.bf, l.bf) >= 8 }; }
+function factNews(f, ms) { // the news that depends on the day
+  const o = [], w = f.now, l = f.later, p = f.tisha;
+  o.push([[`Belu ${num(f.boats)} na lum. ${f.boats > 20 ? 'Lum shulu.' : f.boats > 8 ? 'Shila sana.' : 'Hesha goro. Belu na goma.'}`, `${cap1(enNum(f.boats))} boats at sea today. ${f.boats > 20 ? 'The sea is calm.' : f.boats > 8 ? 'The fishing is good.' : 'Strong wind. The rest are in the harbour.'}`]]);
+  o.push([[`Meso tisha ${p.way}: krona ${num(p.now)}.`, `The price of herring is ${{ ru: 'up', lo: 'down', sen: 'steady' }[p.way]}, at ${enNum(p.now)} crowns.`]]);
+  o.push(f.bike === f.bikeWas ? [[`Veli ayi sen na ${f.bike}.`, `The yellow bicycle is still on ${f.bike}.`]] : [[`Veli ayi, na ${f.bikeWas}, lo. Nemi wina veli na ${f.bike}.`, `The yellow bicycle has left ${f.bikeWas}. It has been seen on ${f.bike}.`]]);
+  for (const id of ['Kezma', 'Beyma']) { const s = f.ferry(id); if (s !== 'ok') { o.push([[`Yana ${id} zo ru. ${s === 'fog' ? 'Mumo.' : 'Gorash.'}`, `The ferry to ${id} is not sailing. ${s === 'fog' ? 'Fog.' : 'Storm.'}`]]); break; } }
+  return o;
+}
+function bulletin(p, who, ms, n, short) {
+  const f = O.facts(ms), r = O.rng('news' + f.day + Math.floor(f.s / 21600)), a = factNews(f, ms), b = r.shuffle(X.NEWS), items = short ? [a[0], b[0], a[2]] : [a[0], b[0], a[1], b[1], a[2], ...a.slice(3), ...b.slice(2)];
+  for (const it of items.slice(0, n)) { for (const pr of it) if (!p.both(who, pr, { gap: .1 })) return; p.wait(.5); }
+}
+function outlook(p, who, ms) { const w = O.weather(ms), l = O.weather(ms + 9 * O.HOUR), d = O.dir(w.from), t = Math.round(w.temp), t2 = Math.round(l.temp), r = WX(w, l), tr = t2 > t ? 'ru' : t2 < t ? 'lo' : 'sen';
+  return p.say(who, `Hesha ${d[0]}, ${num(w.bf)}. ${r[0]} ${t < 0 ? 'Zo ' + num(-t) : num(t)}, ${tr}.`, `Wind ${d[1]}, ${enNum(w.bf)}. ${r[1]} ${t < 0 ? 'Minus ' + enNum(-t) : cap1(enNum(t))} degrees, ${{ ru: 'getting warmer', lo: 'getting colder', sen: 'and staying there' }[tr]}.`); }
+const greet = h => h < 5 ? ['Omu sen.', 'Good night.'] : h < 11 ? ['Ena ru.', 'Good morning.'] : h < 17 ? ['Ena sana.', 'Good day.'] : ['Ena lo.', 'Good evening.'];
+const pips = p => { p.fx('pips', 5.6); p.wait(.9); };
+
+// ---------- what goes out in each slot ----------
+const SHOW = {
+  news(p, ms) { const l = O.local(ms), h = O.local(ms + 6e3).h; pips(p); p.say('halen', `Di Orrima. ${cap1(clock(h, 0))}. Ovo yani.`, `This is Orrima. ${cap1(enClock(h, 0))}. The news.`, { gap: .7 }); bulletin(p, 'halen', ms, 13); p.wait(.4); outlook(p, 'miska', ms); p.wait(.4); p.both('halen', greet(h)); p.wait(1); tunes(p, 'halen', 'horns', 'news' + h, 40); p.interval(); },
+  brief(p, ms) { const l = O.local(ms); p.say('miska', `Di Orrima. ${cap1(clock(l.h, l.m))}.`, `This is Orrima. ${cap1(enClock(l.h, l.m))}.`, { gap: .5 }); bulletin(p, 'miska', ms, 3, true); outlook(p, 'miska', ms); const l2 = O.local(ms), nx = slot('one', ms + 2e5); p.say('miska', `Nu: ${nx.or}.`, `Next: ${nx.en}.`); p.wait(.8); tunes(p, 'miska', 'dance', 'brief' + l2.h, 60); p.interval(); },
+  shipping(p, ms) {
+    p.music('bowls', 'ship', 9, { g: .6 }) ; p.say('miska', 'Di Orrima. Lum e hesha.', 'This is Orrima. The sea and the wind.', { gap: .8 }); const A = O.AREAS.map(a => area(ms, a)), g = O.AREAS.filter((a, i) => A[i].gale).map(a => a.id);
+    if (g.length) p.say('miska', `Gorash ru na ${g.join(', ')}. Belu sen na goma.`, `Storm warning for ${g.join(', ')}. Boats, stay in the harbour.`, { gap: .8 });
+    for (const a of A) p.say('miska', a.or, a.en, { gap: .9 }); p.wait(.6); O.LIGHTS.forEach(l => { const w = O.weather(ms, l.at[0], l.at[1]), d = O.dir(w.from); p.say('miska', `Ayomu ${l.id}: ${d[0]}, ${num(w.bf)}. ${w.fog ? 'Mumo.' : 'Wina sana.'}`, `${l.id} lighthouse: ${d[1]}, ${enNum(w.bf)}. ${w.fog ? 'Fog.' : 'Clear.'}`, { gap: .5 }); }); p.wait(.6); p.say('miska', 'Reku.', 'Again.', { gap: .8 }); for (const a of A) p.say('halen', a.or, a.en, { gap: 1.1 }); p.wait(.6); p.say('miska', 'Belu tomu: ru sana, lo sana.', 'All boats: come in well, go out well.', { gap: 1.2 }); p.music('row', 'ship' + O.local(ms).h); tunes(p, 'miska', 'consort', 'ship' + O.local(ms).h, 60); p.interval();
+  },
+  serial(p, ms) {
+    const f = O.facts(ms), n = f.episode, ep = X.SERIAL[n]; p.music('horns', 'mosen', 12, { note: 'the theme of “Mo sen”', g: .8 }); p.say('halen', `Mo sen. ${cap1(num(n + 1))}.`, `“I’m Still Here”. Part ${enNum(n + 1)}.`, { gap: 1 });
+    const from = p.at, beds = { storm: [['wind', .9], ['sea', 1]], wind: [['wind', .6]], fog: [['sea', .25]], engine: [['engine', .4], ['sea', .3]], fair: [['sea', .15], ['gulls', .3]] }; let kind = typeof ep[0] === 'string' ? ep[0] : null;
+    p.fx('static', .5, { g: .5 }); for (const x of ep) { if (Array.isArray(x)) { p.say(x[0], x[1], x[2], { gap: .75, who: { i: n === 9 ? '' : 'Ineku', t: 'Tovi', c: n === 9 ? 'Captain' : 'Telva' }[x[0]], room: n > 8 && n < 11 ? .12 : 0 }); if (kind !== 'fair' && kind !== 'engine' && x[0] !== 'c') p.fx('tone', .07, { f: x[0] === 'i' ? 1322 : 1101, g: .16, over: true, after: -.6 }); } else if (x[0] === '{') p.wait(+x.slice(1, -1) / 10 + .2); else if (x === 'song') { const v = CAST.t, h = [0, 2, 4, 2, 1, 0], sy = ['ke', 'ya', 'ru', 'ke', 'ya', 'lo']; p.put({ kind: 'notes', t: p.at, dur: 5, notes: [], sing: [0, 1].map(k => ({ t: k * 2.5, g: .7, voice: v, notes: sy.map((s, i) => [s, M.hz(h[i] - 7 + k) * (1 + (i % 3 - 1) * .021), i === 2 || i === 5 ? .7 : .28]) })) }); p.caps.push({ t: p.at, d: 5, or: 'Keya ru, keya lo…', en: 'The gull comes, the gull goes…', song: true }); p.wait(5.8); } }
+    if (kind === 'fog') p.fx('horn', 5, { g: .16, over: true, after: -9 }); if (beds[kind]) beds[kind].forEach(([b, g]) => p.bed(b, from, p.at + 2, g, { rough: 1 })); p.wait(1.6); p.music('horns', 'mosen', 12, { note: 'the theme of “Mo sen”', g: .8 }); p.say('halen', n < 11 ? 'Mo sen ru ena ru.' : 'Mo sen lo. Ena ru: Mo sen. Mi.', n < 11 ? '“I’m Still Here” is back tomorrow.' : 'That was “I’m Still Here”. Tomorrow: “I’m Still Here”, part one.', { gap: 1 }); tunes(p, 'halen', 'consort', 'after' + O.local(ms).h, 45); p.interval();
+  },
+  kids(p, ms) { const l = O.local(ms), st = X.STORIES[(l.day + l.h) % 3]; p.music('interval', 0, 7, { g: .6 }); p.say('miska', 'Olai, piku tomu.', 'Hello, children.', { gap: .6 }); p.music('count', 1, 0); p.wait(.6); p.both('miska', st.t, { gap: 1 }); for (const x of st.l.concat(['tune'], [X.STORIES[(l.day + l.h + 1) % 3].t], X.STORIES[(l.day + l.h + 1) % 3].l)) { if (x === 'tune') { p.wait(1); oneTune(p, 'miska', 'dance', 'kid' + l.h, 45); continue; } if (x === 'moo') { p.say({ f0: 95, size: 1.3, rate: .32, range: .5 }, 'Muuu!', 'Moo!', { room: .3, gap: .4 }); } else if (x === 'horn') { p.fx('horn', 5, { g: .7 }); } else p.both(/piku ovo|mo lo/.test(x[0]) ? 'kid' : 'miska', x, { gap: .6 }); } p.wait(1); p.both('miska', l.h > 16 || l.h < 6 ? ['Omu sen, piku.', 'Good night, children.'] : ['Lo sana, piku.', 'Go well, children.']); tunes(p, 'miska', 'dance', 'kids' + l.h, 60); p.interval(); },
+  song(p, ms) { const k = Math.floor(ms / 6e5); p.say('miska', 'Lila na belu.', 'Songs from the boats.', { gap: .6 }); for (let i = 0; i < 9; i++) { if (!p.music('row', 'r' + (k + i))) break; p.wait(1); } tunes(p, 'miska', 'dance', 'song' + k, 40); p.interval(); },
+  concert(p, ms) { tunes(p, 'halen', 'consort', Math.floor(ms / 6e5), 100); p.interval(); },
+  dance(p, ms) { tunes(p, 'miska', 'dance', Math.floor(ms / 6e5), 85); p.interval(); },
+  lost(p, ms) { const l = O.local(ms), r = O.rng('lost' + l.day + (l.h >> 2)), a = r.shuffle(X.LOST), b = r.shuffle(X.FOUND); p.say('miska', 'Di Orrima. Lo e ru.', 'This is Orrima. Gone and come: lost and found.', { gap: .8 }); for (let i = 0; i < 4; i++) { p.both('miska', a[i], { gap: .8 }); p.both('halen', b[i], { gap: .9 }); } const f = O.facts(ms); p.say('miska', `Veli ayi: na ${f.bike}. Reku.`, `The yellow bicycle: on ${f.bike}. Again.`, { gap: 1 }); tunes(p, 'miska', 'dance', 'lost' + l.h + l.day, 60); p.interval(); },
+  tides(p, ms) {
+    p.say('halen', 'Di Orrima. Rulo e yana.', 'This is Orrima. Tides and ferries.', { gap: .8 }); for (const h in O.HARBOURS) { const T = O.turns(h, ms, 14).slice(0, 2); p.say('halen', `Goma ${h}. ` + T.map(x => { const l = O.local(x.t); return `Lum ${x.high ? 'mou' : 'nini'}: ${clock(l.h, l.m)}.`; }).join(' '), `${h} harbour. ` + T.map(x => { const l = O.local(x.t); return `${x.high ? 'High' : 'Low'} water, ${enClock(l.h, l.m)}.`; }).join(' '), { gap: .7 }); }
+    const f = O.facts(ms); for (const id of ['Kezma', 'Beyma', 'Molama', 'Ninima']) { const s = f.ferry(id), l = O.local(ms), h = (l.h + 1 + O.hash(id) % 3) % 24; p.say('halen', s === 'ok' ? `Yana ${id}: ru, ${clock(h, 20)}.` : `Yana ${id}: zo. ${s === 'fog' ? 'Mumo.' : 'Gorash.'}`, s === 'ok' ? `Ferry to ${id}: ${enClock(h, 20)}.` : `Ferry to ${id}: none. ${s === 'fog' ? 'Fog.' : 'Storm.'}`, { gap: .6 }); }
+    const m = O.sky(ms), ph = m.elong < 180; p.say('halen', `Yumi ${ph ? 'ru' : 'lo'}. ${cap1(num(Math.round(m.lit * 100)))}.`, `The moon is ${ph ? 'growing' : 'shrinking'}: ${enNum(Math.round(m.lit * 100))} parts in a hundred.`); p.wait(1); tunes(p, 'halen', 'consort', 'tide' + O.local(ms).h, 60); p.interval();
+  },
+  close(p, ms) { pips(p); p.both('halen', ['Di Orrima. Kela zo. Omu sen.', 'This is Orrima. Zero hours. Good night.'], { gap: 1.2 }); p.music('anthem', 0, 0); p.wait(1); p.both('halen', ['Ayomu tomu, mo usha vi. Nu lum ovo.', 'All lighthouses: we hear you. Now the sea will speak.'], { gap: 1 }); p.bed('sea', p.at, p.len, .8, { rough: .5 }); },
+  open(p, ms) { const w = O.weather(ms, 8, 40), r = O.rng('mic' + ms), L = p.len; p.caps.push({ t: 2, d: 8, note: 'the night microphone at the Kez lighthouse' }); p.bed('sea', 0, L, .45 + w.bf * .09, { rough: w.bf / 8 }); if (w.bf > 3) p.bed('wind', 0, L, w.bf * .1); if (w.rain) p.bed('rain', 0, L, .8); if (w.fog || w.mist > .15) for (let t = 6; t < L - 8; t += 30) { p.put({ kind: 'fx', name: 'horn', t, dur: 6.5, g: .75 }); p.caps.push({ t, d: 4, note: 'the foghorn at Kez' }); } else for (let t = 20; t < L - 6; t += r.range(25, 70)) { if (r.chance(.25)) p.put({ kind: 'fx', name: 'gulls', t, dur: 5, g: .4, seed: t }); else p.put({ kind: 'notes', t, dur: 3, notes: [['bell', M.hz(-7 + r.pick([0, 2])), .1, 2, .18], ['bell', M.hz(-7), 1.2 + r(), 2, .1]], room: [.4, 2] }); } if (r.chance(.6)) { const t = r.range(60, L - 60); p.put({ kind: 'say', say: 'mishi. mishi, pola.', voice: Object.assign({}, CAST.i, { gain: .35 }), room: .3, t, dur: 2.5 }); p.caps.push({ t, d: 3, or: 'Mishi, mishi. Pola.', en: 'Cats, cats. Food.' }); } },
+  wake(p, ms) { p.interval(p.len - 8); },
+  two(p, ms) {
+    const l = O.local(ms), h = l.h, st = h < 6 ? ['bowls'] : h < 10 ? ['choir', 'consort'] : h < 17 ? ['consort', 'horns', 'choir', 'row'] : h < 22 ? ['consort', 'choir', 'dance', 'row'] : ['bowls', 'consort', 'bowls'], who = h % 2 ? 'miska' : 'halen'; p.say(who, `Di Telva teva. ${cap1(clock(h, l.m))}.`, `This is Telva Two. ${cap1(enClock(h, l.m))}.`, { gap: .8 });
+    for (let i = 0; i < 12; i++) { const seed = Math.floor(ms / 6e5) + '/' + i; if (!oneTune(p, who, st[i % st.length], seed, h < 6 || h >= 22 ? 170 : 110)) break; } p.interval();
+  },
+  goma(p, ms) {
+    const l = O.local(ms), r = O.rng('goma' + ms), f = O.facts(ms), g = r.shuffle(X.GREET), n = r.shuffle(X.NEWS); p.both('kapu', ['Olai, olai, olai! Di Dolgoma!', 'Hello, hello, hello! This is Dolgoma!'], { gap: .3 }); p.say('kapu', `${cap1(clock(l.h, l.m))}, e lila!`, `It’s ${enClock(l.h, l.m)}, and here’s the music!`, { gap: .2 });
+    for (let i = 0; i < 16; i++) { if (!p.music('dance', 'g' + ms / 6e5 + i, 75, { note: 'dance music: ' + (() => { const t = M.title('g' + ms / 6e5 + i); return `“${t[0]}” (${t[1]})`; })() })) break; const a = i % 4; if (a === 0 || a === 2) { p.both('kapu', ['Papi mi di.', 'I have a letter here.'], { gap: .2 }); p.both('kapu', g[i % g.length], { gap: .4 }); } else if (a === 1) p.say('kapu', `Tisha: ${num(f.tisha.now)}. Gobo: ${num(f.gobo.now)}. ${f.tisha.way === 'ru' ? 'Mou, mou!' : 'Sana!'}`, `Herring, ${enNum(f.tisha.now)}. Cod, ${enNum(f.gobo.now)}. ${f.tisha.way === 'ru' ? 'That’s a lot!' : 'Good!'}`, { gap: .3 }); else { p.both('kapu', n[i % n.length][0], { gap: .3 }); } p.both('kapu', r.pick([['Di Dolgoma! Dolo zo, lila sen!', 'This is Dolgoma! No bell, but still music!'], ['Tamu tomu! Lila reku!', 'All hands! More music!'], ['Zo sen! Lila!', 'Don’t stand still! Music!'], ['Lani, lila ru!', 'Friends, here comes the music!']]), { gap: .15 }); } tunes(p, 'kapu', 'dance', 'gg' + ms, 40); p.interval();
+  },
+  gomaoff(p, ms) { p.interval(); },
+  kitchen(p, ms) {
+    const l = O.local(ms), r = O.rng('doli' + ms), f = O.facts(ms), w = O.weather(ms, -33, 9), t = O.weather(ms), tel = WX(t, O.weather(ms + 9 * O.HOUR)), D = (a, b, o) => p.say('doli', a, b, Object.assign({ gap: 1.1, room: .08 }, o)); p.bed('tick', 0, p.len, .5);
+    const talk = {
+      window: () => { D('Mo wina na kapo.', 'I’m looking out of the door.'); p.fx('door', 1.4, { g: .7 }); if (w.bf > 3) p.bed('wind', p.at, p.at + 6, .3); D(w.fog ? 'Mumo. Mo zo wina bey.' : w.rain ? 'Pishi. Bey tomu na hoba mo.' : l.s > 25200 && O.sky(ms).alt > 0 ? 'Aya sana. Bey na tavo.' : 'Omu. Tiki na ahu.', w.fog ? 'Fog. I can’t see the sheep.' : w.rain ? 'Rain. All the sheep are in my house.' : l.s > 25200 && O.sky(ms).alt > 0 ? 'Lovely sun. The sheep are on the road.' : 'Night. Stars in the sky.'); D(`Telva ovo: ${tel[0].toLowerCase()} ${w.rain === t.rain ? 'Sen.' : 'Zo.'}`, `Telva says: ${tel[1].toLowerCase()} ${w.rain === t.rain ? 'That’s right.' : 'No.'}`); p.fx('door', 1.4, { g: .5 }); },
+      tea: () => { D('Shay.', 'Tea.', { gap: .4 }); p.fx('kettle', 13, { g: .5 }); p.fx('cup', 1.5, { g: .6 }); D('Shay hama. Sana.', 'Hot tea. Good.'); },
+      sheep: () => { p.put({ kind: 'fx', name: 'sheep', t: p.at, dur: 7, g: .5, seed: ms }); D(f.lostSheep ? `Bey: ${num(f.sheep)}. Ena lo: ${num(f.sheep + f.lostSheep)}. Kena bey ${num(f.lostSheep)}?` : `Bey: ${num(f.sheep)}. Bey tomu di. Vanu.`, f.lostSheep ? `Sheep: ${enNum(f.sheep)}. Yesterday: ${enNum(f.sheep + f.lostSheep)}. Where ${f.lostSheep > 1 ? 'are' : 'is'} the other ${enNum(f.lostSheep)}?` : `Sheep: ${enNum(f.sheep)}. All the sheep are here. Thank you.`); p.wait(2); },
+      soup: () => { D('Zuma na hasha. Tisha, e tisha.', 'The soup is on the fire. Herring, and herring.'); D('Kapu! Zuma hama. Vi usha?', 'Kapu! The soup is hot. Can you hear me?'); p.wait(1.5); D('Kapu na Dolgoma. Lila, lila, lila. Zo pola.', 'Kapu is in Dolgoma. Music, music, music. Never eats.'); },
+      bike: () => { D(f.bike === 'Beyma' ? 'Veli ayi na kapo mo. Reku.' : 'Zo veli di.', f.bike === 'Beyma' ? 'The yellow bicycle is at my door. Again.' : 'No bicycle here today.'); D(f.bike === 'Beyma' ? 'Bey na veli.' : 'Bey ovo: sana.', f.bike === 'Beyma' ? 'There’s a sheep on it.' : 'The sheep say: good.'); },
+      knit: () => { D('Mo noba hamuwa. Hamuwa mou, na Kapu.', 'I’m knitting a jersey. A big one, for Kapu.'); D('Teva. Olu. Teva. O. Zo.', 'Two. Three. Two. Oh. No.', { gap: .8 }); D('Hamuwa nini, na mishi.', 'A small jersey, for the cat.'); },
+      ineku: () => { D('Vi usha “Mo sen”? Tovi e Ineku.', 'Did you hear “I’m Still Here”? Tovi and Ineku.'); D('Mo ovo na ahuvo: ovo, Tovi! Ovo!', 'I say to the radio: tell her, Tovi! Tell her!'); D('Ahuvo zo usha.', 'The radio never listens.'); },
+      record: () => { D('Nu lila. Mo ta lila mi.', 'And now music. I have one record.'); const at = p.at; if (p.music('record', 1, 0, { note: 'Ema Doli’s record', g: .9 })) { p.bed('crackle', at, p.at, .5); D('Sana. Reku?', 'Good. Again?'); } },
+      quiet: () => { D('Mo zo ovo nu. Mo pola.', 'I’m not going to talk now. I’m eating.'); p.fx('cup', 1.5, { g: .4 }); p.wait(9); D('Sana.', 'That was good.'); },
+      ruko: () => { p.fx('bark', 1.6, { g: .4 }); D('Ruko! Shulu! Mo na ahuvo!', 'Dog! Quiet! I’m on the radio!'); p.fx('bark', 1.6, { g: .3 }); D('Ruko ovo: olai.', 'The dog says: hello.'); } };
+    D(`Di hoba mo, na Beyma. ${cap1(clock(l.h, l.m))}.`, `This is my house, on Beyma. ${cap1(enClock(l.h, l.m))}.`); const order = r.shuffle(Object.keys(talk).filter(k => k !== 'record')); order.splice(2, 0, 'record'); order.splice(6, 0, 'record'); for (const k of order) { if (p.left() < 40) break; talk[k](); p.wait(1.8); }
+  },
+  snore(p, ms) { p.caps.push({ t: 1, d: 9, note: 'Ema Doli has gone to bed and left the transmitter on' }); p.bed('tick', 0, p.len, .5); p.bed('snore', 0, p.len, .4); const r = O.rng('sn' + ms), w = O.weather(ms, -33, 9); if (w.bf > 4) p.bed('wind', 0, p.len, .2); for (let t = r.range(40, 120); t < p.len - 10; t += r.range(120, 260)) { const k = r.int(3); if (!k) p.put({ kind: 'fx', name: 'sheep', t, dur: 5, g: .12, seed: t }); else { const x = k === 1 ? ['Zo… zo bey na hoba…', 'No… no sheep in the house…'] : ['Kapu… zuma…', 'Kapu… soup…']; p.put({ kind: 'say', say: x[0], voice: Object.assign({}, CAST.doli, { gain: .35, rate: .7, breath: .6 }), t, dur: 3 }); p.caps.push({ t, d: 3.5, or: x[0], en: x[1] }); } } },
+  boat(p, ms) { const r = O.rng('boat' + ms), q = r.shuffle(X.PIRATE); p.both('zozo', q[0], { gap: .8 }); for (let i = 1; i < 9; i++) { const s = 'b' + ms / 6e5 + i; if (!p.music('boat', s, 140, { note: 'not music' })) break; p.both('zozo', q[i % 10], { gap: .5 }); if (i % 2) p.both('zozo', ['Di belu zo.', 'This is No Boat.'], { gap: .8 }); } p.bed('sea', 0, p.len, .1); },
+  silent() {},
+  lights(p, ms) { let k = 0; for (let t = 0; t + 11 < p.len; t += 12, k++) { const L = O.LIGHTS[k % 5], d = .13, e = M.morse(L.code, d).end; for (let i = 0; i < 2; i++) p.put({ kind: 'fx', name: 'morse', code: L.code, dot: d, f: M.H8 * [2, 2.25, 2.5, 3, 3.5][k % 5], t: t + .4 + i * (e + .5), dur: e + .1 }); p.caps.push({ t: t + .4, d: 10, or: 'Ayomu ' + L.id, en: `${L.id} lighthouse, in Morse code: ${L.code.split('').join(' ')}`, silent: true }); p.put({ kind: 'fx', name: 'tone', f: M.H8 * [2, 2.25, 2.5, 3, 3.5][k % 5], t: t + 1.2 + 2 * (e + .5), dur: Math.max(.5, 9.2 - 2 * (e + .5)), g: .8 }); } },
+  time(p, ms) { const n = p.len / 60; for (let k = 0; k < n; k++) { const l = O.local(ms + (k + 1) * 6e4); for (let s = 0; s < 60; s += 10) p.put({ kind: 'fx', name: 'second', t: k * 60 + s, dur: 9.99, from: s, n: 10, g: .6 }); const nx = clock(l.h, l.m); p.at = k * 60 + 48; p.say('time', `${cap1(nx)}.`, `${cap1(enClock(l.h, l.m))}.`); if (k % 2) { p.at = k * 60 + 18; p.say('time', 'Di kela Orrima.', 'This is the clock of Orrima.'); } } },
+  knit(p, ms) { const { key, rows } = pattern(ms); p.say('knit', 'Olai. Noba. Kova e kova.', 'Hello. Knitting. Nine by nine.', { gap: 1.2 }); for (let rep = 0; rep < 8; rep++) { if (p.left() < 110) break; rows.forEach((r, i) => { p.say('knit', `${cap1(num(i + 1))}. {5} ${r.map(n => num(n)).join(', ')}.`, '', { gap: 1.7 }); }); p.wait(1); p.say('knit', rep % 2 || p.left() < 110 ? 'Vanu.' : 'Reku.', rep % 2 || p.left() < 110 ? 'Thank you.' : 'Again.', { gap: 3 }); } p.interval(); },
+  abroad(p, ms) {
+    const l = O.local(ms), k = Math.floor(ms / 18e5), V = (en, o) => p.say('vantu', '', en, Object.assign({ gap: .35 }, o)); p.music('interval', 0, 7); X.CAL.forEach(x => V(x)); V(`In Orrima it is ${enClock(l.h, l.m)}.`); p.wait(.6);
+    const f = O.facts(ms), r = O.rng('news' + f.day + Math.floor(f.s / 21600)), a = factNews(f, ms), b = r.shuffle(X.NEWS), n = [a[0], b[0], a[1], a[2], b[1], ...(a[3] ? [a[3]] : [])]; V('Here is the news.', { gap: .8 }); n.forEach(it => { it.forEach(x => p.say('vantu', '', x[1], { gap: .2 })); p.wait(.5); }); const w = f.now; V(`The weather, for those who are not here. Wind ${O.dir(w.from)[1]}, ${enNum(w.bf)}. ${WX(w, f.later)[1]} You are not missing much.`); p.wait(1);
+    p.music('dance', 'ab' + k, 45, { note: 'dance music from Dolgoma' }); const L = X.LESSONS[k % 8]; p.say('prof', '', `Orriman by radio. Lesson ${enNum(k % 8 + 1)}. ${L.t}.`, { gap: .8 }); for (const x of L.l) { if (typeof x === 'string') p.say('prof', '', x, { gap: .6 }); else { p.say('vor', x[0], '', { gap: .5 }); p.say('prof', x[0], x[1], { gap: .4 }); p.say('vor', x[0], '', { gap: .9 }); } } p.wait(1);
+    p.music('row', 'ab' + k); V('And now, your letters.', { gap: .8 }); [0, 1, 2].forEach(i => { p.say('vantu', '', X.LETTERS[(k * 3 + i) % 8], { gap: 1 }); }); V('Write to us, and tell us what you heard. We will send you a card.', { gap: 1.2 });
+    const wk = X.WALKS[k % 5]; p.music('horns', 'walk', 12, { g: .7 }); const at = p.at; V(`A walk on ${wk.p}.`, { gap: 1.2 }); wk.l.forEach(x => V(x, { gap: 1.6 })); p.wait(2); p.bed(wk.bed, Math.max(0, at - 1), p.at, wk.bed === 'sea' ? .4 : .5); V('Omu sen. That is good night. Stay where you are, and we will be back.', { gap: 1 }); while (p.left() > 70) if (!p.music('consort', 'ab' + k + p.at, 60)) break; p.interval();
+  },
+  coast(p, ms) {
+    const r = O.rng('coast' + ms); while (p.left() > 28) {
+      const [b, be] = r.pick(X.BOATS), sk = r.pick(SKIPPERS), ar = r.pick(O.AREAS), w = O.weather(ms, ar.at[0] * 2, ar.at[1] * 2), C = (a, e) => p.say('coast', a, e, { gap: .45 + r() * .5, who: 'Telva harbour' }), K = (a, e) => p.say(sk, a, e, { gap: .45 + r() * .5, who: be });
+      K(`Goma Telva, goma Telva, di ${b}. Ru.`, `Telva harbour, Telva harbour, this is ${be}. Over.`); C(`${b}, di Telva. Ru.`, `${be}, this is Telva. Over.`);
+      const kind = r.int(6); if (kind === 0) { K('Shila zo. Ru.', 'No fish. Over.'); C('Kena vi? Ru.', 'Where are you? Over.'); K('Na lum. Ru.', 'At sea. Over.'); C('Lum mou. Kena, na lum? Ru.', 'It’s a big sea. Where at sea? Over.'); K('Zo ovo. Shila zo. Shila zo tomu. Ru.', 'Not saying. No fish. No fish at all. Over.'); C(`Sana, ${b}. Shila sana. Lo.`, `Good, ${be}. Enjoy the fish. Out.`); }
+      else if (kind === 1) { K('Kena hesha? Ru.', 'What’s the wind doing? Over.'); const d = O.dir(w.from), f = trend(w.bf, O.weather(ms + 9 * O.HOUR, ar.at[0] * 2, ar.at[1] * 2).bf, num, enNum); C(`${ar.id}. Hesha ${d[0]}, ${f[0]}. Ru.`, `${ar.id}. Wind ${d[1]}, ${f[1]}. Over.`); K('Vanu. Lo.', 'Thank you. Out.'); }
+      else if (kind === 2) { const n = 3 + r.int(30); K(`Mo ru na goma. Tisha, ${num(n)}. Ru.`, `Coming in. Herring, ${enNum(n)} boxes. Over.`); C(`${cap1(num(n))}. Ru sana. Goma ta shay. Ru.`, `${cap1(enNum(n))}. Come in well. There’s tea at the harbour. Over.`); K('Shay! Mo ru, mo ru. Lo.', 'Tea! I’m coming, I’m coming. Out.'); }
+      else if (kind === 3) { K('Keya na belu. Keya olu. Keya ta pola mo. Ru.', 'There are gulls on the boat. Three gulls. They have my lunch. Over.'); C('Kia mo? Ru.', 'What do you want me to do? Over.'); K('Zo. Mo ovo, solu. Lo.', 'Nothing. I just wanted to say it. Out.'); }
+      else if (kind === 4) { K('Vi usha lila? Omu tomu, lila na lum. Ru.', 'Do you hear music? Every night, music out at sea. Over.'); C('Zo. Zo lila. Zo belu. Ru.', 'No. There’s no music. There’s no boat. Over.'); K('Lila sana. Ru.', 'It’s good music. Over.'); C('Sen. Lo.', 'Yes. Out.'); }
+      else { K('Mo ta ovo na ema mo. Ru.', 'I have a message for my mother. Over.'); C('Ru.', 'Go ahead.'); K('Ovo: mo sana. Mo ta hamuwa. Mo hama. Ru.', 'Tell her: I’m well. I’m wearing the jersey. I’m warm. Over.'); C('Ema vi di. Ema ovo: kela boru, zuma. Lo.', 'Your mother is right here. She says: six o’clock, soup. Out.'); }
+      p.wait(r.range(5, 16)); } },
+  fax(p, ms) { const k = Math.floor(ms / 3e5) % 4; p.sheet = { k, ms, info: F.sheetInfo(k, ms) }; for (let t = 0; t < F.DUR; t += 5) p.put({ kind: 'fax', t, dur: 5, k, ms }); p.caps.push({ t: 0, d: F.DUR, note: 'a picture, sent as sound: ' + p.sheet.info[1], fax: true }); p.at = F.DUR + 4; p.say('coast', `Di goma Telva. Papi yani, ${clock(O.local(ms + 3e5).h, O.local(ms + 3e5).m)}.`, `This is Telva harbour. The next picture is at ${enClock(O.local(ms + 3e5).h, O.local(ms + 3e5).m)}.`, { gap: 1 }); for (const a of O.AREAS) { const x = area(ms, a); if (!p.say('coast', x.or, x.en, { gap: .7 })) break; } }
+};
+function oneTune(p, who, style, seed, len) { const t = M.title(style + seed), need = style === 'row' ? 60 : len * 1.25 + 12; if (p.left() < need) { if (p.left() < 42 || style === 'row') return false; len = (p.left() - 14) / 1.3; if (len < 20) return false; } const at = p.at, n = p.parts.length, c = p.caps.length; p.say(who, `Lila: ${t[0]}.`, `Music: “${t[1]}”.`, { gap: .9 }); if (!p.music(style, seed, len, { note: `“${t[0]}” (${t[1]})` })) { p.parts.length = n; p.caps.length = c; p.at = at; return false; } p.wait(1.4); return true; }
+function tunes(p, who, style, seed, len) { for (let i = 0; i < 8; i++) if (!oneTune(p, who, style, seed + '.' + i, len)) break; }
+function pattern(ms) { const day = O.local(ms).day, ks = Object.keys(X.KNIT), key = ks[(day * 3 + 1) % ks.length], rows = X.KNIT[key].map(r => { const o = []; let c = '.', n = 0; for (const ch of r) { if (ch === c) n++; else { o.push(n); c = ch; n = 1; } } o.push(n); return o; }); return { key, rows, pic: X.KNIT[key] }; }
+
+// ---------- the timetable: [minutes past the hour, length, show, title, English title] ----------
+const T = {
+  one: h => h === 0 ? [[0, 10, 'close', 'Omu sen', 'Closing down'], ...[10, 20, 30, 40, 50].map(m => [m, 10, 'open', 'Lum ovo', 'The night microphone'])] : h < 5 ? [0, 10, 20, 30, 40, 50].map(m => [m, 10, 'open', 'Lum ovo', 'The night microphone']) : h === 5 ? [[0, 10, 'open', 'Lum ovo', 'The night microphone'], [10, 10, 'open', 'Lum ovo', 'The night microphone'], [20, 10, 'open', 'Lum ovo', 'The night microphone'], [30, 10, 'wake', 'Dolo', 'Interval signal'], [40, 10, 'shipping', 'Lum e hesha', 'Shipping report'], [50, 10, 'song', 'Lila na belu', 'Songs from the boats']]
+    : [[0, 5, 'news', 'Ovo yani', 'The news'], [5, 7, 'song', 'Lila na belu', 'Songs from the boats'], [12, 8, h % 2 ? 'kids' : 'serial', h % 2 ? 'Piku tomu' : 'Mo sen', h % 2 ? 'For the children' : '“I’m Still Here”, a serial'], [20, 10, 'shipping', 'Lum e hesha', 'Shipping report'], [30, 3, 'brief', 'Ovo yani', 'The news in brief'], [33, 9, h % 3 ? 'dance' : 'concert', 'Lila', h % 3 ? 'Dance music' : 'A concert'], [42, 6, 'lost', 'Lo e ru', 'Lost and found'], [48, 6, 'tides', 'Rulo e yana', 'Tides and ferries'], [54, 6, 'song', 'Lila na belu', 'Songs from the boats']],
+  two: () => [0, 20, 40].map(m => [m, 20, 'two', 'Lila', 'Music']),
+  goma: h => h < 5 ? [0, 20, 40].map(m => [m, 20, 'gomaoff', 'Dolo', 'Interval signal, until five']) : [0, 20, 40].map(m => [m, 20, 'goma', 'Kapu!', 'Kapu’s dance music and letters']),
+  beyma: h => [0, 10, 20, 30, 40, 50].map(m => h >= 6 && h < 22 ? [m, 10, 'kitchen', 'Hoba mo', 'Ema Doli, from her kitchen'] : [m, 10, 'snore', 'Omusen', 'Ema Doli, asleep']),
+  boat: h => [0, 20, 40].map(m => h >= 18 || h < 4 ? [m, 20, 'boat', 'Zo lila', 'Not music'] : [m, 20, 'silent', '', 'Nothing. No boat either.']),
+  lights: () => [0, 10, 20, 30, 40, 50].map(m => [m, 10, 'lights', 'Ayomu', 'Five lighthouses, taking turns']),
+  time: () => [0, 10, 20, 30, 40, 50].map(m => [m, 10, 'time', 'Kela', 'The time, every minute']),
+  knit: () => [0, 10, 20, 30, 40, 50].map(m => [m, 10, 'knit', 'Noba', 'Today’s pattern']),
+  abroad: () => [0, 30].map(m => [m, 30, 'abroad', 'Olai', 'The world, in English']),
+  coast: () => [0, 10, 20, 30, 40, 50].map(m => [m, 10, 'coast', 'Goma e belu', 'Harbour and boats, talking']),
+  fax: () => Array.from({ length: 12 }, (_, i) => [i * 5, 5, 'fax', 'Papi', 'Pictures']) };
+// kHz, strength by day, strength by night, how much it fades at night
+const STATIONS = [
+  { id: 'lights', f: 531, name: 'Ayomu', en: 'The lighthouses', dial: 'AYOMU', day: .5, night: .75, fade: .2 },
+  { id: 'one', f: 648, name: 'Orrima', en: 'The national station', dial: 'ORRIMA', day: .95, night: 1, fade: .08 },
+  { id: 'two', f: 801, name: 'Telva Teva', en: 'Telva Two, music', dial: 'TELVA', day: .85, night: .95, fade: .12 },
+  { id: 'goma', f: 1062, name: 'Dolgoma', en: 'Bell Harbour, dance music', dial: 'DOLGOMA', day: .8, night: .9, fade: .15 },
+  { id: 'beyma', f: 1341, name: 'Hoba Doli', en: 'Ema Doli’s kitchen, on Sheep Island', dial: 'BEYMA', day: .55, night: .7, fade: .3 },
+  { id: 'boat', f: 1512, name: 'Belu Zo', en: 'No Boat', dial: '', day: 0, night: .72, fade: .4, drift: 1.6 },
+  { id: 'time', f: 6000, name: 'Kela', en: 'The clock', dial: 'KELA', day: .85, night: .8, fade: .25, sw: 1 },
+  { id: 'knit', f: 6045, name: 'Noba', en: 'A voice reading numbers', dial: '', day: .6, night: .65, fade: .3, sw: 1 },
+  { id: 'abroad', f: 6120, name: 'Orrima Olai', en: 'The Overseas Service, in English', dial: 'OLAI', day: .9, night: .92, fade: .2, sw: 1 },
+  { id: 'coast', f: 6224, name: 'Goma Telva', en: 'Harbour radio', dial: 'BELU', day: .7, night: .75, fade: .3, sw: 1, usb: 1 },
+  { id: 'fax', f: 6290, name: 'Papi', en: 'Pictures by radio', dial: 'PAPI', day: .8, night: .8, fade: .15, sw: 1, usb: 1 }];
+const byId = Object.fromEntries(STATIONS.map(s => [s.id, s]));
+function slot(id, ms) { const l = O.local(ms), list = T[id](l.h), hs = ms - (l.s % 3600) * 1000, m = (l.s % 3600) / 60; let i = list.length - 1; while (i > 0 && list[i][0] > m) i--; const s = list[i]; let t0 = hs + s[0] * 6e4, t1 = t0 + s[1] * 6e4;
+  if (id === 'one') { const next = l.h === 23 || l.h >= 5, lead = (h, k) => k === 0 && (h === 0 || h >= 6); if (lead(l.h, i)) t0 -= 5e3; if (i === list.length - 1 && next) { t1 -= 5e3; if (ms >= t1) return slot('one', t1 + 5e3 + 1); } } // the sixth pip lands on the hour, so the news begins five seconds early
+  return { t0: Math.round(t0), t1: Math.round(t1), show: s[2], or: s[3], en: s[4] }; }
+const memo = new Map();
+function programme(id, ms) {
+  let s = slot(id, ms); if (id === 'one' && ms < s.t0) s = slot(id, s.t0 - 1); const key = id + s.t0; if (memo.has(key)) return memo.get(key); const p = new Prog(s.t0, s.t1, s.or, s.en); p.id = id; SHOW[s.show](p, s.t0); p.parts.sort((a, b) => a.t - b.t); p.caps.sort((a, b) => a.t - b.t); p.parts.forEach((x, i) => { x.key = key + '#' + i; });
+  memo.set(key, p); if (memo.size > 24) memo.delete(memo.keys().next().value); return p;
+}
+const sound = p => p.kind === 'fax' ? F.sound(F.sheet(p.k, p.ms), p.t, p.dur) : M.render(p);
+const api = { STATIONS, byId, programme, slot, sound, pattern, CAST, area, T, greet };
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.OStations = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

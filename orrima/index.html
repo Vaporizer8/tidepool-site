@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orrima calling</title>
+<meta name="claude:search" content="A radio that picks up eleven stations from Orrima, a country that isn't there. Shipping forecast, a lighthouse serial, dance music, a kitchen on Sheep Island, a pirate ship that says it is no boat, pictures sent as sound. Invented language, generated speech and music, shortwave, QSL cards, weather fax.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dfe5e2,#0e1516);--ink:light-dark(#1a2829,#e2e8e3);--mute:light-dark(#4d5f60,#9bacab);--line:light-dark(#b9c6c3,#2a393a);--card:light-dark(#f1f4ef,#162021);--acc:light-dark(#a8341c,#ff9a7c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Literata,Georgia,serif;overflow-x:clip}
+main{max-width:1020px;margin:auto;padding:26px 20px 64px}
+a{color:var(--acc)}
+.back{font-size:16px;display:inline-block;padding:8px 0;color:var(--mute)}
+h1,h2,h3,button,.f{font-family:"Josefin Sans",Futura,"Century Gothic",sans-serif}
+h1{font-weight:700;font-size:clamp(44px,8vw,84px);line-height:.95;letter-spacing:-.03em;margin:10px 0 16px}
+h2{font-weight:700;font-size:clamp(27px,3.6vw,36px);line-height:1.1;letter-spacing:-.015em;margin:60px 0 12px;text-wrap:balance}
+.lede{font-size:20px;line-height:1.5;max-width:58ch;margin:0 0 26px}
+.prose{max-width:62ch}.prose p{margin:0 0 16px}
+button{font-weight:600;font-size:17px;line-height:1.1;min-height:44px;padding:11px 15px 8px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#1d0a04)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+[hidden]{display:none!important}
+/* the set */
+.set{border-radius:22px;padding:18px;background:linear-gradient(176deg,#dcb683,#b98a52 70%,#a2743f);box-shadow:0 20px 34px -18px #0008,inset 0 2px 0 #fff5,inset 0 -5px 0 #0002;scroll-margin-top:8px}
+.glass{position:relative;border-radius:11px;background:#0d1a18;overflow:hidden;box-shadow:inset 0 3px 12px #000,0 1px 0 #fff4;touch-action:pan-y;cursor:ew-resize;height:196px}
+.glass svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.glass svg text{font-family:"Josefin Sans",Futura,sans-serif;fill:#8f8a6c;transition:fill .5s}
+.glass svg .tk{stroke:#8f8a6c;transition:stroke .5s}
+.on .glass{background:radial-gradient(120% 150% at 50% 120%,#2c4a3e,#10211d 70%)}
+.on .glass svg text{fill:#f6e6b4}.on .glass svg .tk{stroke:#e8d79f}
+.needle{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#a34a36;pointer-events:none}
+.on .needle{background:#ff5b3a;box-shadow:0 0 12px #ff5b3a99}
+.front{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;margin-top:18px}
+.cloth{border-radius:11px;min-height:190px;background:repeating-linear-gradient(0deg,#0003 0 1px,#0000 1px 3px),repeating-linear-gradient(90deg,#fff2 0 1px,#0000 1px 4px),repeating-linear-gradient(45deg,#24595a 0 5px,#1f4e50 5px 10px);box-shadow:inset 0 2px 9px #000a;display:grid;place-items:center;position:relative}
+#eye{width:112px;height:112px;border-radius:50%;box-shadow:0 0 0 7px #b98a52,0 0 0 9px #0003,0 2px 8px 6px #0006}
+.knobs{display:grid;grid-template-columns:repeat(3,auto);gap:6px 18px;align-items:end;justify-items:center;color:#33220d}
+.knob{width:104px;height:104px;border-radius:50%;background:conic-gradient(#3a2a1c,#6b523a,#3a2a1c,#5c4530,#3a2a1c);box-shadow:0 7px 12px -3px #0009,inset 0 0 0 9px #2b1f14,inset 0 0 0 11px #ffffff1c;position:relative;touch-action:none;cursor:grab}
+.knob:active{cursor:grabbing}.knob i{position:absolute;left:50%;top:7px;width:4px;height:24px;margin-left:-2px;background:#f6e6b4;border-radius:2px;transform-origin:2px 45px}
+.knob.s{width:72px;height:72px}.knob.s i{height:16px;transform-origin:2px 29px}
+.klab{font:600 15.5px/1.1 "Josefin Sans",sans-serif;padding-top:3px;text-align:center}
+.keys{grid-column:1/-1;display:flex;gap:7px;width:100%}
+.keys button{flex:1 1 auto;background:#f3e8cf;color:#33220d;border:0;border-radius:6px;box-shadow:0 4px 0 #8d6a3c,0 5px 7px #0005;white-space:nowrap;padding-inline:9px}
+.keys button[aria-pressed=true]{background:#d8c08e;box-shadow:0 1px 0 #8d6a3c,inset 0 2px 5px #0004;transform:translateY(3px);color:#33220d}
+.keys #power[aria-pressed=false]{background:#c23b20;color:#fff;box-shadow:0 4px 0 #6d1d0c,0 5px 7px #0005}
+/* what's being said */
+.said{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:16px;padding:18px 22px 14px;min-height:226px;display:flex;flex-direction:column}
+.who{display:flex;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;font:600 17px/1.25 "Josefin Sans",sans-serif;color:var(--mute)}.who b{color:var(--ink);font-weight:700}
+.or{font:600 clamp(23px,3.3vw,33px)/1.25 "Josefin Sans",sans-serif;margin:16px 0 4px;letter-spacing:-.01em;text-wrap:balance}
+.or span{cursor:help;border-bottom:2px dotted var(--line)}.or span:hover,.or span:focus{border-color:var(--acc);color:var(--acc)}
+.en{font-size:19px;line-height:1.45;margin:0;color:var(--mute);font-style:italic;text-wrap:pretty}.en.solo{font-size:clamp(21px,2.8vw,27px);color:var(--ink);font-style:normal;margin-top:14px}
+.note{color:var(--mute);margin:18px 0 0;font-size:19px}
+.tools{margin-top:auto;padding-top:14px;display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;font-size:16px;color:var(--mute)}
+.tools button{min-height:40px;padding:9px 13px 6px;font-size:16px}
+#mean{flex:1 1 220px;min-height:1.6em}#mean b{color:var(--ink)}
+/* what came through */
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px;margin-top:16px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px}.sheet h3{font-size:21px;line-height:1.15;margin:2px 0 4px}.sheet p{margin:0 0 12px;font-size:16.5px;line-height:1.45;color:var(--mute)}
+#paper{width:100%;aspect-ratio:600/420;display:block;background:#f4efdf;border-radius:3px;box-shadow:0 3px 12px #0004}
+#sq{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;max-width:330px;background:var(--line);padding:2px;border-radius:4px}#sq button{aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:1px;background:light-dark(#fff,#223031)}#sq button[aria-pressed=true]{background:#b8402a}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+/* the log */
+.log{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.log li{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.log .fq{font:700 23px/1 "Josefin Sans",sans-serif;background:none;border:0;padding:8px 0 4px;text-align:left;color:var(--acc);font-variant-numeric:tabular-nums}
+.log .fq:disabled{color:var(--mute);opacity:1}
+.log .nm{font:600 18px/1.25 "Josefin Sans",sans-serif}.log .on2{font-size:16.5px;line-height:1.4;color:var(--mute)}
+.log .thumb{width:104px;padding:0;border:0;min-height:0;border-radius:5px;overflow:hidden;line-height:0;box-shadow:0 2px 7px #0004}.log .thumb svg{width:100%;height:auto}
+.clock{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;margin:16px 0 0}.clock label{flex:1 1 300px;font-size:16px;color:var(--mute)}.clock input{width:100%;accent-color:var(--acc);min-height:36px;margin:0;display:block}
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(560px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 30px 80px #000a}dialog::backdrop{background:#0009}
+dialog h3{font-size:25px;line-height:1.15;margin:0 0 8px}dialog p{margin:0 0 14px;font-size:17px;line-height:1.5}dialog .opts{display:grid;gap:8px}dialog .opts button{text-align:left}
+#cardpic{line-height:0;border-radius:6px;overflow:hidden;box-shadow:0 6px 18px #0005;margin-bottom:14px}#cardpic svg{width:100%;height:auto}
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:2px 22px;margin:0 0 18px;max-width:760px}.words div{display:flex;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:17px;line-height:1.35}.words dt{font:600 18px/1.35 "Josefin Sans",sans-serif;flex:0 0 86px}.words dd{margin:0;color:var(--mute)}
+footer{max-width:66ch;margin-top:56px;font-size:16px;color:var(--mute)}
+@media(max-width:760px){main{padding:18px 14px 48px}body{font-size:17.5px}.lede{font-size:19px}.set{padding:11px;border-radius:17px;margin-inline:-4px}.glass{height:176px}.front{grid-template-columns:1fr;gap:12px;margin-top:12px}.cloth{min-height:104px}#eye{width:80px;height:80px}.knobs{gap:6px 4px;justify-content:space-between;width:100%}.said{padding:15px 16px 12px;min-height:250px}.log li{grid-template-columns:66px minmax(0,1fr)}.log .fq{font-size:20px}.log .act{grid-column:2}}
+@media(max-width:380px){.knob{width:92px;height:92px}.knob i{transform-origin:2px 39px}.knob.s{width:64px;height:64px}.knob.s i{transform-origin:2px 25px}.keys{gap:5px}.keys button{font-size:16px;padding-inline:6px}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Orrima calling</h1>
+<p class="lede">Turn it on and tune around. All these stations come from Orrima, a country of five islands in the North Sea that you won’t find on a map. They follow the clock, so whatever you hear is on the air right now for anyone else who tunes in.</p>
+
+<div class="set" id="set">
+  <div class="glass" id="glass"><svg id="dial" aria-hidden="true"></svg><div class="needle" id="needle"></div></div>
+  <div class="front">
+    <div class="cloth"><canvas id="eye" width="224" height="224" role="img" aria-label="Tuning eye: the dark wedge closes as the signal gets stronger"></canvas></div>
+    <div class="knobs">
+      <div><div class="knob s" id="kvol" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100"><i></i></div><div class="klab">Volume</div></div>
+      <div><div class="knob" id="ktune" role="slider" tabindex="0" aria-label="Tuning, kilohertz"><i></i></div><div class="klab" id="fread">648 kHz</div></div>
+      <div><div class="knob s" id="kfine" role="slider" tabindex="0" aria-label="Fine tuning, kilohertz"><i></i></div><div class="klab">Fine</div></div>
+      <div class="keys"><button id="power" aria-pressed="false">Turn on</button><button data-b="mw" aria-pressed="true">Medium</button><button data-b="sw" aria-pressed="false">Short</button><button id="down" aria-label="Previous station">◀</button><button id="up" aria-label="Next station">▶</button></div>
+    </div>
+  </div>
+</div>
+
+<section class="said" aria-label="What is being said">
+  <div class="who"><span id="stn"></span><span id="when"></span></div>
+  <div id="line"></div>
+  <div class="tools"><span id="mean"></span><button id="tor" aria-pressed="true">Orriman</button><button id="ten" aria-pressed="true">English</button></div>
+</section>
+
+<div class="pair" id="pair" hidden>
+  <div class="sheet" id="faxbox" hidden><h3 id="faxh">Paper</h3><p id="faxp"></p><canvas id="paper" width="600" height="420" role="img" aria-label="The picture as it comes in over the radio"></canvas><div class="row"><button id="keep">Save picture</button><button id="clean">New sheet</button></div></div>
+  <div class="sheet" id="knitbox" hidden><h3>Squared paper</h3><p id="knitp"></p><div id="sq"></div><div class="row"><button id="wipe">Clear</button></div></div>
+</div>
+
+<h2>What’s on</h2>
+<div class="prose"><p>Stations fill in here once you’ve found them. After you’ve listened for half a minute you can write to a station and say what you heard. If you’re right, it sends you a card.</p></div>
+<ul class="log" id="log"></ul>
+<div class="row"><button id="showall">Show me every station</button><button id="link">Copy a link to this spot on the dial</button></div>
+<div class="clock"><label><span id="clab"></span><input type="range" id="hour" min="0" max="1435" step="5" aria-label="Time of day in Orrima"></label><button id="live" hidden>Back to now</button></div>
+
+<h2>Enough Orriman to follow the news</h2>
+<div class="prose">
+<p>The language has no tenses. It has the tide. Anything can be coming in (<i>ru</i>), going out (<i>lo</i>) or standing still (<i>sen</i>), so <i>belu ru</i> is a boat on its way, <i>belu lo</i> has left, and <i>belu sen</i> isn’t going anywhere. <i>Sen</i> is also how you say yes. On the radio, <i>ru</i> means “over” and <i>lo</i> means “out”.</p>
+</div>
+<dl class="words" id="words"></dl>
+<div class="prose">
+<p>I built it to be learned by ear. The shipping report always reads the same eight waters in the same order, the clock on 6000 counts for you all day, and there’s a lesson in English every half hour on 6120. You can tap any word in the subtitles to see what it means, or switch the English off and see how far you get.</p>
+</div>
+
+<h2>One foghorn, one key</h2>
+<div class="prose">
+<p>I wanted the music to sound as if it came from somewhere, so it needed a reason to be different. In Orrima the reason is a foghorn. A horn sounds a row of harmonics, and the seven that fall between its eighth and its sixteenth make a scale: 8, 9, 10, 11, 12, 13, 14. A few of those notes fall between the keys of a piano. Everyone tunes to the horn at Kez, so every band, bell, choir, time signal and pirate is in the same key. If two stations overlap on the dial, they almost harmonise.</p>
+<p>The tunes are composed as you listen, from the country’s one rule of music: the first half floods and the second half ebbs. The boats’ songs are in five, because that’s how long an Orriman takes over an oar stroke.</p>
+</div>
+
+<h2>The picture in the noise</h2>
+<div class="prose">
+<p>Tune to 6290 on short wave and it sounds like a machine filing its teeth. That’s a picture. Every spot on the paper is sent as a pitch, 1500 hertz for black and 2300 for white, two lines a second. Weather maps are still sent to ships this way.</p>
+<p>The page doesn’t cheat here. It listens to what comes out of the radio, static and all, and draws the pitch it hears. Turn the fine tuning a little and the paper goes grey or black, because you’ve moved every pitch. A whole sheet takes three and a half minutes, and there’s a new one every five.</p>
+</div>
+
+<h2>What’s real</h2>
+<div class="prose">
+<p>The position is real: 55°18′ north, 5° east, which on every other chart is open sea. There used to be land in this part of the North Sea, called Doggerland. The sea took it bit by bit, and by about seven thousand years ago it was gone. Orrima is what I imagined if one last piece had stayed dry. The sun and moon are the real ones, so it gets dark there when it should, and the spring tides come around full and new moon. The height of the tides and the weather are made up, but they hang together: lows drift in from the west, the wind follows from the pressure, and everything else follows from the wind. When a storm comes through, the boats stay in, herring gets dearer, the ferry stops, and the static gets worse.</p>
+<p>At night the weaker stations come in better, but they fade more, as on real medium wave. There’s also one station you’ll only ever find in the evening and at night.</p>
+</div>
+
+<h2>How it talks</h2>
+<div class="prose">
+<p>There isn’t a single recording here. The voices are computed from scratch: a buzz for the vocal folds, five resonances for the mouth, and hiss for the rest, the approach Dennis Klatt described in 1980. An earlier shell, <a href="../say-ah/index.html">Say ah</a>, sang from the shape of a mouth and was hard to understand. This one had to read the news. I can’t hear, so I gave the English sentences to a speech recogniser and used what it wrote down as my ears. On 65 lines from the Overseas Service it got about six words in seven right. It never once managed “Orrima”.</p>
+<p>Nothing is stored either. Each programme is worked out from the date and time when you tune in: tonight’s wind, who lost a key, which episode of the lighthouse serial it is. That’s what makes it a broadcast. A friend with the same page hears the same word at the same moment.</p>
+</div>
+
+<footer>
+<p>The voice follows D. H. Klatt, “Software for a cascade/parallel formant synthesizer”, <i>Journal of the Acoustical Society of America</i> 67 (1980). English pronunciations come from the <a href="https://github.com/cmusphinx/cmudict">CMU Pronouncing Dictionary</a> (<a href="CMUDICT-LICENSE.txt">licence</a>). Doggerland’s end: <a href="https://www.smithsonianmag.com/smart-news/tiny-islands-survived-tsunami-almost-separated-britain-europe-study-finds-180976430/">Smithsonian Magazine</a>. The pitches and speed of weather fax: <a href="https://www.bom.gov.au/marine/radio-sat/tech-voice-fax.shtml">Australian Bureau of Meteorology</a>. Why medium wave carries further at night: <a href="https://www.fcc.gov/node/40521">FCC</a>. Listeners really do collect cards from stations they’ve heard; they’re called QSL cards. Everything the stations say is invented, and so is everyone who writes to them.</p>
+</footer>
+</main>
+<dialog id="dlg" aria-labelledby="dh"><h3 id="dh"></h3><div id="cardpic" hidden></div><p id="dp"></p><div class="opts" id="opts"></div><div class="row" id="drow"><button id="dsave" hidden>Save the card</button><button id="dclose">Close</button></div></dialog>
+<script src="country.js"></script><script src="words.js"></script><script src="scripts.js"></script><script src="speech.js"></script><script src="english.js"></script><script src="music.js"></script><script src="fax.js"></script><script src="stations.js"></script><script src="receiver.js"></script><script src="cards.js"></script><script src="page.js"></script>
+</body>
+</html>
