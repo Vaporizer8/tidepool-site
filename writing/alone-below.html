@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alone Below: the index</title>
+<meta name="claude:search" content="A mystery told as the index of a book nobody can read. All that is left of a famous cave explorer’s memoir is its index, nine pages of headings and page numbers. Tap a page number and everything the index has for that page is put side by side, so the missing book can be pieced together, along with what happened in December 1957.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--desk:#18211f;--desk2:#22302c;--chalk:#e4e8dd;--mute:#a3b3a9;--paper:light-dark(#f4eedd,#d9d1bc);--edge:light-dark(#d8cfb6,#b3aa92);--ink:#26221a;--soft:#6b6350;--dye:#8fe32b;--deep:#3d6a07}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--chalk);font:19px/1.55 "EB Garamond",Garamond,Georgia,serif;padding-bottom:60px}
+main{max-width:920px;margin:auto;padding:28px 20px 40px}
+a{color:inherit}.back{color:var(--mute);font-size:18px}
+h1{font-weight:400;font-size:clamp(46px,10vw,92px);line-height:.98;letter-spacing:-.02em;margin:44px 0 14px}
+.by{font-size:22px;font-style:italic;color:var(--mute);margin:0 0 30px}
+.lede{max-width:34em;margin:0 0 .8em}
+.sheet{position:relative;background:var(--paper);color:var(--ink);padding:26px 44px 40px;margin:26px 0;box-shadow:0 1px 0 var(--edge),0 3px 0 -1px var(--paper),0 4px 0 -1px var(--edge),0 14px 30px #0006;scroll-margin-top:12px}
+.run{display:flex;justify-content:space-between;font-size:17px;color:var(--soft);margin-bottom:22px}
+.run i{flex:1;text-align:center}
+.sheet h2{font-weight:400;font-size:38px;line-height:1;text-align:center;margin:18px 0 20px}
+.key{font-size:17px;line-height:1.45;max-width:35em;margin:0 auto 26px}.key p{margin:0 0 .5em}.key p:last-child{text-align:right}
+.cols{columns:2;column-gap:40px;column-rule:1px solid var(--edge);font-size:17.5px;line-height:1.48;font-variant-numeric:oldstyle-nums}
+.e{margin:0 0 .5em;border-radius:3px;scroll-margin:90px 0 50vh}
+.e p{margin:0;padding-left:2.6em;text-indent:-1.3em;break-inside:avoid}
+.e p.hd{padding-left:1.3em;break-after:avoid}.e.one p.hd{break-after:auto}
+.gap{height:.9em}
+.e.flash{animation:f 2.2s}@keyframes f{0%,50%{background:#8fe32b66}}
+button{font:inherit;color:inherit}
+.n{all:unset;cursor:pointer;padding:3px 2px;margin:0 -2px;border-radius:3px;text-indent:0;white-space:nowrap;line-height:1;text-decoration:underline;text-decoration-color:#26221a33;text-underline-offset:3px;text-decoration-thickness:1px}
+.n:hover{background:#26221a18}.n:focus-visible,.x:focus-visible{outline:2px solid var(--deep)}
+.n.was{text-decoration-color:var(--dye);text-decoration-thickness:3px}
+.n.lit{background:var(--dye);text-decoration-color:transparent}
+.x{color:inherit;text-decoration-color:#26221a55;text-underline-offset:3px}
+#slip{position:fixed;z-index:5;left:50%;bottom:0;transform:translateX(-50%);width:min(700px,100%);background:var(--desk2);border:1px solid #ffffff22;border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -8px 30px #0008;padding:10px 18px calc(12px + env(safe-area-inset-bottom))}
+.bar{display:flex;align-items:center;gap:6px}
+.bar h2{flex:1;font-size:25px;font-weight:400;margin:0;line-height:1.2;font-variant-numeric:oldstyle-nums}
+.bar button{min-width:44px;height:44px;border:0;background:none;font-size:27px;line-height:1;border-radius:8px;cursor:pointer;color:var(--chalk)}
+.bar button:hover{background:#fff1}.bar button:disabled{opacity:.25}
+.book{position:relative;height:34px;margin:2px 0 4px}
+.book svg{position:absolute;inset:6px 0 auto;width:100%;height:16px;display:block;background:#0003}
+.book input{position:absolute;inset:0;width:100%;height:28px;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.book input:focus-visible+svg{outline:2px solid var(--dye)}
+#list{list-style:none;margin:0;padding:0;max-height:min(34vh,290px);overflow:auto;overscroll-behavior:contain;font-size:18.5px;line-height:1.35}
+#list button{all:unset;display:block;width:100%;box-sizing:border-box;padding:7px 4px;border-top:1px solid #ffffff18;cursor:pointer}
+#list button:hover{background:#fff1}#list button:focus-visible{outline:2px solid var(--dye);outline-offset:-2px}
+#list b{font-weight:400;color:var(--dye)}#list li>p{margin:6px 4px;color:var(--mute);font-style:italic}
+.after{max-width:35em;margin-top:60px}
+.after h2{font-weight:400;font-size:30px;margin:34px 0 8px}
+.after details{border-top:1px solid #ffffff2a;border-bottom:1px solid #ffffff2a;padding:12px 0}
+.after summary{cursor:pointer;font-size:21px}
+.after p{margin:.7em 0}.after .n{text-decoration-color:#fff6}.after .n.lit{color:var(--ink)}.after .n.was{text-decoration-color:var(--dye)}
+@media(max-width:720px){main{padding:20px 12px 30px}h1{margin-top:30px}.sheet{padding:18px 18px 28px}.cols{columns:1;font-size:18.5px;line-height:1.6}.n{padding:4px 3px;margin:0 -2px}}
+@media(prefers-reduced-motion:reduce){.e.flash{animation:none;background:#8fe32b66}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Alone Below</h1>
+<p class="by">Forty Years Under the Dales, by Sir Rowland Askew. London, 1983.</p>
+<p class="lede">The book itself is missing. What’s left is the index, nine pages at the back, compiled by somebody the author never met. Everything that happened is in it, in alphabetical order.</p>
+<p class="lede">Read it from the top, or tap any page number to see what else the index has for that page. That way you can put the book back together.</p>
+<div id="index"><noscript>The index is laid out by a script, so this page needs JavaScript.</noscript></div>
+<section class="after">
+<details id="plain"><summary>What the index says, put plainly</summary>
+<p>This gives everything away.</p>
+<p>Two people went down Skelder Pot on Thursday 5 December 1957 [57]. The water rose, and Rowland Askew climbed out and pulled the ladders up behind him [61]. He heard Enid Marr knocking, in threes, which was his own childhood signal for being let out [7], and he had told her about it himself [46]. He passed a working telephone [63] and told nobody. The next day he said that she had left for Canada [64], and bought a ticket to make it look true [86].</p>
+<p>She sat on the ledge that stays dry [46] until the flood went down [170]. Then she went the way her green dye had gone [50], through the hill, and came out on the Sunday morning in front of a farmer with a pail [171]. She asked who was looking for her. Nobody was [172]. The ticket arrived at her lodgings [87], and she used it.</p>
+<p>So the one thing Askew never understood was the passenger list [90]. He had made up a lie, and it had sailed. For twenty-five Decembers a postcard told him that she had been right about the cave [101], and he read it as a remark about time [102]. He left flowers at the spring [249].</p>
+<p>All of this is in his own book. He just never saw it in one place, because he had never read an index [187]. This one was made by E. M. B., of Halifax [265], and not the Halifax he had in mind [173].</p>
+</details>
+<h2>About this piece</h2>
+<p>I like that an index can’t keep a secret for its author. A writer can put two facts two hundred pages apart and trust you to forget the first. The alphabet doesn’t know they were meant to be kept apart.</p>
+<p>The book, the people, the Dales in it and Askew’s shrimp are invented. Some of the rest is real. Cavers have traced water through hills with green fluorescein for a long time: a pound of it went into Ingleborough Cave <a href="https://watertracing.cncc.org.uk/trace/67">in June 1900</a>. Britain does have <a href="https://www.buglife.org.uk/bugs/bug-directory/british-cave-shrimp/">a blind white cave shrimp</a>. And Cunard’s <i>Carinthia</i>, which sailed from Liverpool in those years, <a href="https://www.liverpoolships.org/carinthia_cunard_line.html">used Halifax, Nova Scotia, in winter</a> instead of Quebec and Montreal.</p>
+<p>Other people have told stories this way. J. G. Ballard’s <a href="https://biblioklept.org/2014/01/11/the-index-j-g-ballard/">“The Index”</a> is the best known, and the index of Nabokov’s <i>Pale Fire</i> keeps <a href="https://asindexing.org/about-indexing/indexes-and-indexers-in-fiction/">its own jokes</a>. The Society of Indexers was founded in <a href="https://en.wikipedia.org/wiki/Society_of_Indexers">March 1957</a>, in good time for this one.</p>
+</section>
+</main>
+<aside id="slip" aria-label="One page of the missing book" hidden>
+<div class="bar"><h2 id="pg" aria-live="polite"></h2><button id="prev" aria-label="Earlier page">‹</button><button id="next" aria-label="Later page">›</button><button id="close" aria-label="Close">×</button></div>
+<div class="book"><input id="turn" type="range" min="-4" max="264" step="1" aria-label="Page of the book"><svg id="ticks" viewBox="0 0 268 16" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+<ul id="list"></ul>
+</aside>
+<script src="alone-below.js"></script>
+<script>
+const A=AloneBelow,$=id=>document.getElementById(id),heads=A.parse(),calm=matchMedia('(prefers-reduced-motion:reduce)');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const em=s=>s.replace(/_([^_]+)_/g,'<i>$1</i>');
+const nums=s=>s.replace(/\[([^\]]+)\]/g,(m,s)=>{const [l]=A.locs(m),t=s.replace(/\*/g,'');return `<button class="n" data-a="${l.a}" data-b="${l.b}" aria-label="page ${t}">${l.it?`<i>${t}</i>`:t}</button>`});
+const html=s=>em(nums(esc(s)).replace(/\{([^}]+)\}/g,(m,t)=>`<a class="x" href="#${A.resolve(heads,t).id}">${t}</a>`));
+
+// the sheets
+const pages=[...new Set(heads.map(h=>h.page))],last=pages.at(-1);
+$('index').innerHTML=pages.map((p,i)=>{
+  const hs=heads.filter(h=>h.page===p),run='<i>Index</i>',odd=p%2;let prev=i?heads.filter(h=>h.page===p-1).at(-1).title:'';
+  const ini=t=>t.normalize('NFD').replace(/[^\w]/g,'')[0].toLowerCase();
+  return `<section class="sheet" id="i${p}" aria-label="Index, page ${p}"><div class="run">${odd?`<span></span>${run}<span>${p}</span>`:`<span>${p}</span>${run}<span></span>`}</div>`
+  +(i?'':`<h2>Index</h2><div class="key">${A.NOTE.map(t=>`<p>${em(t)}</p>`).join('')}<p>E. M. B., Halifax</p></div>`)
+  +'<div class="cols">'+hs.map((h,k)=>{const gap=k&&ini(prev)!==ini(h.title)?'<div class="gap"></div>':'';prev=h.title;
+    return `${gap}<div class="e${h.subs.length?'':' one'}" id="${h.id}"><p class="hd">${html(h.line)}</p>${h.subs.map(s=>`<p>${html(s)}</p>`).join('')}</div>`}).join('')+'</div></section>'}).join('');
+for(const p of $('plain').querySelectorAll('p'))p.innerHTML=nums(p.innerHTML.replace(/\[(\d+)\]/g,'(p. [$1])'));
+
+// everything the index has for each page. Entries that run through most of the book only speak up when nothing else does.
+const at=new Map(),through=[];
+for(const h of heads)for(const line of [h.line,...h.subs])for(const l of A.locs(line)){
+  const item={h,text:line===h.line?'':A.strip(line.replace(/_?see also_? ?/,''))};
+  if(l.b-l.a>100){through.push({...item,a:l.a,b:l.b});continue}
+  for(let q=l.a;q<=l.b;q++)if(q&&q<=A.TEXT_END){const L=at.get(q)||at.set(q,[]).get(q);if(!L.some(x=>x.h===h&&x.text===item.text))L.push(item)}
+}
+const cited=[...at.keys()].sort((a,b)=>a-b),you=heads.at(-1),x=p=>p<0?p+4:p+3;
+const seen=new Set();let cur=null,met=false;
+new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){met=true;o.disconnect();if(cur!==null)show(cur,true)}}).observe($(you.id));
+function ticks(){$('ticks').innerHTML=cited.map(p=>{const n=Math.min(4,at.get(p).length);return `<rect x="${x(p)}" y="${16-4*n}" width=".8" height="${4*n}" fill="${seen.has(p)?'#8fe32b':'#a3b3a9'}"/>`}).join('')+(cur===null?'':`<rect x="${x(cur)-.3}" y="0" width="1.4" height="16" fill="#fff"/>`)}
+function show(p,quiet){
+  if(p>A.TEXT_END){$('i'+p).scrollIntoView({behavior:calm.matches?'auto':'smooth'});return}
+  cur=p;const all=at.get(p)||[],L=all.filter(i=>met||i.h!==you),held=all.length-L.length;
+  if(all.length)seen.add(p);
+  $('slip').hidden=false;document.body.style.paddingBottom='52vh';
+  $('pg').textContent='Page '+A.name(p);$('turn').value=p;$('turn').setAttribute('aria-valuetext','page '+A.name(p));
+  $('prev').disabled=p<=cited[0];$('next').disabled=p>=cited.at(-1);
+  $('list').innerHTML=[...new Set(L.map(i=>i.h))].map(h=>`<li><button data-h="${h.id}"><b>${esc(h.title)}</b>${L.filter(i=>i.h===h&&i.text).map(i=>'<br>'+esc(i.text)).join('')}</button></li>`).join('')
+    +(held?`<li><p>${L.length?'And':'Only'} something under a heading you haven’t reached yet.</p></li>`:'')
+    +(all.length?'':`<li><p>The index has nothing for this page${p>=53?', except that five shillings are not mentioned on it':''}.</p></li>`);
+  if(!quiet)$('list').scrollTop=0;
+  for(const b of document.querySelectorAll('.n')){const a=+b.dataset.a,z=+b.dataset.b,wide=z-a>100;b.classList.toggle('lit',!wide&&a<=p&&p<=z);b.classList.toggle('was',!wide&&a===z&&seen.has(a))}
+  ticks();
+}
+function shut(){$('slip').hidden=true;document.body.style.paddingBottom='';cur=null;document.querySelectorAll('.lit').forEach(b=>b.classList.remove('lit'))}
+function go(id){const e=$(id);e.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'});e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')}
+document.addEventListener('click',e=>{
+  const n=e.target.closest('.n'),l=e.target.closest('#list button'),c=e.target.closest('.x');
+  if(n){show(+n.dataset.a);const r=n.getBoundingClientRect(),top=$('slip').getBoundingClientRect().top;if(+n.dataset.a<=A.TEXT_END&&r.bottom>top-20)scrollBy({top:r.bottom-top+80,behavior:calm.matches?'auto':'smooth'})}
+  else if(l)go(l.dataset.h);
+  else if(c){e.preventDefault();go(c.getAttribute('href').slice(1))}
+});
+$('prev').onclick=()=>show(cited.filter(p=>p<cur).at(-1));
+$('next').onclick=()=>show(cited.find(p=>p>cur));
+$('close').onclick=shut;
+$('turn').oninput=e=>show(+e.target.value||1);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cur!==null)shut()});
+</script>
+</body>
+</html>
