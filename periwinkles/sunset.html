@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Somebody’s sunset · a periwinkle from the Tidepool</title>
+<meta name="description" content="The sun is going down somewhere right now. Here is where.">
+<link rel="icon" href="../brand/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="pocket.css">
+<style>
+:root{--bg:#1d1b3a;--ink:#fff3df}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#say{position:absolute;left:18px;right:18px;top:clamp(20px,7vh,70px);text-align:center;margin:0;font:400 clamp(18px,4.6vw,24px)/1.4 Fraunces,Georgia,serif;text-shadow:0 1px 14px #2a1238aa}
+#say b{display:block;font-weight:600;font-size:clamp(34px,9.4vw,66px);line-height:1.08;letter-spacing:-.01em;margin:4px 0 6px;text-wrap:balance}
+#say small{display:block;font:16px/1.5 "Work Sans",system-ui,sans-serif;margin-top:4px}
+#tally{position:absolute;left:18px;right:18px;bottom:6px;text-align:center;margin:0;font-size:15px;color:#e6d9ee}
+</style>
+</head>
+<body>
+<main id="stage"><canvas id="c" aria-hidden="true"></canvas><p id="say"></p><p id="tally"></p></main>
+<template id="why"><p>The place and the moment are real, worked out from your clock and the position of the Sun. When the last sliver goes on screen, it’s going there, to within a minute or so (hills and thick air have their own ideas). The view is made up, and the sinking is hurried.</p><p>There are 2,586 towns in here, and none for long stretches of the Pacific. Towns from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0).</p></template>
+<script src="towns.js"></script>
+<script src="list.js"></script>
+<script src="pocket.js"></script>
+<script>
+const towns=TOWNS.rows.split(';').map(r=>{const [n,c,la,lo,z]=r.split('|');return{n,c:TOWNS.countries[c],la:+la,lo:+lo,z:TOWNS.zones[z]}});
+const D=Math.PI/180;
+function sun(ms){const d=ms/864e5-10957.5,m=(357.529+.98560028*d)*D,q=280.459+.98564736*d,L=(q+1.915*Math.sin(m)+.02*Math.sin(2*m))*D,e=23.439*D;
+ return{ra:Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/D,dec:Math.asin(Math.sin(e)*Math.sin(L)),gmst:(18.697374558+24.06570982441908*d)*15};}
+// Milliseconds until the Sun's upper edge meets the horizon at this town (centre at -0.833°), or null where it doesn't today
+function wait2set(T,now){let w=0;for(let k=0;k<3;k++){const s=sun(now+w),c=(Math.sin(-.833*D)-Math.sin(T.la*D)*Math.sin(s.dec))/(Math.cos(T.la*D)*Math.cos(s.dec));if(Math.abs(c)>1)return null;
+  let H=(s.gmst+T.lo-s.ra-Math.acos(c)/D)%360;if(k===0){H=((H%360)+360)%360;w=(360-H)/360*864e5;}else{if(H>180)H-=360;if(H<-180)H+=360;w-=H/360*864e5;}}return w;}
+const Now=()=>Date.now()+(window.SHIFT||0);
+let queue=[],cur=null,seen=0,gone=0;
+function refill(){const n=Now();queue=towns.map(t=>({t,at:n+(wait2set(t,n)??1e12)})).filter(x=>x.at<n+36e5*3).sort((a,b)=>a.at-b.at);}
+const say=document.getElementById('say'),tally=document.getElementById('tally');
+const span=s=>s<100?`${Math.round(s/5)*5} seconds`:`${Math.round(s/60)} minutes`;
+function next(){const n=Now();if(queue.length<4)refill();while(queue.length&&queue[0].at<n+7000)queue.shift();const q=queue[0],s=(q.at-n)/1000,T=q.t;
+ let clock='';try{clock=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:T.z}).format(new Date(q.at));}catch(e){}
+ const far=s>100,B=document.createElement('b'),S=document.createElement('small');cur={...q,from:n,far,seed:Math.abs(Math.round(T.la*917+T.lo*131))};
+ if(far){B.textContent='Nobody’s';S.textContent=`It’s going down over open water. The next town is ${T.n}, ${T.c}, in ${span(s)}.`;say.replaceChildren('This sunset is',B,S);}
+ else{B.textContent=T.n;S.textContent=`${T.c}${clock?' · '+clock+' there':''}`;say.replaceChildren('The sun is going down in',B,S);}}
+const cv=document.getElementById('c'),g=cv.getContext('2d');let w,h,d;
+const rnd=(s,i)=>{const x=Math.sin(s*12.9898+i*78.233)*43758.5453;return x-Math.floor(x)};
+const mix=(a,b,t)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t))})`;
+function draw(){const n=Now(),left=Math.max(0,cur.at-n),tot=cur.at-cur.from,p=1-left/tot,after=Math.min(1,Math.max(0,(n-cur.at)/2200)),Y=h*.7,r=Math.min(w*.16,h*.12);
+ g.setTransform(d,0,0,d,0,0);const sky=g.createLinearGradient(0,0,0,Y),k=p*.75+after*.25;sky.addColorStop(0,mix([62,70,140],[24,22,58],k));sky.addColorStop(.55,mix([206,98,120],[104,48,108],k));sky.addColorStop(1,mix([255,196,92],[232,96,66],k));g.fillStyle=sky;g.fillRect(0,0,w,Y+2);
+ const cy=Y-r*1.25+p*r*2.25,gl=g.createRadialGradient(w/2,cy,r*.6,w/2,cy,r*3.6);gl.addColorStop(0,`rgba(255,226,140,${.55*(1-p*.6)})`);gl.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=gl;g.fillRect(0,0,w,Y);
+ g.save();g.beginPath();g.rect(0,0,w,Y);g.clip();g.fillStyle=mix([255,240,176],[255,122,62],p);g.beginPath();g.arc(w/2,cy,r,0,7);g.fill();g.restore();
+ const s=cur.seed,sea=cur.far||rnd(s,1)<.3,ink=mix([58,36,72],[18,15,38],k);
+ const gr=g.createLinearGradient(0,Y,0,h);gr.addColorStop(0,sea?mix([190,96,104],[92,44,86],k):ink);gr.addColorStop(1,sea?'#1d1b3a':'#14122b');g.fillStyle=gr;g.fillRect(0,Y,w,h-Y);
+ if(sea){g.fillStyle=mix([255,220,140],[255,130,80],p);for(let i=0;i<16;i++){const y=Y+5+i*i*.9+i*4,ww=r*(1.7-i*.07)*(1-p*.75)*(.6+.4*Math.sin(n/500+i*1.7));if(ww>1&&y<h){g.globalAlpha=.6-i*.03;g.fillRect(w/2-ww/2,y,ww,2.4);}}g.globalAlpha=1;
+  if(!cur.far){g.fillStyle=ink;const bx=w*(rnd(s,2)<.5?.2:.78);g.beginPath();g.moveTo(bx-24,Y+4);g.lineTo(bx+24,Y+4);g.lineTo(bx+16,Y+13);g.lineTo(bx-17,Y+13);g.fill();g.beginPath();g.moveTo(bx,Y);g.lineTo(bx,Y-42);g.lineTo(bx+20,Y);g.fill();}}
+ else{g.fillStyle=ink;const roofs=rnd(s,1)<.68;if(roofs){let x=-10,i=0;while(x<w+20){const bw=18+rnd(s,i+5)*34,mid=Math.abs(x+bw/2-w/2)<r*1.35,bh=mid?3:8+rnd(s,i+50)*h*.07*(Math.abs(x-w/2)/w+.5);g.fillRect(x,Y-bh,bw+1,bh+2);const kind=rnd(s,i+90);
+    if(!mid&&kind<.5){g.beginPath();g.moveTo(x-2,Y-bh);g.lineTo(x+bw/2,Y-bh-bw*.42);g.lineTo(x+bw+2,Y-bh);g.fill();}else if(!mid&&kind>.93)g.fillRect(x+bw/2-3,Y-bh-34,6,36);
+    if(!mid&&bh>14&&rnd(s,i+130)<k*1.1){g.fillStyle='#ffd77a';g.fillRect(x+bw*.4,Y-bh+6,4,5);g.fillStyle=ink;}x+=bw+(rnd(s,i+160)<.2?16:0);i++;}}
+  else{g.beginPath();g.moveTo(0,h);for(let x=0;x<=w+8;x+=8){const u=(x-w/2)/w,edge=Math.min(1,Math.abs(u)*3.2);g.lineTo(x,Y-edge*h*.1*(.5+.5*Math.sin(u*9+s))-edge*h*.035*(1+Math.sin(u*23+s*2)));}g.lineTo(w,h);g.fill();}}
+ if(n>=cur.at&&!gone){gone=1;seen++;tally.textContent=seen===1?'That was one.':`That was ${['two','three','four','five','six','seven','eight','nine','ten'][seen-2]||seen}, since you started looking.`;setTimeout(()=>{gone=0;next()},2600);}
+ requestAnimationFrame(draw);}
+fitCanvas(cv,(a,b,c)=>{w=a;h=b;d=c});next();requestAnimationFrame(draw);
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About your cookie · a periwinkle from the Tidepool</title>
+<meta name="description" content="This page would like to give you a cookie.">
+<link rel="icon" href="../brand/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="pocket.css">
+<style>
+:root{--bg:#eef0f3;--ink:#23272e}
+#stage{display:grid;place-items:center;padding:14px;overflow:hidden}
+#ghost{position:absolute;inset:0;padding:9vh 9vw;filter:blur(5px);opacity:.5}
+#ghost i{display:block;height:16px;border-radius:6px;background:#c3c9d2;margin:0 0 16px}
+#ghost i:first-child{height:44px;width:60%;background:#9aa3b0;margin-bottom:30px}
+#card{position:relative;background:#fff;border-radius:18px;box-shadow:0 20px 60px -20px #1b264080,0 0 0 1px #0001;padding:22px 22px 20px;width:min(460px,100%);text-align:center}
+h1{font:600 25px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
+#msg:empty{display:none}
+#msg{margin:0;min-height:4.5em;text-wrap:pretty}
+canvas{display:block;width:min(260px,38vh);aspect-ratio:1;margin:4px auto 8px;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{flex:1 1 120px;min-height:48px;border-radius:10px;border:1.5px solid #23272e;background:#fff;font-weight:600}
+.row button.main{background:#23272e;color:#fff}
+#opts{text-align:left;margin:4px 0 14px}
+#opts label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;border-top:1px solid #e3e6ea;cursor:pointer}
+#opts small{display:block;color:#666e79;font-size:13px;line-height:1.3}
+#opts input{appearance:none;flex:none;margin:0;width:48px;height:28px;border-radius:99px;background:#b9c0ca;position:relative;transition:background .2s;cursor:pointer}
+#opts input::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;left:3px;top:3px;transition:left .2s}
+#opts input:checked{background:#8a5a2b}#opts input:checked::after{left:23px}
+#opts input:focus-visible{outline:3px solid #23272e;outline-offset:2px;border-radius:99px}
+</style>
+</head>
+<body>
+<main id="stage"><div id="ghost" aria-hidden="true"><i></i><i></i><i style="width:92%"></i><i style="width:97%"></i><i style="width:71%"></i><i style="margin-top:34px"></i><i style="width:88%"></i><i style="width:95%"></i><i style="width:40%"></i></div>
+<section id="card"><h1 id="h">We value your cookie</h1><canvas id="c" width="560" height="560" hidden></canvas><p id="msg" aria-live="polite"></p><div id="opts" hidden></div><div class="row" id="row"></div></section></main>
+<template id="why"><p>This page sets no cookies, has no partners, and counted nobody. The raisins are real.</p></template>
+<script src="list.js"></script>
+<script src="pocket.js"></script>
+<script>
+const $=i=>document.getElementById(i),g=$('c').getContext('2d'),msg=$('msg'),h=$('h');
+let bites=[],kind={chips:1,nuts:0,raisins:1,plain:0},crumbs=[],live=0;
+const rnd=s=>{const x=Math.sin(s*127.1)*43758.5;return x-Math.floor(x)};
+function disc(r){g.beginPath();for(let i=0;i<=60;i++){const a=i/60*Math.PI*2,q=r*(1+(kind.plain?0:.02*Math.sin(a*5+1)+.012*Math.sin(a*9)));g.lineTo(280+Math.cos(a)*q,280+Math.sin(a)*q);}g.closePath();}
+function draw(){g.clearRect(0,0,560,560);g.save();const R=235;
+ g.fillStyle=kind.plain?'#c99a55':'#a9692f';disc(R);g.fill();g.fillStyle=kind.plain?'#e6c183':'#cf914c';disc(R-14);g.fill();
+ if(kind.plain){g.fillStyle='#b98a47';for(let i=0;i<12;i++)for(let r of [70,150]){if(r===70&&i%2)continue;const a=i/12*6.283;g.beginPath();g.arc(280+Math.cos(a)*r,280+Math.sin(a)*r,7,0,7);g.fill();}g.font='600 34px Georgia,serif';g.textAlign='center';g.fillText('NECESSARY',280,292);}
+ else{for(let i=0;i<70;i++){g.fillStyle=i%2?'#bd7f3c':'#dca261';const a=rnd(i)*6.3,r=Math.sqrt(rnd(i+99))*208;g.beginPath();g.arc(280+Math.cos(a)*r,280+Math.sin(a)*r,3+rnd(i+7)*7,0,7);g.fill();}
+  const put=(n,s,f)=>{for(let i=0;i<n;i++){const a=(i*2.4+s),r=Math.sqrt((i+.6)/n)*192;g.save();g.translate(280+Math.cos(a)*r,280+Math.sin(a)*r);g.rotate(rnd(i+s)*6);f(i);g.restore();}};
+  if(kind.chips)put(13,.3,i=>{g.fillStyle='#4a2412';g.beginPath();g.moveTo(-23,14);g.lineTo(2,-24);g.lineTo(25,10);g.quadraticCurveTo(0,26,-23,14);g.fill();g.fillStyle='#7b452a';g.beginPath();g.arc(-2,-4,5,0,7);g.fill();});
+  if(kind.nuts)put(10,1.7,i=>{g.fillStyle='#f0d9a8';g.beginPath();g.ellipse(0,0,24,12,0,0,3.2);g.fill();g.fillStyle='#fff0cd';g.beginPath();g.ellipse(0,0,24,4,0,0,7);g.fill();});
+  if(kind.raisins)put(9,2.9,i=>{g.fillStyle='#41203b';g.beginPath();g.ellipse(0,0,21,14,0,0,7);g.fill();g.strokeStyle='#6d4263';g.lineWidth=3;g.beginPath();g.moveTo(-12,-3);g.quadraticCurveTo(0,4,12,-4);g.stroke();});}
+ g.globalCompositeOperation='destination-out';for(const [x,y,r] of bites)for(let k=0;k<7;k++){const a=k/7*6.283;g.beginPath();g.arc(x+Math.cos(a)*r*.5,y+Math.sin(a)*r*.5,r*.58,0,7);g.fill();}
+ g.globalCompositeOperation='source-over';g.restore();
+ for(const c of crumbs){g.fillStyle='#b77a3c';g.beginPath();g.arc(c.x,c.y,c.r,0,7);g.fill();}}
+function crunch(v=.5){const c=Sound.ctx;if(!c)return;const now=c.currentTime;for(let i=0;i<4;i++){const s=Sound.noise(.05),f=c.createBiquadFilter(),a=c.createGain(),t=now+i*.022+Math.random()*.012;f.type='bandpass';f.frequency.value=1300+Math.random()*2200;f.Q.value=1.2;a.gain.setValueAtTime(v*(1-i*.2),t);a.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(f).connect(a).connect(Sound.out);s.start(t);}}
+function bite(x,y,r){bites.push([x,y,r]);for(let i=0;i<6;i++)crumbs.push({x:x+(Math.random()-.5)*r,y,r:3+Math.random()*5,vy:Math.random()*-90,vx:(Math.random()-.5)*160});crunch();if(!live){live=1;let l=performance.now();const f=n=>{const dt=Math.min(.04,(n-l)/1000);l=n;crumbs=crumbs.filter(c=>c.y<600);for(const c of crumbs){c.vy+=1100*dt;c.y+=c.vy*dt;c.x+=c.vx*dt}draw();if(crumbs.length)requestAnimationFrame(f);else live=0};requestAnimationFrame(f);}}
+function buttons(...b){$('row').innerHTML='';b.forEach(([t,f,m],i)=>{const e=document.createElement('button');e.textContent=t;if(m)e.className='main';e.onclick=f;$('row').append(e)});}
+function show(o){kind={chips:0,nuts:0,raisins:0,plain:0,...o};bites=[];crumbs=[];$('c').hidden=false;$('opts').hidden=true;draw();$('c').animate?.([{transform:'scale(.2) rotate(-60deg)',opacity:0},{transform:'none',opacity:1}],{duration:500,easing:'cubic-bezier(.2,1.5,.5,1)'});}
+function start(){h.textContent='We value your cookie';$('c').hidden=true;$('opts').hidden=true;msg.textContent='This page would like to give you a cookie. You can accept it, ask for only what is necessary, or manage your preferences.';
+ buttons(['Accept',()=>{Sound.on();accept({chips:1,raisins:1})},1],['Only necessary',plain],['Manage',manage]);}
+const NAMES=['Crumblytics','Big Biscuit','a man called Geoffrey','DoubleClunch','Nibble & Daughters','Geoffrey again','CookieMonitor','Bite Insights','Geoffrey’s mother','SnackOverflow','Audience of One','Geoffrey'];
+async function accept(o){show(o);h.textContent='Thank you!';msg.textContent='Here is your cookie.';buttons();await wait(1700);h.textContent='One moment';msg.textContent='Sharing your cookie with our 214 partners.';await wait(1500);
+ const spots=[];for(const r of [215,150,85])for(let i=0,n=Math.round(r/21);i<n;i++)spots.push([280+Math.cos(i/n*6.283+r)*r,280+Math.sin(i/n*6.283+r)*r]);
+ for(let i=0;i<spots.length;i++){bite(...spots[i],i<10?62:66);if(i<NAMES.length)msg.textContent='Shared with '+NAMES[i]+'.';else msg.textContent='Shared with '+Math.min(213,Math.round(12+(i-11)/(spots.length-12)*201))+' partners.';await wait(i<NAMES.length?620-i*22:110);}
+ await wait(700);bites=[[280,280,600]];crumbs=[];draw();g.fillStyle='#a9692f';g.beginPath();for(const [x,y] of [[-22,-6],[4,-25],[27,-3],[14,20],[-15,17]])g.lineTo(280+x,284+y);g.fill();g.fillStyle='#cf914c';g.beginPath();for(const [x,y] of [[-22,-9],[4,-28],[27,-6],[10,8],[-13,8]])g.lineTo(280+x,284+y);g.fill();
+ h.textContent='Your cookie is ready';msg.textContent='This crumb has been personalised for you.';buttons(['Take the crumb',()=>{crunch(.2);$('c').hidden=true;h.textContent='Thank you for your visit';msg.textContent='We will remember you. (We won’t. That was the cookie’s job.)';buttons(['Could I have another?',start,1]);},1]);}
+function plain(){Sound.on();show({plain:1});h.textContent='One plain biscuit';msg.textContent='It is, strictly speaking, necessary. Nobody else gets any.';let n=0;const eat=()=>{if(n>5)return;bite(...[[455,140,125],[440,330,140],[270,460,140],[130,300,120],[190,130,120],[290,250,150]][n],);n++;if(n===6)setTimeout(()=>{bites.push([280,280,300]);draw();h.textContent='Good, wasn’t it?';msg.textContent='Nobody saw.';buttons(['Could I have another?',start,1]);$('c').onclick=null},500);};$('c').onclick=eat;buttons(['Eat it',eat,1]);}
+function manage(){Sound.on();h.textContent='Your preferences';$('c').hidden=true;msg.textContent='';$('opts').hidden=false;let tries=0;
+ $('opts').innerHTML=[['chips','Chocolate chips','Improve your experience',0],['nuts','Hazelnuts','Used for crunch',0],['raisins','Raisins','Legitimate interest',1]].map(([k,t,s,c])=>`<label><span>${t}<small id="s-${k}">${s}</small></span><input type="checkbox" role="switch" id="o-${k}" ${c?'checked':''}></label>`).join('');
+ $('o-raisins').onchange=e=>{if(e.target.checked)return;const w=['Always active','No, really, always active','Everyone says they don’t like them','Fine. We’ll put them underneath.'][Math.min(3,tries++)];setTimeout(()=>{e.target.checked=true;$('s-raisins').textContent=w},420);};
+ buttons(['Save my choices',()=>{const c=$('o-chips').checked,n=$('o-nuts').checked;show({raisins:1});h.textContent='Saved';msg.textContent=c||n?`Your request for ${[c&&'chocolate',n&&'hazelnuts'].filter(Boolean).join(' and ')} has been passed on. Meanwhile, here are the raisins.`:'Raisins it is. We knew you’d come round.';let k=0;const eat=()=>{if(k<1){k++;bite(430,170,95);h.textContent='Oh';msg.textContent='You ate some. That counts as consent.';buttons(['Continue',()=>accept({raisins:1}),1]);$('c').onclick=null;}};$('c').onclick=eat;buttons(['Try a bite',eat,1]);},1],['Back',start]);}
+start();
+</script>
+</body>
+</html>

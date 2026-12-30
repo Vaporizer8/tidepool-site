@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Always up · a periwinkle from the Tidepool</title>
+<meta name="description" content="Climb the stairs. Every step is a higher note than the last.">
+<link rel="icon" href="../brand/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="pocket.css">
+<style>
+:root{--bg:#2b2350;--ink:#efe9ff}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none}
+#say{position:absolute;left:0;right:0;top:clamp(14px,4vh,40px);text-align:center;font:400 clamp(19px,4.6vw,27px)/1.45 Fraunces,Georgia,serif;pointer-events:none;margin:0}
+#say small{display:block;font:15px "Work Sans",system-ui,sans-serif;opacity:.75}
+#ctl{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:12px}
+#ctl button{min-height:50px;min-width:112px;border-radius:99px;border:1.5px solid #b9a9f0;background:#3a3069;font-weight:600;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+</style>
+</head>
+<body>
+<main id="stage"><canvas id="c" aria-label="A snail on a square staircase that only goes up"></canvas><p id="say">Sound on.<small>Tap to climb, or hold.</small></p><div id="ctl"><button id="down">Down</button><button id="up">Up</button></div></main>
+<template id="why"><p>The stairs are Lionel and Roger Penrose’s impossible staircase. Every step really is drawn higher than the last, and the drawing hides that the end of the walk is closer to you than the beginning.</p><p>The notes do the same to your ear. Each one is nine notes at once, an octave apart, quiet at the bottom and at the top. Go up a step and all nine rise; the highest fades away while a new one fades in below. After twelve steps it is exactly the sound you started with. Roger Shepard published the trick in 1964. <a href="https://en.wikipedia.org/wiki/Pitch_circularity">More on endless scales</a>.</p></template>
+<script src="list.js"></script>
+<script src="pocket.js"></script>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),say=document.getElementById('say');
+// Walk 4 along x, 4 along y, 2 back, 2 back. Every step rises 1/6, so the end is at (2,2,2): the same place on paper as (0,0,0).
+const H=1/6,cells=[];{let x=0,y=0,z=0;for(const [dx,dy,n] of [[1,0,4],[0,1,4],[-1,0,2],[0,-1,2]])for(let i=0;i<n;i++){cells.push({x,y,z,dx,dy});x+=dx;y+=dy;z+=H;}}
+const order=cells.map((c,i)=>i).sort((a,b)=>cells[a].x+cells[a].y-cells[b].x-cells[b].y);
+let w,h,d,U,ox,oy;const C=Math.cos(Math.PI/6);
+const pr=(x,y,z)=>[ox+(x-y)*C*U,oy+((x+y)/2-z)*U];
+let pos=0,from=-1,to=0,t=1,dir=1,count=0,glow=new Float32Array(12);
+const poly=(p,f)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.fillStyle=f;g.fill();};
+function draw(){g.setTransform(d,0,0,d,0,0);g.fillStyle='#2b2350';g.fillRect(0,0,w,h);
+ const wall=1.5;
+ for(const i of order){const c=cells[i],a=.5,z=c.z,hue=(i*30+250)%360,l=74+glow[i]*18;
+  const p=(x,y,z)=>pr(c.x+x,c.y+y,z);
+  for(const [q,r,L] of [[[-a,a],[a,a],46],[[a,a],[a,-a],33]]){const A=p(...q,z),B=p(...r,z),gr=g.createLinearGradient(0,Math.min(A[1],B[1]),0,Math.min(A[1],B[1])+(wall+.4)*U);
+   gr.addColorStop(0,`hsl(${hue} 42% ${L}%)`);gr.addColorStop(1,'#2b2350');poly([A,B,p(...r,z-wall),p(...q,z-wall)],gr);}
+  poly([p(-a,-a,z),p(a,-a,z),p(a,a,z),p(-a,a,z)],`hsl(${hue} 58% ${l}%)`);}
+ snail();}
+function snail(){const e=t<.5?2*t*t:1-2*(1-t)*(1-t),i=((Math.min(from,to)%12)+12)%12,c=cells[i],f=to>=from?e:1-e;
+ const [x,y]=pr(c.x+c.dx*f,c.y+c.dy*f,c.z+H*f),s=U*.0125,right=(c.dx-c.dy)*(dir)>0?1:-1;
+ g.save();g.translate(x,y-Math.sin(e*Math.PI)*U*.1);g.scale(right*s,s);const st=1+.12*Math.sin(e*Math.PI);g.scale(st,1/st);
+ g.lineCap='round';g.strokeStyle='#ffe9c9';g.lineWidth=4;g.beginPath();g.moveTo(27,-14);g.lineTo(34,-34);g.moveTo(22,-14);g.lineTo(22,-35);g.stroke();
+ g.fillStyle='#2a1d12';g.beginPath();g.arc(34.5,-36,3.6,0,7);g.arc(22,-37,3.6,0,7);g.fill();
+ g.fillStyle='#ffe9c9';g.beginPath();g.moveTo(-34,2);g.quadraticCurveTo(-10,-10,14,-20);g.quadraticCurveTo(36,-26,34,-8);g.quadraticCurveTo(32,3,20,3);g.closePath();g.fill();
+ g.fillStyle='#f5c400';g.beginPath();g.arc(-4,-22,21,0,7);g.fill();g.strokeStyle='#8a5a00';g.lineWidth=3.6;g.beginPath();
+ for(let a=0;a<15;a+=.2){const r=20*Math.exp(-a*.16);g.lineTo(-4+Math.cos(a+1)*r,-22+Math.sin(a+1)*r);}g.stroke();g.restore();}
+function tone(n){const c=Sound.on();if(!c)return;const now=c.currentTime,pc=((n%12)+12)%12;
+ for(let k=0;k<9;k++){const f=27.5*2**(k+pc/12),x=Math.log2(f/420),a=.2*Math.exp(-x*x/2.6);if(f>14000)continue;
+  const o=c.createOscillator(),v=c.createGain();o.frequency.value=f;v.gain.setValueAtTime(0,now);v.gain.linearRampToValueAtTime(a,now+.012);v.gain.exponentialRampToValueAtTime(a*.35,now+.18);v.gain.exponentialRampToValueAtTime(1e-4,now+.75);o.connect(v).connect(Sound.out);o.start(now);o.stop(now+.8);}}
+let last=0,running=false,hold=0,held=0;
+function go(dd){if(t<1)return;dir=dd;from=pos;pos+=dd;to=pos;t=0;count++;tone(pos);glow[((pos%12)+12)%12]=1;
+ say.innerHTML=`Steps climbed ${dd>0?'up':'down'}: ${count}<small>Height gained: 0</small>`;if(dd!==lastDir){count=1;say.firstChild.textContent=`Steps climbed ${dd>0?'up':'down'}: 1`;}lastDir=dd;
+ if(!running){running=true;last=performance.now();requestAnimationFrame(loop);}}
+let lastDir=1;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;t=Math.min(1,t+dt/.26);let g0=0;for(let i=0;i<12;i++){glow[i]*=Math.exp(-dt*3);g0=Math.max(g0,glow[i]);}
+ if(t>=1&&hold)go(hold);draw();if(t<1||g0>.01)requestAnimationFrame(loop);else running=false;}
+function press(el,dd){el.addEventListener('pointerdown',e=>{if(e.button)return;go(dd);clearTimeout(held);held=setTimeout(()=>{hold=dd;go(dd)},330);});
+ el.addEventListener('contextmenu',e=>e.preventDefault());}
+for(const e of ['pointerup','pointercancel','blur'])addEventListener(e,()=>{clearTimeout(held);hold=0;});
+const up=document.getElementById('up'),down=document.getElementById('down');press(cv,1);press(up,1);press(down,-1);
+up.onclick=e=>{if(e.detail===0)go(1)};down.onclick=e=>{if(e.detail===0)go(-1)};
+addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();go(e.key==='ArrowUp'?1:-1);}});
+fitCanvas(cv,(a,b,c)=>{w=a;h=b;d=c;U=Math.min(w/7.4,(h-150)/5.1);ox=w/2-U*.87;oy=78+Math.max(0,(h-150-U*5.1)/2)+U*1.1;draw();});
+</script>
+</body>
+</html>

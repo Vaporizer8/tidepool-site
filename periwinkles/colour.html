@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>No colour here · a periwinkle from the Tidepool</title>
+<meta name="description" content="Stare at the dot for twenty seconds.">
+<link rel="icon" href="../brand/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="pocket.css">
+<style>
+:root{--bg:#77787a;--ink:#fff}
+#stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:12px}
+#frame{position:relative;width:min(100%,calc((100vh - 215px)*1.4),900px);aspect-ratio:7/5}
+#frame canvas{position:absolute;inset:0;width:100%;height:100%}
+#dot{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;pointer-events:none}
+#say{min-height:3.1em;margin:0;text-align:center;font:400 clamp(19px,4.8vw,26px)/1.5 Fraunces,Georgia,serif;text-wrap:balance}
+#go{min-height:48px;padding:0 24px;border-radius:99px;border:0;background:#fff;color:#222;font-weight:600}
+#go.off{visibility:hidden}
+</style>
+</head>
+<body>
+<main id="stage"><div id="frame"><canvas id="a" width="980" height="700"></canvas><canvas id="b" width="980" height="700" hidden></canvas>
+<svg id="dot" viewBox="-23 -23 46 46" aria-hidden="true"><circle r="15" fill="none" stroke="#0004" stroke-width="5"/><circle id="ring" r="15" fill="none" stroke="#fff" stroke-width="3" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90)"/><circle r="4.5" fill="#000" stroke="#fff" stroke-width="2"/></svg></div>
+<p id="say" aria-live="polite">Look at the dot, and only the dot, for twenty seconds.</p><button id="go">Start</button></main>
+<template id="why"><p>The second picture is plain black and white. Take a screenshot and check any pixel: its red, green and blue are equal.</p><p>The cells in your eye that see colour adjust to whatever stays in front of them. While you stare, each spot of your eye tires of its own tint. Then the tint goes, the tiredness stays, and for a few seconds you see what’s missing. A <a href="https://southampton.ac.uk/news/2025/11/demystifying-a-visual-illusion-why-we-see-colour-thats-not-there.page">2025 study</a> matched the colours people see to what those cone cells do.</p></template>
+<script src="list.js"></script>
+<script src="pocket.js"></script>
+<script>
+const A=document.getElementById('a'),B=document.getElementById('b'),say=document.getElementById('say'),go=document.getElementById('go'),ring=document.getElementById('ring'),dot=document.getElementById('dot');
+// A small harbour in flat, honest colours. Nobody ever gets to see this canvas.
+const s=document.createElement('canvas');s.width=980;s.height=700;const g=s.getContext('2d',{willReadFrequently:true});
+const F=(c,...p)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.fill();},R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+R('#58b4f0',0,0,980,420);g.fillStyle='#ffd21f';g.beginPath();g.arc(800,120,66,0,7);g.fill();
+g.fillStyle='#fff';for(const [x,y,r] of [[180,110,34],[225,92,46],[275,112,34],[545,70,24],[580,58,33],[618,72,24]]){g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+g.fillStyle='#4fae3c';g.beginPath();g.moveTo(0,420);g.bezierCurveTo(120,250,300,250,470,420);g.fill();g.fillStyle='#86c93f';g.beginPath();g.moveTo(330,420);g.bezierCurveTo(560,300,800,270,980,350);g.lineTo(980,420);g.fill();
+R('#1f6fc4',0,415,980,150);g.fillStyle='#4c93dc';for(let i=0;i<26;i++)g.fillRect((i*173)%980,432+(i*37)%118,56,5);
+for(const [x,wall,roof,h] of [[610,'#f7c65c','#c7372c',96],[700,'#e8604c','#7a3b2a',120],[790,'#f4ead6','#d8432f',88],[876,'#e58ab0','#7a3b2a',108]]){R(wall,x,400-h+18,82,h);F(roof,x-7,419-h,x+41,364-h,x+89,419-h);R('#31506e',x+14,436-h,18,24);R('#31506e',x+50,436-h,18,24);R('#6b3a1e',x+32,386,20,32);}
+F('#f0922a',318,178,318,452,172,452);F('#fff4dc',332,214,332,452,440,452);R('#5b3417',318,166,12,316);F('#d62c22',150,470,470,470,425,540,196,540);R('#fff',166,484,290,9);
+g.fillStyle='#f0d68c';g.beginPath();g.moveTo(0,590);g.quadraticCurveTo(420,540,980,580);g.lineTo(980,700);g.lineTo(0,700);g.fill();
+F('#e02f6b',690,610,790,532,890,610);F('#ffd21f',756,610,790,532,824,610);R('#6b3a1e',787,606,6,72);R('#2a8f86',560,650,120,26);
+g.fillStyle='#8a4fbf';g.beginPath();g.arc(300,640,30,0,7);g.fill();
+// Oklab, so that "same lightness, opposite colour" means something
+const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4},enc=v=>255*(v<=.0031308?12.92*v:1.055*Math.max(v,0)**(1/2.4)-.055);
+const lab=(r,g,b)=>{r=lin(r);g=lin(g);b=lin(b);const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]};
+const rgb=(L,a,b)=>{const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;return[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s]};
+const src=g.getImageData(0,0,980,700),pa=new ImageData(980,700),pb=new ImageData(980,700),memo=new Map();
+for(let i=0;i<src.data.length;i+=4){const D=src.data,k=D[i]<<16|D[i+1]<<8|D[i+2];let v=memo.get(k);
+ if(!v){const [L,a,b]=lab(D[i],D[i+1],D[i+2]),M=.7+(L-.7)*.12;let f=1.5,q;do{q=rgb(M,-a*f,-b*f);f-=.03}while(f>0&&q.some(x=>x<0||x>1));const y=Math.round(255*Math.min(.93,.2+L*.76));v=[...q.map(enc),y];memo.set(k,v);}
+ pa.data[i]=v[0];pa.data[i+1]=v[1];pa.data[i+2]=v[2];pb.data[i]=pb.data[i+1]=pb.data[i+2]=v[3];pa.data[i+3]=pb.data[i+3]=255;}
+A.getContext('2d').putImageData(pa,0,0);B.getContext('2d').putImageData(pb,0,0);
+let run=0;
+go.onclick=async()=>{const me=++run;go.classList.add('off');B.hidden=true;say.textContent='Keep looking at the dot.';
+ const t0=performance.now(),T=20000;await new Promise(done=>{const f=n=>{const p=Math.min(1,(n-t0)/T);ring.setAttribute('stroke-dashoffset',100-100*p);p<1?requestAnimationFrame(f):done()};requestAnimationFrame(f)});
+ B.hidden=false;say.textContent='Stay on the dot.';await wait(4200);say.textContent='This picture is black and white. The colour is yours.';await wait(5000);say.textContent='Look around, and it’s gone.';go.textContent='Again';go.classList.remove('off');ring.setAttribute('stroke-dashoffset',100);};
+</script>
+</body>
+</html>

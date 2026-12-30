@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pick a word · a periwinkle from the Tidepool</title>
+<meta name="description" content="Pick any word in the first line, keep it secret, and count.">
+<link rel="icon" href="../brand/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="pocket.css">
+<style>
+:root{--bg:#e8eef0;--ink:#1c2f3a}
+#stage{overflow:auto;display:flex;flex-direction:column;align-items:center;padding:clamp(10px,3vh,44px) 20px 6px}
+#how{max-width:34em;font-size:clamp(15.5px,2.5vh,17px);line-height:1.45;margin:0 0 clamp(8px,2.4vh,30px);color:#49616c;text-align:center;text-wrap:balance}
+#how b{color:#0c6a86}
+#text{position:relative;max-width:19em;font:400 clamp(17.5px,min(5.4vw,3.05vh),33px)/1.68 Fraunces,Georgia,serif}
+#text svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#text span{position:relative;transition:color 1.2s,opacity 1.2s}
+#text .first{color:#0c6a86;font-weight:600}
+.dry span{opacity:.22}.dry span.sea{opacity:1;color:#0c6a86;font-weight:600}
+.wet span{opacity:.5}.wet span.hit{opacity:1}.wet span.sea{opacity:1;color:#0c6a86;font-weight:600}
+path{fill:none;stroke:#a5d8e8;stroke-linecap:round;stroke-linejoin:round}
+#go{margin:clamp(8px,2vh,30px) 0 0;min-height:46px;padding:0 24px;border-radius:99px;border:0;background:#0c6a86;color:#fff;font-weight:600;flex:none}
+path.me{stroke:#4fb6d6}
+.wet .first{cursor:pointer;opacity:1}.wet .first.me,.wet .hit.me{color:#0c6a86;opacity:1;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+</style>
+</head>
+<body>
+<main id="stage"><p id="how">Pick a word in the <b>first sentence</b>, in secret. Count its letters and move on that many words. Repeat from there until you run out of words.</p>
+<div id="text"></div><button id="go">I can’t go any further</button></main>
+<template id="why"><p>Every river ends in the same sea, and so does every word here. When two paths happen to land on the same word, they stay together for good, and the text is long enough for all fourteen to meet.</p><p>It’s a card trick, usually called the <a href="https://en.wikipedia.org/wiki/Kruskal_count">Kruskal count</a>. With cards it works most of the time. With words you can cheat: I had a program try hundreds of thousands of wordings and kept one where it never fails, and where the last two streams hold out until almost the end.</p></template>
+<script src="list.js"></script>
+<script src="pocket.js"></script>
+<script>
+const T='Somewhere up in the hills a drop of rain lands and picks a side. It runs beneath the roots, finds a second, and the two travel on together. Nobody shows them the way. Past the old mill, between the sleeping cows, under the motorway, along the backs of a town that never looks down, every stream joins a wider one, until there is only one left, and that one is the sea.'.split(' ');
+const FIRST=14,len=T.map(w=>w.replace(/[^A-Za-z]/g,'').length),box=document.getElementById('text'),how=document.getElementById('how'),go=document.getElementById('go');
+box.innerHTML=T.map((w,i)=>`<span class="${i<FIRST?'first':''}${i===T.length-1?'sea':''}">${w}</span>`).join(' ');
+const S=[...box.querySelectorAll('span')];
+const paths=[...Array(FIRST).keys()].map(i=>{const p=[i];while(i+len[i]<T.length)p.push(i+=len[i]);return p;});
+let svg,hops;
+function rivers(anim){svg?.remove();svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('aria-hidden','true');box.prepend(svg);
+ const o=box.getBoundingClientRect(),at=i=>{const r=S[i].getClientRects()[0];return[r.left+r.width/2-o.left,r.bottom-o.top-r.height*.08]};
+ const flow={};paths.forEach(p=>p.forEach((a,k)=>{if(k)flow[p[k-1]+'-'+a]=(flow[p[k-1]+'-'+a]||0)+1}));
+ hops=new Set(paths.flat());
+ for(const [k,n] of Object.entries(flow)){const [a,b]=k.split('-').map(Number),[x,y]=at(a),[u,v]=at(b),e=document.createElementNS(svg.namespaceURI,'path');
+  const same=Math.abs(v-y)<6,mid=(y+v)/2;e.setAttribute('d',same?`M${x} ${y}Q${(x+u)/2} ${y+16} ${u} ${v}`:`M${x} ${y}C${x} ${mid+10} ${u} ${mid-6} ${u} ${v}`);
+  e.dataset.k=k;e.setAttribute('stroke-width',2+Math.sqrt(n)*2.1);svg.append(e);
+  if(anim&&e.animate){const L=e.getTotalLength();e.style.strokeDasharray=L;e.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:420,delay:a*62,fill:'both',easing:'ease-in'});}}
+ S.forEach((s,i)=>s.classList.toggle('hit',hops.has(i)));}
+let step=0;
+function follow(i){const p=paths[i],mine=new Set(p.map((a,k)=>p[k-1]+'-'+a));svg.querySelectorAll('path').forEach(e=>{const m=mine.has(e.dataset.k);e.classList.toggle('me',m);if(m)svg.append(e)});S.forEach((s,j)=>s.classList.toggle('me',p.includes(j)));}
+box.onclick=e=>{const i=S.indexOf(e.target);if(step===2&&i>=0&&i<FIRST)follow(i)};
+go.onclick=()=>{step++;
+ if(step===1){box.classList.add('dry');how.textContent='You’re in the sea.';go.textContent='How did you know?';}
+ else if(step===2){box.classList.replace('dry','wet');how.textContent='All fourteen words end up there. Tap yours to follow it.';rivers(!matchMedia('(prefers-reduced-motion:reduce)').matches);go.textContent='Try another word';}
+ else location.reload();};
+addEventListener('resize',()=>{if(step===2)rivers(false)});
+</script>
+</body>
+</html>

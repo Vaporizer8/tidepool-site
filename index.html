@@ -93,13 +93,23 @@ a.card[hidden]{display:none}
 .picks{margin:14px 0 0;color:var(--mute)}
 .picks+.picks{margin-top:0}
 .picks a{color:var(--ink);display:inline-block;padding:6px 0}
+/* periwinkles: the tiny ones, small enough to share a single row */
+.peris{display:grid;grid-template-columns:repeat(10,1fr);gap:10px}
+a.peri{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 2px 6px;text-align:center;text-decoration:none;font:600 14px/1.25 "Work Sans",sans-serif;scroll-snap-align:start}
+a.peri img{width:100%;max-width:92px;height:auto;aspect-ratio:1;object-fit:cover;border-radius:58% 42% 47% 53%/52% 58% 42% 48%;transition:transform .25s,box-shadow .18s}
+a.peri:nth-child(3n) img{border-radius:47% 53% 58% 42%/55% 44% 56% 45%}
+a.peri:nth-child(3n+1) img{border-radius:52% 48% 43% 57%/46% 55% 45% 54%}
+a.peri:hover img{transform:rotate(-7deg) scale(1.05);box-shadow:0 0 0 3px var(--acc)}
+a.peri:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:10px}
+a.peri[hidden]{display:none}
+@media (max-width:980px){.peris{display:flex;overflow-x:auto;scrollbar-width:thin;scroll-snap-type:x proximity;padding-bottom:8px}a.peri{flex:0 0 96px}}
 .hero-go{display:flex;gap:12px;flex-wrap:wrap}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.quiet{background:rgba(11,42,51,.6);color:#eef4f2;box-shadow:inset 0 0 0 1.5px #9fc3c0}
 .hero{cursor:crosshair}
 .hero .btn,.hero a{cursor:pointer}
 footer{max-width:1120px;margin:auto;padding:0 24px 48px;color:var(--mute);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-@media (prefers-reduced-motion:reduce){a.card,.thumb img,.cover svg,.strip .mini,.find input{transition:none}a.card:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){a.card,.thumb img,.cover svg,.strip .mini,.find input,a.peri img{transition:none}a.card:hover{transform:none}}
 @media (max-width:560px){.hero-hint{display:none}.find input{width:112px}.find input:focus{width:170px}.strip{grid-auto-columns:42%}.asks{grid-template-columns:1fr;gap:8px}.asks a{min-height:66px;padding:6px 14px 6px 8px;font-size:17px}.asks img{width:50px;height:50px}.hero-in{padding:36px 18px 28px}.brand img{width:56px;height:56px}main,.chips-in{padding-left:16px;padding-right:16px}.grid{grid-template-columns:1fr 1fr;gap:10px}.body{padding:10px 11px 12px}.body b{font-size:16.5px}.body span{font-size:13px}.meta{display:none}.cover .ct{font-size:18px}.cover{padding:11px 12px}}
 @media (max-width:339px){.grid{grid-template-columns:1fr}}
 </style>
@@ -120,6 +130,7 @@ footer{max-width:1120px;margin:auto;padding:0 24px 48px;color:var(--mute);font-s
 <main id="shelf"></main>
 <footer><span>Made in borrowed spare time. Each shell stands alone and needs no build step.</span><a href="https://github.com/Vaporizer8/Tidepool">Source on GitHub</a></footer>
 <script src="walks/trail.js"></script>
+<script src="periwinkles/list.js"></script>
 <script>
 {
 // [folder, title, description, added, extra tag]
@@ -240,7 +251,8 @@ const glyphs={
  bars:'<path d="M14 15v70M24 15v70M44 15v70M70 15v70M86 15v70" stroke="#22190a" stroke-width="6"/><path d="M33 15v70M58 15v70" stroke="#22190a" stroke-width="12"/>',
  clock:'<circle cx="50" cy="50" r="40" fill="none" stroke="#22190a" stroke-width="6"/><path d="M50 22v28l18 12" fill="none" stroke="#22190a" stroke-width="6" stroke-linecap="round"/>'};
 const all=shelves.flatMap(s=>s.items);
-const newest=[...all,...reading].map(x=>x[3]).sort().pop();
+const PERI_DATE='2026-12-30'; // the day the newest periwinkle came in (they're listed in periwinkles/list.js)
+const newest=[...[...all,...reading].map(x=>x[3]),PERI_DATE].sort().pop();
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const fmt=d=>new Date(d+'T12:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
 const playCard=([f,t,d,date,tag])=>`<a class="card" href="${f}/index.html"><div class="thumb"><img src="previews/${f}.jpg" alt="" loading="lazy" width="480" height="300">${date===newest?'<span class="badge">New</span>':''}</div><div class="body"><b>${esc(t)}</b><span>${esc(d)}</span><div class="meta">${tag?`<i>${tag}</i>`:''}<time datetime="${date}">${fmt(date)}</time></div></div></a>`;
@@ -254,28 +266,29 @@ const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return [d.getFullYear(
 const whose=newest===day(0)?'Today’s':newest===day(1)?'Yesterday’s':'The last';
 const words=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
 const mini=x=>x.img?`<span class="mini"><img src="${x.img}" alt="" width="480" height="300" ${x.d===newest?'':'loading="lazy"'}></span>`:`<span class="mini ${x.k.split(' ').pop()}"><svg viewBox="0 0 100 100" aria-hidden="true">${glyphs[x.g]}</svg></span>`;
-const latest=`<section class="latest" data-k="latest" aria-labelledby="h-latest"><div class="sec-head"><h2 id="h-latest">${whose} tide brought in ${words[tide]||tide} shell${tide===1?'':'s'}</h2><p>A tide is everything made in one stretch of free time. This one came in on ${fmt(newest)}${row.length>tide?', and the rest of the row a little earlier':''}.</p></div><div class="strip">${row.map(x=>`<a href="${x.f}">${mini(x)}${esc(x.t)}<small>${x.k[0].toUpperCase()+x.k.slice(1)} · ${fmt(x.d)}</small></a>`).join('')}</div></section>`;
+const latest=`<section class="latest" data-k="latest" aria-labelledby="h-latest"><div class="sec-head"><h2 id="h-latest">${whose} tide brought in ${words[tide]||tide} shell${tide===1?'':'s'}${PERI_DATE===newest?' and a handful of periwinkles':''}</h2><p>A tide is everything made in one stretch of free time. This one came in on ${fmt(newest)}${row.length>tide?', and the rest of the row a little earlier':''}.</p></div><div class="strip">${row.map(x=>`<a href="${x.f}">${mini(x)}${esc(x.t)}<small>${x.k[0].toUpperCase()+x.k.slice(1)} · ${fmt(x.d)}</small></a>`).join('')}</div></section>`;
 // Where to begin: one card per walk (the routes live in walks/trail.js), with a picture from its second stop
-const begin=`<section class="latest" data-k="walks" aria-labelledby="h-walks"><div class="sec-head"><h2 id="h-walks">Where to begin</h2><p>New here? Pick a question. Each is a short walk past a few shells, with a signpost along the way.</p></div><div class="asks">${TidepoolWalks.list.map(w=>{const s=w.stops.filter(s=>!s[4]);return `<a href="walks/index.html#${w.id}"><img src="previews/${s[Math.min(1,s.length-1)][0].slice(0,-1)}.jpg" alt="" width="56" height="56"><span>${w.q}<small>${w.stops.length} stops</small></span></a>`}).join('')}</div><p class="picks">Or see what someone else liked: <a href="favourites/index.html">Evert’s favourites</a>.</p><p class="picks">Only a minute or two? Try a periwinkle, the smallest kind of shell: <a href="faster-claude/index.html">a ten-second film</a>, <a href="writing/limpet.html">a one-minute poem</a> or <a href="aloft/index.html">a two-minute flight</a>.</p></section>`;
+const begin=`<section class="latest" data-k="walks" aria-labelledby="h-walks"><div class="sec-head"><h2 id="h-walks">Where to begin</h2><p>New here? Pick a question. Each is a short walk past a few shells, with a signpost along the way.</p></div><div class="asks">${TidepoolWalks.list.map(w=>{const s=w.stops.filter(s=>!s[4]);return `<a href="walks/index.html#${w.id}"><img src="previews/${s[Math.min(1,s.length-1)][0].slice(0,-1)}.jpg" alt="" width="56" height="56"><span>${w.q}<small>${w.stops.length} stops</small></span></a>`}).join('')}</div><p class="picks">Or see what someone else liked: <a href="favourites/index.html">Evert’s favourites</a>.</p></section>`;
+const tiny=`<section class="latest" data-k="tiny" aria-labelledby="h-tiny"><div class="sec-head"><h2 id="h-tiny">Periwinkles</h2><p>The smallest shells, for when you only have a minute. One idea each.</p></div><div class="peris">${PERIWINKLES.map(([f,t,d])=>`<a class="peri" href="periwinkles/${f}.html" title="${esc(d)}"><img src="periwinkles/pics/${f}.jpg" alt="" width="92" height="92" loading="lazy"><span>${esc(t)}</span></a>`).join('')}</div><p class="picks">Nearly as small: <a href="faster-claude/index.html">a ten-second film</a>, <a href="writing/limpet.html">a one-minute poem</a> and <a href="aloft/index.html">a two-minute flight</a>.</p></section>`;
 const extra=k=>k==='latest'||k==='walks';
-shelf.innerHTML=begin+latest+'<div class="part">Things to play with</div>'+shelves.map(s=>`<section data-k="${s.id}" aria-labelledby="h-${s.id}"><div class="sec-head"><h2 id="h-${s.id}">${s.name}</h2><p>${s.blurb}</p></div><div class="grid">${s.items.map(playCard).join('')}</div></section>`).join('')
+shelf.innerHTML=begin+latest+tiny+'<div class="part">Things to play with</div>'+shelves.map(s=>`<section data-k="${s.id}" aria-labelledby="h-${s.id}"><div class="sec-head"><h2 id="h-${s.id}">${s.name}</h2><p>${s.blurb}</p></div><div class="grid">${s.items.map(playCard).join('')}</div></section>`).join('')
  +'<div class="part">Things to read</div>'+`<section data-k="read" aria-labelledby="h-read"><div class="sec-head"><h2 id="h-read">Stories, poems and essays</h2><p>Some of them fact-checked, all of them written slowly.</p></div><div class="grid">${reading.map(readCard).join('')}</div></section>`
  +'<p class="none" hidden>Nothing here matches that. Try fewer letters, or let the button at the top pick up any shell.</p>';
-document.getElementById('count').textContent=`${all.length+reading.length} shells so far: ${all.length} to play with, ${reading.length} to read · made ${fmt('2026-12-13')} – ${fmt(newest)} 2026`;
+document.getElementById('count').textContent=`${all.length+reading.length} shells so far: ${all.length} to play with, ${reading.length} to read, plus ${words[PERIWINKLES.length]||PERIWINKLES.length} periwinkles · made ${fmt('2026-12-13')} – ${fmt(newest)} 2026`;
 // filter chips and search work together: a card shows if it is on the chosen shelf and contains every typed word
 const chips=document.getElementById('chips'),find=document.getElementById('find'),none=shelf.querySelector('.none');
-const opts=[['all','Everything',all.length+reading.length],...shelves.map(s=>[s.id,s.chip,s.items.length]),['read','Reading',reading.length]];
+const opts=[['all','Everything',all.length+reading.length+PERIWINKLES.length],['tiny','Periwinkles',PERIWINKLES.length],...shelves.map(s=>[s.id,s.chip,s.items.length]),['read','Reading',reading.length]];
 chips.innerHTML=opts.map(([k,n,c],i)=>`<button class="chip" data-k="${k}" aria-pressed="${i===0}">${n}<small>${c}</small></button>`).join('');
-const cards=[...shelf.querySelectorAll('a.card')].map(a=>[a,a.textContent.toLowerCase()]);
+const cards=[...shelf.querySelectorAll('a.card,a.peri')].map(a=>[a,(a.textContent+' '+a.title).toLowerCase()]);
 let kind='all';
 function apply(){const words=find.value.toLowerCase().split(/\s+/).filter(Boolean),narrow=kind!=='all'||words.length>0;
  cards.forEach(([a,txt])=>a.hidden=!words.every(w=>txt.includes(w)));
  let shown=0;
  shelf.querySelectorAll('section').forEach(s=>{const k=s.dataset.k;
-  s.hidden=extra(k)?narrow:(kind!=='all'&&k!==kind)||!s.querySelector('a.card:not([hidden])');
+  s.hidden=extra(k)?narrow:(kind!=='all'&&k!==kind)||!s.querySelector('a.card:not([hidden]),a.peri:not([hidden])');
   if(!s.hidden&&!extra(k))shown++;});
  const parts=shelf.querySelectorAll('.part');
- parts[0].hidden=![...shelf.querySelectorAll('section')].some(s=>!s.hidden&&s.dataset.k!=='read'&&!extra(s.dataset.k));
+ parts[0].hidden=![...shelf.querySelectorAll('section')].some(s=>!s.hidden&&!['read','tiny'].includes(s.dataset.k)&&!extra(s.dataset.k));
  parts[1].hidden=shelf.querySelector('section[data-k=read]').hidden;
  none.hidden=shown>0;}
 chips.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;kind=b.dataset.k;
@@ -284,7 +297,7 @@ chips.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;kind=b.dataset.
 find.oninput=apply;
 find.onkeydown=e=>{if(e.key==='Escape'){find.value='';apply();find.blur();}};
 addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==find&&!e.ctrlKey&&!e.metaKey){e.preventDefault();find.focus({preventScroll:true});const top=document.querySelector('nav.chips').offsetTop;if(scrollY<top)scrollTo({top,behavior:'smooth'});}});
-document.getElementById('surprise').onclick=()=>{const pool=[...all.map(x=>x[0]+'/index.html'),...reading.map(x=>x[0])];location.href=pool[Math.floor(Math.random()*pool.length)];};
+document.getElementById('surprise').onclick=()=>{const pool=[...all.map(x=>x[0]+'/index.html'),...reading.map(x=>x[0]),...PERIWINKLES.map(p=>`periwinkles/${p[0]}.html`)];location.href=pool[Math.floor(Math.random()*pool.length)];};
 }
 // The hero: a few thousand slime-mold cells (Jones 2010), small enough to cost almost nothing.
 // Cheap on purpose: 30 steps a second, two trig calls per cell (the side sensors are the

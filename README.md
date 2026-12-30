@@ -21,6 +21,10 @@ The front page (`index.html`) shows the same groups, each shell with a small pre
 
 - **[favourites](favourites/)**: *Evert's favourites*, seventeen pieces the owner of this repo likes, on one page to share with friends. The picks and their order are Evert's, not a ranking by the sketchbook. `share.jpg` is the picture chat apps show with the link.
 
+### Periwinkles
+
+- **[periwinkles](periwinkles/)**: ten tiny ones, a minute each, one idea each: *Knock* (a door that knocks back), *Fewer words* (a letter that improves with every word crossed out), *Always up* (Penrose stairs with Shepard tones), *No.* (a cat, a glass, a table), *No colour here* (an afterimage), *Anything with an eye* (scribbles that come alive), *Pick a word* (a Kruskal count written about rain), *About your cookie* (a consent notice), *Somebody's sunset* (the real one happening now) and *Nothing is happening* (gradual change blindness). They share `pocket.js`, which gives each a way home, an optional footnote and a link to the next. `list.js` is the one list; the front page reads it too, and each needs a square picture in `periwinkles/pics/`.
+
 ### Crowds that organise themselves
 
 - **[slime-mold](slime-mold/)**: a living *Physarum* simulation. About 50,000 blind cells sniff, turn and leave scent, and a vein network grows out of those rules. Drag on the dish to drop oat flakes and the network reroutes to reach them.

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>No. · a periwinkle from the Tidepool</title>
+<meta name="description" content="A cat, a glass, and the edge of a table.">
+<link rel="icon" href="../brand/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="pocket.css">
+<style>
+:root{--bg:#f2c9a1;--ink:#3b2416}
+svg#s{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none}
+#no{cursor:pointer}#no:focus{outline:none}#no:focus-visible #cap{stroke:#fff;stroke-width:4}
+#no text{font:600 21px "Work Sans",system-ui,sans-serif;fill:#fff;text-anchor:middle}
+#again{position:absolute;left:50%;top:9%;transform:translateX(-50%);min-height:48px;padding:0 22px;border-radius:99px;border:0;background:#3b2416;color:#fff;font-weight:600;white-space:nowrap}
+</style>
+</head>
+<body>
+<main id="stage"><svg id="s" viewBox="0 0 400 520" aria-label="A cat on a table, with a glass of water and a button that says No"></svg><button id="again" hidden>Put everything back</button></main>
+<script src="list.js"></script>
+<script src="pocket.js"></script>
+<script>
+const $=i=>document.getElementById(i),s=$('s');
+s.innerHTML=`<defs><clipPath id="lid1"><ellipse cx="173" cy="190" rx="19" ry="19"/></clipPath><clipPath id="lid2"><ellipse cx="227" cy="190" rx="19" ry="19"/></clipPath></defs>
+<path id="tail" fill="none" stroke="#6b6f7c" stroke-width="19" stroke-linecap="round"/>
+<path d="M134 400Q118 262 200 246 282 262 266 400z" fill="#7d8291"/><path d="M168 400Q160 300 200 288 240 300 232 400z" fill="#eef0f3"/>
+<g id="head"><g id="earL"><path d="M140 168l-4-62 44 30z" fill="#7d8291"/><path d="M147 150l-2-29 22 15z" fill="#e8a9a0"/></g><g id="earR"><path d="M260 168l4-62-44 30z" fill="#7d8291"/><path d="M253 150l2-29-22 15z" fill="#e8a9a0"/></g>
+<path d="M134 188q0-62 66-62t66 62-66 58-66-58z" fill="#7d8291"/><path d="M200 126v24M184 129l3 19M216 129l-3 19" stroke="#5d6170" stroke-width="5" stroke-linecap="round"/><ellipse cx="200" cy="220" rx="32" ry="21" fill="#eef0f3"/>
+<g clip-path="url(#lid1)"><circle cx="173" cy="190" r="19" fill="#f4df6b"/><ellipse id="p1" cx="173" cy="190" rx="8" ry="13" fill="#1c1a1f"/><rect id="l1" x="150" y="130" width="46" height="41" fill="#6b6f7c"/></g><g clip-path="url(#lid2)"><circle cx="227" cy="190" r="19" fill="#f4df6b"/><ellipse id="p2" cx="227" cy="190" rx="8" ry="13" fill="#1c1a1f"/><rect id="l2" x="204" y="130" width="46" height="41" fill="#6b6f7c"/></g>
+<path id="shut" d="M156 193q17 11 34 0M210 193q17 11 34 0" stroke="#33343d" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M193 210h14l-7 8z" fill="#d9786c"/><path id="mouth" d="M200 218q-2 9-12 8M200 218q2 9 12 8" stroke="#3a3a42" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M160 216l-38-7M160 223l-38 5M240 216l38-7M240 223l38 5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
+<rect x="28" y="400" width="344" height="17" rx="4" fill="#8c5630"/><rect x="28" y="412" width="344" height="7" fill="#6e4122"/><path d="M58 419v110M342 419v110" stroke="#7a4a28" stroke-width="15"/>
+<ellipse cx="178" cy="394" rx="19" ry="10" fill="#eef0f3"/><ellipse cx="222" cy="394" rx="19" ry="10" fill="#eef0f3"/>
+<g id="glass"><path d="M-17-52L-13 0H13L17-52z" fill="#ffffff70" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M-15-34L-12-3H12L15-34z" fill="#7cc4e4b0"/></g>
+<g id="no" role="button" tabindex="0" aria-label="No"><rect x="-41" y="-12" width="82" height="12" rx="3" fill="#7e1717"/><g id="press"><rect id="cap" x="-37" y="-44" width="74" height="36" rx="11" fill="#d22f27"/><text y="-19" id="word">No.</text></g></g>
+<path id="arm" fill="none" stroke="#7d8291" stroke-width="25" stroke-linecap="round"/><circle id="paw" r="14" fill="#eef0f3"/>`;
+const st={gx:262,gy:400,gr:0,nx:84,ny:400,nr:0,px:0,arm:0,side:1,look:[0,0],lid:0,ear:0,tilt:0},goal={look:[0,0],lid:0,ear:0,tilt:0};
+let scolds=0,scolded=false,phase='glass',blinkAt=2,run=0;
+const obj=(id,x,y,r)=>$(id).setAttribute('transform',`translate(${x} ${y}) rotate(${r})`);
+function paint(t){for(const k of ['lid','ear','tilt'])st[k]+=(goal[k]-st[k])*.16;for(const i of [0,1])st.look[i]+=(goal.look[i]-st.look[i])*.22;
+ const b=t>blinkAt&&t<blinkAt+.13?1:0;if(t>blinkAt+.13)blinkAt=t+2.5+Math.random()*3;const lid=Math.max(st.lid,b);
+ for(const [n,x] of [[1,173],[2,227]]){$('p'+n).setAttribute('cx',x+st.look[0]*9);$('p'+n).setAttribute('cy',190+st.look[1]*8);$('p'+n).setAttribute('rx',8+(goal.ear?3:0));$('l'+n).setAttribute('y',130+lid*39);}
+ $('shut').style.opacity=Math.max(0,lid*5-4);$('earL').setAttribute('transform',`rotate(${-st.ear*26} 158 160)`);$('earR').setAttribute('transform',`rotate(${st.ear*26} 242 160)`);$('head').setAttribute('transform',`rotate(${st.tilt} 200 240)`);
+ const w=Math.sin(t*1.7)*18;$('tail').setAttribute('d',`M${st.side>0?146:254} 388Q${st.side>0?92:308} 388 ${st.side>0?100:300} ${330}T${(st.side>0?88:312)+w} 268`);
+ obj('glass',st.gx,st.gy,st.gr);obj('no',st.nx,st.ny,st.nr);
+ const vis=st.arm>.02;$('arm').style.display=$('paw').style.display=vis?'':'none';if(vis){const sx=200+st.side*38,ex=sx+(st.px-sx)*st.arm,ey=350+(378-350)*st.arm-Math.sin(st.arm*Math.PI)*14;$('arm').setAttribute('d',`M${sx} 318Q${sx+st.side*14} ${ey-8} ${ex-st.side*6} ${ey}`);$('paw').setAttribute('cx',ex);$('paw').setAttribute('cy',ey);}}
+const ease=u=>u<.5?2*u*u:1-2*(1-u)*(1-u);
+const tween=(ms,f)=>new Promise(r=>{const t0=performance.now(),g=n=>{const u=Math.min(1,(n-t0)/ms);f(ease(u));u<1?requestAnimationFrame(g):r()};requestAnimationFrame(g)});
+const face=(x,y,lid=.12,ear=0,tilt=0)=>{goal.look=[x,y];goal.lid=lid;goal.ear=ear;goal.tilt=tilt};
+const reach=(to,ms=420)=>{const a=st.arm;return tween(ms,u=>st.arm=a+(to-a)*u)};
+const SAY=['No.','No!','NO.','Hey.','I said no','Please','Why','…'];
+function scrape(){const c=Sound.ctx;if(!c)return;const n=Sound.noise(.25),f=c.createBiquadFilter(),a=c.createGain(),t=c.currentTime;f.type='bandpass';f.frequency.value=900;f.Q.value=4;a.gain.setValueAtTime(.0,t);a.gain.linearRampToValueAtTime(.12,t+.05);a.gain.linearRampToValueAtTime(0,t+.24);n.connect(f).connect(a).connect(Sound.out);n.start();}
+function crash(glass){const c=Sound.ctx;if(!c)return;const t=c.currentTime;for(let i=0;i<(glass?13:3);i++){const o=c.createOscillator(),a=c.createGain(),u=t+Math.random()*.16*(i?1:0)+i*.012;o.frequency.value=glass?1900+Math.random()*5200:150+i*90;o.type=glass?'sine':'triangle';a.gain.setValueAtTime(glass?.11:.3,u);a.gain.exponentialRampToValueAtTime(1e-4,u+(glass?.12+Math.random()*.35:.16));o.connect(a).connect(Sound.out);o.start(u);o.stop(u+.6);}
+ const n=Sound.noise(.16),a=c.createGain();a.gain.setValueAtTime(.35,t);a.gain.exponentialRampToValueAtTime(.001,t+.15);n.connect(a).connect(Sound.out);n.start();}
+function no(){Sound.on();$('word').textContent=SAY[Math.min(scolds,SAY.length-1)];$('word').style.fontSize=SAY[Math.min(scolds,SAY.length-1)].length>6?'14.5px':'';scolds++;scolded=true;$('press').setAttribute('transform','translate(0 6)');setTimeout(()=>$('press').setAttribute('transform',''),130);
+ const c=Sound.ctx;if(c){const o=c.createOscillator(),a=c.createGain(),t=c.currentTime;o.type='square';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(120,t+.14);a.gain.setValueAtTime(.12,t);a.gain.exponentialRampToValueAtTime(.001,t+.17);o.connect(a).connect(Sound.out);o.start();o.stop(t+.18);}}
+$('no').onclick=no;$('no').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();no();}};
+// waits, but a scolding cuts it short
+async function pause(ms){const t0=performance.now();while(performance.now()-t0<ms){if(scolded)return;await wait(40);}}
+let told=0;
+async function sulk(){scolded=false;told++;face(0,0,0,1);await wait(950);
+ if(told===1){await reach(0,500);face(-.9,-.9,.1,0,-7);await wait(1700);face(.9,.3,.3);await wait(500);}
+ else if(told===2){face(-1,-1,.2,0,-5);await wait(900);return 'sly';}
+ else if(told===3){face(0,0,.95);await wait(1100);face(0,0,.35);await wait(300);}
+ else{face(0,0,.38);await wait(350);}
+ scolded=false;}
+async function shove(o,edge,dir,me){ // push o.x past the edge, a nudge at a time, mostly while looking at you
+ const X=o+'x';let n=0;st.side=dir;const touch=()=>st[X]-dir*(o==='g'?30:52);
+ while((edge-st[X])*dir>0){if(me!==run)return;let sly=false;if(scolded)sly=await sulk()==='sly';
+  if(st.arm<.95){st.px=touch();await reach(1,620);}
+  if(!sly&&n%3===0){face(dir*.9,.7,.15);await pause(420);}if(scolded)continue;if(!sly)face(0,0,n>1?.3:.12);await pause(n?520:800);if(scolded)continue;
+  const a=st[X],D=dir*(n===0?9:14+Math.random()*7);scrape();await tween(270,u=>{st[X]=a+D*u;st.px=touch()});n++;await pause(430);}
+ if(me!==run)return;face(0,0,.2);const a=st[X],Y=o+'y',R=o+'r';await tween(230,u=>{st[X]=a+dir*20*u;st[R]=dir*24*u;st.px=touch()});
+ const x1=st[X];await tween(430,u=>{const q=u*u;st[Y]=400+q*260;st[X]=x1+dir*26*u;st[R]=dir*(24+150*u)});crash(o==='g');}
+async function play(){const me=++run;Object.assign(st,{gx:262,gy:400,gr:0,nx:84,ny:400,nr:0,arm:0,side:1});scolds=told=0;scolded=false;$('word').textContent='No.';$('word').style.fontSize='';$('again').hidden=true;$('no').style.pointerEvents='';
+ face(0,0,.1);await pause(1500);if(me!==run)return;face(.95,.7,.1);await pause(1100);face(0,0,.12);await pause(800);
+ await shove('g',361,1,me);if(me!==run)return;await wait(350);reach(0,500);face(1,1,.2,0,8);await wait(1300);face(0,0,.25);await wait(1600);
+ scolded=false;face(-.95,.7,.1,0,-4);await wait(1300);face(0,0,.3);await wait(1100);
+ st.side=-1;await shove('n',39,-1,me);$('no').style.pointerEvents='none';await wait(350);reach(0,500);face(-1,1,.2,0,-8);await wait(1200);face(0,0,.2);await wait(1500);face(0,0,1);await wait(1300);$('again').hidden=false;}
+$('again').onclick=()=>{Sound.on();play()};
+const t0=performance.now();(function f(n){paint((n-t0)/1000);requestAnimationFrame(f)})(t0);play();
+</script>
+</body>
+</html>

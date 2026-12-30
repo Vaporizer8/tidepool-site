@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nothing is happening · a periwinkle from the Tidepool</title>
+<meta name="description" content="Watch a quiet room for half a minute.">
+<link rel="icon" href="../brand/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="pocket.css">
+<style>
+:root{--bg:#23211f;--ink:#f3ece0}
+#stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;overflow:auto}
+#room{width:min(100%,calc((100vh - 230px)*1.25),860px);aspect-ratio:5/4;border-radius:6px;display:block;flex:none}
+#say{margin:0;min-height:3em;text-align:center;font:400 clamp(18px,4.6vw,24px)/1.5 Fraunces,Georgia,serif;text-wrap:balance;max-width:34em}
+.row{display:flex;gap:10px}
+.row button{min-height:48px;padding:0 22px;border-radius:99px;border:0;background:#f3ece0;color:#23211f;font-weight:600}
+</style>
+</head>
+<body>
+<main id="stage"><svg id="room" viewBox="0 0 500 400" role="img" aria-label="A living room with a sofa, a rug, a plant and a window"></svg><p id="say" aria-live="polite">Watch this room for half a minute. Tap the button whenever you see something change.</p><div class="row"><button id="go">Start</button><button id="alt" hidden></button></div></main>
+<template id="why"><p>Eyes are very good at noticing things that move or blink, and that’s how a change usually gives itself away. Make it slow enough and nothing raises the alarm, even when you’re looking for it. Psychologists call it change blindness; <a href="https://visualcognition.psych.northwestern.edu/publications/Simons_etal_gradual.pdf">Simons, Franconeri and Reimer</a> tested gradual changes like these in 2000.</p></template>
+<script src="list.js"></script>
+<script src="pocket.js"></script>
+<script>
+const $=i=>document.getElementById(i),room=$('room'),say=$('say'),go=$('go'),alt=$('alt');
+room.innerHTML=`<rect id="wall" width="500" height="290"/><rect y="282" width="500" height="118" fill="#a98563"/><path d="M0 306h500M0 336h500M0 370h500" stroke="#9b7856" stroke-width="2"/><rect y="278" width="500" height="8" fill="#f2ead9"/>
+<rect x="38" y="44" width="122" height="142" fill="#f7f1e3"/><rect x="47" y="53" width="104" height="124" fill="#bfe0ea"/><path d="M47 150q30-18 60-6t44-4v37H47z" fill="#9dbb7d"/><g id="tree"><path d="M118 152v-34" stroke="#6d4b33" stroke-width="6"/><circle cx="118" cy="104" r="21" fill="#5f8d4e"/></g><path d="M99 53v124M47 115h104" stroke="#f7f1e3" stroke-width="6"/><rect x="32" y="184" width="134" height="8" fill="#e8dfca"/>
+<g id="paint"><rect x="222" y="52" width="116" height="84" fill="#5b3d28"/><rect x="230" y="60" width="100" height="68" fill="#f3e3b6"/></g><g id="ship"><path d="M230 104h100v24H230z" fill="#3f7f9c"/><path d="M258 100h44l-9 14h-26z" fill="#7a3a2a"/><path d="M279 98V68l19 28z" fill="#fff"/></g><g id="hills"><path d="M230 128l30-44 22 26 18-32 30 50z" fill="#8a5a78"/><circle cx="312" cy="74" r="7" fill="#d9583b"/></g>
+<rect x="376" y="118" width="100" height="7" fill="#7c5638"/><g id="books"><path d="M384 118V88h9v30zM394 118V82h11v36z" fill="#b84a3a"/><path d="M406 118V90h8v28z" fill="#2f5d62"/></g><path d="M416 118V85h10v33z" fill="#d9a441"/><path d="M427 118V92h9v26z" fill="#6a5b88"/><path d="M452 118q-9-12 0-20t0-12h10q-6 5 0 12t0 20z" fill="#e8dfca"/>
+<circle cx="426" cy="50" r="22" fill="#fbf7ec" stroke="#4a3a2c" stroke-width="4"/><path d="M426 50V36" stroke="#4a3a2c" stroke-width="3" stroke-linecap="round"/><path id="hand" d="M426 50l9 6" stroke="#4a3a2c" stroke-width="4" stroke-linecap="round"/>
+<path id="rug" d="M96 352q0-24 154-24t154 24-154 28T96 352z"/><path d="M116 352q0-16 134-16t134 16-134 18T116 352z" fill="none" stroke="#fff5e0" stroke-width="4"/>
+<path d="M140 324v14M352 324v14" stroke="#4a3225" stroke-width="8"/><rect x="138" y="204" width="216" height="80" rx="16" fill="#c98a5a"/><rect x="118" y="238" width="36" height="88" rx="14" fill="#b97a4c"/><rect x="338" y="238" width="36" height="88" rx="14" fill="#b97a4c"/><rect x="148" y="268" width="98" height="54" rx="8" fill="#d79b6b"/><rect x="247" y="268" width="98" height="54" rx="8" fill="#d79b6b"/><path d="M160 224h42v42h-42z" fill="#e9d9a8" transform="rotate(-9 180 245)"/>
+<g id="cat"><path d="M262 268q-4-36 30-36 38 0 38 36z" fill="#3c3a40"/><circle cx="272" cy="240" r="16" fill="#3c3a40"/><path d="M259 232l1-18 11 10zM274 224l11-10 1 18z" fill="#3c3a40"/><path d="M263 241q4 3 7 0M275 241q4 3 7 0" stroke="#f1c84b" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M328 262q18 4 12 18" stroke="#3c3a40" stroke-width="8" fill="none" stroke-linecap="round"/></g>
+<path d="M422 330l6-44h34l6 44z" fill="#d86f4c"/><path d="M445 288V212M445 262q-30-6-32-36 26 4 32 36M445 250q28-6 32-36-28 4-32 36" stroke="#3f7a4c" stroke-width="4" fill="#5a9b60"/><g id="leaf"><path d="M445 214V168M445 220q-34-14-30-48 30 14 30 48M445 212q30-18 24-50-28 16-24 50M445 178q-14-22 2-42 14 22-2 42" stroke="#3f7a4c" stroke-width="4" fill="#5a9b60"/></g>
+<path d="M66 330V236" stroke="#4a3a2c" stroke-width="5"/><path d="M48 332h36" stroke="#4a3a2c" stroke-width="7" stroke-linecap="round"/><path d="M44 240l10-38h24l10 38z" fill="#f3d27a"/>`;
+const C=(a,b,t)=>`rgb(${a.map((v,i)=>v+(b[i]-v)*t)})`;
+const CH=[['the wall changed colour',0,30,t=>$('wall').setAttribute('fill',C([193,207,188],[224,190,176],t))],
+['a tree left',1,15,t=>$('tree').style.opacity=1-t],['the plant grew',7,24,t=>$('leaf').style.opacity=t],
+['the ship became mountains',9,26,t=>{$('ship').style.opacity=1-t;$('hills').style.opacity=t}],['three books went missing',14,28,t=>$('books').style.opacity=1-t],
+['the rug went from blue to red',2,28,t=>$('rug').setAttribute('fill',C([78,112,150],[158,74,72],t))],['the clock lost a hand',16,29,t=>$('hand').style.opacity=1-t],['a cat came in',8,31,t=>$('cat').style.opacity=t]];
+const set=s=>CH.forEach(([,a,b,f])=>{const t=Math.max(0,Math.min(1,(s-a)/(b-a)));f(t)});
+set(0);let calls=0,state=0,view=1;
+go.onclick=async()=>{if(state===0){state=1;calls=0;alt.hidden=true;go.textContent='There!';say.textContent='Watching…';const t0=performance.now();await new Promise(r=>{const f=n=>{const s=(n-t0)/1000;set(s);s<32?requestAnimationFrame(f):r()};requestAnimationFrame(f)});
+  state=2;say.textContent=calls===0?'You didn’t see anything change. Neither did the cat.':`You called it ${calls===1?'once':calls===2?'twice':calls+' times'}. Eight things changed.`;go.textContent='Show me before';view=1;}
+ else if(state===1){calls++;const w=['Noted.','And another?','Sharp.','You’re good at this.'];say.textContent=w[Math.min(calls-1,3)];}
+ else{view=1-view;set(view?99:0);go.textContent=view?'Before':'After';const l=CH.map(c=>c[0]);say.textContent=`In half a minute ${l.slice(0,-1).join(', ')}, and ${l.at(-1)}.`;}};
+</script>
+</body>
+</html>

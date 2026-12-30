@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fewer words · a periwinkle from the Tidepool</title>
+<meta name="description" content="A letter that gets better every time you cross something out.">
+<link rel="icon" href="../brand/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="pocket.css">
+<style>
+:root{--bg:#c9b8a0;--ink:#2a2320}
+#stage{display:grid;place-items:center;padding:18px;overflow:hidden}
+#paper{position:relative;width:min(560px,100%);min-height:min(430px,72vh);background:#fdfaf1;border:0;text-align:left;padding:clamp(28px,8vw,60px) clamp(24px,8vw,60px) 70px;box-shadow:0 1px 2px #0003,0 24px 50px -22px #3a2510a0;display:block;border-radius:2px;transform-origin:50% 60%;transition:transform .8s cubic-bezier(.6,0,.3,1)}
+#line{font:400 clamp(29px,8vw,46px)/1.4 Fraunces,Georgia,serif;margin:0;min-height:5.6em}
+#line span{display:inline-block;position:relative;white-space:pre;transition:max-width .45s ease .1s,opacity .3s;max-width:9em;overflow:visible}
+#line span::after{content:"";position:absolute;left:-.04em;right:.2em;top:56%;height:.07em;border-radius:9px;background:#b3261e;transform:scaleX(0) rotate(-1.5deg);transform-origin:0 50%;transition:transform .32s ease-out}
+#line span.cut::after{transform:scaleX(1) rotate(-1.5deg)}
+#line span.gone{max-width:0;opacity:0;overflow:hidden}
+#n{position:absolute;left:clamp(24px,8vw,60px);bottom:26px;color:#8a7a66;font-size:15px}
+#post{position:absolute;right:clamp(20px,7vw,50px);bottom:16px;min-height:44px;padding:0 20px;border:0;border-radius:99px;background:#b3261e;color:#fff;font-weight:600}
+#env{position:absolute;width:min(330px,80vw);aspect-ratio:8/5;opacity:0;pointer-events:none}
+.fold #paper{transform:scale(.5,.16)}
+.fold #paper>*{opacity:0}
+.shut #paper{visibility:hidden}
+.shut #env{opacity:1}
+.away #env{transform:translate(20vw,-120vh) rotate(14deg);transition:transform 1.1s cubic-bezier(.6,-.2,.8,.5)}
+</style>
+</head>
+<body>
+<main id="stage"><div id="paper"><p id="line" aria-live="polite"></p><span id="n"></span><button id="post" hidden>Post it</button></div>
+<svg id="env" viewBox="0 0 320 200" aria-hidden="true"><rect x="2" y="2" width="316" height="196" rx="5" fill="#fdfaf1" stroke="#cdbb9b" stroke-width="2"/><path d="M4 5L160 116 316 5" fill="none" stroke="#cdbb9b" stroke-width="2.5"/><circle cx="160" cy="112" r="17" fill="#b3261e"/></svg></main>
+<script src="list.js"></script>
+<script src="pocket.js"></script>
+<script>
+const W='I do not think I will ever really miss you'.split(' '),ORDER=[7,6,2,1,5,0,3,4,8];
+const line=document.getElementById('line'),n=document.getElementById('n'),paper=document.getElementById('paper'),post=document.getElementById('post'),stage=document.getElementById('stage');
+let k=0,busy=false,alive;
+function start(){k=0;alive=W.map(()=>true);stage.className='';post.hidden=true;line.innerHTML=W.map(w=>`<span></span>`).join('');dress();say();}
+function dress(){const live=W.map((_,i)=>i).filter(i=>alive[i]);[...line.children].forEach((s,i)=>{if(!alive[i])return;const f=i===live[0],l=i===live.at(-1);s.textContent=(f?W[i][0].toUpperCase()+W[i].slice(1):W[i])+(l?'.':' ')});}
+function say(){n.textContent=k?'Draft '+(k+1):'Draft 1. Tap to cross something out.';}
+async function cut(){if(busy||k>=ORDER.length)return;busy=true;const s=line.children[ORDER[k]];s.classList.add('cut');await wait(430);
+ s.style.maxWidth=s.offsetWidth+'px';s.offsetWidth;s.style.maxWidth='';s.classList.add('gone');alive[ORDER[k]]=false;k++;dress();say();
+ await wait(450);s.textContent='';busy=false;if(k===ORDER.length){n.textContent='';await wait(500);post.hidden=false;}}
+stage.onclick=e=>{if(e.target!==post)cut()};
+addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.target.closest('button,a')){e.preventDefault();cut();}});
+post.onclick=async()=>{busy=true;stage.classList.add('fold');await wait(800);stage.classList.add('shut');await wait(700);stage.classList.add('away');await wait(1900);busy=false;start();};
+start();
+</script>
+</body>
+</html>
