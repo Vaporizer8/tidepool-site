@@ -60,7 +60,7 @@ h3{font:600 clamp(21px,3vw,27px)/1.15 var(--serif);margin:0 0 6px}
 <div class="bar"><a href="../index.html">← Tidepool</a></div>
 <main>
 <h1>Seven walks</h1>
-<p class="lede">There’s a lot in this sketchbook by now, and no obvious place to start. So pick a question. Each one leads past a few pieces, in an order that makes them talk to each other. A signpost comes along: it says what to try at each stop and where to go next.</p>
+<p class="lede">There’s a lot in this sketchbook by now, and no obvious place to start. So pick a question. Each one leads past a few shells (that’s what the things in this pool are called), in an order that makes them talk to each other. A signpost comes along: it says what to try at each stop and where to go next.</p>
 <ul class="ask" id="ask"></ul>
 <section id="walk" aria-live="polite"></section>
 <p class="after" id="after"></p>
@@ -72,7 +72,7 @@ const {list,href,walked}=TidepoolWalks,$=id=>document.getElementById(id);
 const stops=w=>`${w.stops.length} stops`;
 $('ask').innerHTML=list.map(w=>`<li><a href="#${w.id}">${w.q}<small>${stops(w)}</small></a></li>`).join('');
 const total=new Set(list.flatMap(w=>w.stops.map(s=>s[0]))).size;
-$('after').innerHTML=`The walks pass ${total} pieces, and no piece is on two of them. <a href="../index.html">Everything else is on the front page</a>, where there’s also a button that picks one for you.`;
+$('after').innerHTML=`The walks pass ${total} shells, and no shell is on two of them. <a href="../index.html">Everything else is on the front page</a>, where there’s also a button that picks one for you.`;
 let cur;
 function show(){
  cur=list.find(w=>'#'+w.id===location.hash)||list[0];
