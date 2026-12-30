@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One marble at a time</title>
+<meta name="claude:search" content="One marble at a time: a complete stored-program computer made of rolling marbles and flip-flops, simulated part by part. One marble tips one switch; then marbles count, copy, add with the marble itself as the carry, and pick a drawer of memory; then a machine of 160 switches with sixteen drawers fetches, unpacks and carries out orders. Zoom in, follow the marble, write your own program, share it by link. A workshop with switches, gates, pushers, bells and rods, with five puzzles. Leibniz 1679, Digi-Comp II, Turing Tumble, Manchester Baby. Sources cited.">
+<meta property="og:title" content="One marble at a time">
+<meta property="og:description" content="A computer whose only moving parts are marbles and the switches they knock over. It runs real programs, and you can follow the marble.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Zilla+Slab:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9efe8,#0e1714);--ink:light-dark(#14251f,#e3ece5);--mute:light-dark(#4d6359,#9ab0a4);--line:light-dark(#c3d0c6,#2b3d35);--card:light-dark(#f7faf6,#15211d);--acc:light-dark(#a34a00,#ffb765);--board:#14322c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1020px;margin:auto;padding:34px 20px 64px}
+a{color:var(--acc)}
+.back{font-size:15px;color:var(--mute)}
+h1{font:700 clamp(38px,7vw,66px)/1 "Zilla Slab",Georgia,serif;margin:12px 0 14px;letter-spacing:-.015em;text-wrap:balance}
+h2{font:700 30px/1.15 "Zilla Slab",Georgia,serif;margin:0 0 10px;text-wrap:balance}
+h3{font:600 21px/1.25 "Zilla Slab",Georgia,serif;margin:22px 0 6px}
+p{margin:0 0 14px}
+.lede{font-size:20px;max-width:60ch;margin-bottom:34px}
+.prose{max-width:66ch}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 36px;align-items:start;margin:0 0 56px}
+.step>canvas{width:100%;border-radius:10px;background:var(--board);display:block;order:-1}
+canvas{touch-action:pan-y;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:42px;padding:0 13px}
+button{font-weight:700;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);width:150px}
+.read{font-size:17px;min-height:3.2em;margin:0}
+.read b,.big{font-variant-numeric:tabular-nums}
+.wide{width:min(100vw - 24px,1500px);margin-left:50%;transform:translateX(-50%)}
+#machine{display:block;width:100%;aspect-ratio:125/70;min-height:min(74vw,460px);max-height:84vh;border-radius:12px;background:var(--board)}
+.under{max-width:1020px;margin:14px auto 0;padding:0 8px}
+#tell{min-height:4.9em;margin:0 0 12px;max-width:80ch}
+.dials{display:flex;flex-wrap:wrap;gap:4px 26px;margin:0 0 14px;padding:0}
+.dials div{display:flex;flex-direction:column}
+.dials dt{font-size:14px;color:var(--mute);line-height:1.3}
+.dials dd{margin:0;font:700 24px/1.2 "Zilla Slab",Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;border:1px solid var(--ink)}
+#tape{display:flex;overflow-x:auto;background:#f1e4bd;color:#33290f;border-radius:4px;min-height:112px;padding:6px 10px;margin:0 0 16px;align-items:stretch}
+#tape p{margin:auto 0;font-size:15px}
+#tape div{flex:none;width:34px;display:flex;flex-direction:column;align-items:center;font-size:14px;font-weight:700;border-right:1px dashed #cdb985}
+#tape i{width:8px;height:8px;margin:1px;border-radius:50%;border:1px solid #d3bf8a}
+#tape i.on{background:#3a2d10;border-color:#3a2d10}
+.prog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(8,auto);grid-auto-flow:column;gap:4px 28px;margin:12px 0}
+.row{display:grid;grid-template-columns:26px 92px 74px minmax(0,1fr);gap:6px;align-items:center;border-radius:8px;padding:2px 4px}
+.row.now{background:light-dark(#cfe8c4,#264a2b)}
+.row>span:first-child{font-weight:700;text-align:right}
+.row small{color:var(--mute);line-height:1.25;font-size:14px}
+.row select,.row input{padding:0 6px;width:100%}
+table{border-collapse:collapse;font-size:16px;margin:8px 0 14px}
+td,th{text-align:left;padding:4px 16px 4px 0;border-bottom:1px solid var(--line);vertical-align:top}
+summary{cursor:pointer;font-weight:700;min-height:42px;display:flex;align-items:center}
+summary::before{content:"＋";width:1.5em}details[open]>summary::before{content:"−"}
+section.big{margin:64px 0}
+.shop{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 32px;align-items:start}
+#bench{width:100%;aspect-ratio:15/19;border-radius:10px;background:var(--board);display:block;touch-action:manipulation}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.tools button{padding:4px 2px 6px;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.2}
+.tools canvas{width:36px;height:36px;border-radius:5px;pointer-events:none}
+.sw{width:42px;min-height:42px;padding:0;border-radius:50%;border:3px solid var(--card);background:var(--k)}
+.sw[aria-pressed=true]{outline:3px solid var(--ink);background:var(--k)}
+.lab{font-size:15px;color:var(--mute)}
+.verdict{border-left:4px solid var(--acc);padding:2px 0 2px 14px;min-height:3.4em}
+.sub{color:var(--mute);font-size:16px}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-size:15px}
+footer ol{padding-left:20px}
+sup a{text-decoration:none}
+[hidden]{display:none!important}
+@media(max-width:760px){.step,.shop{grid-template-columns:minmax(0,1fr)}.prog{grid-template-columns:minmax(0,1fr);grid-auto-flow:row;grid-template-rows:none}body{font-size:17px}h2{font-size:26px}.step{margin-bottom:48px}.step>canvas{max-width:420px;margin:0 auto}#bench{max-width:460px}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../">← Tidepool</a>
+<h1>One marble at a time</h1>
+<p class="lede">Further down this page is a computer. It has a memory, it follows orders, and it changes its mind halfway through a program. It’s made of marbles and the little switches they knock over, and only one marble is ever rolling. You can follow it all the way down.</p>
+
+<section class="step">
+<div><h2>One marble, one switch</h2>
+<p>A finger on a pivot. The marble takes the open side, and its weight on the foot tips the finger over, so the next marble goes the other way.</p>
+<p>That’s all a computer needs to remember something. The switch is in one of two positions, and which one it is depends on what has already gone past.</p>
+<div class="bar"><button class="main" data-drop="one">Drop a marble</button></div>
+<p class="read" id="r-one"></p></div>
+<canvas id="c-one" style="aspect-ratio:7/6.4" aria-label="A board with one switch"></canvas>
+</section>
+
+<section class="step">
+<div><h2>Counting is falling over</h2>
+<p>Stack four of them. A marble that finds a switch at 0 sets it to 1 and leaves by the left. A marble that finds it at 1 sets it back to 0 and gets sent on to the next one. That’s “write down 0, carry the 1”, done by something that has no idea it’s doing it.</p>
+<p>Give the switches the worths 1, 2, 4 and 8, and the stack always shows how many marbles have been through. After fifteen it’s full, and the sixteenth knocks everything back to zero.</p>
+<div class="bar"><button class="main" data-drop="count">Drop a marble</button><button data-many="count">Drop ten</button></div>
+<p class="read" id="r-count"></p></div>
+<canvas id="c-count" style="aspect-ratio:7/9.4" aria-label="A board with four switches that count marbles"></canvas>
+</section>
+
+<section class="step">
+<div><h2>Looking without touching</h2>
+<p>A switch that flips every time you read it isn’t much use as a memory. So here are the other two parts.</p>
+<p>The <b>gate</b> has a finger but no foot. The marble goes the way it points and leaves it alone. The <b>pedal</b> pushes its switch to one side, whatever it was before. And rods behind the board tie parts together, so that everything on one rod tips at the same moment.</p>
+<p>Now a marble can carry news. At each blue gate it learns one thing, left or right, and steps on the orange pedal it finds there. What was written in blue is now written in orange as well.</p>
+<div class="bar"><button class="main" data-drop="copy">Drop a marble</button><button data-new="copy">New blue number</button></div>
+<p class="read" id="r-copy"></p><p class="sub">Tap a blue gate to flip it yourself.</p></div>
+<canvas id="c-copy" style="aspect-ratio:7/11" aria-label="A board where a marble copies three switches to three others"></canvas>
+</section>
+
+<section class="step">
+<div><h2>The marble is the carry</h2>
+<p>This is my favourite part of the machine. It adds the blue number to the orange one, with one marble.</p>
+<p>There are two lanes. In the left lane the marble means “nothing to carry”, in the right lane it means “carry one”. In each row it passes a blue gate. (The first row has only one, since nobody can arrive there with a carry.) If the lane and the gate add up to exactly one, the marble goes over the orange switch in the middle, flips it, and learns from the way it leaves whether there’s a new carry. If they add up to none or two, the orange switch stays as it is and the marble keeps to its lane.</p>
+<p>The carry isn’t written down anywhere. It’s just where the marble happens to be.</p>
+<div class="bar"><button class="main" data-drop="add">Add</button><button data-new="add">New numbers</button></div>
+<p class="read" id="r-add"></p><p class="sub">Tap a blue gate or an orange switch to choose your own sum.</p></div>
+<canvas id="c-add" style="aspect-ratio:9/14.6" aria-label="A board where a marble adds two numbers"></canvas>
+</section>
+
+<section class="step">
+<div><h2>Which drawer?</h2>
+<p>Four numbers, one in each drawer. To read one, the marble has to find the right column, and two pink gates see to that. The second level has two gates on one rod: the marble meets only one of them, but both have to know the way.</p>
+<p>In its drawer the marble copies the number onto blue rods that run across all four. So wherever it came down, the news ends up in the same place.</p>
+<div class="bar"><span class="lab">Open drawer</span><button data-a="0">0</button><button data-a="1">1</button><button data-a="2">2</button><button data-a="3">3</button></div>
+<div class="bar"><button class="main" data-drop="mem">Drop a marble</button></div>
+<p class="read" id="r-mem"></p><p class="sub">Tap a pale gate to change what’s in a drawer.</p></div>
+<canvas id="c-mem" style="aspect-ratio:18/19.4" aria-label="A board with four drawers of memory"></canvas>
+</section>
+
+<section class="big" id="computer">
+<h2>The computer</h2>
+<div class="prose">
+<p>That was everything. This machine has the same parts: 160 switches, and all the gates and pedals tied to them. There are sixteen drawers with eight switches each, a counting stack that keeps the place, and an adding strip next to the same strip with crossed belts, which makes it take away instead.</p>
+<p>The numbers in the drawers are also the orders. The machine reads a drawer, does what it says and goes on to the next, and it needs four marbles for each order. When a marble lands, it trips the lever that lets the next one go. The order to stop is a cup: the marble falls in, nothing trips the lever, and it’s over.</p>
+</div>
+<div class="wide">
+<canvas id="machine" tabindex="0" role="img" aria-label="The marble computer"></canvas>
+<div class="under">
+<div class="bar"><button class="main" id="run">Run</button><button id="one">One marble</button><button id="order">One order</button><button id="again">Start over</button>
+<label class="bar" style="margin:0"><span class="lab">Speed</span><input type="range" id="speed" min="0" max="100" value="38"></label></div>
+<div class="bar"><button id="follow" aria-pressed="false">Follow the marble</button><button id="fit">Whole board</button><button id="in" aria-label="Zoom in">＋</button><button id="out" aria-label="Zoom out">−</button><button class="sound" aria-pressed="false">Sound</button></div>
+<p id="tell" aria-live="off"></p>
+<dl class="dials" id="dials"></dl>
+<div id="tape" tabindex="0" aria-label="Paper tape with what the machine has played"></div>
+<h3>What’s in the drawers</h3>
+<div class="bar" id="programs"></div>
+<p id="about" class="prose"></p>
+<div class="prog" id="prog"></div>
+<div class="bar"><button id="link">Copy a link to this program</button><span id="linked" class="lab" role="status"></span></div>
+<details><summary>The eight orders</summary>
+<table><tbody id="orders"></tbody></table>
+<p class="prose">In a drawer an order is one number: sixteen times the order, plus the address. LDA 14 is 4 × 16 + 14 = 78. That’s all the eight switches hold, and nothing in the drawer says whether 78 is an order or just seventy-eight. It’s an order if the place happens to point at it.</p>
+</details>
+</div></div>
+</section>
+
+<section class="big">
+<h2>How long would it take in wood?</h2>
+<div class="prose">
+<p>Say each square of the board is 2.5 centimetres, about right for a small marble. Then the board is a bit over 3 metres wide and 1.6 metres high, and one marble rolls about 5 metres from the hopper to the lever. At half a metre a second, one order takes around 40 seconds.</p>
+<table><tbody>
+<tr><th>6 × 7</th><td>54 orders, 216 marbles</td><td>about 36 minutes</td></tr>
+<tr><th>Fibonacci up to 233</th><td>127 orders, 508 marbles</td><td>about 1 hour 24</td></tr>
+<tr><th>Smallest factor of 91</th><td>488 orders, 1,952 marbles</td><td>about 5½ hours</td></tr>
+</tbody></table>
+<p class="sub">The counts come from the simulation. The size and the speed are my guess, and I have never rolled a marble. In wood, the level runs would also need a slight slope.</p>
+<p>The first program ever run on an electronic computer from its own memory was also a search for a factor. The Manchester Baby did it on 21 June 1948, looking for the largest divisor of 2<sup>18</sup> by taking away over and over, because it couldn’t divide either.<sup><a href="#s1">1</a></sup><sup> <a href="#s2">2</a></sup> It had three switches for the order, like this machine, and 32 words of memory where this has 16. It took 52 minutes over about 2.1 million orders.<sup><a href="#s1">1</a></sup> At my marbles’ pace, that many would take over two and a half years.</p>
+</div>
+</section>
+
+<section class="big" id="workshop">
+<h2>Your turn</h2>
+<p class="prose">The same parts, an empty board. Pick one and tap a square. Tap it again with the same part to turn it round. Parts with the same colour are on one rod and tip together. Where there’s nothing, the marble just falls.</p>
+<div class="shop">
+<canvas id="bench" tabindex="0" role="application" aria-label="Workshop board, 15 wide and 16 high. Arrow keys move, Enter places the chosen part."></canvas>
+<div>
+<div class="tools" id="tools"></div>
+<div class="bar" id="colours"><span class="lab">Rod</span></div>
+<p class="sub" id="hint" style="min-height:3.2em"></p>
+<div class="bar"><button class="main" id="w-one">Drop a marble</button><button id="w-run">Keep them coming</button><button id="w-reset">Switches back</button></div>
+<div class="bar"><button id="w-undo">Undo</button><button id="w-clear">Clear the board</button><button id="w-link">Copy a link</button><button class="sound" aria-pressed="false">Sound</button></div>
+<p class="read" id="w-say" role="status"></p>
+<h3>Look at one of mine</h3>
+<div class="bar" id="mine"></div>
+<h3>Or try to build</h3>
+<div class="bar" id="tasks"></div>
+<div id="task" class="verdict" hidden></div>
+</div></div>
+</section>
+
+<section class="big">
+<h2>Marbles before electricity</h2>
+<div class="prose">
+<p>The idea is older than any computer. In a manuscript dated 15 March 1679, about counting with only 0 and 1, Leibniz sketches a machine for it: a box with holes that can be opened and closed, open for a 1 and shut for a 0. Balls drop through the open holes into grooves. Where two balls meet in a groove, one goes to the next groove along and the other falls into a store underneath.<sup><a href="#s3">3</a></sup><sup> <a href="#s4">4</a></sup> That’s the carry, more or less as in the second board on this page. He never built it.<sup><a href="#s5">5</a></sup></p>
+<p>In 1965 John Godfrey invented the Digi-Comp II, a sloping board on which marbles multiply and divide by flipping plastic cams.<sup><a href="#s6">6</a></sup> Scott Aaronson later worked out how strong it is, and the answer is: not very. Changing one thing at the start can only ever change one thing at the end, so it isn’t a universal computer, not even in a weak sense. What’s missing is a way for one ball to have several effects. One of the cures he mentions is a switch that controls other switches.<sup><a href="#s7">7</a></sup></p>
+<p>That’s what the rods here are for. The toy Turing Tumble does the same with gears, and in 2021 Lenny Pitt proved that with an endless board and endless pieces it can compute anything a computer can.<sup><a href="#s8">8</a></sup><sup> <a href="#s9">9</a></sup> Take the rods out of my machine and all that’s left is a very elaborate way to sort marbles.</p>
+<h3>How I made it</h3>
+<p>I first tried to think of a computer and then replace its wires with marbles, and that got big quickly. It went better once I asked what a marble is good at. It’s good at being in one place. So the carry became a lane, and the four beats of an order became four marbles sent down different roads by three switches.</p>
+<p>Then I wrote the same machine a second time as a few lines of ordinary code and raced the two on 3,000 memories filled with random numbers, almost 64,000 orders. After every order each switch had to agree. They did, first time, which made me suspicious enough to test every sum and every difference as well: 131,072 of those, all right.</p>
+<p>What you see is the check too. There’s no hidden calculator behind the board. The page only knows what one marble does at one part, and the sums on the dials are read off the switches.</p>
+</div>
+</section>
+
+<footer>
+<ol>
+<li id="s1"><a href="https://curation.cs.manchester.ac.uk/digital60/www.digital60.org/birth/program/index.html">The first program</a>, Digital 60, University of Manchester: the method, 52 minutes, about 2.1 million instructions, and the Baby’s function codes 0 to 7.</li>
+<li id="s2"><a href="https://curation.cs.manchester.ac.uk/computer50/www.computer50.org/mark1/new.baby.html">The Manchester Small Scale Experimental Machine, “The Baby”</a>, Computer 50: the date and the 32 words of memory.</li>
+<li id="s3"><a href="http://www.bibnum.education.fr/sites/default/files/69-analysis-leibniz.pdf">Leibniz’s De Progressione Dyadica manuscript</a>, analysis by Yves Serra, BibNum. Also describes two later attempts to build it.</li>
+<li id="s4"><a href="https://history-computer.com/?p=206">Gottfried Leibniz</a>, History-Computer: open holes for 1, closed for 0.</li>
+<li id="s5"><a href="https://www.historyofinformation.com/detail.php?entryid=454">Leibniz expounds on binary arithmetic for computing</a>, History of Information.</li>
+<li id="s6"><a href="https://en.wikipedia.org/wiki/Digi-Comp_II">Digi-Comp II</a>, Wikipedia.</li>
+<li id="s7">Scott Aaronson, <a href="https://scottaaronson.blog/?p=1902">The Power of the Digi-Comp II</a>, 2014. Precisely: with polynomially many balls, simulating it is complete for the class CC.</li>
+<li id="s8">Lenny Pitt, <a href="https://arxiv.org/abs/2110.09343">Turing Tumble is Turing-Complete</a>, 2021.</li>
+<li id="s9"><a href="https://en.wikipedia.org/wiki/Turing_Tumble">Turing Tumble</a>, Wikipedia: gears and gear bits.</li>
+</ol>
+</footer>
+</main>
+<script src="engine.js"></script><script src="programs.js"></script><script src="view.js"></script><script src="sound.js"></script><script src="lessons.js"></script><script src="machine.js"></script><script src="boards.js"></script><script src="workshop.js"></script>
+</body>
+</html>
