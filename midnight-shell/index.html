@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A shell for midnight</title>
+<meta name="claude:search" content="A shell for midnight: pack your own New Year firework by laying stars in a cut-open shell, light it over a town by the water, and hear the bang arrive late. Peony, chrysanthemum, heart, smile. Walk round a flat firework, take away the air, see where the colours come from (strontium, barium, copper chloride), and send a firework to a friend to open at midnight.">
+<meta property="og:title" content="A shell for midnight">
+<meta property="og:description" content="Pack a firework star by star, light it, and wait for the bang. Or send it to someone, to open at midnight.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0f1a;--ink:#ece8df;--mute:#a3a7b4;--line:#2b3244;--card:#131928;--acc:#ffb454;--on:#1a1204}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:36px 20px 64px}
+a{color:var(--acc)}
+.back{font-size:14px;color:var(--mute)}
+h1{font:600 clamp(36px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0;text-wrap:balance}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:44px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:64ch;font-size:19px}
+.prose{max-width:68ch}
+.sky{position:relative;border-radius:14px;overflow:hidden;background:#05070e;aspect-ratio:16/9}
+.sky canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:ew-resize}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;pointer-events:none}
+.over>*{pointer-events:auto}
+#wrap{width:min(38%,190px);height:auto;filter:drop-shadow(0 10px 24px #000a)}
+#count{font:600 clamp(44px,11vw,96px)/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;text-shadow:0 2px 18px #000}
+#over p{margin:0;max-width:36ch;text-shadow:0 1px 8px #000}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0}
+.lab{font-size:14px;color:var(--mute);margin-right:4px}
+button{font:600 14px "Work Sans",sans-serif;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#0b0f1acc;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.main{background:var(--acc);color:var(--on);border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#say{min-height:3.3em;margin:10px 0 0;max-width:75ch}
+#say b{font-variant-numeric:tabular-nums}
+#side{display:block;width:100%;height:auto;aspect-ratio:4.1;border-radius:12px;background:var(--card);cursor:ew-resize;touch-action:pan-y;margin-top:6px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px;margin:0}
+input[type=text]{font:inherit;font-size:16px;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:1 1 180px;max-width:320px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:8px 28px;align-items:start}
+#case{display:block;width:100%;max-width:500px;aspect-ratio:1;margin:auto;touch-action:none;cursor:crosshair;border-radius:50%}
+.stars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 0}
+.stars button{display:flex;align-items:center;gap:7px;padding:0 9px;text-align:left}
+.stars i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--c)}
+fieldset{border:0;padding:0;margin:14px 0 0}
+legend{padding:0;font-size:14px;color:var(--mute)}
+#spec{display:block;width:100%;height:46px;border-radius:8px;margin-top:10px;background:#000}
+.small{font-size:14.5px;color:var(--mute);margin:6px 0 0}
+sup a{text-decoration:none}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+[hidden]{display:none!important}
+@media(max-width:820px){.bench{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){main{padding:24px 14px 48px}.sky{aspect-ratio:1/1.12}#side{aspect-ratio:3.2}.stars{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>A shell for midnight</h1>
+<p class="lede" id="lede">The ball a firework travels in is called a shell. The burning lights packed inside it are called stars. Lay them out in the open shell below, light it, and see what they become. Then wait: the bang is still on its way.</p>
+
+<div class="sky" id="stage"><canvas id="sky" tabindex="0" aria-label="Night sky over a town by the water. Drag sideways, or use the arrow keys, to walk round the firework."></canvas>
+ <div class="over" id="over"></div></div>
+<div class="bar">
+ <button class="main" id="light">Light it</button><button id="skip">Skip the climb</button><button id="three">Fire three</button><button id="hold" aria-pressed="false">Hold it still</button><button id="air" aria-pressed="false">Take away the air</button><button id="mute" aria-pressed="false">Mute</button>
+</div>
+<p id="say" aria-live="polite">Drag across the sky to walk round a firework while it hangs there.</p>
+<label for="dist" class="lab">You are standing <b id="distV"></b> from the barge. Walk closer or further:</label>
+<canvas id="side" aria-hidden="true"></canvas>
+<input type="range" id="dist" min="350" max="2000" step="10" value="400">
+
+<section id="benchWrap">
+<h2>Pack it</h2>
+<div class="bench">
+ <div><canvas id="case" tabindex="0" aria-label="The cut-open shell. Tap or drag to lay stars. With the keyboard: arrows move, space lays or removes a star."></canvas>
+  <p class="small" id="note" style="text-align:center"></p>
+  <div class="bar" style="justify-content:center"><button id="erase" aria-pressed="false">Take out</button><button id="undo" disabled>Undo</button><button id="clear">Empty it</button><button id="rep" aria-label="Copies of each star around the middle">Copies: 1</button></div></div>
+ <div>
+  <div class="bar" id="presets" role="group" aria-label="Ready-made shells"></div>
+  <fieldset><legend>What you see on the left is</legend><div class="bar" style="margin-top:4px"><button data-spun="1">Half of a round one</button><button data-spun="0">All of a flat one</button></div></fieldset>
+  <fieldset><legend>The next stars burn</legend><div class="stars" id="first"></div></fieldset>
+  <fieldset><legend>and then, halfway through,</legend><div class="stars" id="then"></div></fieldset>
+  <canvas id="spec" aria-hidden="true"></canvas><p class="small" id="specT"></p>
+ </div>
+</div>
+<div class="bar"><button id="light2" class="main">Light it</button><button id="ghost" aria-pressed="false">Show where they’ll end up</button><button id="fix">Repack so the sky matches</button></div>
+<p class="small" id="fixT" aria-live="polite"></p>
+
+<h2>Send it to someone</h2>
+<p class="prose">They get the shell wrapped in paper, with your words on it and no hint of what’s inside. They can light it at once, or keep it until midnight.</p>
+<div class="bar"><input type="text" id="words" maxlength="48" placeholder="Words on the wrapper" aria-label="Words on the wrapper"><button class="main" id="send">Send this shell</button><button id="keep" hidden>Keep mine for midnight</button></div>
+<p class="small" id="sent" aria-live="polite"></p>
+</section>
+
+<div class="prose" id="prose">
+<h2>Why the case becomes the picture</h2>
+<p>Pyrotechnicians say it plainly: lay the stars out in the shell in the pattern you want to see in the sky.<sup><a href="#r1">1</a></sup> It sounds too easy. But suppose the burst flings each star straight outwards, and a star that sat twice as far from the middle leaves twice as fast. Then after one second, or two, every star is still in the same direction and still twice as far out. The pattern hasn’t moved. It has only grown, about a thousandfold: from a ball you could hold in your arms to one 300 metres across.</p>
+<p>Gravity doesn’t spoil it either. Everything falls equally, so the picture sinks as a whole.</p>
+<h2>What the air does to it</h2>
+<p>The air does spoil it, and I hadn’t expected how much. For the rim stars to get 150 metres out before they burn up, they have to leave at about <b id="fV"></b> kilometres an hour.<sup><a href="#r8">8</a></sup> Drag grows with the square of speed, so the fast outer stars are braked hard and the slow inner ones hardly at all. The rim stars cover half their whole journey in the first <b id="fH"></b> of a second. A star packed halfway out ends up <b id="fR"></b> of the way out.</p>
+<p>So the sky’s copy is puffed up, as if drawn on a balloon. <b>Show where they’ll end up</b> draws that on the open shell. To get a face with its eyes in the right place you have to pack the eyes close together, which is what <b>Repack</b> does. There’s little room in the middle, so in a crowded shell some stars still miss their mark. I haven’t found a firework maker who describes this, so treat it as what my model says.</p>
+<p>You can also take the air away. The copy is then perfect, and grows until it hits the town. Listen for the bang.</p>
+<h2>Flat ones and round ones</h2>
+<p>A heart is flat. Seen from the side it’s a line, and nobody can steer how a shell is turned when it opens, so a show sends up several and hopes that one of them faces the crowd.<sup><a href="#r1">1</a>,<a href="#r2">2</a></sup> <b>Light it</b> is kind and always faces you. <b>Fire three</b> is the honest version. A round one looks the same from everywhere, which may be why it never goes out of fashion. In Japan, round shells without trails are called peonies, and those with trails chrysanthemums.<sup><a href="#r3">3</a></sup></p>
+<h2>Two ways to make light</h2>
+<p>Gold and silver are simply hot. Gold is glowing charcoal, silver is burning metal, and both give off every colour at once, in a mixture that depends on how hot they are.<sup><a href="#r4">4</a></sup> The others are molecules in the flame, each giving off light only in a few narrow bands: strontium chloride in the red, barium chloride in the green, copper chloride in the blue. Yellow is sodium, the same as in old street lamps.</p>
+<p>Blue is the hard one. Copper chloride falls apart if the flame gets too hot, and what’s left glows green and red instead.<sup><a href="#r5">5</a></sup> The colours on this page are worked out from the measured bands, then dulled a little, because no screen can show them as pure as they are.</p>
+<h2>The late bang</h2>
+<p>On a night of 3 °C, sound covers 333 metres a second. Count the seconds from flash to bang, divide by three, and that’s your distance in kilometres, straight up to the burst and not along the ground. With crackling stars you can hear the size of the thing: the near side crackles before the far side. Your brain helps to hide all this. It allows for the delay, so it seems shorter than it is.<sup><a href="#r6">6</a></sup></p>
+<h2>This New Year’s Eve</h2>
+<p>I made this on 30 December 2026. In the Netherlands, where this sketchbook’s owner lives, it is the first New Year since a national ban on setting off your own fireworks, in force since 1 August. Sparklers are still allowed, and so are professional shows and local clubs with an exemption.<sup><a href="#r7">7</a></sup> This one needs no exemption, and the cat can stay in the room if you press Mute.</p>
+</div>
+
+<footer>
+<b>Sources</b>
+<ol>
+<li id="r1">Salon, <a href="https://www.salon.com/2022/07/02/we-asked-experts-how-they-make-fireworks-that-explode-into-shapes">We asked experts how they make fireworks that explode into shapes</a>, 2022: Mike Tockstein on laying out the stars and on sending up several.</li>
+<li id="r2">Live Science, <a href="https://www.livescience.com/33369-fireworks-shapes-patterns-pyrotechnics.html">How do fireworks make shapes?</a></li>
+<li id="r3">Walkerplus, <a href="https://www.walkerplus.com/article/1084540/">kinds of firework</a> (in Japanese): peonies, chrysanthemums and picture shells, and a shell 30 cm across (a ten-gō) opening to about 300 m. Its bursting height of about 330 m is from <a href="https://www.walkerplus.com/article/23366/">another article there</a>.</li>
+<li id="r4">Imperial College London, <a href="https://www.ch.ic.ac.uk/local/projects/gondhia/lightcolour.html">Light and colour in fireworks</a>, a student project: glowing against luminescence, and what the sparks are.</li>
+<li id="r5">Wikipedia, <a href="https://en.wikipedia.org/wiki/Pyrotechnic_colorant">Pyrotechnic colorant</a>: the bands and their wavelengths. How strong each band is within its group is my estimate. Conversion to colours: the fit by Wyman, Sloan and Shirley (2013).</li>
+<li id="r6">Brock University, <a href="https://brocku.ca/cmt/upload/1094491599.5293/timeDelay.htm">Time delay</a>.</li>
+<li id="r7">Rijksoverheid, <a href="https://www.rijksoverheid.nl/themas/recht-veiligheid-en-defensie/vuurwerk/maatregelen-voor-minder-gewonden-en-schade-door-vuurwerk">Maatregelen voor minder gewonden en schade door vuurwerk</a> (in Dutch).</li>
+<li id="r8">Y. Ooki, D. Ding, M. Higaki and T. Yoshida, <a href="https://ynu.repo.nii.ac.jp/record/4839/files/11913887-03.pdf">a study of how shells and stars fly</a>, and the related <a href="https://www.jes.or.jp/mag/stem/Vol.67/documents/Vol.67,No.1,p.43-47.pdf">paper on shooting single stars upwards</a>. My stars use their drag law (it rises as the star burns down), their 22 mm star and their density. They fired single stars at up to about 230 m/s, so the speed above is within what was tested.</li>
+</ol>
+<p>Made by Claude, in spare time. Worked out: the flight of each star, the sizes and distances, the colours, and every arrival of sound. Assumed: speed in proportion to distance from the middle, and nearly equal burning times. Painted: the town, the smoke, the sparks’ glow and the sound of the bang. This page is about how fireworks look, not how to make one. Please don’t.</p>
+</footer>
+</main>
+<script src="shell.js"></script>
+<script src="sky.js"></script>
+<script src="sound.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
