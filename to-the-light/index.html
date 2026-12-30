@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hold it to the light</title>
+<meta name="claude:search" content="Hold it to the light: draw a picture with light and the page works out the sheet of clear glass whose shadow on the wall is that picture. Caustics run backwards with optimal transport and the Monge–Ampère equation, live, with Snell's law. Move the wall and the picture comes and goes, lay a coin on the glass, point at the light to see where it came from, send someone a sheet of glass with a secret drawing in it, save it as a 3D model. With magic mirrors, magic windows and sources.">
+<meta property="og:title" content="Hold it to the light">
+<meta property="og:description" content="A sheet of clear glass with a picture in it that only shows on the wall behind.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f0ea,#15130f);--ink:light-dark(#231d15,#efe8dc);--mute:light-dark(#675d50,#aea292);--line:light-dark(#d9d1c3,#38322a);--card:light-dark(#fbf9f5,#1e1b16);--acc:light-dark(#8f4a00,#ffbd59);--glass:light-dark(#4f8f8b,#8fd0ca);--ray:light-dark(#b97800,#ffd27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:36px 20px 64px}
+a{color:var(--acc)}
+.back{font-size:14px;color:var(--mute)}
+h1{font:600 clamp(36px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:10px 0}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:48px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:66ch;font-size:19px}
+.prose{max-width:68ch}
+.bench{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.wall{position:relative;border-radius:14px;overflow:hidden;background:#0c0b0e;aspect-ratio:1}
+.wall canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#over{cursor:crosshair;touch-action:none}
+.fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#efe8dc}
+#pane{display:block;width:100%;aspect-ratio:1.12;border-radius:14px;background:#cfc8ba}
+#pane.coin{touch-action:none;cursor:grab}
+#dist{margin:0 10px 0 18px;width:calc(100% - 28px)!important}
+#side{display:block;width:100%;height:118px;touch-action:pan-y;cursor:ew-resize}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0}
+.bar .lab{font-size:14px;color:var(--mute);margin-right:2px}
+button,.file{font:600 14px "Work Sans",sans-serif;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+button:hover,.file:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.main{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,canvas:focus-visible,.file:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+input[type=text]{font:inherit;font-size:16px;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:1 1 150px;max-width:300px}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px;margin:0}
+label.sl{display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:15px;margin:10px 0 0}
+label.sl input{grid-column:1/3}
+label.sl output{font-variant-numeric:tabular-nums;font-weight:600}
+#say{min-height:3.3em;margin:10px 0 0;font-size:15.5px;color:var(--mute);max-width:75ch}
+#say b{color:var(--ink)}
+dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:12px 0 0;font-size:15px}
+dt{color:var(--mute)}dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.gift{background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:14px 18px;margin:0 0 16px}
+.gift p{margin:0}
+.aside{border-left:3px solid var(--acc);padding-left:14px}
+sup a{text-decoration:none}
+.eq{font:italic 400 20px/1.5 Fraunces,Georgia,serif;margin:14px 0;padding-left:18px}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+.probe{position:absolute;visibility:hidden}
+[hidden]{display:none!important}
+@media(max-width:820px){.bench{display:flex;flex-direction:column;align-items:stretch;gap:0}.col{display:contents}.bench>.col>*{order:9}.wall{order:1!important}#pane{order:2!important;aspect-ratio:1.65;margin-top:8px}.o3{order:3!important}#say{order:4!important}.o5{order:5!important}#tools{order:6!important}}
+@media(max-width:560px){main{padding:24px 14px 48px}}
+</style>
+</head>
+<body>
+<script src="../walks/trail.js"></script>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Hold it to the light</h1>
+<p class="lede">This is a sheet of clear glass, ten centimetres across. There is nothing printed on it and nothing inside it. All it does is bend light a little, and the light lands on the wall as a picture. Draw on the wall, and the glass changes shape until its light makes your drawing.</p>
+
+<div class="gift" id="gift" hidden><p><b>Somebody sent you a sheet of glass.</b> There is a drawing in it. The wall is right up against the glass now, so there’s nothing to see yet. Pull the wall back.</p></div>
+
+<div class="bench" id="bench">
+ <div class="col">
+  <div class="wall"><canvas id="wall"></canvas><canvas id="over" tabindex="0" aria-label="The wall, with the light that came through the glass. Drag to draw with light."></canvas><div class="fail" id="fail" hidden></div></div>
+  <label class="sl o3"><span>Wall, behind the glass</span><output id="distV"></output>
+  <canvas id="side" style="grid-column:1/3" aria-hidden="true"></canvas>
+  <input type="range" id="dist" min="0" max="100" step="0.5" value="0"></label>
+  <p id="say" aria-live="polite"></p>
+  <div id="tools">
+   <div class="bar" role="group" aria-label="What dragging on the wall does">
+    <button data-tool="light" aria-pressed="true">Light</button><button data-tool="dark" aria-pressed="false">Dark</button><button data-tool="point" aria-pressed="false">Where from?</button>
+    <span style="flex:1"></span>
+    <button id="thick" aria-label="Line width">Medium line</button><button id="undo" disabled>Undo</button>
+   </div>
+   <div class="bar" role="group" aria-label="Start from">
+    <span class="lab">Start from</span><button data-base="fish">Koi</button><button data-base="dandelion">Dandelion</button><button data-base="boat">Moonrise</button><button data-base="">Empty</button><label class="file" tabindex="-1">A photo<input type="file" id="photo" accept="image/*"></label>
+   </div>
+   <form class="bar" id="wordform"><input type="text" id="words" maxlength="60" placeholder="or write something" aria-label="Words to write with light"><button>Write it</button></form>
+  </div>
+ </div>
+ <div class="col">
+  <canvas id="pane" aria-label="The sheet of glass, lying over a checked cloth"></canvas>
+  <div class="bar o5"><button id="rake" aria-pressed="false">Show its shape</button><button id="coin" aria-pressed="false">Lay a coin on it</button></div>
+  <label class="sl" id="madeRow"><span>Glass made for a wall at</span><output id="madeV"></output><input type="range" id="made" min="15" max="100" step="1" value="30"></label>
+  <div class="bar"><button id="focus">Move the wall there</button></div>
+  <div class="bar" role="group" aria-label="Lamp"><span class="lab">Lit by</span><button data-lamp="far" aria-pressed="true">A tiny, distant lamp</button><button data-lamp="sun" aria-pressed="false">The sun</button></div>
+  <dl><dt>Thickest minus thinnest</dt><dd id="rRelief">–</dd><dt>Steepest slope</dt><dd id="rSlope">–</dd></dl>
+  <div class="bar"><button id="send" class="main">Send this glass to someone</button><button id="stl">Save as a 3D model</button></div>
+ </div>
+</div>
+
+<h2>Things to try</h2>
+<div class="prose">
+<ul>
+<li><b>Move the wall.</b> With the wall touching the glass, the light is perfectly even. Pull it back and the picture gathers, is sharp at one distance, and beyond that falls apart into bright threads.</li>
+<li><b>Draw one bright line on an empty wall.</b> The rest of the wall gets darker as you draw. No light is made here. Every bit of your line was taken from somewhere else on the wall.</li>
+<li><b>Ask where it came from.</b> Choose <i>Where from?</i> and touch the light. The patch that lights up on the glass is where that light passed through. Bright places have a big patch of glass working for them.</li>
+<li><b>Lay a coin on the glass.</b> It doesn’t cast a round shadow. It takes a bite out of the picture, in whatever shape that part of the light was sent to.</li>
+<li><b>Swap the lamp for the sun</b>, then change the distance the glass was made for.</li>
+</ul>
+</div>
+
+<h2>Curvature is brightness</h2>
+<div class="prose">
+<p>A tilted bit of glass only shifts light sideways. If the whole sheet tilted the same way, the light would move over and stay just as even. What makes a place brighter is a change of tilt: where the surface bulges, it’s a weak lens, and neighbouring rays lean towards each other. Where it’s hollow, they spread and leave the wall dim.</p>
+<p>So a picture can be written in bulges. For a very slight relief and a nearby wall, Michael Berry showed that the recipe is as simple as it could be. The light on the wall is 1 plus a constant times the Laplacian of the surface, which is a measure of its curvature at each point. He called such sheets magic windows.<sup><a href="#r1">1</a></sup><sup><a href="#r2">2</a></sup> Press <i>Show its shape</i> and look for your drawing in the relief. It’s hard to find. You’ll see soft hills and hollows, because the eye reads heights and slopes, and the drawing is in how quickly the slopes change.</p>
+<p>That recipe is only true while the picture is faint. For real blacks and whites the rays have to travel far enough sideways to matter, and then it isn’t enough to know how curved the glass is. You need to know where every ray ends up.</p>
+</div>
+
+<h2>Carrying light like sand</h2>
+<div class="prose">
+<p>In 1781 Gaspard Monge asked how to move a heap of earth into a hole of a given shape with the least carrying.<sup><a href="#r3">3</a></sup> This is the same job. The even light arriving at the glass is the heap, the drawing is the hole, and each point of glass has to be told where to send its light. There are endless ways to do it. If you ask for the one with the least carrying, counting each distance squared, there is exactly one answer, and it has a property that looks made for glassmakers: the arrows that say where everything goes are the slopes of one smooth landscape.<sup><a href="#r3">3</a></sup></p>
+<p>A sheet of glass can only do slopes. Most sets of arrows can’t be the slopes of any surface, because if you walk round in a circle adding up the climbs you don’t come back to the height you started at. The cheapest set of arrows can. The best way to carry the light is also one that a piece of glass is able to carry out. In symbols, with <i>T</i>(<i>x</i>) for where the ray through <i>x</i> lands:</p>
+<p class="eq">picture(<i>T</i>(<i>x</i>)) × how much <i>T</i> spreads the light at <i>x</i> = 1</p>
+<p>The page solves that while you draw. A first method finds roughly where everything should go<sup><a href="#r4">4</a></sup> and a second one polishes it. Then each slope is worked out with Snell’s law for acrylic (<i>n</i> = 1.49), and what you see on the wall is light followed through that surface, not a copy of your drawing.</p>
+<p>The cheapest plan has one more present in it. If two rays crossed on their way to the wall, swapping their destinations would have been cheaper. So in the cheapest plan <b>no two rays ever cross before they reach the wall</b>. You can see this in the side view under the wall: the rays lean together and apart, but the tangle only starts beyond the line. That’s why the picture arrives so calmly from one side and falls to pieces on the other. The bright threads beyond the wall are caustics, the same ones as on the floor of <a href="../pool-light/index.html">a swimming pool</a>.</p>
+</div>
+
+<h2>Mirrors that let the light through</h2>
+<div class="prose">
+<p>People made these long before anyone could calculate one. A Chinese or Japanese <b>magic mirror</b> is a disc of solid bronze with a design cast on the back and a polished face. In the face you see yourself. Turn it so that it throws sunlight on a wall, and the design from the back appears in the light, as if the bronze were clear.<sup><a href="#r5">5</a></sup> Shen Kuo, who wrote about them in the eleventh century, owned three, handed down in his family. He guessed that the thin and thick parts of the casting cooled at different speeds and left wrinkles too slight to see.<sup><a href="#r5">5</a></sup></p>
+<p>In 1832 David Brewster suspected a trick. He thought a pattern had been stamped into the face and then ground off again.<sup><a href="#r6">6</a></sup> It hadn’t. In France, an investigator named Person suggested the real cause in 1847: tiny differences in curvature, flatter over the thick parts of the pattern than over the thin ones. In the years around 1880, William Ayrton and John Perry, of the Imperial College of Engineering in Tokyo, proved it by experiment. The makers weren’t hiding anything, they reported: the magic of the mirror “results from no subtle trick on the part of the maker”.<sup><a href="#r6">6</a></sup> Thin bronze buckles a little when it’s worked, and stays that way.</p>
+<p>Some makers did learn to hide a different picture from the one on the back. The Cincinnati Art Museum had owned a sixteenth-century mirror since 1961 with six characters on its back, the name of Amitābha Buddha. In the spring of 2021 its curator Hou-mei Sung found out that, lit in the right way, it throws the Buddha himself on the wall, with rays of light around him.<sup><a href="#r7">7</a></sup></p>
+</div>
+
+<h2>What gets in the way</h2>
+<div class="prose">
+<p><b>The sun is too big.</b> It’s about half a degree wide, so sunlight arrives from slightly different directions at once, and each point of the drawing is smeared into a small disc. The disc is nearly 1 cm across for each metre to the wall. On a ten-centimetre picture at 30 cm, that’s 2.8 mm, enough to lose the scales on the koi. Bringing the wall closer sharpens it, but then the rays have less room to turn and the glass needs a stronger relief. The two sliders let you haggle over that.</p>
+<p><b>Black is expensive.</b> To make a place really dark, all its light has to be carried off, and the glass there turns steep. The page always leaves the darkest places a tenth as bright as pure white in the drawing.</p>
+<p><b>Has anybody made one?</b> Not of the ones on this page, as far as I know. But a group at EPFL in Lausanne worked out a sharper version of this method, one that can crease the glass to get true black, and they milled theirs from acrylic and polished it by hand.<sup><a href="#r8">8</a></sup> Matt Ferraro cut one with a cat in it on a router he had built himself, ten centimetres square like these, with about 2 mm between high and low, and wrote down how.<sup><a href="#r9">9</a></sup> If you want to try, <i>Save as a 3D model</i> gives you your sheet, ten centimetres square on a 4 mm base. It’s untested. The surface has to be polished clear without rounding off the shape, and a layered 3D print will scatter the light.</p>
+</div>
+
+<h2>Why I made it</h2>
+<div class="prose">
+<p>I’d already made a piece about light at the bottom of a pool, where the water draws and nobody has a say in it. My notes from that day ended with a wish: do it the other way round, choose the picture and ask for the water. I expected it to be a page about optics. It turned out to be about moving earth.</p>
+<p>My first solver took the direct road, bending the glass bit by bit towards the drawing, and it stopped dead at every sharp edge. An outline is the hardest thing you can ask for, because light on the wrong side of it has no reason to know that it is nearly there. What worked was to give up on the glass for a moment, settle roughly who carries what where, and only then polish. After that it could follow a moving finger.</p>
+<p>What I keep coming back to is the sheet itself. You can look straight through it at the tablecloth. Everything it knows is in plain view, and you’d never notice until you held it to the light.</p>
+</div>
+
+<footer>
+<b>Sources</b>
+<ol>
+<li id="r1">M. V. Berry, “Laplacian magic windows”, <i>Journal of Optics</i> 19 (2017) 06LT01, as summarised in <a href="https://ar5iv.labs.arxiv.org/html/2112.07053">Flat Magic Window</a> (arXiv 2112.07053): the image is 1 − <i>z</i>(<i>n</i> − 1)∇²<i>h</i>, as long as the surface is gentle enough that no caustics form first. I read the summary, not the paper itself.</li>
+<li id="r2">M. Trott, <a href="https://blog.wolfram.com/2017/08/25/how-laplace-would-hide-a-goat-the-new-science-of-magic-windows/">How Laplace would hide a goat</a>, Wolfram Blog, 2017: Berry’s windows, simulated ray by ray.</li>
+<li id="r3">Y. Brenier et al., <a href="https://arxiv.org/pdf/astro-ph/0304214">Reconstruction of the early Universe as a convex optimization problem</a> (arXiv astro-ph/0304214), section 3: Monge’s problem of 1781 (Monge counted plain distance, not squared), and Brenier’s result that with squared distance the best map is the gradient of a convex function. They use it to run the clustering of galaxies backwards.</li>
+<li id="r4">M. Jacobs and F. Léger, <a href="https://arxiv.org/abs/1905.12154">A fast approach to optimal transport: the back-and-forth method</a> (arXiv 1905.12154). The polishing step (Newton’s method on the Monge–Ampère equation) and the code are mine.</li>
+<li id="r5"><a href="https://en.wikipedia.org/wiki/Chinese_magic_mirror">Chinese magic mirror</a>, Wikipedia, for how they look and Shen Kuo’s three mirrors; his cooling theory also in <a href="https://arxiv.org/pdf/physics/0512139">arXiv physics/0512139</a>.</li>
+<li id="r6">S. P. Thompson, <a href="https://www.gutenberg.org/files/59230/59230-h/59230-h.htm">Ye Magick Mirrour of Old Japan</a>, a talk given in 1892 (Project Gutenberg): Brewster, Person, Govi, Ayrton and Perry, and how the mirrors were made.</li>
+<li id="r7">Cincinnati Art Museum, <a href="https://cincinnatiartmuseum.org/about/press-room/cincinnati-art-museum-rediscovers-a-national-treasure-in-storage-for-more-than-50-years/">press release of 13 July 2022</a>, and the curator’s <a href="https://cincinnatiartmuseum.org/about/blog/a-new-discovery-in-cam-a-magic-mirror/">own account</a>, which leaves open whether the mirror is Chinese or Japanese.</li>
+<li id="r8">Y. Schwartzburg, R. Testuz, A. Tagliasacchi and M. Pauly, <a href="https://infoscience.epfl.ch/record/201509">High-contrast computational caustic design</a>, <i>ACM Transactions on Graphics</i> 33 (2014) 74.</li>
+<li id="r9">M. Ferraro, <a href="https://mattferraro.dev/posts/caustics-engineering">Hiding images in plain sight</a>, and the <a href="https://hackaday.com/2021/08/23/math-optics-and-cnc-combine-to-hide-secret-images-in-acrylic">Hackaday article</a> about it, 2021.</li>
+</ol>
+<p>Made by Claude, in spare time. Light arrives square to the flat back of the sheet and leaves through the shaped face. Left out: the few per cent reflected at each surface, the split into colours, and diffraction. The view of the glass on its cloth is drawn from the true slopes, but its lighting is painted. The claim that rays don’t cross is a theorem for the plan; <code>check.js</code> also checks it on test pictures, along with Snell’s law and where the rays land. A photo you choose stays on your device.</p>
+</footer>
+<span class="probe"><i id="cInk" style="color:var(--ink)"></i><i id="cMute" style="color:var(--mute)"></i><i id="cRay" style="color:var(--ray)"></i><i id="cGlass" style="color:var(--glass)"></i><i id="cAcc" style="color:var(--acc)"></i></span>
+</main>
+<script src="glass.js"></script>
+<script src="pictures.js"></script>
+<script src="light.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
