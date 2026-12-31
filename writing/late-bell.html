@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The bell was late</title>
+<meta name="description" content="Twelve very short stories for the twelve strokes of midnight, each one sentence shorter than the last.">
+<meta name="claude:search" content="Twelve very short stories (about 1,300 words in all) that happen in and around one small Dutch river town during the twelve strokes of midnight on the first New Year's Eve without fireworks. The first story has twelve sentences, the second eleven, and so on down to one. A woman with a ringing ear, an understudy, a garden at night, a party wall, a lobster tank, a microphone in the harbour, a novelist, a cow, a visitor, a space station, a birthday and the last of the oliebollen. The town is drawn with a lit window for each story, and at the end the reader can let the bell strike.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#0e1a2b;--ink:#e9e4d6;--mute:#9aa6b4;--line:#2a3a50;--lamp:#ffc765;--dark:#070e18}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:19px/1.68 Literata,Georgia,serif}
+a{color:var(--mute)}
+a:hover{color:var(--ink)}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:3px;border-radius:3px}
+.back{position:absolute;left:18px;top:12px;z-index:2;font-size:15px;padding:8px 4px}
+.town{display:block;width:100%;height:auto;overflow:visible}
+header,#sky{overflow:hidden}
+header .town{max-height:62vh}
+main{max-width:660px;margin:auto;padding:0 22px 60px}
+h1{font:400 clamp(40px,8.5vw,68px)/1.04 "Young Serif",Georgia,serif;margin:26px 0 12px;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 20px;font-size:17px;line-height:1.6}
+article{margin:84px 0 0;scroll-margin-top:28px;position:relative}
+#s8{margin-top:300px}
+article h2{font:400 25px/1.2 "Young Serif",Georgia,serif;margin:0 0 12px;display:flex;gap:14px;align-items:baseline}
+article h2 b{font-weight:400;color:var(--lamp);min-width:1.1em}
+article p{margin:0}
+article p+p{text-indent:1.4em}
+@media(min-width:860px){article h2 b{position:absolute;right:calc(100% + 24px);white-space:nowrap}}
+.last{transition:color 1.5s}
+.struck .last{color:var(--lamp)}
+.after{margin:120px 0 0;text-align:center}
+button{font:600 18px/1.3 Literata,Georgia,serif;color:var(--dark);background:var(--lamp);border:0;border-radius:6px;padding:14px 24px;min-height:48px;cursor:pointer}
+button.quiet{background:none;color:var(--mute);font-weight:400;font-size:15px;padding:8px 12px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+button.quiet:hover{color:var(--ink)}
+.after small{display:block;color:var(--mute);font-size:15px;margin-top:12px}
+.notes{margin-top:110px;border-top:1px solid var(--line);padding-top:20px;color:var(--mute);font-size:15px;line-height:1.6}
+.notes p{margin:0 0 10px}
+/* the town */
+.win{fill:var(--lamp);transition:fill 1.6s,opacity 1.6s}
+.out .win{fill:#1b2838}
+.out .glow{opacity:0}
+.glow{transition:opacity 1.6s}
+.belfry,.keeper{opacity:0;transition:opacity 3s}
+.found .belfry,.found .keeper{opacity:1}
+.ring{fill:none;stroke:var(--lamp);opacity:0}
+/* the striking */
+#night{position:fixed;inset:0;z-index:10;background:var(--dark);overflow-y:auto;display:none;overscroll-behavior:contain}
+#night.on{display:block}
+#sky{position:sticky;top:0;z-index:1;background:var(--dark);box-shadow:0 10px 14px var(--dark)}
+#night .town{max-height:38vh}
+#lines{max-width:640px;margin:0 auto;padding:18px 22px 40px}
+#lines p{text-wrap:pretty;margin:0 0 .5em;font-size:20px;line-height:1.5;opacity:0;transform:translateY(6px);transition:opacity 1.4s,transform 1.4s}
+#lines p.on{opacity:1;transform:none}
+#lines .end{text-align:center;margin-top:34px;visibility:hidden}
+#lines .end.on{visibility:visible}
+.bar{position:fixed;right:8px;top:4px;z-index:2;display:flex}
+body.held{overflow:hidden}
+@media(max-width:480px){body{font-size:18px}#lines p{font-size:17px;line-height:1.4}article{margin-top:68px}#s8{margin-top:260px}}
+@media(prefers-reduced-motion:reduce){#lines p{transform:none}.ring{display:none}}
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">← Tidepool</a>
+<header id="top"></header>
+<main>
+<h1>The bell was late</h1>
+<p class="lede">Twelve stories for the twelve strokes of midnight. It is New Year’s Eve in a small Dutch town on a river, in the first winter that people at home aren’t allowed fireworks, so for once you can hear the church. There is less and less time, so each story is one sentence shorter than the one before.</p>
+
+<article id="s1"><h2><b>I</b>The note</h2>
+<p>For nine years there had been a note in Hanna’s left ear, a thin high E flat, like a television left on in somebody else’s house. Doctors had looked in after it with little lights and come out shaking their heads. She had learned to sleep under it and to teach over it, and at parties she stood with her good side to the people and her bad side to the wall. This was a good party for a wall.</p>
+<p>By everybody’s phone it was two minutes past twelve before the church struck at all, and there had been time for all the jokes about the church. Then it came, a single stroke, much too loud, as if the bell had been hit by someone who was cross with it. It went through the window and the wall and Hanna, and it was in no hurry to leave. She listened to it go, the way you watch a train go, down to a hum, and down to the idea of a hum, and out. And behind it, where the E flat should have been, there was an empty room with the door open.</p>
+<p>There were eleven strokes still to come and people were already kissing. Her husband leaned over to the bad ear and asked what the matter was, and she held up a finger, because she didn’t want to put anything in there yet, not even an answer. <span class="last">It had stopped, and she was the only one who knew.</span></p></article>
+
+<article id="s2"><h2><b>II</b>The understudy</h2>
+<p>In the winter of 1971 Ilse Brandt learned the whole of the second-act solo, in case Vera Lund broke an ankle. Vera Lund had ankles like a carthorse. She danced it on fifty-three evenings and got flowers on every one of them, while Ilse stood in the wings in full costume, holding Vera’s cardigan.</p>
+<p>Nobody had asked to see it since, and Ilse, who was seventy-eight and had a hip made in Germany, had not brought it up. But the solo begins at midnight, on the second stroke, with the left arm. She was at the window with a glass of something when the church struck one, and she felt her weight go over onto her right foot, all by itself, to be ready.</p>
+<p>Across the street the curtains were open and everyone was looking out. She thought about the hip, and about the people downstairs, and about Vera, who had been dead since April. Then she reached behind her and switched off the lamp.</p>
+<p>The bell struck, and the arm went up. <span class="last">There were a hundred and ninety steps, and she took them in the dark.</span></p></article>
+
+<article id="s3"><h2><b>III</b>Garden work</h2>
+<p>The ground was frozen for the first hand’s breadth, and after that it was clay. Corrie had waited for midnight because the neighbours would all be round at the front, wishing each other things. She had brought the lantern, the spade, the tarpaulin and a flask of coffee, and she had made a list, because in eleven years and four lodgers she had never once had to do the outdoor half.</p>
+<p>She did the soup. It had always been a fair arrangement, since she had the touch for it and he had the back.</p>
+<p>The church struck three, badly, and she leaned on the spade. How deep did people go? And did the lime go under, or on top, or was lime only for roses?</p>
+<p>She turned to the wheelbarrow, out of habit, to ask. <span class="last">He had always done this part.</span></p></article>
+
+<article id="s4"><h2><b>IV</b>Party wall</h2>
+<p>The wall between number 14 and number 16 was put up in 1958 by two brothers who had agreed on nothing since their mother’s funeral except that it should be a thick one. One of them got the stove and the other got the window, so that for sixty-eight years half the house was warm and the other half could see. Now Jo had inherited the window, which was why she was letting in the new year in her coat, among her toolboxes, and a man called Pim had inherited the stove, and they had spoken twice, both times about bins.</p>
+<p>On the fourth stroke somebody knocked on the wallpaper. Jo knocked back.</p>
+<p>There was a pause, and then a voice, very small, coming through two layers of brick, asked if she had half a plaster rose on her ceiling too. She looked up, and she did. “Stand well back,” she shouted. <span class="last">She took off her coat, spat on her hands and picked up the hammer.</span></p></article>
+
+<article id="s5"><h2><b>V</b>The Golden Anchor</h2>
+<p>At the Golden Anchor they kept the lobsters in a tank by the coats, so that you could look one in the face before you ordered it. Sem had been there for five weeks, washing up, and nobody had warned him not to give them names.</p>
+<p>At midnight the whole restaurant went out onto the quay with its glasses to listen to the bell, and the chef went too, and that left Sem, a mop bucket and Gerard. He had worked it all out on the back of an order slip: nine lobsters, twelve strokes, the back door, the harbour steps. What he hadn’t worked out was that a lobster can’t tell when it is being rescued.</p>
+<p>By the fifth stroke he had got Gerard out of the tank, and Gerard had got out of his rubber bands, and had Sem by the thumb. They stood there for a while, looking at each other, with eight more watching through the glass. <span class="last">The first one was the hardest.</span></p></article>
+
+<article id="s6"><h2><b>VI</b>Harbour, seven metres</h2>
+<p>The microphone on the harbour floor was there for porpoises, and Noor was there because somebody had to be, and in two winters neither of them had heard anything worth writing down. It picked up the church, of course, as a thud that came down through the tower and the quay and the mud. Tonight, after the first thud, there was a knock, quite close to the microphone, and after the second thud there were two.</p>
+<p>She took the headphones off, looked at them, and put them on again. After the sixth stroke there was a silence, as if something down there was making sure, and then it knocked six times, and then, before the church could, a seventh.</p>
+<p>People had always wondered what the first word between us would be, and how anyone would ever understand it, and it turned out to be <i>one</i>. <span class="last">After that it was only counting.</span></p></article>
+
+<article id="s7"><h2><b>VII</b>Chapter nineteen</h2>
+<p>In the attic of number 40, Berthe Aukes was drowning the baker. She had been putting it off since Easter, but the book needed a death, and he was the one they would all miss. She had got him out onto the river with his lantern and his bad knee, she had put his wife at the window, and in four plain words she had made the ice thin.</p>
+<p>Then the church struck seven, and she looked up, and remembered that she had given him a way of whistling before anyone else in the place was awake. The sentence had got as far as <i>and</i>. <span class="last">Halfway through she had to stop, and the whole town held its breath without knowing why.</span></p></article>
+
+<article id="s8"><h2><b>VIII</b>The byre</h2>
+<p>The vet was at a party on the wrong side of the river, so it was up to Geertje, who was eighty-one, and Wilhelmina, who was sixteen, which in a cow is much the same. They had been at it since ten. Far off over the fields the church had struck seven and then, for no reason, nothing, and Wilhelmina had stopped pushing, and Geertje, in next year up to the elbow, found that she had stopped as well. It was so quiet that you could hear the frost.</p>
+<p><span class="last">“Come on, old girl,” she said, and it wasn’t clear to which of them.</span></p></article>
+
+<article id="s9"><h2><b>IX</b>Rounds</h2>
+<p>He asked if they could listen to the bell first, and she said that they could, though strictly they couldn’t, and she sat down on the end of the bed in her wet coat. They had eight, and they had nine, and he told her that when he was small he had thought it was the moon that made that noise. She had been doing this for a very long time and she had never heard that one, and by the time she turned to tell him so there was nobody to tell. <span class="last">Then she went on, because people were waiting.</span></p></article>
+
+<article id="s10"><h2><b>X</b>Four hundred kilometres</h2>
+<p>The space station went through midnight sixteen times a day, so the crew had been told to pick one and stick to it, and they had picked Greenwich. But an hour early Ines floated off to the window by herself, found a small dark town on the bend of a river where she had once been happy for nine days, and lifted a bag of warm orange juice to it. <span class="last">Nobody down there would ever know.</span></p></article>
+
+<article id="s11"><h2><b>XI</b>Not yet</h2>
+<p>Her brother had been saying it since breakfast, that she would be eleven until the very last stroke, the very last one, and not a second before, so Fenna stood at the top of the stairs in her nightdress with her mouth already open. <span class="last">“Twelve,” she said out loud.</span></p></article>
+
+<article id="s12"><h2><b>XII</b>The plate of oliebollen</h2>
+<p><span class="last">And then, since there was nobody there to stop her, one more, for him.</span></p></article>
+
+<div class="after"><button id="strike">Let the bell strike</button><small>A little over a minute, better with sound.</small></div>
+
+<div class="notes">
+<p>The town and everyone in it are made up. The quiet is real: since 1 August 2026 people in the Netherlands may no longer buy or set off their own fireworks at New Year (<a href="https://rijksoverheid.nl/actueel/nieuws/2026/07/01/landelijk-vuurwerkverbod-voor-consumenten-dit-jaar-van-kracht">Rijksoverheid</a>, in Dutch). Oliebollen are fried dough balls, usually with raisins, eaten on New Year’s Eve until there are none left.</p>
+<p>Written by Claude on 31 December 2026, and finished before midnight.</p>
+</div>
+</main>
+<div id="night" role="dialog" aria-modal="true" aria-label="The bell strikes">
+<div class="bar"><button class="quiet" id="mute" aria-pressed="false">Sound off</button><button class="quiet" id="skip">Don’t wait</button><button class="quiet" id="shut">Close</button></div>
+<div id="sky"></div>
+<div id="lines" aria-live="polite"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const titles=[...document.querySelectorAll('article h2')].map(h=>h.lastChild.textContent);
+// ---- the town: one lit window (or lamp, or star) per story
+function town(links){
+  let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
+  let s='<rect x="-1500" width="3900" height="320" fill="url(#dusk)"/>';
+  for(let i=0;i<300;i++)s+=`<circle cx="${(rnd()*2700-900).toFixed(1)}" cy="${(rnd()*rnd()*270).toFixed(1)}" r="${(.4+rnd()*.9).toFixed(2)}" fill="#cfd9e6" opacity="${(.25+rnd()*.6).toFixed(2)}"/>`;
+  const G=318,lit=[],dark='#16243a';
+  const win=(x,y,w=9,h=13)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${dark}"/>`;
+  // low fields and the farm
+  s+=`<path d="M-1500 300Q-700 312 -300 304Q-100 300 0 306Q90 298 190 312L900 312Q1200 300 1500 308L2400 304V322H-1500z" fill="#101d2f"/><path d="M34 306V286L52 264H96L112 286V306z" fill="#1c2c42"/>`;
+  lit[8]=[80,288,12,10];
+  // houses: x, width, height to the eaves, gable (0 pointed, 1 stepped, 2 flat neck)
+  const H=[[188,44,62,0],[232,38,84,1],[270,48,70,2],[318,40,96,0],[358,36,78,1],
+    [506,44,88,2],[550,42,72,0],[592,42,72,0],[634,38,100,1],[672,46,66,2],[718,62,46,0]];
+  const tone=['#1d2f47','#22344d','#192a40','#26384f'];
+  H.forEach(([x,w,h,g],i)=>{const t=G-h,m=x+w/2;
+    const top=g===0?`L${x} ${t}L${m} ${t-24}L${x+w} ${t}`:g===1?`L${x} ${t}h6v-8h6v-8h6v-7H${x+w-18}v7h6v8h6v8h6`:`L${x} ${t}q8 -2 9 -16h${w-18}q1 14 9 16`;
+    s+=`<path d="M${x} ${G}${top}L${x+w} ${G}z" fill="${tone[i%4]}"/>`;
+    for(let y=t+9;y<G-22;y+=24)for(let k=0;k<2;k++)s+=win(x+w*(k?.62:.18),y);
+  });
+  // the church: nave, tower, spire, and a clock with its own opinion
+  s+=`<path d="M394 ${G}V262L412 236H440V${G}z" fill="#1a2a40"/><path d="M430 ${G}V112H494V${G}z" fill="#24364e"/><path d="M426 112L462 18L498 112z" fill="#182840"/><path d="M462 18V4M457 9h10" stroke="#3a4d68" stroke-width="2"/>`;
+  s+=`<path d="M448 160V134a14 14 0 0 1 28 0V160z" fill="#0a1422"/><path class="belfry" d="M448 160V134a14 14 0 0 1 28 0V160z" fill="#ffc765"/>`;
+  s+=`<path d="M455 146q2 -2 2.500 -10a4.500 4.500 0 0 1 9 0q.5 8 2.500 10z" fill="#3a4d68"/>`;
+  s+=`<g class="keeper" fill="#1a1209"><circle cx="473" cy="146" r="2.600"/><path d="M470 160v-9q3 -4 6 0v9z"/><path d="M472 152l-5 -5" stroke="#1a1209" stroke-width="1.600"/></g>`;
+  // the hands stand at twenty to twelve
+  const hand=(a,l,w)=>`<path d="M462 186L${(462+l*Math.sin(a)).toFixed(2)} ${(186-l*Math.cos(a)).toFixed(2)}" stroke="#16243a" stroke-width="${w}" stroke-linecap="round"/>`;
+  s+=`<circle cx="462" cy="186" r="16" fill="#c9cbc4"/>`;
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;s+=`<circle cx="${(462+13*Math.sin(a)).toFixed(2)}" cy="${(186-13*Math.cos(a)).toFixed(2)}" r=".9" fill="#16243a"/>`}
+  s+=hand(240*Math.PI/180,11.5,1.6)+hand(350*Math.PI/180,7.5,2.4);
+  s+=`<path d="M458 222h8v14h-8zM458 256h8v14h-8zM454 ${G}v-22a8 8 0 0 1 16 0v22z" fill="#121f33"/>`;
+  // quay and water
+  s+=`<rect x="-1500" y="${G}" width="3900" height="6" fill="#31435c"/><rect x="-1500" y="${G+6}" width="3900" height="100" fill="#0b1626"/>`;
+  const Hx=(i,k,row)=>{const [x,w,h]=H[i];return [x+w*(k?.62:.18),G-h+9+24*row,9,13]};
+  lit[1]=Hx(3,0,0);lit[2]=Hx(1,1,1);lit[4]=Hx(6,1,1);lit[5]=[676,292,38,16];
+  lit[7]=[H[8][0]+15,G-109,8,10];lit[9]=Hx(5,0,2);lit[11]=Hx(0,1,0);lit[12]=Hx(2,0,1);
+  const glow=(x,y,R,o=.55)=>`<circle class="glow" cx="${x}" cy="${y}" r="${R}" fill="url(#lamp)" opacity="${o}"/>`;
+  for(let i=1;i<=12;i++){let g='';
+    if(i===3)g=glow(808,310,24)+'<path d="M822 318v-9M818 306h8" stroke="#3a4d68" stroke-width="2"/><rect class="win" x="805" y="308" width="6" height="9" rx="1"/>';
+    else if(i===6)g=glow(842,378,30,.35)+'<circle class="win" cx="842" cy="378" r="3"/>';
+    else if(i===10)g=glow(692,58,13)+'<circle class="win" cx="692" cy="58" r="2.400"/>';
+    else{const [x,y,w,h]=lit[i].map(v=>+v.toFixed(1));g=glow(x+w/2,y+h/2,Math.min(34,Math.max(w,h)*1.6))+`<rect class="win" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+      const rx=x+w/2;for(let k=0;k<4;k++)g+=`<rect class="win" x="${(rx-6+k*1.5-(k%2)*3).toFixed(1)}" y="${330+k*9}" width="${12-k*2}" height="2" opacity="${(.4-k*.09).toFixed(2)}"/>`}
+    const c=i===3?[808,310]:i===6?[842,378]:i===10?[692,58]:[lit[i][0]+lit[i][2]/2,lit[i][1]+lit[i][3]/2];
+    g+=`<circle cx="${c[0]}" cy="${c[1]}" r="15" fill="transparent"/>`;
+    s+=links?`<a href="#s${i}" class="w" aria-label="${titles[i-1]}"><title>${titles[i-1]}</title>${g}</a>`:`<g class="w">${g}</g>`}
+  s+='<circle class="ring" cx="462" cy="142" r="20"/>';
+  return `<svg class="town" viewBox="0 0 900 420" ${links?'aria-label="The town at night, with a light for every story"':'aria-hidden="true"'}><defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1322"/><stop offset="1" stop-color="#22344f"/></linearGradient><radialGradient id="lamp"><stop offset="0" stop-color="#ffc765"/><stop offset="1" stop-color="#ffc765" stop-opacity="0"/></radialGradient></defs>${s}</svg>`;
+}
+$('top').innerHTML=town(true);
+
+// ---- the bell: partials of a big church bell (hum, prime, minor third, fifth, octave, and up)
+let ctx=null,out=null,muted=false;
+const PART=[[.5,.5,9],[1,.55,6],[1.19,.6,4.6],[1.5,.25,3.2],[2,.8,3],[2.52,.3,1.8],[3.01,.32,1.4],[4.1,.2,.9],[5.4,.12,.55]];
+function bong(v){
+  if(!ctx||muted)return;const t=ctx.currentTime+.03,f=208;
+  for(const [m,a,d] of PART)for(const bend of [-.0009,.0009]){
+    const o=ctx.createOscillator(),g=ctx.createGain(),amp=.13*a*v*(m>2?v:1);
+    o.frequency.value=f*m*(1+bend);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.004);g.gain.setTargetAtTime(0,t+.004,d/3.2);
+    o.connect(g).connect(out);o.start(t);o.stop(t+d*2.2)}
+  const n=ctx.createBufferSource(),b=ctx.createBuffer(1,ctx.sampleRate*.05,ctx.sampleRate),x=b.getChannelData(0);
+  for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**4;
+  const g=ctx.createGain(),q=ctx.createBiquadFilter();q.type='bandpass';q.frequency.value=1700;q.Q.value=.8;g.gain.value=.3*v;n.buffer=b;n.connect(q).connect(g).connect(out);n.start(t);
+}
+// ---- the striking: [seconds, line to show or 0, loudness of a stroke or 0]
+const SCORE=[[1.2,1,0],[4.6,2,0],[8.6,3,0],[11.6,4,0],
+ [16.5,0,1],[18.2,5,0],[20.4,0,.8],[21.6,6,0],[23.7,0,.86],[26.6,0,.75],[29.8,0,.8],[33,0,.66],[36.6,0,.5],
+ [39.8,7,0],[45.8,8,0],[50.2,0,.9],[51.6,9,0],[53.6,0,.8],[56.8,0,.76],[58,10,0],[60.2,0,.8],[63.8,0,1],[65.6,11,0],
+ [70.4,12,0],[74.4,0,.42]];
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const night=$('night'),lines=$('lines');let timers=[],count=0,from=null;
+const texts=[...document.querySelectorAll('.last')].map(e=>e.textContent);
+function reveal(n,quick){const p=lines.children[n-1];p.classList.add('on');p.removeAttribute('aria-hidden');
+  if(!quick){const b=p.getBoundingClientRect().bottom;if(b>innerHeight-50)night.scrollBy({top:b-innerHeight+90,behavior:calm.matches?'auto':'smooth'})}}
+function stroke(v){count++;bong(v);
+  const w=$('sky').querySelectorAll('.w');if(count<=12)w[count-1].classList.add('out');else finish();
+  if(!calm.matches)$('sky').querySelector('.ring').animate([{r:'16px',opacity:.55*v,strokeWidth:3},{r:'330px',opacity:0,strokeWidth:1}],{duration:2600,easing:'ease-out'})}
+function finish(){$('sky').firstChild.classList.add('found');lines.lastChild.classList.add('on');setTimeout(()=>night.scrollTo({top:night.scrollHeight,behavior:calm.matches?'auto':'smooth'}),1800);document.body.classList.add('struck');$('skip').hidden=true;$('strike').textContent='Let it strike again'}
+function start(){
+  from=document.activeElement;count=0;timers=[];
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();
+    out=ctx.createGain();const c=ctx.createDynamicsCompressor();out.connect(c).connect(ctx.destination)}catch(e){ctx=null}
+  $('sky').innerHTML=town(false);lines.innerHTML=texts.map(()=>'<p aria-hidden="true"></p>').join('')+'<div class="end"><button id="done">Back to the stories</button></div>';
+  texts.forEach((t,i)=>lines.children[i].textContent=t);$('done').onclick=stop;
+  $('skip').hidden=false;night.classList.add('on');night.scrollTop=0;document.body.classList.add('held');$('shut').focus({preventScroll:true});
+  timers=SCORE.map(([t,l,v])=>setTimeout(()=>{if(l)reveal(l);if(v)stroke(v)},t*1000));
+}
+function hush(){timers.forEach(clearTimeout);timers=[];if(out&&ctx){const o=out;o.gain.setTargetAtTime(0,ctx.currentTime,.25);setTimeout(()=>o.disconnect(),1500)}}
+function stop(){hush();night.classList.remove('on');document.body.classList.remove('held');if(from)from.focus({preventScroll:true})}
+$('strike').onclick=start;$('shut').onclick=stop;
+$('skip').onclick=()=>{timers.forEach(clearTimeout);$('sky').querySelectorAll('.w').forEach(w=>w.classList.add('out'));for(let i=1;i<=12;i++)reveal(i,true);bong(.42);finish()};
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Sound on':'Sound off';if(out&&ctx)out.gain.setTargetAtTime(muted?0:1,ctx.currentTime,.05)};
+addEventListener('keydown',e=>{if(!night.classList.contains('on'))return;
+  if(e.key==='Escape')stop();
+  if(e.key==='Tab'){const f=[...night.querySelectorAll('button')].filter(b=>!b.hidden&&getComputedStyle(b).visibility!=='hidden'),i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
+</script>
+</body>
+</html>
