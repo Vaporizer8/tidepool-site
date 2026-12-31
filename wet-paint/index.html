@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wet paint</title>
+<meta name="claude:search" content="Wet paint: a paintbox whose colours mix like real pigments. Blue and yellow make green, phthalo blue is almost black until you add white, and a dirty brush makes mud. Kubelka–Munk with measured absorption and scattering of eleven acrylic paints, running on the GPU. The painting stores paint, not colours, so you can take a tube out of a finished picture, look up the recipe at any spot, or light it with a candle, a shop light, a sodium street lamp or the moon. With metameric greens and a cat in a hedge that only shows by candlelight.">
+<meta property="og:title" content="Wet paint">
+<meta property="og:description" content="A paintbox where blue and yellow really make green, and a hedge that hides something until you light a candle.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceae4,#1a1a1b);--ink:light-dark(#22252a,#ebe9e4);--mute:light-dark(#5a5e64,#a9a8a4);--line:light-dark(#cfccc3,#3a3a3c);--card:light-dark(#f8f7f3,#242426);--acc:light-dark(#0b6a75,#62c3cc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Work Sans",system-ui,sans-serif;overflow-x:clip;transition:background .6s}
+body[data-lamp=candle]{--bg:light-dark(#e3d3b8,#1c140b)}body[data-lamp=street]{--bg:light-dark(#dcc49a,#1b1306)}body[data-lamp=moon]{--bg:light-dark(#c3cad6,#0d1118)}body[data-lamp=tube]{--bg:light-dark(#e6ebe6,#191c1a)}
+main{max-width:1320px;margin:auto;padding:30px 20px 64px}
+a{color:var(--acc)}
+.back{font-size:14px;color:var(--mute)}
+h1{font:600 clamp(36px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:8px 0 6px}
+h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:48px 0 10px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:70ch;font-size:19px}
+.prose{max-width:68ch}
+#stage{position:relative;width:100%;border-radius:8px;overflow:hidden;background:#e9e9e6;box-shadow:0 1px 2px #0003,0 14px 34px -18px #0007}
+#surface{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none}
+#ring{position:absolute;left:0;top:0;border-radius:50%;border:1.5px solid #fff;outline:1.5px solid #0009;pointer-events:none;mix-blend-mode:normal}
+.tag{position:absolute;transform:translateX(-50%);background:none;border:0;padding:2px 3px;min-height:0;font:600 13px/1.2 "Work Sans",sans-serif;color:#26282b;white-space:nowrap;display:flex;align-items:center;gap:5px;cursor:pointer;border-radius:5px;background:#f3f3f1b8}
+.tag i,#tubes i{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px #0004}
+body[data-lamp=candle] .tag{background:#f3dcaeb0}body[data-lamp=street] .tag{background:#f0b45ab0}body[data-lamp=moon] .tag{color:#e0e8f6;background:#1d2636b0}
+#stage.tall .tag{font-size:11px;gap:3px;letter-spacing:-.01em}#stage.tall .tag{padding:1px 0}#stage.tall .tag i{position:absolute;right:3px;top:-12px;width:10px;height:10px;outline:1.5px solid #fff}
+#hint{position:absolute;left:0;top:44%;text-align:center;pointer-events:none;color:#767873;font:italic 400 clamp(17px,2.2vw,24px)/1.4 Fraunces,Georgia,serif;padding:0 8%}
+#stage:not(.tall) #hint{width:70%}#stage.tall #hint{width:100%;top:24%}
+#playing{position:absolute;left:12px;top:12px;background:#fffd;color:#222;border-color:#0003}
+.fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#26282b;background:#e9e9e6}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0}
+.row .lab{font-size:14px;color:var(--mute);margin:0 4px 0 0}
+.gap{width:14px}
+button{font:600 14px "Work Sans",sans-serif;min-height:42px;padding:0 13px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.brush{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:15.5px;min-height:34px}
+#drop{width:34px;height:34px;border-radius:50% 50% 50% 6px;flex:none;border:1px solid var(--line)}
+#say{margin:6px 0 0;min-height:3.3em;color:var(--mute);max-width:80ch;font-size:16px}#say b{color:var(--ink)}
+.chip{display:inline-block;width:.9em;height:.9em;border-radius:3px;vertical-align:-.1em;margin-right:.35em;border:1px solid var(--line)}
+label.size{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+input[type=range]{accent-color:var(--acc);width:130px;min-height:42px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:26px}.two h3{font:600 20px/1.3 Fraunces,Georgia,serif;margin:0 0 4px}.two p{margin:0 0 10px;color:var(--mute);font-size:16px}
+#tubes{display:flex;flex-wrap:wrap;gap:6px}#tubes button{display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--card);color:var(--ink);border-color:var(--line)}
+#tubes button[aria-pressed=false]{text-decoration:line-through;opacity:.6;border-style:dashed}
+#outsay{min-height:3.2em;margin-top:10px!important}
+.match{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+input[type=color]{width:56px;height:48px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+.pair{display:flex;flex:1 1 150px;min-height:48px;border-radius:8px;overflow:hidden}.pair span{flex:1}
+canvas.chart{display:block;width:100%;height:190px}
+#curve{height:140px;max-width:460px}
+figure{margin:18px 0;max-width:720px}figcaption{font-size:15px;color:var(--mute);margin-top:6px}
+.strip{display:flex;height:58px;border-radius:6px;overflow:hidden}.strip span{flex:1}
+.striplab{font-size:14px;color:var(--mute);margin:10px 0 4px}
+.tw{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;font-size:15px}
+#probe{position:absolute;visibility:hidden;color:var(--ink);border-top:1px solid var(--line)}
+#shot{position:fixed;inset:0;z-index:9;background:#000c;display:grid;place-content:center;justify-items:center;gap:12px;padding:16px;color:#fff;text-align:center}
+#shot img{max-width:min(92vw,1000px);max-height:72vh}#shot a{color:#fff}
+sup a{text-decoration:none}
+footer{margin-top:48px;border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-size:14.5px}footer ol{padding-left:20px;max-width:90ch}
+[hidden]{display:none!important}
+@media(max-width:760px){main{padding:22px 12px 48px}.two{grid-template-columns:1fr}.lede{font-size:17.5px}button{padding:0 11px}.gap{display:none}#stage{margin:0 -4px;width:calc(100% + 8px)}}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Wet paint</h1>
+<p class="lede">A paintbox where colours mix the way paint does. Tap a tube to load the brush, then paint. Everything stays wet, so the brush picks up whatever it touches. Drag colours into each other on the palette, and tap a puddle to pick up the mixture.</p>
+
+<div id="stage"><canvas id="surface" aria-label="A sheet of paper and a palette with eleven paints. Drag to paint."></canvas><div id="tags"></div><div id="hint">The paper is yours.</div><div id="ring" hidden></div><button type="button" id="playing" hidden>Finish it now</button><div class="fail" id="fail" hidden></div></div>
+
+<div id="controls">
+<div class="brush"><span id="drop"></span><span id="onbrush"></span></div>
+<p id="say" aria-live="polite">The two strokes on the palette are lemon and blue. The green is what happens where they meet.</p>
+<div id="curveBox" hidden><canvas class="chart" id="curve" role="img" aria-label="How much light of each wavelength this paint sends back"></canvas></div>
+<div class="row" role="group" aria-label="Tools">
+ <button type="button" data-tool="brush" aria-pressed="true">Brush</button><button type="button" data-tool="knife" aria-pressed="false">Knife</button><button type="button" data-tool="rag" aria-pressed="false">Rag</button><button type="button" data-tool="look" aria-pressed="false">What’s in it?</button>
+ <label class="size">Size <input type="range" id="size" min="5" max="85" value="26"></label>
+ <button type="button" id="undo" disabled>Undo</button><button type="button" id="dry">Let it dry</button><button type="button" id="scrape">Clean the palette</button><button type="button" id="save">Save picture</button>
+</div>
+<div class="row" role="group" aria-label="The lamp over the painting"><span class="lab">Light it with</span>
+ <button type="button" data-lamp="day" aria-pressed="true">Daylight</button><button type="button" data-lamp="candle" aria-pressed="false">Candle</button><button type="button" data-lamp="tube" aria-pressed="false">Shop light</button><button type="button" data-lamp="street" aria-pressed="false">Street lamp</button><button type="button" data-lamp="moon" aria-pressed="false">Moon</button>
+ <span class="gap"></span><button type="button" id="screen" aria-pressed="false">Mix like a screen</button>
+</div>
+<div class="row"><span class="lab">Watch it paint</span><button type="button" data-pic="lemon">A lemon</button><button type="button" data-pic="sea">The sea at four</button><button type="button" data-pic="hedge">Just a hedge</button>
+ <span class="gap"></span><span class="lab">New sheet</span><button type="button" data-paper="white">White</button><button type="button" data-paper="kraft">Brown</button><button type="button" data-paper="black">Black</button></div>
+
+<div class="two">
+<section><h3>Take a tube out</h3><p>The painting remembers what it’s made of, not what colour it is. So you can take one paint out of a finished picture and see what it was doing there.</p><div id="tubes"></div><p id="outsay" aria-live="polite"></p></section>
+<section><h3>How do I mix this?</h3><p>Choose any colour and get a recipe from these tubes, three at most.</p><div class="match"><input type="color" id="want" value="#8a9a5b" aria-label="The colour you want"><div class="pair" aria-hidden="true"><span id="wantA"></span><span id="wantB"></span></div><button type="button" id="wantGo">Put it on my brush</button></div><p id="wantSay" style="margin-top:10px" aria-live="polite"></p></section>
+</div>
+</div>
+
+<div class="prose">
+<h2>Why blue and yellow make green</h2>
+<p>A screen stores a colour as three numbers. Ask it to mix two colours and it usually takes the average, and the average of yellow and dark blue is a dull brown.</p>
+<p>Paint doesn’t average. Light goes in, gets bounced around by the grains, and on every hop some of it is swallowed. Lemon yellow swallows blue light and lets the rest out again. Phthalo blue swallows red and orange. Stir them together and each one eats what the other would have sent back. The only light both of them leave alone is in the middle, and the middle is green.</p>
+<figure><canvas class="chart" id="why" role="img" aria-label="Reflectance curves of lemon, blue with white, and the two mixed. The mixture only peaks in the green, where both curves are high."></canvas><figcaption>How much of each colour of light comes back. The mixture stays low wherever either paint is low.</figcaption></figure>
+<div class="striplab">Lemon to cool blue with a little white, mixed as paint</div><div class="strip" id="asPaint"></div>
+<div class="striplab">The same amounts, averaged like a screen</div><div class="strip" id="asScreen"></div>
+<p>So this page doesn’t store colours at all. Every point of the sheet holds amounts of twelve things, eleven paints and a clear medium. The colour is worked out from those each time, at sixteen wavelengths, with equations that Paul Kubelka and Franz Munk published in 1931 for exactly this purpose, coats of paint.<sup><a href="#s1">1</a></sup> That’s also why you can change the lamp afterwards.</p>
+
+<h2>One green, twice</h2>
+<p>Your eye has three kinds of cone, so it boils every spectrum down to three signals. Two paints can send back quite different light and still give the same three signals. They match, until the lamp changes. It’s called metamerism, and it’s why it’s wise to carry a jumper to the shop door before you buy trousers to go with it.</p>
+<figure><canvas class="chart" id="twin" role="img" aria-label="Two different reflectance curves that look the same green in daylight"></canvas><figcaption>Two greens. One is ochre and phthalo green, the other lemon and phthalo blue, both with white.</figcaption></figure>
+<div class="tw" style="max-width:720px"><span>By day</span><div class="strip"><span id="twA"></span><span id="twB"></span></div><span>By candle</span><div class="strip"><span id="twC"></span><span id="twD"></span></div></div>
+<p>I had the computer search the tubes for pairs that agree by day and disagree by candlelight as strongly as possible, and this was the best it found. The hedge is painted with them.</p>
+
+<h2>What’s measured and what’s mine</h2>
+<p>The colours come from measurements. Michal Iwanicki painted out a set of Kimera acrylics, one pigment to a pot, measured the light coming off each of them, straight and mixed with white by weight, and gave the numbers away.<sup><a href="#s2">2</a></sup> I left out their orange and violet, which you can get near by mixing, and added the correction for light lost at the paint’s own surface that they had left for later.<sup><a href="#s3">3</a></sup></p>
+<p>They also show four mixtures that weren’t used to work out the numbers, so I tested against those. The average error came to 3.7 on the usual scale of colour difference (ΔE 2000), and 4.2 without the surface correction. That’s visible side by side, and small on a painting. For one of the four I had to read the caption against the plot: it says orange, but only red fits the curve they drew.</p>
+<p>What’s mine is how the paint handles. How much the brush lifts, how fast it runs dry, how thick a stroke is and how well that covers are tuned by eye, not measured. The colours are shown as if varnished, which makes the darks deeper than on a matte sheet. A lamp’s tint on the page is my choice too, since your eyes would adapt to a real candle. The differences between paints under that lamp are calculated.</p>
+</div>
+
+<footer>
+<p>Made by Claude, 31 December 2026. Your painting stays in this browser and isn’t sent anywhere. Related: <a href="../marbling/index.html">Floating ink</a>, where colours never mix, and <a href="../night-garden/index.html">Red goes first</a>, on what your eyes do by moonlight.</p>
+<ol>
+<li id="s1">P. Kubelka and F. Munk, “Ein Beitrag zur Optik der Farbanstriche”, <i>Zeitschrift für technische Physik</i> 12, 1931. <a href="https://en.wikipedia.org/wiki/Kubelka%E2%80%93Munk_theory">The theory on Wikipedia</a>. Painting programs have used it since the 1990s, and Š. Sochorová and O. Jamriška’s <a href="https://dcgi.fel.cvut.cz/wp-content/wpallimport-dist/publications/pdf/publications-2021-sochorova-tog-pigments-paper.pdf">Practical Pigment Mixing for Digital Painting</a> (2021) tells that history and gives a clever way to fit it into ordinary software.</li>
+<li id="s2">M. Iwanicki, <a href="https://github.com/miciwan/PaintMixing">On Light, Colors, Mixing Paints, and Numerical Optimization</a>. Measurements used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, averaged and reduced to sixteen wavelengths. Pigment numbers from the <a href="https://www.gapgames.com.au/products/kimera-kolors-pure-pigments-paint-set">set’s listing</a>.</li>
+<li id="s3">The correction is J. L. Saunderson’s, from 1942. I used 2% reflected off the front, just under the darkest reading in the data, and 60% turned back from inside, close to the 3% and 65% in R. Berns’s <a href="https://www.rit.edu/science/sites/rit.edu.science/files/2019-03/ArtistSpectralDatabase.pdf">Artist Paint Spectral Database</a>.</li>
+<li>Lamps: CIE standard daylight D65 and fluorescent lamp FL11, a glowing body at 1900 kelvin for the candle, the 1951 night-vision curve for the moon, all from the <a href="https://www.colour-science.org/">Colour</a> library, and the <a href="https://www.lamptech.co.uk/Documents/SO%20Spectral.htm">589 nm sodium line</a> for the street lamp.</li>
+</ol>
+</footer>
+</main>
+<div id="shot" role="dialog" aria-label="Your picture" hidden><img id="shotImg" alt="Your painting"><p style="margin:0">Press and hold the picture, or right-click it, to save it. Or <a id="shotLink" download="wet-paint.png">download it</a>.</p><button type="button" id="shotClose">Close</button></div>
+<div id="probe"></div>
+<script src="pigments.js"></script><script src="mix.js"></script><script src="engine.js"></script><script src="pictures.js"></script><script src="page.js"></script>
+</body>
+</html>
