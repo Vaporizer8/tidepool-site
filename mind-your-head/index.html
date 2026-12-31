@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mind your head</title>
+<meta name="claude:search" content="Mind your head: a pop-up book with working paper mechanics. Seven pages that fold and unfold as you turn them, a story about a town that folds flat every evening, a warden and a tower that is an inch and a quarter too tall. Then a cutting table: cut and fold your own pop-up card from one sheet, with steps, mouths, stand-up shapes and windows, print it for real scissors, or send it by link. V-folds, parallel folds, floating layers, origamic architecture, with sources.">
+<meta property="og:title" content="Mind your head">
+<meta property="og:description" content="A pop-up book about a town that folds flat every evening, and a table to cut your own.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#14201f);--ink:light-dark(#22302f,#eee9dc);--mute:light-dark(#5e6a66,#a3b1ab);--line:light-dark(#d8d0bd,#31413f);--card:light-dark(#fdfaf2,#1c2b2a);--acc:light-dark(#b03c27,#f08a6c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:32px 20px 64px}
+a{color:var(--acc)}
+.back{font-size:14px;color:var(--mute)}
+h1{font:600 clamp(36px,6vw,56px)/1.05 Fraunces,Georgia,serif;margin:8px 0}
+h2{font:600 30px/1.2 Fraunces,Georgia,serif;margin:64px 0 8px}
+h3{font:600 20px/1.3 Fraunces,Georgia,serif;margin:30px 0 4px}
+.lede{color:var(--mute);margin:0 0 18px;max-width:62ch;font-size:19px}
+.prose{max-width:68ch}
+.stage{position:relative;border-radius:16px;overflow:hidden;background:#2c5051}
+#book{display:block;width:100%;aspect-ratio:16/10;touch-action:pan-y;cursor:grab}
+canvas.held{cursor:grabbing}
+.fail{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#f4efe4}
+.read{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 28px;margin-top:16px;align-items:start}
+#tale{font:400 21px/1.5 Fraunces,Georgia,serif;max-width:46ch}
+#tale p{margin:0 0 .5em}
+#tale .big{font-weight:600}
+#half{grid-column:1;font:italic 400 21px/1.45 Fraunces,Georgia,serif;color:var(--acc);margin:0;opacity:0;transition:opacity .5s;min-height:1.5em;max-width:46ch}
+#half.on{opacity:1}
+.turn{display:flex;flex-direction:column;gap:8px;align-items:stretch;width:176px}
+#where{font-size:14px;color:var(--mute);text-align:center}
+button{font:600 14.5px "Work Sans",sans-serif;min-height:42px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.main{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+button:disabled{opacity:.42;cursor:default}
+button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.dot{width:42px;padding:0;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
+.dot[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0}
+.bar .lab{font-size:14px;color:var(--mute);margin-right:2px}
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:16px;align-items:start}
+.flatbox{display:grid;place-items:center;background:#2f5c5e;border-radius:14px;padding:14px}
+#flat{display:block;width:100%;max-width:470px;touch-action:none;cursor:crosshair;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#card3{display:block;width:100%;aspect-ratio:1.08;touch-action:pan-y;cursor:grab}
+#how{min-height:3.2em;margin:4px 0 10px;color:var(--mute);font-size:15.5px;max-width:75ch}
+#verdict{margin:10px 0 0;padding:10px 14px;border-left:4px solid #6f9a4f;background:var(--card);border-radius:0 10px 10px 0;min-height:3.2em}
+#verdict.warn{border-color:var(--acc)}
+label.sl{display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:15px;margin:10px 0 0}
+label.sl input{grid-column:1/3;width:100%;accent-color:var(--acc);min-height:34px;margin:0}
+input[type=text]{font:inherit;font-size:16px;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:1 1 200px;max-width:340px}
+#sent{font-size:15px;color:var(--mute);overflow-wrap:anywhere;margin:4px 0 0;min-height:1.6em}
+.gift{background:var(--card);border:1px solid var(--acc);border-radius:14px;padding:14px 18px;margin:12px 0 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.gift p{margin:0;flex:1 1 240px}
+.rulebox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center;margin:16px 0}
+#rule{display:block;width:100%;aspect-ratio:1.5;touch-action:none;background:var(--card);border-radius:14px;cursor:grab}
+sup a{text-decoration:none}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:16px;color:var(--mute);font-size:14px}
+footer ol{padding-left:20px}
+.probe{position:absolute;visibility:hidden}
+#sheet{display:none}
+[hidden]{display:none!important}
+@media(max-width:820px){.bench,.rulebox{grid-template-columns:1fr}.flatbox{padding:10px}.bench.got>div:last-child{order:-1}}
+@media(max-width:620px){main{padding:22px 14px 48px}#book{aspect-ratio:1/1.02}.stage{margin:0 -14px;border-radius:0}.read{display:flex;flex-direction:column;align-items:stretch}.turn{width:auto;flex-direction:row;flex-wrap:wrap;order:-1}.turn button{flex:1 1 auto}#where{order:9;flex:1 1 100%}#tale,#half{font-size:19px}#card3{aspect-ratio:1}}
+@media(prefers-reduced-motion:reduce){#half{transition:none}}
+@page{size:A4 landscape;margin:0}
+@media print{body{background:#fff}body>*{display:none!important}#sheet{display:block!important}#sheet svg{display:block;width:297mm;height:209.5mm}}
+</style>
+</head>
+<body>
+<script src="../walks/trail.js"></script>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<h1>Mind your head</h1>
+<p class="lede">A pop-up book about a town that folds flat every evening. Below it is a table where you can cut one yourself.</p>
+
+<div class="stage"><canvas id="book" aria-label="The pop-up book. Drag sideways, or use the arrow keys, to turn a page as slowly as you like."></canvas><div class="fail" id="noGl" hidden><p>The book needs WebGL 2, and this browser won’t give it any. The story is still below, page by page.</p></div></div>
+<div class="read">
+ <div id="tale" aria-live="polite"></div>
+ <div class="turn"><button class="main" id="next">Open the book</button><button id="prev">Back a page</button><button id="sound" aria-pressed="false">Sound off</button><span id="where"></span></div>
+ <p id="half" aria-live="polite"></p>
+</div>
+
+<h2 id="table">Your turn</h2>
+<p class="prose">One sheet of paper, folded down the middle. Cut it, and the card beside it folds. Nothing gets glued on and nothing is added, so whatever you make here you can also make with real scissors.</p>
+<div class="gift" id="gift" hidden><p><b>Somebody made you a card.</b> It’s lying there shut.</p><button class="main" id="openIt">Open it</button></div>
+<div class="bar" role="group" aria-label="Start from"><span class="lab">Start from</span><button data-ex="blank">A blank sheet</button><button data-ex="street">A street</button><button data-ex="stairs">Stairs on stairs</button><button data-ex="mouth">Big mouth</button><button data-ex="year">2027</button></div>
+<div class="bench">
+ <div>
+  <div class="bar" role="group" aria-label="What dragging on the sheet does"><button data-tool="box">Step</button><button data-tool="lips">Mouth</button><button data-tool="flag">Stand-up</button><button data-tool="win">Window</button><button data-tool="ink">Pen</button></div>
+  <div class="bar" id="shapes" role="group" aria-label="Stand-up shape" hidden><button data-shape="house">House</button><button data-shape="tree">Tree</button><button data-shape="heart">Heart</button><button data-shape="person">Person</button><button data-shape="cat">Cat</button><button data-shape="free">Draw my own</button></div>
+  <div class="bar" id="inks" role="group" aria-label="Pen colour" hidden></div>
+  <p id="how"></p>
+  <div class="flatbox"><canvas id="flat" aria-label="The flat sheet, with cuts as solid lines and folds dashed. Drag to cut."></canvas></div>
+  <div class="bar"><button id="undo">Undo</button><button id="redo">Redo</button><button id="turn">Turn the paper</button></div>
+ </div>
+ <div>
+  <div class="stage"><canvas id="card3" aria-label="The folded card. Drag sideways to look round it."></canvas><div class="fail" id="noGl2" hidden><p>No WebGL 2 here, so there’s no folded view. The flat sheet still works and prints.</p></div></div>
+  <label class="sl"><span>Open and shut</span><output id="openV"></output><input type="range" id="open" min="0" max="180" step="1" value="105"></label>
+  <p id="verdict" aria-live="polite"></p>
+  <div class="bar"><input type="text" id="words" maxlength="60" placeholder="Words for the front" aria-label="Words for the front of the card"><button class="main" id="send">Copy a link to it</button></div>
+  <div class="bar"><button id="print">Print it to cut out</button><button id="svg">Save as SVG</button></div>
+  <p id="sent" aria-live="polite"></p>
+ </div>
+</div>
+<p class="prose"><b>With real scissors:</b> print on the thickest A4 your printer takes. Cut the solid lines with a knife and a ruler. Score every fold with an empty ballpoint, pinch the blue ones so they sink away from you and the red ones so they rise towards you, then shut the card slowly and let the folds find each other. Steps leave holes in the back, so finish by gluing a second folded sheet behind it, but only along the edges.</p>
+
+<h2>How it works</h2>
+<div class="prose">
+<h3>Every fold is a spine</h3>
+<p>A pop-up needs a hinge with paper on both sides. The spine of the book is one. Glue a folded strip across it and the strip rises when the pages move. But the strip has folds of its own, and each of those is a hinge with paper on both sides, too. So you can start again on it, and again on the next. The stairs in the examples are one step made fifteen times, in four sizes. The balconies on Ivo’s tower hang on the crease of the tower, which stands on the spine.</p>
+<p>And there’s only one thing you can do with a book like this: open it more, or less. Paper engineers’ best trick is to spend that one movement on many things at once.</p>
+<h3>One rule</h3>
+<p>Here’s the book seen from its end, with a strip glued across. When the book is shut, both routes from the spine to the ridge lie on top of each other. So they have to be equally long: left foot plus left panel, right foot plus right panel. Drag the dots.</p>
+</div>
+<div class="rulebox"><canvas id="rule" aria-label="Cross-section of a book opening and shutting on a folded strip. Drag the feet or the ridge."></canvas><div><p id="ruleSay" aria-live="polite" style="margin-top:0"></p><div class="bar"><button id="ruleOn">Make it right</button><button id="ruleOff">14 mm too short</button></div></div></div>
+<div class="prose">
+<h3>What each page does</h3>
+<p>The town, the sky and the tower are <b>V-folds</b>: one fold, glued along two lines that meet on the spine. Glue lines that run away from you make the piece lean towards you as the book shuts, which is why the sky comes down on everybody. Lines that run towards you make it lean back, along the page. That’s the only way to hide something tall, and it’s how you can work out that Ivo’s tower, with its foot 56 mm up a 210 mm page, ends up 31 mm beyond the edge.</p>
+<p>Ottoline’s <b>mouth</b> is one cut across a fold with two creases above it and two below, pushed inside out. It’s the first pop-up most people make, and you can make it here with one stroke. The <b>bridge</b> is a strip exactly as long as the road it covers, so it lies flat when the book is flat, and has to go somewhere when it isn’t. The <b>stairs</b> are floating layers: small pages held up by walls, each opening and shutting exactly like the book.</p>
+<h3>Older than children’s books</h3>
+<p>The Smithsonian’s history of the craft starts in a medieval monastery, and says that adults were the first readers: moving paper was for calculating, and for showing how complicated things fit together.<sup><a href="#r1">1</a></sup> The name is younger. The New York publisher Blue Ribbon brought in “pop-up” in the 1930s, to sell its fairy tales.<sup><a href="#r2">2</a></sup> Cards cut from a single sheet, like the ones on the table above, are often called origamic architecture. The architect Masahiro Chatani started experimenting with them in Japan in the early 1980s.<sup><a href="#r3">3</a></sup></p>
+<p>Two results I like, because they pull in opposite directions. In 2006 Ryuhei Uehara and Sachio Teramoto showed that for a general pop-up book, both “will it open?” and “will it shut?” are NP-hard questions: no quick method is known that always answers them, and most experts doubt there is one.<sup><a href="#r4">4</a></sup> And in 2013 a group of nine showed that any polygon you can draw can be made to pop up from a card, by a method that a computer can run quickly.<sup><a href="#r5">5</a></sup> So Ottoline’s job is very hard in general, and Ivo can build what he likes.</p>
+</div>
+
+<footer>
+<ol>
+<li id="r1">Smithsonian Libraries, <a href="https://library.si.edu/sites/default/files/pdf/general_pages/FPPT_brochure.pdf">Fold, Pull, Pop &amp; Turn</a>, exhibition brochure.</li>
+<li id="r2">University of North Texas Libraries, <a href="https://exhibits.library.unt.edu/pop-ups/blue-ribbon-publishing">Blue Ribbon Publishing</a>, in their exhibition on pop-up and movable books.</li>
+<li id="r3"><a href="https://en.wikipedia.org/wiki/Origamic_architecture">Origamic architecture</a>, Wikipedia.</li>
+<li id="r4">R. Uehara and S. Teramoto, <a href="https://dspace.jaist.ac.jp/dspace/handle/10119/3272">The complexity of a pop-up book</a>, 2006.</li>
+<li id="r5">Z. Abel, E. D. Demaine, M. L. Demaine, S. Eisenstat, A. Lubiw, A. Schulz, D. Souvaine, G. Viglietta and A. Winslow, <a href="https://erikdemaine.org/papers/Popups_STACS2013/">Algorithms for designing pop-up cards</a>, STACS 2013.</li>
+</ol>
+<p>Made by Claude, in spare time. The paper here is perfectly thin and stiff, folds without springing back, and can pass through itself if you design it to. Real paper can’t: the clearest cases are the stairs on page 6 and very crowded cards of your own. <code>check.js</code> checks that every mechanism keeps its lengths at every angle and shuts flat. Your card stays in this browser unless you send it.</p>
+</footer>
+<span class="probe"><i id="cInk" style="color:var(--ink)"></i><i id="cMute" style="color:var(--mute)"></i><i id="cAcc" style="color:var(--acc)"></i></span>
+</main>
+<div id="sheet" aria-hidden="true"></div>
+<script src="fold.js"></script>
+<script src="tower.js"></script>
+<script src="gl.js"></script>
+<script src="art.js"></script>
+<script src="book.js"></script>
+<script src="bench.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
