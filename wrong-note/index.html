@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The wrong note that stayed</title>
+<meta name="claude:search" content="Birdsong as culture. Draw or whistle a song, teach it to three young birds and let a hundred years pass. Young birds copy their neighbours and make mistakes, dialects grow on either side of a river, and you can hear one song drift from bird to bird. Song learning, dialects, cultural evolution, dawn chorus.">
+<link rel="icon" href="../brand/logo.svg">
+<link href="https://fonts.googleapis.com/css2?family=Brygada+1918:ital,wght@0,500;0,700;1,500&family=Mulish:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d9e5e4,#0f2223);--ink:light-dark(#12292b,#e6efec);--mute:light-dark(#43605f,#a0b9b5);--line:light-dark(#a9c2c0,#2d4a4a);--card:light-dark(#eef4f2,#173032);--acc:light-dark(#a3391f,#ffb08f);--paper:light-dark(#fbf8f1,#e9e4d6)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17.5px/1.6 Mulish,"Segoe UI",sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:22px 24px 70px}
+a{color:var(--acc)}
+.back{display:inline-block;padding:8px 0;color:var(--mute);font-size:16px}
+h1,h2,h3{font-family:"Brygada 1918",Georgia,serif;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(40px,6.4vw,76px);line-height:.98;letter-spacing:-.025em;margin:8px 0 14px;max-width:13ch}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.012em;margin:56px 0 10px}
+h3{font-size:22px;line-height:1.2;margin:0 0 6px}
+.lede{font-size:20px;line-height:1.5;max-width:56ch;margin:0}
+.prose{max-width:64ch}.prose p{margin:0 0 15px}
+button{font:600 16px/1.15 Mulish,sans-serif;min-height:44px;padding:9px 15px;border-radius:22px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button.go{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button[aria-pressed=true],button[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+[hidden]{display:none!important}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.small{font-size:16px;color:var(--mute);line-height:1.45}
+canvas{display:block;width:100%}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px 48px;align-items:end;margin-bottom:26px}
+/* the sheet a song is written on */
+.sheet{position:relative;background:var(--paper);border-radius:4px;box-shadow:0 10px 22px -14px #0009;color:#12292b}
+#pad{height:196px;touch-action:none;cursor:crosshair}
+.sheet .hint{position:absolute;left:14px;top:9px;right:14px;font:italic 500 17px/1.3 "Brygada 1918",serif;color:#5d6b67;pointer-events:none}
+.pick{margin:12px 0 0}
+.pick+.pick{margin-top:9px}
+/* the wood */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:20px;align-items:stretch;scroll-margin-top:10px}
+.wood{position:relative;border-radius:14px;overflow:hidden;background:#2b514f}
+#wood{aspect-ratio:1.5;cursor:pointer;touch-action:manipulation}
+.year{position:absolute;left:18px;bottom:12px;font:700 30px/1 "Brygada 1918",serif;color:#fff;pointer-events:none;text-shadow:0 1px 8px #0b2021,0 0 2px #0b2021;font-variant-numeric:tabular-nums}
+.run{margin:14px 0 0}
+#news{margin:12px 0 0;min-height:3.1em;max-width:76ch}
+.side{display:flex;flex-direction:column;gap:7px}
+.now{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:0 8px;align-items:center;padding:0 0 7px;border-bottom:1px solid var(--line)}
+.now:last-of-type{border:0}
+.now b{font-weight:700}
+.now p{grid-column:1/-1;margin:0;font-size:16px;line-height:1.35;color:var(--mute)}
+.now canvas{height:58px;background:#1d3c3d;border-radius:6px}
+.now.on canvas{outline:3px solid var(--acc)}
+.now button,.links button.pl{width:46px;height:46px;padding:0;border-radius:50%}
+svg.p{width:15px;height:15px;fill:currentColor;vertical-align:-1px}
+/* one bird */
+.bird{background:var(--card);border-radius:14px;padding:20px 22px;margin-top:26px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:8px 28px}
+.bird>canvas{height:128px;background:#1d3c3d;border-radius:8px}
+.bird p{margin:0 0 10px}
+.links{grid-column:1/-1;display:flex;gap:10px;overflow-x:auto;padding:10px 3px 8px;scrollbar-width:thin}
+.link{flex:0 0 172px;border:0;border-radius:8px;padding:0;text-align:left;background:none;min-height:0;font-weight:400;display:flex;flex-direction:column;justify-content:flex-start;gap:5px;color:var(--ink);line-height:1.35}
+.link canvas{height:74px;background:#1d3c3d;border-radius:8px}
+.link.on canvas{outline:3px solid var(--acc)}
+.link b{font-weight:700}
+#strip{height:216px;border-radius:8px;cursor:pointer;touch-action:pan-y}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:16px;font-variant-numeric:tabular-nums}
+.knobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 32px;margin-top:20px}
+.knobs .small{margin:8px 0 0}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:22px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;padding:8px 4px}
+.seg button:focus-visible{outline-offset:-4px}
+ol.src{padding-left:22px;max-width:76ch;font-size:16px;line-height:1.5}ol.src li{margin-bottom:7px;overflow-wrap:anywhere}
+@media (max-width:1000px){.stage{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}.side>.row{grid-column:1/-1}.now{border:0}}
+@media (max-width:760px){main{padding:14px 15px 50px}.top{grid-template-columns:1fr;gap:20px}.bird{grid-template-columns:1fr;padding:16px}.knobs{grid-template-columns:1fr}.lede{font-size:18.5px}#wood{aspect-ratio:auto;height:460px}#pad{height:176px}h2{margin-top:44px}#strip{height:190px}}
+@media (max-width:520px){.side{grid-template-columns:1fr}.run button{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../index.html">← Tidepool</a>
+<div class="top">
+ <div><h1>The wrong note that stayed</h1>
+ <p class="lede">Teach a song to three young birds. They teach the next ones, who teach the next, and nobody gets it quite right. Come back in a hundred years and listen to what the wood has made of it.</p></div>
+ <div>
+  <div class="sheet"><canvas id="pad" role="img" aria-label="Your song as a drawing: time runs to the right, high notes are at the top"></canvas><div class="hint" id="hint">Draw a song here, high notes at the top</div></div>
+  <div class="row pick" id="presets"></div>
+  <div class="row pick"><button class="go" id="teach">Teach it to three birds</button><button id="hear">Hear it</button><button id="undo">Undo</button><button id="whistle">Whistle it</button></div>
+ </div>
+</div>
+
+<div class="stage" id="stage">
+ <div><div class="wood"><canvas id="wood" tabindex="0" role="application" aria-label="The wood. Arrow keys move from tree to tree, Enter makes the bird sing."></canvas><div class="year" id="year"></div></div>
+<div class="row run"><button class="go" id="run"></button><button id="next">Next spring</button><button id="chorus" aria-pressed="false">Dawn chorus</button><button id="sound">Sound on</button><button id="link">Copy a link to this song</button></div>
+<p id="news" aria-live="polite"></p>
+</div>
+ <div class="side" id="side"></div>
+</div>
+
+<section class="bird" id="card"></section>
+
+<h2>Every bird there ever was</h2>
+<p class="prose small" style="margin:0 0 12px">One column for each year, one row for each tree: the west bank on top, the island in the middle, the east bank below. A youngster gets its colour from the bird it learned from, and each mistake shifts it. Tap a year to put its songs back beside the wood.</p>
+<canvas id="strip" role="img" aria-label="The colours of all songs, year by year"></canvas>
+<div class="axis"><span>first spring</span><span id="span"></span></div>
+
+<h2>Change the wood</h2>
+<div class="knobs">
+ <div><h3>How well they listen</h3><div class="seg" id="care"></div><p class="small" id="careT"></p></div>
+ <div><h3>Whom they copy</h3><div class="seg" id="copy"></div><p class="small" id="copyT"></p></div>
+ <div><h3>Strays across the water</h3><div class="seg" id="stray"></div><p class="small" id="strayT"></p></div>
+ <div><button id="winter">Send a hard winter</button><p class="small">Most birds die. Whichever songs happen to be left are what the wood starts again with.</p></div>
+ <div><button id="silent">Raise one in silence</button><p class="small">Empties the island and puts one bird there that has never heard a song. Nobody can cross to help it. Watch its rasp turn into a song over a few generations.</p></div>
+ <div><button id="stranger">Teach one bird a new song</button><p class="small">Whatever is on the sheet at the top goes to the bird in the ringed tree. Mostly it dies out. Now and then it takes over a bank.</p></div>
+</div>
+
+<h2>What’s real about this</h2>
+<div class="prose">
+<p>The bird is invented. The way it learns isn’t. A young songbird first listens and stores what it hears, and only later starts to sing: first a soft babble, then something louder that wobbles between versions, and at last one fixed song it keeps.<sup><a href="#s1">1</a></sup> In many species only the males sing, in many others both do.</p>
+<p><b>Mistakes are rarer in the wild.</b> Researchers who compared the songs of 615 swamp sparrows worked out that a youngster gets a syllable wrong about twice in a hundred times. They also found signs that youngsters prefer what most birds around them sing. In their simulations that was enough to keep some songs going for more than five hundred years.<sup><a href="#s2">2</a></sup> My “Ordinary” birds slip three times in a hundred notes, plus a small wobble every time. Set them to “Careful” and “What most sing” for something nearer the sparrows.</p>
+<p><b>The bird raised in silence is a real experiment.</b> Zebra finches that grew up without a tutor sang a raspy, uneven song. Their pupils copied it, but improved it a little, and so did the pupils’ pupils. In three or four generations it had become close to an ordinary wild song.<sup><a href="#s3">3</a>,<a href="#s4">4</a></sup> I gave my birds the same small leaning towards clear, short notes and set its strength so that it takes about as long. So the island shows you how that could work. It doesn’t prove it.</p>
+<p><b>A wrong note can win.</b> White-throated sparrows used to end their song in groups of three notes. In western Canada some ended in twos. In 2005, at a research station in the east, one male in 76 sang it that way. In 2017 nearly half of them did.<sup><a href="#s5">5</a></sup> It had travelled more than 3,000 kilometres. Young birds probably picked it up where eastern and western birds spend the winter together, but nobody knows what makes it so catching.<sup><a href="#s6">6</a></sup></p>
+<p><b>Emigrants keep old songs.</b> Yellowhammers were shipped from Britain to New Zealand in the 1860s. Today New Zealand has almost twice as many of their dialects as Britain, including some that are no longer heard in the country they came from.<sup><a href="#s7">7</a></sup></p>
+<p><b>Old birds slow things down.</b> In a wood near Oxford, more than 100,000 recorded great tit songs showed that the coming and going of birds is what drives change most, and that older birds hold on to songs that are going out of fashion.<sup><a href="#s8">8</a>,<a href="#s9">9</a></sup> A wood can also become too quiet. Only some 200 to 400 regent honeyeaters are left in the wild in Australia, and about one male in eight now sings the song of some other species, probably because it grew up with too few of its own around to learn from.<sup><a href="#s10">10</a></sup></p>
+<p>As for Beethoven’s Fifth: his pupil Carl Czerny said its opening came from a yellowhammer heard in Vienna’s Prater. Others think the ortolan bunting fits better.<sup><a href="#s11">11</a></sup> Either way, giving it back seemed fair.</p>
+<p class="small">In this wood, two in five birds die each winter, the figure used in the swamp sparrow study. Each youngster learns one song in its first year, mostly from whoever sings nearest, and never changes it. Real birds often know several songs. “The same song” here means close enough in a note-by-note comparison, with a cut-off I chose by ear and eye. The same sheet and the same link always give the same hundred years, unless you meddle.</p>
+</div>
+<h3 style="margin-top:30px">Sources</h3>
+<ol class="src">
+<li id="s1"><a href="https://www.nature.com/scitable/knowledge/library/the-development-of-birdsong-16133266">The development of birdsong</a>, Nature Education Knowledge.</li>
+<li id="s2">Lachlan, Ratmann &amp; Nowicki (2018), <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6010409">Cultural conformity generates extremely stable traditions in bird song</a>, Nature Communications.</li>
+<li id="s3">Fehér, Wang, Saar, Mitra &amp; Tchernichovski (2009), <a href="https://repository.cshl.edu/id/eprint/25834/">De novo establishment of wild-type song culture in the zebra finch</a>, Nature.</li>
+<li id="s4"><a href="https://sciencedaily.com/releases/2009/05/090503132617.htm">The news release on the same study</a>, ScienceDaily. It counts four or five generations.</li>
+<li id="s5"><a href="https://www.sciencenews.org/article/white-throated-sparrow-song-variation">The white-throated sparrow’s new song</a>, Science News, 2020.</li>
+<li id="s6"><a href="https://www.eurekalert.org/news-releases/519570">News release on Otter and colleagues (2020)</a>, Current Biology.</li>
+<li id="s7">Pipek and colleagues (2016), Ecography, in <a href="https://www.birdguides.com/articles/lost-yellowhammer-dialects-remain-preserved-in-new-zealand">Lost Yellowhammer dialects remain preserved in New Zealand</a>, BirdGuides.</li>
+<li id="s8">Merino Recalde and colleagues (2025), <a href="https://ora.ox.ac.uk/objects/uuid:19ee6e73-2983-4a6c-8331-2ea34456e75a">The demographic drivers of cultural evolution in bird song</a>, Current Biology.</li>
+<li id="s9"><a href="https://www.ox.ac.uk/news/2025-03-10-changing-chorus-study-shows-how-movements-and-memories-influence-birdsong-evolution">The changing chorus</a>, University of Oxford.</li>
+<li id="s10">Crates and colleagues (2021), <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8059949">Loss of vocal culture and fitness costs in a critically endangered songbird</a>, Proceedings of the Royal Society B.</li>
+<li id="s11">Frank McNally, <a href="https://www.irishtimes.com/opinion/ortolan-s-symphony-frank-mcnally-on-beethoven-s-feathered-friend-1.3858768">Ortolan’s symphony</a>, The Irish Times, 2019.</li>
+</ol>
+</main>
+<script src="song.js"></script><script src="wood.js"></script><script src="sound.js"></script><script src="view.js"></script><script src="page.js"></script>
+</body>
+</html>
