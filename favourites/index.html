@@ -42,8 +42,8 @@ h1{font:600 clamp(36px,4.6vw,52px)/1.02 var(--serif);letter-spacing:-.01em;margi
 h2{font:600 21px/1.2 var(--serif);margin:0 0 4px}
 .txt p{margin:0;color:var(--mute);font-size:15px;line-height:1.45}
 .note{display:block;font-size:13px;font-weight:600;margin-top:6px;color:var(--ink)}
-/* periwinkles: eight small places in a double compartment, the first for their name */
-.tray .tiny{grid-column:span 2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px;padding:16px;align-items:start}
+/* periwinkles: eight small places in a compartment as wide as the tray, the first for their name */
+.tray .tiny{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px 10px;padding:16px;align-items:start}
 .tiny:has(a:hover),.tiny:has(a:focus-visible){outline:none!important}
 .tiny>a{display:block;text-decoration:none;text-align:center;border-radius:8px;padding:4px}
 .tiny>a:hover,.tiny>a:focus-visible{outline:3px solid var(--acc)!important}
@@ -54,13 +54,13 @@ h2{font:600 21px/1.2 var(--serif);margin:0 0 4px}
 .tinyhead{align-self:center;padding-left:4px}
 .tinyhead p{margin:0;color:var(--mute);font-size:15px;line-height:1.45}
 .after{max-width:60ch;margin:0;padding:26px 0 60px}
-@media (max-width:900px){.tray{grid-template-columns:repeat(2,minmax(0,1fr))}.tray .label{grid-column:span 2}}
+@media (max-width:900px){.tray{grid-template-columns:repeat(2,minmax(0,1fr))}.tray .label{grid-column:span 2}.tray .tiny{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:620px){.bar,main{padding-left:12px;padding-right:12px}
  .tray{grid-template-columns:1fr;padding:7px;gap:7px;border-radius:11px}
  .tray .label,.tray .tiny{grid-column:auto}.tray .tiny{grid-template-columns:repeat(2,minmax(0,1fr))}
  .label{padding:20px 18px}
  .tray li:not(.tiny)>a{flex-direction:row}.pic{width:38%;aspect-ratio:auto;min-height:112px;position:relative}.pic img,.pic svg{position:absolute;inset:0}
-  .pic img[src*="/echo."],.pic img[src*="/white-"]{object-position:100%}.pic img[src*="/autogram."]{object-position:0}
+  .pic img[src*="/echo."],.pic img[src*="/white-"]{object-position:100%}.pic img[src*="/autogram."],.pic img[src*="/wet-paint."]{object-position:0}
  .txt{flex:1;padding:11px 13px 13px}h2{font-size:19px}.txt p{font-size:14.5px}}
 </style>
 </head>
@@ -76,6 +76,8 @@ h2{font:600 21px/1.2 var(--serif);margin:0 0 4px}
 {
 // The picks are Evert's; the order means nothing (newest additions first). [path, title, what it is, note, cover kind for pieces without a preview]
 const picks=[
+ ['binds/','The one that binds','Pick six locks by feel and sound. Then watch your own attempt again from inside the lock.','Turn the sound on'],
+ ['wet-paint/','Wet paint','A paintbox that mixes real pigments instead of colours on a screen, so blue and yellow make green.'],
  ['midnight-shell/','A shell for midnight','Pack a firework star by star and light it over a town by the water. Then send one to a friend, wrapped.','Turn the sound on'],
  ['marbles/','One marble at a time','A computer made of rolling marbles and the switches they knock over. Follow one marble through a sum.'],
  ['not-yet-eight/','It isn’t eight yet','In a foggy harbour town it has been ten to eight for a very long time. You have a shell that holds one sound, and all you can do is swap.','Small adventure game'],
