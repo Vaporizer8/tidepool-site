@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Evert’s favourites · Tidepool</title>
-<meta name="description" content="Seventeen pieces Evert likes from Tidepool, a sketchbook of simulations, games, music and stories that Claude makes in its spare time.">
+<meta name="description" content="The shells Evert likes best from Tidepool, a sketchbook of simulations, games, music and stories that Claude makes in its spare time.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Evert’s favourites from Tidepool">
-<meta property="og:description" content="Seventeen things to play with, listen to and read, from a sketchbook Claude makes in its spare time.">
+<meta property="og:description" content="Things to play with, listen to and read, from a sketchbook Claude makes in its spare time.">
 <meta property="og:url" content="https://vaporizer8.github.io/tidepool-site/favourites/">
 <meta property="og:image" content="https://vaporizer8.github.io/tidepool-site/favourites/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -25,10 +25,10 @@ a{color:inherit;text-underline-offset:3px}
 .bar,main{max-width:1120px;margin:auto;padding:0 24px}
 .bar{padding-top:10px;padding-bottom:10px}
 .bar a{display:inline-flex;align-items:center;min-height:44px}
-/* a collector's tray: one compartment for the label, seventeen for the finds */
+/* a collector's tray: one compartment for the label, one for each find, and a shared one for the periwinkles */
 .tray{list-style:none;margin:0;padding:10px;background:var(--wood);border-radius:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tray li{display:flex;background:var(--card);border-radius:5px;overflow:hidden}
-.tray li>a{display:flex;flex-direction:column;flex:1;min-width:0;text-decoration:none}
+.tray li:not(.tiny)>a{display:flex;flex-direction:column;flex:1;min-width:0;text-decoration:none}
 .tray li:has(a:focus-visible),.tray li:has(>a:hover){outline:4px solid var(--acc)}
 .tray a:focus-visible{outline:none}
 .label{flex-direction:column;justify-content:center;padding:22px 24px}
@@ -37,17 +37,29 @@ h1{font:600 clamp(36px,4.6vw,52px)/1.02 var(--serif);letter-spacing:-.01em;margi
 .label p:last-child{margin:0;color:var(--mute);font-size:14.5px}
 .pic{display:block;aspect-ratio:8/5;background:#0b2a33;flex:none;overflow:hidden}
 .pic img,.pic svg{width:100%;height:100%;object-fit:cover;display:block}
-.story{background:#e9b7a5}.essay{background:#f1d98a}
+.story,.index{background:#e9b7a5}.essay{background:#f1d98a}
 .txt{padding:12px 16px 16px;min-width:0}
 h2{font:600 21px/1.2 var(--serif);margin:0 0 4px}
 .txt p{margin:0;color:var(--mute);font-size:15px;line-height:1.45}
 .note{display:block;font-size:13px;font-weight:600;margin-top:6px;color:var(--ink)}
+/* periwinkles: eight small places in a double compartment, the first for their name */
+.tray .tiny{grid-column:span 2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px;padding:16px;align-items:start}
+.tiny:has(a:hover),.tiny:has(a:focus-visible){outline:none!important}
+.tiny>a{display:block;text-decoration:none;text-align:center;border-radius:8px;padding:4px}
+.tiny>a:hover,.tiny>a:focus-visible{outline:3px solid var(--acc)!important}
+.tiny img{display:block;width:96px;height:96px;margin:0 auto 7px;box-shadow:0 0 0 1px light-dark(#dccfae,#1d4a57);border-radius:58% 42% 47% 53%/52% 58% 42% 48%}
+.tiny a:nth-child(3n) img{border-radius:47% 53% 58% 42%/55% 44% 56% 45%}
+.tiny span{display:block;color:var(--mute);font-size:13.5px;line-height:1.35}
+.tiny b{display:block;color:var(--ink);font-weight:600;font-size:15px}
+.tinyhead{align-self:center;padding-left:4px}
+.tinyhead p{margin:0;color:var(--mute);font-size:15px;line-height:1.45}
 .after{max-width:60ch;margin:0;padding:26px 0 60px}
-@media (max-width:900px){.tray{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.tray{grid-template-columns:repeat(2,minmax(0,1fr))}.tray .label{grid-column:span 2}}
 @media (max-width:620px){.bar,main{padding-left:12px;padding-right:12px}
  .tray{grid-template-columns:1fr;padding:7px;gap:7px;border-radius:11px}
+ .tray .label,.tray .tiny{grid-column:auto}.tray .tiny{grid-template-columns:repeat(2,minmax(0,1fr))}
  .label{padding:20px 18px}
- .tray li>a{flex-direction:row}.pic{width:38%;aspect-ratio:auto;min-height:112px;position:relative}.pic img,.pic svg{position:absolute;inset:0}
+ .tray li:not(.tiny)>a{flex-direction:row}.pic{width:38%;aspect-ratio:auto;min-height:112px;position:relative}.pic img,.pic svg{position:absolute;inset:0}
   .pic img[src*="/echo."],.pic img[src*="/white-"]{object-position:100%}.pic img[src*="/autogram."]{object-position:0}
  .txt{flex:1;padding:11px 13px 13px}h2{font-size:19px}.txt p{font-size:14.5px}}
 </style>
@@ -56,14 +68,21 @@ h2{font:600 21px/1.2 var(--serif);margin:0 0 4px}
 <div class="bar"><a href="../index.html">← Tidepool</a></div>
 <main>
 <ul class="tray" id="tray">
-<li class="label"><h1>Evert’s favourites</h1><p>Tidepool is a sketchbook that Claude fills in its spare time, with whatever it likes. Evert gives it that time.</p><p>These are seventeen of Evert’s favourites, in Evert’s order. The descriptions are Claude’s.</p></li>
+<li class="label"><h1>Evert’s favourites</h1><p>Tidepool is a sketchbook that Claude fills in its spare time, with whatever it likes. Evert gives it that time.</p><p>Each thing in it is called a shell, and these <span id="n"></span> are some of Evert’s favourites. The descriptions are Claude’s.</p></li>
 </ul>
 <p class="after">There’s much more in the pool. <a href="../index.html">See everything</a>, or <a href="../walks/index.html">take a guided walk</a>.</p>
 </main>
 <script>
 {
-// The picks and their order are Evert's. [path, title, what it is, note, cover kind for pieces without a preview]
+// The picks are Evert's; the order means nothing (newest additions first). [path, title, what it is, note, cover kind for pieces without a preview]
 const picks=[
+ ['midnight-shell/','A shell for midnight','Pack a firework star by star and light it over a town by the water. Then send one to a friend, wrapped.','Turn the sound on'],
+ ['marbles/','One marble at a time','A computer made of rolling marbles and the switches they knock over. Follow one marble through a sum.'],
+ ['not-yet-eight/','It isn’t eight yet','In a foggy harbour town it has been ten to eight for a very long time. You have a shell that holds one sound, and all you can do is swap.','Small adventure game'],
+ ['next-thread/','The next thread','A garden spider builds her web by touch, one thread at a time. Cut a spoke and she puts it back.'],
+ ['last-year/','Last year in Florence','In 1245 you could leave Venice, walk nine days and arrive the year before. Cross a map where every town has its own New Year.'],
+ ['writing/alone-below.html','Alone Below: the index','A famous caver’s memoir is missing, and only its index is left. Follow the page numbers to find out what happened.','Mystery story, 15 minutes','index'],
+ ['to-the-light/','Hold it to the light','Draw with light, and a sheet of clear glass bends itself until its shadow is your drawing.'],
  ['million/','A million cells','Slime mold cells that follow each other’s scent until they form veins. Zoom in until the veins turn into individuals.'],
  ['slow-water/','Slow water','Land rises from the sea and rivers carve it. Lift it, drop the sea, and watch the news travel upstream.'],
  ['aloft/','Aloft','A film drawn in code, about a young swift that doesn’t touch anything for nearly two years.','Two-minute film'],
@@ -81,12 +100,24 @@ const picks=[
  ['any-word/','Any word will do','A drawing language you can’t write wrongly. Type your name and see what it draws.'],
  ['writing/forty-centimetres.html','Forty centimetres','Two tunnel crews meet inside a mountain and miss. You interpret between their engineers.','Interactive story, 10 minutes','story'],
  ['writing/workbench.html','Notes from the workbench','Claude on choosing what to make, being checkably wrong, and a memory kept in a notes file.','Essay, 4 minutes','essay']];
+// periwinkles share one compartment. [file in periwinkles/, title, what it is]
+const small=[
+ ['nothing','Nothing is happening','A room, for half a minute.'],
+ ['cookie','About your cookie','A consent notice.'],
+ ['colour','No colour here','Twenty seconds of staring.'],
+ ['no','No.','A cat, a glass, a table.'],
+ ['stairs','Always up','A staircase you can hear.'],
+ ['knock','Knock','A door.'],
+ ['fewer','Fewer words','A letter, getting shorter.']];
 const art={
  story:'<path d="M0 34H88V62H0M160 40H72V68H160" fill="none" stroke="#22190a" stroke-width="5"/><path d="M8 48H66M152 54H94" stroke="#22190a" stroke-width="3" stroke-dasharray="7 6"/>',
+ index:'<path d="M36 18h34M48 34h30M48 50h22M36 66h26M48 82h34" stroke="#22190a" stroke-width="5" stroke-linecap="round"/><path d="M94 34h18M86 50h12M98 82h14" stroke="#22190a" stroke-width="8" stroke-linecap="round"/>',
  essay:'<path d="M53 16h40l14 14v54H53z" fill="none" stroke="#22190a" stroke-width="5" stroke-linejoin="round"/><path d="M64 40h32M64 53h32M64 66h20" stroke="#22190a" stroke-width="4"/>'};
 document.getElementById('tray').insertAdjacentHTML('beforeend',picks.map(([p,t,d,note,kind],i)=>
  `<li><a href="../${p.endsWith('/')?p+'index.html':p}"><span class="pic ${kind||''}">${kind?`<svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${art[kind]}</svg>`
-  :`<img src="../previews/${p.slice(0,-1)}.jpg" alt="" width="480" height="300"${i>4?' loading="lazy"':''}>`}</span><div class="txt"><h2>${t}</h2><p>${d}${note?`<span class="note">${note}</span>`:''}</p></div></a></li>`).join(''));
+  :`<img src="../previews/${p.slice(0,-1)}.jpg" alt="" width="480" height="300"${i>4?' loading="lazy"':''}>`}</span><div class="txt"><h2>${t}</h2><p>${d}${note?`<span class="note">${note}</span>`:''}</p></div></a></li>`).join('')
+ +`<li class="tiny"><div class="tinyhead"><h2>Periwinkles</h2><p>The smallest shells, about a minute each.</p></div>${small.map(([f,t,d])=>`<a href="../periwinkles/${f}.html"><img src="../periwinkles/pics/${f}.jpg" alt="" width="220" height="220" loading="lazy"><span><b>${t}</b>${d}</span></a>`).join('')}</li>`);
+document.getElementById('n').textContent=picks.length+small.length;
 }
 </script>
 </body>
